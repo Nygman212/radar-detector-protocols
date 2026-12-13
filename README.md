@@ -1,0 +1,66 @@
+# Radar detector protocols
+
+How Bluetooth LE radar detectors talk to apps and displays, written for developers who want to build tools for detectors they own.
+
+**Status: private draft.** Not published. Nothing here has been reviewed for public release yet.
+
+## Scope
+
+- Bluetooth LE links between a detector and a phone app or secondary display.
+- GATT services and characteristics, message framing, opcodes, alert records, mute and lockout commands, and quirks.
+- One folder per protocol family. Each has a `PROTOCOL.md` for people and an `opcodes.yaml` for code.
+- Out of scope: firmware images, firmware update protocols, Wi-Fi setup, camera databases, and dash cams.
+
+## Status by detector
+
+- **Uniden R4, R4W, R8, R8W, R9W** (`uniden/`). Most complete. Text protocol. Alerts, telemetry, mute, jammer modes, lockout, and two settings verified on our own units. Most of the settings table is still unmapped.
+- **Valentine One Gen2** (`valentine-one/`). Well understood because Valentine Research publishes the ESP protocol. We document what we verified and link to the official spec for the rest.
+- **Escort REDLINE 360c and MAXcam 360c** (`escort/`). Binary `F5` frames behind a challenge and response login. The MAXcam works end to end. The REDLINE is verified from captures of the official app. Mute and lockout on a live alert are still open.
+- **Cobra RAD 700i** (`escort/`). Speaks the Escort `F5` protocol, verified from a capture of the official app. Documented as an Escort-family device. Service UUID and advertising are still unknown.
+- **Radenso DS1** (`radenso-ds1/`). Same GATT and text format as Uniden, with differences. Laser alerts, telemetry, and mute verified. Radar alerts and most settings unknown.
+
+## Confidence legend
+
+Every fact carries one label and an evidence type.
+
+- **Verified.** We saw it on our own detector.
+- **Inferred.** Our reasoning from what we saw, or a published document we haven't confirmed on our hardware.
+- **Unknown.** Not seen, or the evidence conflicts.
+
+Evidence types:
+
+- **bench capture.** Traffic logged by our own ESP32 display or a Mac GATT dump, talking to our own detector.
+- **HCI snoop.** Bluetooth traffic between the official app and our own detector, logged on our own phone. We record what crossed the air, not how the app works inside.
+- **app behavior.** What an app visibly does with our detector or with our display.
+- **published spec.** A manufacturer's own protocol document.
+- **public notes.** Community research we credit but haven't confirmed.
+- **manual.** The owner's manual.
+
+We never use decompiled app code, app internals, or firmware dumps as evidence.
+
+## How to read a folder
+
+- `PROTOCOL.md` follows the same order in every folder: at a glance, finding the detector, pairing, GATT, framing, opcodes, alerts, mute and lockout, settings, quirks, and unknowns.
+- `opcodes.yaml` lists every command and reply with direction, status, evidence, and a risk class.
+  - `read-only`: asks for data, changes nothing.
+  - `reversible`: changes state you can change back, such as mute.
+  - `persistent`: stored in the detector, such as a lockout or a setting.
+  - `risky`: can do harm if sent to the wrong model or with the wrong value.
+
+## Safety and law
+
+- Radar detectors and laser jammers are illegal or restricted in some places. Check your local law.
+- A secondary screen must never distract the driver.
+- Writing settings changes how your detector warns you. Test parked, on your own detector.
+
+## Not affiliated
+
+Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort, Cobra, or Cedar Electronics. Product names are trademarks of their owners. The Valentine One folder works in connection with Valentine's ESP Serial Protocol, which belongs to Valentine Research, Inc.
+
+## License
+
+- Documentation: CC BY 4.0. See `LICENSE-docs`.
+- Code, including the YAML files: MIT. See `LICENSE`.
+- Third-party specs keep their own terms. Valentine's ESP specification isn't covered by our licenses.
+
+See `CONTRIBUTING.md` to add a detector or correct a fact, and `CHANGELOG.md` for history.

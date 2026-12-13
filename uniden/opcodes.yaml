@@ -1,0 +1,111 @@
+# Uniden R-series BLE protocol, machine-readable.
+# status: verified | inferred | unknown
+# evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
+# risk: read-only | reversible | persistent | risky
+schema_version: 1
+family: uniden
+models:
+  tested: [R4, R4W, R8, R8W, R9W]
+  untested: [R9]
+transport: ble
+encoding: utf-8 text
+
+advertising:
+  name_pattern: "<model>@<last address byte, 2 hex digits>"
+  address_prefix: "E0:00:00:00"
+  address_type: random static
+  service_uuids_advertised: false
+  pairing_marker:
+    field: manufacturer data, 1 byte
+    values: {"00": normal, "01": pairing mode}
+    status: verified
+    evidence: bench capture
+    models: [R8]
+
+gatt:
+  - service: data
+    uuid: 18424398-7cbc-11e9-8f9e-2a86e4085a59
+    characteristics:
+      - {name: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, properties: [read, notify], status: verified, evidence: bench capture, note: "R8 never notifies, poll it"}
+      - {name: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, properties: [read, notify], status: verified, evidence: bench capture}
+      - {name: poi, uuid: 15005991-b131-3396-014c-664c9867b917, properties: [read], status: verified, evidence: bench capture, note: "holds real locations, never publish"}
+      - {name: settings1, uuid: 2d86686a-53dc-25b3-0c4a-f0e10c8dee20, properties: [read], length: 240, status: verified, evidence: bench capture}
+      - {name: settings2, uuid: 5a87b4ef-3bfa-76a8-e642-92933c31434f, properties: [read], status: verified, evidence: bench capture, note: "all ff on R8W and R4W"}
+  - service: command
+    uuid: 1842467c-7cbc-11e9-8f9e-2a86e4085a59
+    characteristics:
+      - {name: command, uuid: 2c86686a-53dc-25b3-0c4a-f0e10c8dee20, properties: [write-without-response], status: verified, evidence: bench capture}
+      - {name: response, uuid: 5987b4ef-3bfa-76a8-e642-92933c31434f, properties: [read, notify], status: verified, evidence: bench capture}
+  - service: device information
+    uuid: "0x180A"
+    characteristics:
+      - {name: model number, uuid: "0x2A24", note: "module ID starting WBM0, not the detector model", status: verified, evidence: bench capture}
+      - {name: firmware revision, uuid: "0x2A26", note: "model is the first slash-separated field", status: verified, evidence: bench capture}
+
+commands:
+  - {id: "BTreqMUTE:1", direction: client_to_detector, name: mute, replies: ["RDrespACK", "BTdnGDEND:1=1"], risk: reversible, status: verified, evidence: bench capture, models: [R8W, R4W, R9W]}
+  - {id: "BTreqMUTE:0", direction: client_to_detector, name: unmute, replies: ["RDrespACK", "BTdnGDEND:0=1"], risk: reversible, status: verified, evidence: bench capture}
+  - {id: "BTreqMUTE:4", direction: client_to_detector, name: jammers receive only, replies: ["RDrespACK", "BTdnGDEND:4=1"], risk: reversible, status: verified, evidence: bench capture, models: [R4W]}
+  - {id: "BTreqMUTE:3", direction: client_to_detector, name: jammers previous mode, replies: ["RDrespACK", "BTdnGDEND:3=1"], risk: reversible, status: verified, evidence: bench capture, models: [R4W]}
+  - {id: "BTreqMMEM:1,<f>", direction: client_to_detector, name: lock out frequency, replies: ["RDrespACK", "BTdnSDEND:1=1,<f>"], risk: persistent, status: verified, evidence: bench capture, models: [R9W], note: "<f> = field 5 without the dot, last digit dropped"}
+  - {id: "BTreqMMEM:0,<f>", direction: client_to_detector, name: remove lockout, replies: ["RDrespACK", "BTdnSDEND:0=1,<f>"], risk: persistent, status: verified, evidence: bench capture, models: [R9W]}
+  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "RDrptSETC"], risk: risky, status: verified, evidence: bench capture, note: "verified for n=1 and n=53 only. Never send Uniden numbers to a DS1"}
+  - {id: "BTreqGURL", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, evidence: bench capture, models: [R8W]}
+  - {id: "BTreqGWURL:", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, evidence: bench capture, models: [R8W]}
+  - {id: "BTreqGWAP:", direction: client_to_detector, name: saved Wi-Fi name, replies: ["RDrptWIAP:<name>"], risk: read-only, status: verified, evidence: bench capture, models: [R8W], note: "personal data, never log"}
+  - {id: "BTreqUMRK:1", direction: client_to_detector, name: add user mark, risk: persistent, status: inferred, evidence: public notes}
+  - {id: "BTreqUMRK:0", direction: client_to_detector, name: delete user mark, risk: persistent, status: inferred, evidence: public notes}
+
+replies:
+  - {id: "RDrespACK", meaning: accepted, status: verified, evidence: bench capture}
+  - {id: "RDrespNAK", meaning: "rejected (already muted, bad format, wrong characteristic)", status: verified, evidence: bench capture}
+  - {id: "BTdnGDEND:<cmd>=<1|0>", meaning: "MUTE-family command done (1) or refused (0). Also sent unprompted on jammer mode change", status: verified, evidence: bench capture}
+  - {id: "BTdnSDEND:<op>=<1|0>,<f>", meaning: lockout done or refused, status: verified, evidence: bench capture, models: [R9W]}
+  - {id: "RDrptSETC", meaning: setting changed, status: verified, evidence: bench capture}
+  - {id: "RDrptMMEM:<op>=<r>,<f>", meaning: lockout report on some firmware, status: inferred, evidence: public notes}
+  - {id: "BTdnSDSTR:1", meaning: unknown, status: unknown, evidence: bench capture}
+
+telemetry:
+  separator: "&"
+  fields:
+    - {index: 0, name: voltage, format: "volts, 1 decimal", status: verified, evidence: bench capture}
+    - {index: 1, name: camera warning, format: "0 or SPEEDCAM,<distance>,<limit>", status: verified, evidence: bench capture, note: "distance in feet is inferred, public notes"}
+    - {index: 2, name: gps, format: "heading,speed,altitude,status", status: verified, evidence: bench capture, note: "status C = fix, D = no fix with 0,0,0 placeholders"}
+    - {index: 3, name: unknown, status: unknown}
+    - {index: 4, name: unknown, status: unknown}
+    - {index: 5, name: unknown, status: unknown}
+    - {index: 6, name: unknown, status: unknown}
+
+alert_record:
+  slot_separator: "&"
+  field_separator: ","
+  empty_slot: "0"
+  slots: {R4: 4, R4W: 4, R8: 4, R8W: 4, R9W: 8}
+  fields:
+    - {index: 0, name: active, values: {"1": active}, status: verified, evidence: bench capture}
+    - {index: 1, name: alert id, values: {"00": radar, "01": laser, "02": "laser, jammers jamming"}, status: verified, evidence: bench capture}
+    - {index: 2, name: band, seen: [K, KA, LASER], status: verified, evidence: bench capture, note: "other band strings unknown, accept any text"}
+    - {index: 3, name: strength, range: "1-8", status: verified, evidence: bench capture}
+    - {index: 4, name: raw signal, range_seen: "0-159", status: verified, evidence: bench capture, note: "units unknown"}
+    - {index: 5, name: frequency or laser gun number, format: "GHz with 4 decimals, or integer for laser", status: verified, evidence: bench capture}
+    - {index: 6, name: direction, values: {F: front, S: side, R: rear, "0": none}, status: verified, evidence: bench capture}
+    - index: 7
+      name: mute state
+      values:
+        "1": {meaning: not muted, status: verified, evidence: bench capture}
+        "2": {meaning: muted by person, status: verified, evidence: bench capture}
+        "3": {meaning: mute memory lockout, status: verified, evidence: bench capture}
+        "4": {meaning: auto mute memory, status: inferred, evidence: public notes}
+        "5": {meaning: blocked, status: inferred, evidence: public notes}
+        "6": {meaning: quiet ride, status: verified, evidence: bench capture}
+    - index: 8
+      name: jammer state
+      present_when: laser slot with jammers connected
+      values:
+        "0": {meaning: armed, status: verified, evidence: bench capture}
+        "-1": {meaning: receive only, status: verified, evidence: bench capture}
+  all_clear: "0&0&0&0"
+
+settings1:
+  - {offset: 1, name: sensitivity, values: {"0": Highway, "1": City, "2": Auto, "3": Advanced}, status: verified, evidence: bench capture, models: [R8W]}
+  - {offset: 53, name: display color, values: {"0": Blue, "1": Amber, "5": Red}, status: verified, evidence: bench capture, models: [R8W]}

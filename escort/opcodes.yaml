@@ -1,0 +1,158 @@
+# Escort family (REDLINE 360c, MAXcam 360c, Cobra RAD 700i), machine-readable.
+# The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
+# status: verified | inferred | unknown
+# evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
+# risk: read-only | reversible | persistent | risky
+schema_version: 1
+family: escort
+models:
+  - {name: MAXcam 360c, maker_byte: "00", status: verified, evidence: bench capture}
+  - {name: REDLINE 360c, status: verified, evidence: HCI snoop}
+  - {name: RAD 700i, brand: Cobra, maker_byte: "03", status: verified, evidence: HCI snoop}
+transport: ble
+encryption: required (bonded)
+
+advertising:
+  - {model: REDLINE 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified, evidence: bench capture}
+  - {model: MAXcam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified, evidence: bench capture}
+  - {model: MAXcam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified, evidence: bench capture}
+  - {model: RAD 700i, name: unknown, services: unknown, status: unknown}
+
+gatt:
+  - service: detector
+    uuid: b5e22de9-31ee-42ab-be6a-9be0837aa344
+    models: [REDLINE 360c, MAXcam 360c]
+    characteristics:
+      - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified, evidence: bench capture}
+      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], use: "detector to client F5 frames", status: verified, evidence: bench capture}
+      - {name: unknown, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [REDLINE 360c], status: unknown}
+  - service: maxcam second service
+    uuid: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
+    models: [MAXcam 360c]
+    status: unknown
+  - service: cobra detector service
+    uuid: unknown
+    models: [RAD 700i]
+    status: unknown
+
+framing:
+  layout: [F5, len, cmd, data]
+  len: "cmd + data bytes"
+  cmd: "bit 7 always set"
+  checksum: none
+  end_byte: none
+  chunking: "frames can span notifications, buffer until len + 2 bytes"
+  status: verified
+  evidence: bench capture
+
+requests:
+  - {cmd: "80", name: lock out current alert, risk: persistent, status: inferred, evidence: public notes}
+  - {cmd: "81", name: unlock, risk: persistent, status: inferred, evidence: public notes}
+  - {cmd: "82", name: setting info, frame: "F5 02 82 <n>", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", risk: risky, status: verified, evidence: bench capture, note: "ignored before login. Setting numbers may differ per model"}
+  - {cmd: "84", name: all settings, frame: "F5 02 84 00", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "85", name: set band enables, risk: persistent, status: inferred, evidence: public notes}
+  - {cmd: "86", name: band enables, frame: "F5 01 86", risk: read-only, status: verified, evidence: bench capture, note: "no direct reply seen"}
+  - {cmd: "89", name: version, frame: "F5 01 89", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "91", name: model info, frame: "F5 01 91", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "94", name: status, frame: "F5 01 94", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "97", name: gps fitted, frame: "F5 01 97", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "9A", name: display message, risk: reversible, status: inferred, evidence: public notes}
+  - {cmd: "9B", name: play tone, risk: reversible, status: inferred, evidence: public notes}
+  - {cmd: "9E", name: mute, frame: "F5 02 9E 01 (mute), F5 02 9E 00 (unmute)", risk: reversible, status: verified, evidence: bench capture, note: "echo verified, live-alert effect unknown"}
+  - {cmd: "A0", name: model number, risk: read-only, status: inferred, evidence: public notes}
+  - {cmd: "A3", name: login challenge, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "A4", name: login answer, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "A5", name: login state, frame: "F5 01 A5", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "A6", name: connection delay, frame: "F5 01 A6", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "A8", name: serial number, risk: read-only, status: inferred, evidence: public notes, note: "never publish the reply"}
+  - {cmd: "A9", name: speed limit update, frame: "F5 03 A9 00 00", risk: reversible, status: verified, evidence: HCI snoop, models: [REDLINE 360c, RAD 700i], note: "official app sends about once a second"}
+  - {cmd: "AA", name: actual speed update, frame: "F5 03 AA 00 00", risk: reversible, status: verified, evidence: HCI snoop, models: [RAD 700i]}
+  - {cmd: "AB", name: over-speed data, frame: "F5 02 AB 00", risk: reversible, status: verified, evidence: HCI snoop, models: [RAD 700i], note: "about every 5 seconds"}
+  - {cmd: "AC", name: display capabilities, frame: "F5 01 AC", risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "C0", name: comm init, status: inferred, evidence: public notes}
+  - {cmd: "AE", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "AF", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "D1", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "D3", name: unknown, status: unknown, evidence: HCI snoop}
+
+replies:
+  - {cmd: "80", name: mute button pressed, status: inferred, evidence: public notes}
+  - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified, evidence: bench capture}
+  - {cmd: "82", name: alert list short, record_len: 4, status: verified, evidence: bench capture, models: [MAXcam 360c, RAD 700i]}
+  - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, evidence: bench capture}
+  - {cmd: "8B", name: setting info, format: "<n> <allowed values>", status: verified, evidence: bench capture}
+  - {cmd: "8C", name: band enables, example: "F5 06 8C 22 02 3A 39 00", status: verified, evidence: bench capture, note: "not decoded"}
+  - {cmd: "8F", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", status: verified, evidence: bench capture}
+  - {cmd: "95", name: model info, format: "maker byte, ASCII name, 00", status: verified, evidence: bench capture}
+  - {cmd: "97", name: unknown after setting change, example: "F5 03 97 1B 01", status: unknown, evidence: bench capture}
+  - {cmd: "99", name: status, values_seen: ["03", "0B", "0F"], status: verified, evidence: bench capture, note: "bit meanings unknown"}
+  - {cmd: "9E", name: mute echo, status: verified, evidence: bench capture}
+  - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified, evidence: bench capture}
+  - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified, evidence: bench capture}
+  - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified, evidence: bench capture}
+  - {cmd: "A4", name: connection delay reply, example: "F5 03 A4 05 00", status: verified, evidence: bench capture}
+  - {cmd: "A6", name: detector asks for speed limit, example: "F5 02 A6 01", status: verified, evidence: bench capture}
+  - {cmd: "A7", name: detector asks for over-speed data, example: "F5 01 A7", status: verified, evidence: bench capture}
+  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", status: verified, evidence: bench capture}
+  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, evidence: HCI snoop, models: [REDLINE 360c], note: "only empty lists captured"}
+  - {cmd: "AE", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "F0", name: unsupported, status: inferred, evidence: public notes}
+  - {cmd: "F3", name: setting unknown, status: inferred, evidence: public notes}
+  - {cmd: "F4", name: setting unsupported, status: inferred, evidence: public notes}
+
+alert_record:
+  short_form:
+    cmd: "82"
+    bytes: [freq_lo, freq_hi, band, strength]
+    status: verified
+    evidence: bench capture
+  long_form:
+    cmd: "A9"
+    bytes: [freq_lo, freq_hi, band, "strength (bits 0-4) and direction (bits 5-6)", unknown]
+    direction: {"0": none, "1": front, "2": rear, "3": side}
+    status: inferred
+    evidence: public notes
+  frequency:
+    formula: "((r1 & 0x7F) << 7) | (r0 & 0x7F), plus 16384 for K types or 32768 for Ka, in MHz"
+    status: inferred
+    evidence: bench capture
+  band:
+    index: "(r2 & 0x1F) >> 2"
+    table1: {"0": X, "1": Ku, "2": K, "4": Ka, "5": POP, "6": laser, "7": Strelka}
+    table2_when_bit6: {"0": MultaRadar CD, "1": MultaRadar CT, "2": Gatso, "3": VG-2, "4": Robot}
+    status: inferred
+    evidence: public notes
+    seen: {"0x32": Ka, "0x29": K, "0x38": laser}
+  all_clear: "F5 01 82 or F5 01 A9"
+
+settings:
+  status: inferred
+  evidence: public notes
+  verified_on: MAXcam 360c
+  list:
+    - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}, note: "06 by elimination"}
+    - {n: "02", name: brightness, values: {"00": Dark, "01": Min, "02": Med, "03": Max, "04": Auto}}
+    - {n: "04", name: pilot}
+    - {n: "06", name: meter mode}
+    - {n: "07", name: automute}
+    - {n: "08", name: tones}
+    - {n: "0A", name: voice}
+    - {n: "0D", name: autopower}
+    - {n: "0E", name: units}
+    - {n: "0F", name: gps filter}
+    - {n: "10", name: autolearn}
+    - {n: "13", name: cruise alert}
+    - {n: "14", name: over speed}
+    - {n: "15", name: language}
+    - {n: "16", name: display color, allowed_seen: ["03", "02", "01", "00"]}
+    - {n: "17", name: speed display}
+    - {n: "1A", name: user mode}
+    - {n: "1B", name: arrow mode, values: {"01": Single, "02": Multiple, "04": Band}}

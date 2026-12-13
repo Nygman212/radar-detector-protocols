@@ -1,0 +1,88 @@
+# Valentine One Gen2, machine-readable.
+# Works in connection with Valentine's ESP Serial Protocol. See the official spec for authoritative details.
+# Only packets our display uses or that we tested are listed. This is not a copy of the spec.
+# status: verified | inferred | unknown
+# evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
+# risk: read-only | reversible | persistent | risky
+schema_version: 1
+family: valentine-one
+models:
+  tested: [V1 Gen2]
+firmware_seen: [V4.1039]
+transport: ble
+spec: https://github.com/ValentineResearch/AndroidESPLibrary2/tree/master/Specification
+
+advertising:
+  name_pattern: "V1G2<per-unit characters>"
+  service_uuids_advertised: [92a0aff4-9e05-11e2-aa59-f23c91aec05e]
+  address_type: public
+  pairing: none
+
+gatt:
+  - service: esp
+    uuid: 92a0aff4-9e05-11e2-aa59-f23c91aec05e
+    characteristics:
+      - {name: v1out_short, uuid: 92a0b2ce-9e05-11e2-aa59-f23c91aec05e, properties: [notify], status: verified, evidence: bench capture, note: "write 01 00 to the CCCD explicitly"}
+      - {name: v1out_long, uuid: 92a0b4e0-9e05-11e2-aa59-f23c91aec05e, properties: [notify], status: inferred, evidence: published spec}
+      - {name: clientout_short, uuid: 92a0b6d4-9e05-11e2-aa59-f23c91aec05e, properties: [write-without-response], status: verified, evidence: bench capture}
+      - {name: clientout_long, uuid: 92a0b8d2-9e05-11e2-aa59-f23c91aec05e, properties: [write], status: inferred, evidence: published spec}
+
+framing:
+  start: "AA"
+  end: "AB"
+  layout: [start, dest, origin, id, len, payload, checksum, end]
+  dest: "0xD0 + device id"
+  origin: "0xE0 + device id"
+  len: "payload bytes + 1 (checksum)"
+  checksum: "sum of bytes from AA through last payload byte, mod 256"
+  device_ids: {v1: "0x0A", broadcast: "0x08", third_party: [3, 4, 5]}
+  status: verified
+  evidence: bench capture
+
+packets:
+  - {id: "0x01", name: reqVersion, direction: client_to_detector, example: "AA DA E4 01 01 6A AB", risk: read-only, status: verified, evidence: bench capture}
+  - {id: "0x02", name: respVersion, direction: detector_to_client, payload: ASCII, status: verified, evidence: bench capture}
+  - {id: "0x03", name: reqSerialNumber, direction: client_to_detector, risk: read-only, status: inferred, evidence: published spec, note: "never publish the reply"}
+  - {id: "0x04", name: respSerialNumber, direction: detector_to_client, status: inferred, evidence: published spec}
+  - {id: "0x11", name: reqUserBytes, direction: client_to_detector, risk: read-only, status: inferred, evidence: published spec}
+  - {id: "0x12", name: respUserBytes, direction: detector_to_client, status: inferred, evidence: published spec}
+  - {id: "0x13", name: reqWriteUserBytes, direction: client_to_detector, risk: persistent, status: inferred, evidence: published spec, note: "relayed writes from a phone app worked (app behavior)"}
+  - {id: "0x31", name: infDisplayData, direction: detector_to_client, payload_len: 8, status: verified, evidence: bench capture}
+  - {id: "0x32", name: reqTurnOffMainDisplay, direction: client_to_detector, risk: reversible, status: inferred, evidence: published spec}
+  - {id: "0x33", name: reqTurnOnMainDisplay, direction: client_to_detector, risk: reversible, status: inferred, evidence: published spec}
+  - {id: "0x34", name: reqMuteOn, direction: client_to_detector, example: "AA DA E4 34 01 9D AB", risk: reversible, status: verified, evidence: bench capture}
+  - {id: "0x35", name: reqMuteOff, direction: client_to_detector, example: "AA DA E4 35 01 9E AB", risk: reversible, status: verified, evidence: bench capture}
+  - {id: "0x36", name: reqChangeMode, direction: client_to_detector, payload: {"1": All Bogeys, "2": Logic, "3": Advanced Logic}, example: "AA DA E4 36 02 02 A2 AB", risk: persistent, status: verified, evidence: bench capture}
+  - {id: "0x37-0x3D", name: volume requests and replies, risk: persistent, status: inferred, evidence: published spec}
+  - {id: "0x41", name: reqStartAlertData, direction: client_to_detector, example: "AA DA E4 41 01 AA AB", risk: read-only, status: verified, evidence: bench capture}
+  - {id: "0x42", name: reqStopAlertData, direction: client_to_detector, risk: read-only, status: inferred, evidence: published spec}
+  - {id: "0x43", name: respAlertData, direction: detector_to_client, payload_len: 7, status: verified, evidence: bench capture}
+  - {id: "0x62", name: reqBatteryVoltage, direction: client_to_detector, risk: read-only, status: inferred, evidence: published spec}
+  - {id: "0x63", name: respBatteryVoltage, direction: detector_to_client, status: unknown, note: "second byte tenths or hundredths is untested"}
+
+display_data:
+  status: verified
+  evidence: bench capture
+  bytes:
+    - {index: 0, name: bogey image 1, bits: "0-6 segments a-g, 7 decimal point"}
+    - {index: 1, name: bogey image 2, note: "differs from image 1 when blinking"}
+    - {index: 2, name: signal bars, bits: "one per LED"}
+    - {index: 3, name: band arrow image 1, bits: {"0x01": laser, "0x02": Ka, "0x04": K, "0x08": X, "0x10": MUTE LED, "0x20": front, "0x40": side, "0x80": rear}}
+    - {index: 4, name: band arrow image 2}
+    - {index: 5, name: aux0, bits: {"0x01": soft mute}}
+    - {index: 6, name: aux1, bits: {"bits 2-3": "sweep mode 1 All Bogeys, 2 Logic, 3 Advanced Logic"}}
+    - {index: 7, name: aux2, status: inferred, evidence: published spec}
+
+alert_record:
+  status: verified
+  evidence: bench capture
+  bytes:
+    - {index: 0, name: row, format: "high nibble row number, low nibble total, 0 = no alerts"}
+    - {index: 1, name: frequency high, format: "MHz big-endian with byte 2"}
+    - {index: 2, name: frequency low}
+    - {index: 3, name: front signal, range: "0-255"}
+    - {index: 4, name: rear signal, range: "0-255"}
+    - {index: 5, name: band and direction, bits: {"0x01": laser, "0x02": Ka, "0x04": K, "0x08": X, "0x10": Ku, "0x20": front, "0x40": side, "0x80": rear}}
+    - {index: 6, name: aux, bits: {"0x80": priority, "0x40": junk, "0x0F": "photo radar type (published spec)"}}
+  notes:
+    - "laser rows carry a nonzero value in the frequency field. Not a frequency"

@@ -1,0 +1,64 @@
+# Radenso DS1, machine-readable. Read uniden/opcodes.yaml first. This file lists DS1 status and differences.
+# status: verified | inferred | unknown
+# evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
+# risk: read-only | reversible | persistent | risky
+schema_version: 1
+family: radenso-ds1
+based_on: uniden
+models:
+  tested: [DS1]
+transport: ble
+encoding: utf-8 text
+
+advertising:
+  name_pattern: "DS1@<last address byte, 2 hex digits>"
+  address_prefix: "E0:00:01"
+  address_type: random static
+  service_uuids_advertised: false
+  manufacturer_data: none (out of pairing mode)
+  pairing_marker: {status: unknown}
+
+gatt:
+  same_as: uniden
+  status: verified
+  evidence: bench capture
+  differences:
+    - {characteristic: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, note: "never notifies, poll about once a second", status: verified, evidence: bench capture}
+    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "notify behavior unknown", status: unknown}
+    - {characteristic: data characteristics, note: "all list read, write-without-response, notify", status: verified, evidence: bench capture}
+  device_information:
+    manufacturer: ATTOWAVE
+    model_number: BTM10
+    revision_prefix: "DS1/"
+
+commands:
+  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, evidence: bench capture}
+  - {id: "BTreqMUTE:0", name: unmute, risk: reversible, status: verified, evidence: bench capture}
+  - {id: "BTreqMMEM:1,<f>", name: lock out, risk: persistent, status: unknown}
+  - {id: "BTreqMMEM:0,<f>", name: remove lockout, risk: persistent, status: unknown}
+  - {id: "BTreqSETC:<n>=<v>", name: change setting, risk: risky, status: unknown, note: "Uniden setting numbers do not match. Do not send them"}
+
+telemetry:
+  separator: "&"
+  field_count: 5
+  example: "00.0&0&0,0,0,D&0&14"
+  fields:
+    - {index: 0, name: voltage, status: verified, evidence: bench capture, note: "00.0 on bench"}
+    - {index: 1, name: camera warning, status: verified, evidence: bench capture, note: "only 0 seen"}
+    - {index: 2, name: gps, status: verified, evidence: bench capture, note: "only no-fix seen"}
+    - {index: 3, name: unknown, status: unknown}
+    - {index: 4, name: unknown, status: unknown}
+
+alert_record:
+  format_same_as: uniden
+  example: "1,00,LASER,5,0,00.0000,0,1&0&0&0"
+  differences:
+    - {field: 1, note: "laser alert id is 00, not 01", status: verified, evidence: bench capture}
+    - {field: 5, note: "00.0000 for laser, no gun number", status: verified, evidence: bench capture}
+    - {field: 6, note: "0 on laser", status: verified, evidence: bench capture}
+    - {field: 7, note: "2 when muted on the DS1", status: verified, evidence: bench capture}
+  radar: {status: unknown}
+
+settings1:
+  - {offset: 53, name: frame color, note: "matches Uniden. Blue read as Blue", status: verified, evidence: bench capture}
+  - {offset: 1, name: not sensitivity, note: "Uniden sensitivity byte does not match the DS1", status: verified, evidence: bench capture}
