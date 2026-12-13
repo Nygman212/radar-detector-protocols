@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.3.3 (2026-12-13)
+
+- Cobra settings: sensitivity `01` and its button cycle, Quiet Drive `1D`, and the lockout and unlock reports (inferred).
+
 ## 0.3.2 (2026-12-13)
 
 - Cobra laser pulse rate uses the seven-bit rule (185 and 200 pps, not 313 and 328). Cobra mute button toggles, each press sends `80 01`.

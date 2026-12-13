@@ -228,7 +228,13 @@ Setting numbers come from public notes. Value names come from the manuals matche
 - `1B` Arrow mode. Allowed `01 02 04`: Single, Multiple, Band.
 - `09`, `1C`, `23`. Unknown.
 
-The Redline's and Cobra's setting values haven't been mapped. Don't assume they match.
+Cobra RAD 700i, from its own menu and buttons while connected:
+
+- `01` Sensitivity. `0A` (10) at power on, which the unit showed as Extreme. The front button cycles Extreme, High, Medium, Low, Auto, then back to Extreme. One press read back `09`. That the rest step down from there is Inferred. Verified for `0A` and the cycle order, bench capture.
+- `1D` (29) Quiet Drive. `01` On, `00` Off. It changed when Quiet Drive was switched in the menu. With it on, a laser alert went quiet by itself after a few seconds. Verified, bench capture.
+- `F5 02 84 6F` and `F5 02 86 6F` came from the Cobra around a K lockout and an unlock done with its buttons. That `84` reports a lockout and `86` an unlock is Inferred. `6F` is Unknown.
+
+The Redline's setting values haven't been mapped. Don't assume they match.
 
 ## Dash cam (MaxCam 360c)
 
