@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.3.1 (2026-12-13)
+
+- Escort family: Cobra mute `9E 01` verified by ear, mute state in status `99` bit 2 verified, front panel mute button event `80 01` verified.
+
 ## 0.3.0 (2026-12-13)
 
 - Ready for public contributors: README status and "How to report a capture" section, `CAPTURING.md` (Android HCI snoop, nRF Connect, iOS PacketLogger, privacy stripping), a capture report issue template, and a pull request template.

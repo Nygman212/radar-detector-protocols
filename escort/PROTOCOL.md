@@ -130,7 +130,7 @@ Detector to client:
 - `A9` alert list, 5-byte records. `F5 01 A9` (empty) answers each speed limit update. Sent about once a second while alerting, with one record per alert. Verified, HCI snoop and bench capture on Redline.
 - `A1` login challenge from the detector, `A2` login answer, `A3` login state. Verified opcodes, bench capture and HCI snoop. `F5 02 A3 00` followed a successful login.
 - `A6 01` and `A7`. The detector asks for speed limit and over-speed data after the login. Verified, bench capture. Meaning Inferred, public notes.
-- `80` mute button pressed. Inferred, public notes.
+- `80` from the detector: front panel mute button pressed, `F5 02 80 01`. Verified on the Cobra, HCI snoop. (As a write, `80` is lockout per public notes. Not tried.)
 - `8F`, `AE` (len 5). Seen in app sessions. Meaning Unknown, HCI snoop.
 - `F0`, `F3`, `F4` unsupported or unknown setting. Inferred, public notes.
 
@@ -189,7 +189,9 @@ Records from our Redline. Verified, bench capture:
 
 - **MaxCam: `F5 02 9E 01` mutes.** During a live alert, a test app sent `F5 02 9E 01`, the alert muted, and the MaxCam echoed `F5 02 9E 01` about 0.7 seconds later. Verified, bench capture. `9E 00` also echoes (Verified), but there is no unmute that we've seen work. Treat mute as one-way.
 - **Redline: `9E` acts like a mute button press.** Unmute failed from the official app and from our own client on a live Redline alert. So the detector treats `9E` as a button event and has no separate unmute. Inferred, app behavior. Send `9E 01` to mute and don't rely on `9E 00`. Whether a second `9E 01` toggles mute off is Unknown.
-- **Cobra: the official app sends both values.** One mute press in the app sent `F5 02 9E 00` and another sent `F5 02 9E 01`. The Cobra echoed the same frame 70 to 150 ms later each time. Verified, HCI snoop. Which value actually mutes the Cobra is Unknown until someone checks by ear during a live alert.
+- **Cobra: `F5 02 9E 01` mutes.** With the Cobra's own auto mute off, the official app sent `F5 02 9E 01` during a live Ka alert, the Cobra echoed it in 60 to 150 ms, and the alert went quiet. Verified, HCI snoop plus listening, three times. Earlier presses sent `F5 02 9E 00`, also echoed. Whether `9E 00` mutes is Unknown.
+- **Mute state is in status `99`, bit 2 (`0x04`).** Cobra RAD 700i, auto mute off: an unmuted Ka alert reported `F5 02 99 0B`. After an app mute or the front panel mute button, it reported `F5 02 99 0F` within 2 to 7 seconds, then `0B` again 20 to 30 seconds after the alert ended. Verified, HCI snoop. Bit 3 (`0x08`) was set in both. Its meaning is Unknown. On a MaxCam the mute bit stayed set from one alert into the next one about a minute later, so treat it as detector state, not a per-alert flag. Verified, bench capture.
+- **Front panel mute button: `F5 02 80 01` from the detector.** Pressing the Cobra's mute button during a Ka alert sent `F5 02 80 01`, then a settings burst (`8A`, `8C`, `97`). Status turned muted two seconds later. Verified, HCI snoop.
 - With a Redline and a Cobra connected to the official app at the same time, the app sent mute only to the Cobra, never to the Redline. Verified, HCI snoop.
 - In an earlier session, mutes pressed on the Cobra itself produced no `9E` from the app. Verified, HCI snoop.
 - No per-alert mute or lockout flag found. Unknown.
