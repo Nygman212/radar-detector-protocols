@@ -225,6 +225,15 @@ A block of Settings 1 holds 16-bit big-endian frequencies in the K band with fla
 - Relays: the official app only lists names whose part before `@` is a known model. It reads settings once on connect and crashed when a relay sent a short settings value. It subscribes faster than Android can queue, so some subscriptions drop. Verified, app behavior.
 - Some Android apps pick detectors by address prefix. One app listed only `E0:00:00:00` addresses for Uniden. Verified, app behavior.
 
+## Photo radar and photo enforcement
+
+In scope. Camera database contents are not.
+
+- Camera warning: telemetry field 1 is `SPEEDCAM,<distance>,<limit>` near a known camera. Format Verified, bench capture. Which models send it is not recorded. Distance in feet is Inferred, public notes.
+- Photo radar bands in alert slots: MRCD, MRCT, and Gatso exist per Uniden's product material. Their band strings are Unknown on our units. Accept any band text and show it.
+- Gatso can't be locked out. Verified, bench capture. MRCD lockout encoding is Unknown.
+- Red-light camera warnings: the POI records include a red-light type per public notes (Inferred). How a live red-light warning appears in telemetry is Unknown.
+
 ## POI characteristic
 
 The only place the detector gives out coordinates. We never publish its contents.
@@ -238,7 +247,7 @@ The only place the detector gives out coordinates. We never publish its contents
 - The raw signal scale.
 - km/h speed and altitude units.
 - Mute states 4 and 5 on our hardware.
-- Band strings for X, POP, MRCD, MRCT, Gatso.
+- Band strings for X, POP, MRCD, MRCT, Gatso, and a live red-light camera warning.
 - The laser gun number table.
 - MRCD lockout encoding.
 - `BTdnGDEND` versus `RDrptMUTE` across firmware.

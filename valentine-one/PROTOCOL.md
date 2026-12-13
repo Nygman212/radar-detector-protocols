@@ -110,7 +110,7 @@ Seven payload bytes per row. Verified, bench capture:
 - Byte 5: band and direction bits, same values as the display image above (Ku is `10` here).
 - Byte 6: bit 7 priority, bit 6 junk (firmware 4.1032 and newer). Bits 0 to 3 are a photo radar type on 4.1037 and newer, 0 when not photo.
 
-Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). They show as K band in the band bits. Each must be turned on in the user bytes. Inferred, published spec. Not seen on a real signal.
+Photo radar is in scope. Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). They show as K band in the band bits. Each must be turned on in the user bytes. Inferred, published spec. Not seen on a real signal.
 
 Synthetic example, one Ka alert at 34.700 GHz, front, priority:
 

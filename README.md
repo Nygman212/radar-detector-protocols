@@ -8,15 +8,18 @@ How Bluetooth LE radar detectors talk to apps and displays, written for develope
 
 - Bluetooth LE links between a detector and a phone app or secondary display.
 - GATT services and characteristics, message framing, opcodes, alert records, mute and lockout commands, and quirks.
+- Photo radar and photo enforcement alerts on every detector, such as Uniden `SPEEDCAM`, MRCD, and Gatso, V1 photo radar types, the Escort second band table, and the DS1.
+- Dash cam control over Bluetooth LE on the Escort MAXcam 360c.
 - One folder per protocol family. Each has a `PROTOCOL.md` for people and an `opcodes.yaml` for code.
-- Out of scope: firmware images, firmware update protocols, Wi-Fi setup, camera databases, and dash cams.
+- `COVERAGE.md` shows every model and feature with its status and the bench test that would close each gap.
+- Out of scope: firmware images, firmware update protocols, Wi-Fi setup, camera database contents, video transfer, and standalone dash cams.
 
 ## Status by detector
 
 - **Uniden R4, R4W, R8, R8W, R9W** (`uniden/`). Most complete. Text protocol. Alerts, telemetry, mute, jammer modes, lockout, and two settings verified on our own units. Most of the settings table is still unmapped.
 - **Valentine One Gen2** (`valentine-one/`). Well understood because Valentine Research publishes the ESP protocol. We document what we verified and link to the official spec for the rest.
-- **Escort REDLINE 360c and MAXcam 360c** (`escort/`). Binary `F5` frames behind a challenge and response login. The MAXcam works end to end. The REDLINE is verified from captures of the official app. Mute and lockout on a live alert are still open.
-- **Cobra RAD 700i** (`escort/`). Speaks the Escort `F5` protocol, verified from a capture of the official app. Documented as an Escort-family device. Service UUID and advertising are still unknown.
+- **Escort REDLINE 360c and MAXcam 360c** (`escort/`). Binary `F5` frames behind a challenge and response login. The MAXcam works end to end. The REDLINE is verified from captures of the official app and live Ka, K, and laser alerts. Direction, lockout, and the MAXcam dash cam service are still open. Other Escort models are untested.
+- **Cobra RAD 700i** (`escort/`). Speaks the Escort `F5` protocol, verified from a capture of the official app. Documented as an Escort-family device. Service UUID, advertising, and mute over BLE are still unknown.
 - **Radenso DS1** (`radenso-ds1/`). Same GATT and text format as Uniden, with differences. Laser alerts, telemetry, and mute verified. Radar alerts and most settings unknown.
 
 ## Confidence legend
@@ -29,7 +32,7 @@ Every fact carries one label and an evidence type.
 
 Evidence types:
 
-- **bench capture.** Traffic logged by our own ESP32 display or a Mac GATT dump, talking to our own detector.
+- **bench capture.** Traffic logged by our own client (ESP32 display, phone client, or Mac GATT dump), talking to our own detector.
 - **HCI snoop.** Bluetooth traffic between the official app and our own detector, logged on our own phone. We record what crossed the air, not how the app works inside.
 - **app behavior.** What an app visibly does with our detector or with our display.
 - **published spec.** A manufacturer's own protocol document.

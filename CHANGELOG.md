@@ -2,6 +2,19 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.2.0 (2026-12-13)
+
+- Scope: photo radar and photo enforcement alerts are in scope for every detector. Dash cam control over BLE on the MAXcam 360c is in scope. Camera database contents stay out.
+- Added `COVERAGE.md`: every model and feature with Verified, Inferred, Unknown, or Not applicable, and a bench test to close each gap.
+- `escort/`: live REDLINE `A9` alert records for Ka, K, and laser, with one to three records per frame. The band table decode is now verified for `0x32` Ka, `0x29` K, and `0x38` laser. Band byte bit 5 is Unknown. The last record byte is likely strength (Inferred).
+- `escort/`: photo radar second band table (bit 6) documented as in scope.
+- `escort/`: REDLINE mute treated as a button press with no separate unmute (Inferred, app behavior).
+- `escort/`: Cobra RAD 700i model reply, family byte `03`, firmware string `@M1.2.4.0`, `82` alerts, and polling by the official app.
+- `escort/`: clients must handle models with no arrows by treating direction as absent.
+- `escort/`: MAXcam 360c dash cam service section.
+- `uniden/`: photo radar and photo enforcement section.
+- README: scope and status updated. Bench capture now covers any of our own clients.
+
 ## 0.1.0 (2026-12-13)
 
 First private draft.

@@ -1,0 +1,192 @@
+# Coverage
+
+What we know for each detector model and feature, and the bench test that would close each gap.
+
+Status words:
+
+- **Verified.** We saw it on our own detector.
+- **Inferred.** Our reasoning, public notes, a manual, or a published spec, not yet seen on our own unit.
+- **Unknown.** Not seen, or the evidence conflicts.
+- **Not applicable.** The model doesn't have the feature.
+
+Evidence types are the ones in the README. Details live in each family's `PROTOCOL.md`. Run every test parked, on your own detector, and note original settings before changing them.
+
+Features: connect and login, alerts, direction and arrows, photo radar, mute, unmute, lockout, settings, dash cam.
+
+## Uniden R4W
+
+- **Connect and login: Verified**, bench capture. Just Works bonding in BT Pairing mode. No app login. Test: none needed.
+- **Alerts: Verified**, bench capture. K, Ka, laser, and jammer states. Test: capture X and POP sources to learn their band strings.
+- **Direction and arrows: Not applicable.** No arrows. The direction field is always `0`. Verified, bench capture.
+- **Photo radar: Unknown.** The `SPEEDCAM` telemetry format is Verified on an R-series unit, model not recorded. MRCD, MRCT, and Gatso band strings are Unknown. Test: drive past a known photo enforcement site with GPS on and those bands enabled, and log telemetry and alerts.
+- **Mute: Verified**, bench capture. `BTreqMUTE:1`. Test: none needed.
+- **Unmute: Inferred.** `BTreqMUTE:0` is Verified on an R-series unit, model not recorded. Test: mute a live K alert, send `BTreqMUTE:0`, and log field 7 going from `2` to `1`.
+- **Lockout: Inferred.** Verified on the R9W only. Test: send `BTreqMMEM:1,<f>` on a K door opener alert, confirm mute state `3` on the next pass, then remove it with `BTreqMMEM:0,<f>`.
+- **Settings: Inferred.** Settings 2 reads all `ff` (Verified). Writes are Verified on the R8W only. Test: read Settings 1, change sensitivity on the detector, read again and diff, then write it back with `BTreqSETC` and confirm.
+- **Dash cam: Not applicable.**
+
+## Uniden R8W
+
+- **Connect and login: Verified**, bench capture. Test: none needed.
+- **Alerts: Verified**, bench capture. Test: capture X and POP sources for band strings.
+- **Direction and arrows: Verified**, bench capture. Front, side, and rear. Test: none needed.
+- **Photo radar: Unknown.** As for the R4W. Test: log telemetry and alerts at a known photo enforcement site.
+- **Mute: Verified**, bench capture. Test: none needed.
+- **Unmute: Inferred.** As for the R4W. Test: mute and unmute a live alert, log field 7.
+- **Lockout: Inferred.** Verified on the R9W. Public notes report a different reply (`RDrptMMEM`) on an R8W. Test: lock out and remove a K alert, record which reply arrives.
+- **Settings: Verified** for sensitivity (byte 1) and display color (byte 53), bench capture. The rest are Unknown. Test: one-change diffs for each unmapped menu item.
+- **Dash cam: Not applicable.**
+
+## Uniden R9W
+
+- **Connect and login: Verified**, bench capture. Test: none needed.
+- **Alerts: Verified**, bench capture. Eight slots in two groups. Test: capture X and POP sources for band strings.
+- **Direction and arrows: Verified**, bench capture, including laser. Test: none needed.
+- **Photo radar: Unknown.** As for the R4W. Test: log telemetry and alerts at a known photo enforcement site.
+- **Mute: Verified**, bench capture. Test: none needed.
+- **Unmute: Inferred.** As for the R4W. Test: mute and unmute a live alert, log field 7.
+- **Lockout: Verified**, bench capture. Lock and unlock by frequency, state `3` on a returning signal. Test: none needed. MRCD lockout encoding is still Unknown.
+- **Settings: Inferred.** Same table as the R8W is assumed. Test: one-change diffs on the R9W, including the direction bars setting.
+- **Dash cam: Not applicable.**
+
+## Uniden R8 (original)
+
+- **Connect and login: Verified**, bench capture. Telemetry never notifies, so poll it. Test: none needed.
+- **Alerts: Verified**, bench capture. Alerts notify. Test: capture X and POP sources.
+- **Direction and arrows: Verified**, bench capture. Test: none needed.
+- **Photo radar: Unknown.** As for the R4W. Test: log polled telemetry and alerts at a known photo enforcement site.
+- **Mute: Inferred.** Verified on the R8W, R4W, and R9W. Test: send `BTreqMUTE:1` during a live alert and log the reply and field 7.
+- **Unmute: Inferred.** Test: send `BTreqMUTE:0` after a mute and log field 7.
+- **Lockout: Inferred.** Test: lock out and remove a K alert.
+- **Settings: Inferred.** Test: read Settings 1, make one change on the detector, diff.
+- **Dash cam: Not applicable.**
+
+## Valentine One Gen2
+
+- **Connect and login: Verified**, bench capture. No pairing, no login. Write the CCCD explicitly. Test: none needed.
+- **Alerts: Verified**, bench capture. Alert table rows on `0x43`. Test: none needed.
+- **Direction and arrows: Verified**, bench capture. Test: none needed.
+- **Photo radar: Inferred**, published spec. Photo type in row byte 6, bits 0 to 3, firmware 4.1037 and newer. Not seen on a real signal. Test: enable the photo types in the user bytes, drive past a known photo radar site, and log `0x43` rows.
+- **Mute: Verified**, bench capture. `reqMuteOn`. Test: none needed.
+- **Unmute: Verified**, bench capture. `reqMuteOff`. Its effect on Logic and Auto Mute on 4.1039 is Inferred. Test: unmute a Logic-muted K alert and log the display mute bits.
+- **Lockout: Not applicable.** No lockouts in the detector. Verified by absence. Apps do them.
+- **Settings: Inferred**, published spec. User byte writes relayed from a phone app worked (Verified, app behavior). Test: read the six user bytes, flip one bit from our own code, write all six back, read again, then restore.
+- **Dash cam: Not applicable.**
+
+## Escort MAX 4
+
+Not tested. Whether it uses the Escort `F5` protocol is Unknown.
+
+- **Connect and login: Unknown.** Test: Mac scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, then pair from our display with a fresh bond, run the login, and read `95` and `92`.
+- **Alerts: Unknown.** Test: K door opener, log whether alerts arrive as `82` or `A9`.
+- **Direction and arrows: Unknown.** Whether this model has arrows is Unknown from our evidence. Treat direction as absent until shown otherwise. Test: check the manual, then front and rear sources while logging alert records.
+- **Photo radar: Unknown.** Test: log alert records at a known photo enforcement site, look for band byte bit 6.
+- **Mute: Unknown.** Test: send `F5 02 9E 01` during a live alert.
+- **Unmute: Unknown.** Test: send `9E 00`, then a second `9E 01`, during a live muted alert.
+- **Lockout: Unknown.** Test: send `80` during a live K alert, check the next pass, then `81`.
+- **Settings: Unknown.** Test: `F5 02 84 00`, then one-change diffs.
+- **Dash cam: Not applicable.** Not a dash cam model.
+
+## Escort MAX 360
+
+Not tested. A public SmartCord serial log exists for this model, which is a wired link, not BLE.
+
+- **Connect and login: Unknown.** Test: as for the MAX 4.
+- **Alerts: Unknown** over BLE. Band and direction tables are Inferred from the serial log. Test: K door opener over BLE, log the alert form.
+- **Direction and arrows: Unknown** over BLE. Arrows on the detector are Inferred from the 360 product line. Test: front, side, and rear sources while logging records.
+- **Photo radar: Unknown.** Test: log records at a known photo enforcement site.
+- **Mute: Unknown.** Test: `9E 01` during a live alert.
+- **Unmute: Unknown.** Test: `9E 00` and a second `9E 01` during a muted alert.
+- **Lockout: Unknown.** Test: `80` then `81` on a live K alert.
+- **Settings: Unknown.** Test: `84`, then one-change diffs.
+- **Dash cam: Not applicable.** Not a dash cam model.
+
+## Escort MAX 360c
+
+Not tested.
+
+- **Connect and login: Unknown.** Test: as for the MAX 4.
+- **Alerts: Unknown.** Test: K door opener, log the alert form.
+- **Direction and arrows: Unknown** over BLE. Arrows on the detector are Inferred from the 360 product line. Test: front, side, and rear sources.
+- **Photo radar: Unknown.** Test: log records at a known photo enforcement site.
+- **Mute: Unknown.** Test: `9E 01` during a live alert.
+- **Unmute: Unknown.** Test: `9E 00` and a second `9E 01` during a muted alert.
+- **Lockout: Unknown.** Test: `80` then `81` on a live K alert.
+- **Settings: Unknown.** Test: `84`, then one-change diffs.
+- **Dash cam: Not applicable.** Not a dash cam model.
+
+## Escort MAX 360 MKII
+
+Not tested.
+
+- **Connect and login: Unknown.** Test: as for the MAX 4.
+- **Alerts: Unknown.** Test: K door opener, log the alert form.
+- **Direction and arrows: Unknown** over BLE. Arrows on the detector are Inferred from the 360 product line. Test: front, side, and rear sources.
+- **Photo radar: Unknown.** Test: log records at a known photo enforcement site.
+- **Mute: Unknown.** Test: `9E 01` during a live alert.
+- **Unmute: Unknown.** Test: `9E 00` and a second `9E 01` during a muted alert.
+- **Lockout: Unknown.** Test: `80` then `81` on a live K alert.
+- **Settings: Unknown.** Test: `84`, then one-change diffs.
+- **Dash cam: Not applicable.** Not a dash cam model.
+
+## Escort REDLINE 360c
+
+- **Connect and login: Verified**, HCI snoop of the official app and bench capture. Never leave a session without the login, or the detector may refuse the client for a while. Test: none needed.
+- **Alerts: Verified**, bench capture. `A9` long form, one to three records per frame, live Ka, K, and laser. Test: none needed for the basics. Capture X and POP to check the band table further.
+- **Direction and arrows: Unknown.** The detector has arrows (Inferred, manual's arrow mode). Where `A9` carries direction is Unknown. Test: hold one K source in front, then behind, then to the side, and log r3 of each record.
+- **Photo radar: Unknown.** Band byte bit 6 second table is Inferred, public notes. Test: enable MultaRadar in the band enables, log `A9` records at a known MRCD or Gatso site.
+- **Mute: Inferred.** The official app sends `9E` (Verified, HCI snoop). The detector treats it as a mute button press (Inferred, app behavior). Test: send `F5 02 9E 01` during a live K alert, note whether the audio stops, and log any frame that changes.
+- **Unmute: Inferred.** No separate unmute. `9E 00` failed on a live alert (app behavior). Test: during a muted alert, send `9E 00`, then a second `9E 01`, and note the audio after each.
+- **Lockout: Inferred**, public notes. `80` lock, `81` unlock. Not tried. Test: send `80` during a live K door opener alert, check it stays quiet on the next pass, then send `81`.
+- **Settings: Unknown** mapping. Setting info reads by the official app are Verified, HCI snoop. Test: read all with `84`, change one menu item on the detector, read again, and diff.
+- **Dash cam: Not applicable.**
+
+## Escort REDLINE Ci 360c
+
+Not tested. This is an installed system, so BLE may differ from the windshield REDLINE.
+
+- **Connect and login: Unknown.** Test: Mac scan for the Escort service, then pair from our display and run the login.
+- **Alerts: Unknown.** Test: K door opener, log the alert form.
+- **Direction and arrows: Unknown** over BLE. Arrows on the display are Inferred from the 360 product line. Test: front, side, and rear sources.
+- **Photo radar: Unknown.** Test: log records at a known photo enforcement site.
+- **Mute: Unknown.** Test: `9E 01` during a live alert.
+- **Unmute: Unknown.** Test: `9E 00` and a second `9E 01` during a muted alert.
+- **Lockout: Unknown.** Test: `80` then `81` on a live K alert.
+- **Settings: Unknown.** Test: `84`, then one-change diffs.
+- **Dash cam: Not applicable.** Not a dash cam model.
+
+## Escort MAXcam 360c
+
+- **Connect and login: Verified**, bench capture. Fresh bond each time, login both ways. Test: none needed.
+- **Alerts: Verified**, bench capture. `82` short form, one live Ka alert. Test: K and laser sources, and two sources at once.
+- **Direction and arrows: Unknown.** The detector has an arrow mode setting (Verified, bench capture). The `82` form has no direction byte. Test: rear and side sources, check whether direction appears or the detector switches to `A9`.
+- **Photo radar: Unknown.** Test: log records at a known photo enforcement site, look for band byte bit 6.
+- **Mute: Inferred.** `9E 01` echo Verified, bench capture. Effect on a live alert Unknown. Test: send `9E 01` during a live alert and note the audio.
+- **Unmute: Unknown.** `9E 00` echo Verified, effect Unknown. Test: during a muted alert, send `9E 00`, then a second `9E 01`.
+- **Lockout: Inferred**, public notes. Test: `80` then `81` on a live K alert.
+- **Settings: Verified**, bench capture. Read, allowed values, and a sensitivity write and restore. Most value names are Inferred. Test: one-change diffs for the unmapped items.
+- **Dash cam: Unknown.** Second service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60` is advertised (Verified, Mac scan) but wasn't found after connecting. Test: a full service dump from our display, then an HCI snoop of the official app while pressing emergency clip and microphone.
+
+## Cobra RAD 700i
+
+- **Connect and login: Verified**, HCI snoop. Same `F5` login as Escort. Service UUID and advertising are Unknown from our own evidence. Test: with every phone's Bluetooth off, Mac scan and GATT dump, then connect from our display.
+- **Alerts: Verified**, HCI snoop. `82` short form, 4-byte records, Ka, K, and laser. Test: two sources at once to see several records in one frame.
+- **Direction and arrows: Not applicable.** No arrows in the manual (Inferred, manual). No direction byte (Verified, HCI snoop).
+- **Photo radar: Unknown.** The manual lists X, K, Ka, and laser only (Inferred). Camera alerts the app shows come from its database and are out of scope. Test: check the band menu for MultaRadar, then log records at a known photo radar site.
+- **Mute: Unknown.** The official app sent no `9E` (Verified, HCI snoop). Test: send `F5 02 9E 01` from our client during a live alert and note the audio.
+- **Unmute: Unknown.** Test: during a muted alert, send `9E 00`, then a second `9E 01`.
+- **Lockout: Unknown** over BLE. The detector can lock out from its own buttons (Inferred, manual). Test: lock out on the detector during a snoop and look for any frame, then try `80` and `81` from our client.
+- **Settings: Unknown** mapping. Setting reads by the official app are Verified, HCI snoop. Test: `84`, then one-change diffs.
+- **Dash cam: Not applicable.**
+
+## Radenso DS1
+
+- **Connect and login: Verified**, bench capture. Just Works bonding in pairing mode. No app login. Test: none needed.
+- **Alerts: Verified** for laser, bench capture. Radar Unknown. Test: K door opener and a Ka source, log the slot text.
+- **Direction and arrows: Unknown.** Laser sent `0`. Front and rear arrows on the detector are Inferred. Test: one radar source in front, then behind.
+- **Photo radar: Unknown.** MRCD and Gatso are in the band menu (Inferred, published app source). Test: enable both, log alerts and telemetry at a known photo enforcement site.
+- **Mute: Verified**, bench capture. Test: none needed.
+- **Unmute: Verified**, bench capture. Test: none needed.
+- **Lockout: Unknown.** Test: send `BTreqMMEM:1,<f>` on a K alert, look for state `3` on the next pass, then remove it.
+- **Settings: Unknown** for most. Display color byte 53 read Verified. Uniden's byte 1 doesn't match. Test: read Settings 1, change one menu item on the DS1, read again, and diff. Never send Uniden setting numbers.
+- **Dash cam: Not applicable.**

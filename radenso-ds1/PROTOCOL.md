@@ -96,7 +96,7 @@ Differences from Uniden. Verified, bench capture:
 - Direction is `0`.
 - A mute pressed on the DS1 shows as mute state `2`, like Uniden.
 
-Not seen yet: radar alerts, POP, photo radar, lockout states, direction on radar. Don't assume Uniden spellings. Show an unparsed alert as a generic alert rather than dropping it.
+Not seen yet: radar alerts, POP, photo radar (MRCD, Gatso, both in the DS1's band menu), camera warnings in telemetry, lockout states, direction on radar. Photo radar and photo enforcement alerts are in scope. Don't assume Uniden spellings. Show an unparsed alert as a generic alert rather than dropping it.
 
 ## Mute and lockout
 

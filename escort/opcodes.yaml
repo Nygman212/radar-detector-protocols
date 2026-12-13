@@ -7,8 +7,9 @@ schema_version: 1
 family: escort
 models:
   - {name: MAXcam 360c, maker_byte: "00", status: verified, evidence: bench capture}
-  - {name: REDLINE 360c, status: verified, evidence: HCI snoop}
-  - {name: RAD 700i, brand: Cobra, maker_byte: "03", status: verified, evidence: HCI snoop}
+  - {name: REDLINE 360c, alert_form: A9, status: verified, evidence: "HCI snoop, bench capture"}
+  - {name: RAD 700i, brand: Cobra, maker_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, arrows_evidence: manual, status: verified, evidence: HCI snoop}
+  - {name: "MAX 4, MAX 360, MAX 360c, MAX 360 MKII, REDLINE Ci 360c", status: unknown, note: "not tested, protocol not confirmed"}
 transport: ble
 encryption: required (bonded)
 
@@ -35,6 +36,7 @@ gatt:
   - service: maxcam second service
     uuid: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
     models: [MAXcam 360c]
+    purpose: "dash cam control (inferred, manual). In scope"
     status: unknown
   - service: cobra detector service
     uuid: unknown
@@ -65,7 +67,7 @@ requests:
   - {cmd: "97", name: gps fitted, frame: "F5 01 97", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "9A", name: display message, risk: reversible, status: inferred, evidence: public notes}
   - {cmd: "9B", name: play tone, risk: reversible, status: inferred, evidence: public notes}
-  - {cmd: "9E", name: mute, frame: "F5 02 9E 01 (mute), F5 02 9E 00 (unmute)", risk: reversible, status: verified, evidence: bench capture, note: "echo verified, live-alert effect unknown"}
+  - {cmd: "9E", name: mute, frame: "F5 02 9E 01 (mute), F5 02 9E 00 (unmute)", risk: reversible, status: verified, evidence: bench capture, note: "echo verified on MAXcam. REDLINE treats 9E as a mute button press, no separate unmute (inferred, app behavior)"}
   - {cmd: "A0", name: model number, risk: read-only, status: inferred, evidence: public notes}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A4", name: login answer, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
@@ -85,15 +87,15 @@ requests:
 replies:
   - {cmd: "80", name: mute button pressed, status: inferred, evidence: public notes}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified, evidence: bench capture}
-  - {cmd: "82", name: alert list short, record_len: 4, status: verified, evidence: bench capture, models: [MAXcam 360c, RAD 700i]}
+  - {cmd: "82", name: alert list short, record_len: 4, status: verified, evidence: "bench capture, HCI snoop", models: [MAXcam 360c, RAD 700i]}
   - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, evidence: bench capture}
   - {cmd: "8B", name: setting info, format: "<n> <allowed values>", status: verified, evidence: bench capture}
   - {cmd: "8C", name: band enables, example: "F5 06 8C 22 02 3A 39 00", status: verified, evidence: bench capture, note: "not decoded"}
   - {cmd: "8F", name: unknown, status: unknown, evidence: HCI snoop}
-  - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", status: verified, evidence: bench capture}
-  - {cmd: "95", name: model info, format: "maker byte, ASCII name, 00", status: verified, evidence: bench capture}
+  - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", examples: ["ESCORT MAXcam 360cR23", "@M1.2.4.0 (RAD 700i)"], status: verified, evidence: "bench capture, HCI snoop"}
+  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "03 RAD 700i"], status: verified, evidence: "bench capture, HCI snoop"}
   - {cmd: "97", name: unknown after setting change, example: "F5 03 97 1B 01", status: unknown, evidence: bench capture}
-  - {cmd: "99", name: status, values_seen: ["03", "0B", "0F"], status: verified, evidence: bench capture, note: "bit meanings unknown"}
+  - {cmd: "99", name: status, values_seen: ["03", "0B", "0F"], status: verified, evidence: "bench capture, HCI snoop", note: "03, 0B, 0F on RAD 700i. Bit meanings unknown"}
   - {cmd: "9E", name: mute echo, status: verified, evidence: bench capture}
   - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified, evidence: bench capture}
   - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified, evidence: bench capture}
@@ -102,7 +104,7 @@ replies:
   - {cmd: "A6", name: detector asks for speed limit, example: "F5 02 A6 01", status: verified, evidence: bench capture}
   - {cmd: "A7", name: detector asks for over-speed data, example: "F5 01 A7", status: verified, evidence: bench capture}
   - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", status: verified, evidence: bench capture}
-  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, evidence: HCI snoop, models: [REDLINE 360c], note: "only empty lists captured"}
+  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, evidence: "HCI snoop, bench capture", models: [REDLINE 360c], note: "len 01 none, 06 one, 0B two, 10 three. About once a second while alerting"}
   - {cmd: "AE", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "F0", name: unsupported, status: inferred, evidence: public notes}
   - {cmd: "F3", name: setting unknown, status: inferred, evidence: public notes}
@@ -116,21 +118,34 @@ alert_record:
     evidence: bench capture
   long_form:
     cmd: "A9"
-    bytes: [freq_lo, freq_hi, band, "strength (bits 0-4) and direction (bits 5-6)", unknown]
-    direction: {"0": none, "1": front, "2": rear, "3": side}
-    status: inferred
-    evidence: public notes
+    bytes: [freq_lo, freq_hi, band, unknown, "strength 0-31 (inferred)"]
+    status: verified
+    evidence: bench capture
+    samples:
+      - {bytes: "73 0E 32 5B 1F", band: Ka}
+      - {bytes: "57 3C 29 36 1F", band: K}
+      - {bytes: "00 00 38 5F 20", band: laser}
+    r3: {status: unknown, public_notes: "bits 0-4 strength, bits 5-6 direction (0 none, 1 front, 2 rear, 3 side)", note: "not confirmed by our captures"}
+    r4: {meaning: strength, status: inferred, evidence: bench capture, note: "falls 1F to 00 as a signal fades. Laser sent 20"}
+  direction:
+    short_form: none
+    long_form: unknown
+    rule: "treat direction as absent, not front, when the record has none or the model has no arrows"
   frequency:
     formula: "((r1 & 0x7F) << 7) | (r0 & 0x7F), plus 16384 for K types or 32768 for Ka, in MHz"
     status: inferred
     evidence: bench capture
+    samples: {"73 0E Ka": 34675, "57 3C K": 24151, "5A 0E Ka": 34650, "58 3C K": 24152}
   band:
     index: "(r2 & 0x1F) >> 2"
     table1: {"0": X, "1": Ku, "2": K, "4": Ka, "5": POP, "6": laser, "7": Strelka}
     table2_when_bit6: {"0": MultaRadar CD, "1": MultaRadar CT, "2": Gatso, "3": VG-2, "4": Robot}
+    table2_note: "photo radar, in scope. Not seen on a real signal"
     status: inferred
     evidence: public notes
-    seen: {"0x32": Ka, "0x29": K, "0x38": laser}
+    verified_entries: {"0x32": "4 Ka", "0x29": "2 K", "0x38": "6 laser"}
+    verified_evidence: "bench capture (REDLINE, MAXcam), HCI snoop (RAD 700i)"
+    bit5: {status: unknown, note: "set in every band byte seen"}
   all_clear: "F5 01 82 or F5 01 A9"
 
 settings:

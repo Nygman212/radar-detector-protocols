@@ -11,8 +11,9 @@ Labels: **Verified**, **Inferred**, **Unknown**, each with an evidence type. See
 ## At a glance
 
 - **MAXcam 360c.** Works end to end from our display: pairing, login, model, version, settings read and write, mute echo, one live Ka alert. Verified, bench capture.
-- **REDLINE 360c.** Paired from our display. Full sessions verified only from an HCI snoop of the official app. Verified, HCI snoop.
-- **Cobra RAD 700i.** Speaks the same `F5` protocol and login. Verified, HCI snoop. Never seen in our own scans.
+- **REDLINE 360c.** Paired from our display. Full sessions verified from an HCI snoop of the official app. Live Ka, K, and laser alert records verified from a bench capture. Verified, HCI snoop and bench capture.
+- **Cobra RAD 700i.** Speaks the same `F5` framing and login. Model reply `RAD 700i` with family byte `03`, firmware string `@M1.2.4.0`, alerts on `82`. Verified, HCI snoop. Never seen in our own scans.
+- **Other Escort models** (MAX 4, MAX 360, MAX 360c, MAX 360 MKII, REDLINE Ci 360c). Not tested. Whether they use this protocol is Unknown. See `../COVERAGE.md`.
 - Link: Bluetooth LE, encrypted and bonded. Verified, bench capture (Escort), HCI snoop (Cobra).
 - Connections at once: Unknown. The MAXcam doesn't seem to keep more than one bond. Inferred, bench capture.
 
@@ -61,7 +62,7 @@ The MAXcam showed only `...dea` and `...deb`. Verified, bench capture.
 
 Cobra: the official app writes `F5` frames to one handle and receives on another, the same pattern as the Escort pair. Verified, HCI snoop. The Cobra's service and characteristic UUIDs are Unknown from our own evidence.
 
-MAXcam second service `c46b558b-...`: advertised, but our display didn't find it after connecting. Purpose Unknown. It may control the dash cam (Inferred).
+MAXcam second service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`: advertised, but our display didn't find it after connecting. Purpose Unknown. It may control the dash cam (Inferred). Dash cam control over BLE is in scope. See Dash cam below.
 
 Device Information on the REDLINE (Verified, Mac GATT dump):
 
@@ -98,7 +99,7 @@ Client to detector. Full list with risk classes in `opcodes.yaml`.
 - `82` setting info. `F5 02 82 <n>`. Verified, bench capture and HCI snoop.
 - `83` change setting. `F5 03 83 <n> <v>`. Ignored until the login finishes. Verified, bench capture.
 - `86` band enables. `F5 01 86`. No direct reply seen. Verified, bench capture.
-- `9E` mute. `F5 02 9E 01` mute, `F5 02 9E 00` unmute. Verified echo, bench capture. Effect on a live alert Unknown.
+- `9E` mute. `F5 02 9E 01` mute, `F5 02 9E 00` unmute. Verified echo, bench capture. On the REDLINE it acts like a press of the mute button, so there is no separate unmute (Inferred, app behavior). See Mute and lockout.
 - `A3` login challenge, 10 data bytes. Verified opcode, bench capture.
 - `A4` login answer, 10 data bytes. Verified opcode, bench capture.
 - `A5` login state. `F5 01 A5`. Verified, bench capture.
@@ -111,9 +112,9 @@ Client to detector. Full list with risk classes in `opcodes.yaml`.
 
 Detector to client:
 
-- `99` status. `F5 02 99 <s>`. Values seen: `03` idle (Cobra), `0B`, `0F`. Bit meanings Unknown. Arrives about every 5 seconds in app sessions. Verified, bench capture and HCI snoop.
-- `95` model info. Maker byte, then name. `F5 15 95 00 "ESCORT MAXcam 360c" 00`. Cobra sent maker byte `03` and `RAD 700i`. Verified, bench capture and HCI snoop. Maker `00` Escort is Inferred, public notes. Maker `03` Cobra is Inferred.
-- `92` version. MAXcam: `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. Cobra: a string like `@M1.2.4.0`. Verified. The meaning of `40` and of `R23` is Unknown (`R23` as version 2.3 is Inferred).
+- `99` status. `F5 02 99 <s>`. Values seen: `03` idle, `0B`, and `0F` on the Cobra, `0B` on the MAXcam. Bit meanings Unknown. Arrives about every 5 seconds in app sessions. Verified, bench capture and HCI snoop.
+- `95` model info. Family byte, then name. `F5 15 95 00 "ESCORT MAXcam 360c" 00`. Cobra: `F5 0B 95 03 "RAD 700i"`. Verified, bench capture and HCI snoop. Family `00` Escort is Inferred, public notes. Family `03` Cobra is Inferred, from the one Cobra we have.
+- `92` version. MAXcam: `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. Cobra: firmware string `@M1.2.4.0`. Verified, bench capture and HCI snoop. The meaning of `40` and of `R23` is Unknown (`R23` as version 2.3 is Inferred).
 - `81` GPS fitted reply. `F5 02 81 01` means GPS present. Verified, bench capture.
 - `A4` connection delay reply. `F5 03 A4 05 00`. Units Unknown. Verified, bench capture.
 - `A8` display capabilities reply. `F5 02 A8 07`. Bit meanings Inferred, public notes.
@@ -123,7 +124,7 @@ Detector to client:
 - `97` after a setting change, `F5 03 97 1B 01`. Meaning Unknown. Verified, bench capture.
 - `9E` mute echo. Verified, bench capture.
 - `82` alert list, 4-byte records. Verified, bench capture and HCI snoop.
-- `A9` alert list, 5-byte records. `F5 01 A9` (empty) answers each speed limit update. Verified, HCI snoop on REDLINE.
+- `A9` alert list, 5-byte records. `F5 01 A9` (empty) answers each speed limit update. Sent about once a second while alerting, with one record per alert. Verified, HCI snoop and bench capture on REDLINE.
 - `A1` login challenge from the detector, `A2` login answer, `A3` login state. Verified opcodes, bench capture and HCI snoop. `F5 02 A3 00` followed a successful login.
 - `A6 01` and `A7`. The detector asks for speed limit and over-speed data after the login. Verified, bench capture. Meaning Inferred, public notes.
 - `80` mute button pressed. Inferred, public notes.
@@ -132,7 +133,7 @@ Detector to client:
 
 ## Alert record format
 
-Two forms.
+Two forms. Which one a model uses is fixed per model as far as we've seen. Accept both.
 
 **Short form, `82`, four bytes per alert.** Verified on MAXcam (bench capture) and Cobra (HCI snoop).
 
@@ -141,34 +142,44 @@ Two forms.
 - r3: strength, 0 to 31. Values `06` to `1E` seen.
 - No direction byte.
 - Empty list `F5 01 82` is the all clear. Verified.
+- Only one alert per frame seen on the Cobra so far. Several records per frame is Inferred from the length rule.
 
 ```text
 F5 05 82  5A 0E  32  06      MAXcam, Ka, strength 6
+F5 05 82  73 0E  32  xx      Cobra, Ka
+F5 05 82  58 3C  29  xx      Cobra, K
+F5 05 82  7D 00  38  xx      Cobra, laser
 F5 01 82                     all clear
 ```
 
-**Long form, `A9`, five bytes per alert.** REDLINE uses `A9` (Verified, HCI snoop, empty lists only). Record layout from public notes (Inferred):
+**Long form, `A9`, five bytes per alert.** Used by the REDLINE. Verified, bench capture with live Ka, K, and laser sources.
 
-- r0, r1: frequency.
-- r2: band.
-- r3: bits 0 to 4 strength 0 to 31. Bits 5 and 6 direction: 0 none, 1 front, 2 rear, 3 side.
-- r4: Unknown. Changes during an alert.
-- Several alerts mean several records. A status reply can also carry `A9` and records after its status byte (Inferred, public notes).
+- Length tells the count: `F5 01 A9` none, `F5 06 A9` one, `F5 0B A9` two, `F5 10 A9` three. Verified, bench capture.
+- r0, r1: frequency. Verified that they change with frequency (two K alerts 2 MHz apart differ by 2 in r0).
+- r2: band, same table as the short form. Verified, see below.
+- r3: Unknown. Values `5B`, `36`, `5F` seen. Public notes put strength in bits 0 to 4 and direction in bits 5 and 6 (Inferred, public notes). Our captures don't confirm that yet.
+- r4: falls from `1F` to `00` as a signal fades, so it's likely strength, 0 to 31. Inferred, bench capture. Laser sent `20`, which is outside 0 to 31. Meaning of that bit Unknown.
 
-**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Bit 6 switches to a second list: MultaRadar CD, MultaRadar CT, Gatso, VG-2, Robot. Bits 0, 1, and 5 are Unknown. Layout Inferred, public notes. Values seen, consistent with it: `32` Ka, `29` K, `38` laser. Verified, bench capture and HCI snoop.
-
-**Frequency.** Read r0 and r1 as seven bits each: `(r1 << 7) | r0` MHz. Add 16384 for K-band types or 32768 for Ka. Inferred. Every sample we have lands inside its band: MAXcam Ka `5A 0E` is 34.650 GHz, Cobra K `58 3C` is 24.152 GHz, Cobra Ka `73 0E` is 34.675 GHz, plus three public X and K samples. None came from a source of known frequency, so only show a frequency that lands inside its band. Laser sent `00 00` in public samples but `7D 00` on our Cobra (Verified, HCI snoop). Whether that's a pulse rate is Unknown.
-
-Synthetic long-form example, Ka 34.700 GHz, front, strength 20:
+Records from our REDLINE. Verified, bench capture:
 
 ```text
-F5 06 A9  0C 0F  10  34  00
+73 0E 32 5B 1F      Ka
+57 3C 29 36 1F      K
+00 00 38 5F 20      laser
 ```
+
+**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our REDLINE, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MAXcam send the same values (Verified, HCI snoop and bench capture). Bit 5 (`0x20`) was set in every band byte we saw. Its meaning is Unknown. Bits 0 and 1 are Unknown.
+
+**Photo radar, band byte bit 6.** When bit 6 (`0x40`) is set, the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. Inferred, public notes. Not seen on a real signal. Photo radar alerts are in scope. Camera database contents are not.
+
+**Frequency.** Read r0 and r1 as seven bits each: `(r1 << 7) | r0` MHz. Add 16384 for K-band types or 32768 for Ka. Inferred. Every sample lands inside its band. REDLINE Ka `73 0E` is 34.675 GHz and K `57 3C` is 24.151 GHz. MAXcam Ka `5A 0E` is 34.650 GHz. Cobra K `58 3C` is 24.152 GHz and Ka `73 0E` is 34.675 GHz. None came from a source of known frequency, so only show a frequency that lands inside its band. Laser sent `00 00` on the REDLINE and in public samples, but `7D 00` on our Cobra (Verified). Whether that's a pulse rate is Unknown.
+
+**Direction.** The short form has no direction byte (Verified). Where the long form carries direction is Unknown (see r3). Some detectors have no arrows. The Cobra RAD 700i's manual shows no arrows (Inferred, manual). A client must treat direction as absent, not as front, whenever the record has no direction or the model has no arrows. Draw no arrow rather than a guessed one.
 
 ## Mute and lockout
 
-- `F5 02 9E 01` and `F5 02 9E 00` echo on the MAXcam. Verified, bench capture. Effect on a live alert Unknown.
-- In one bench session, unmute from the official app didn't unmute a live REDLINE alert. Inferred, app behavior. Treat `9E 00` as unreliable until tested.
+- `F5 02 9E 01` and `F5 02 9E 00` echo on the MAXcam. Verified, bench capture.
+- **REDLINE: `9E` acts like a mute button press.** Unmute failed from the official app and from our own client on a live REDLINE alert. So the detector treats `9E` as a button event and has no separate unmute. Inferred, app behavior. Send `9E 01` to mute and don't rely on `9E 00`. Whether a second `9E 01` toggles mute off is Unknown.
 - The official app sent no `9E` during a Cobra session where mutes were pressed on the detector. Verified, HCI snoop. So Cobra mute over BLE is Unknown.
 - No per-alert mute or lockout flag found. Unknown.
 - Lockout `80` and unlock `81`: Inferred, public notes. Not tried.
@@ -205,6 +216,15 @@ Setting numbers come from public notes. Value names come from the manuals matche
 
 The REDLINE's and Cobra's setting values haven't been mapped. Don't assume they match.
 
+## Dash cam (MAXcam 360c)
+
+Dash cam control over BLE is in scope for the MAXcam 360c. Video transfer over Wi-Fi is not.
+
+- The `MAXcam360` advert carries a second service, `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`. Verified, Mac scan.
+- Our display didn't find that service after connecting to the detector. Whether it's only in the advert or needs a separate connection is Unknown.
+- Purpose Unknown. Camera controls such as emergency clip and microphone are Inferred from the manual.
+- Next step: a full service dump from our display, and an HCI snoop of the official app while pressing camera controls.
+
 ## Quirks
 
 - **Account login written to the detector.** Right after connecting, the official app writes the user's account email and a password or token to two of the REDLINE's extra characteristics. Verified, HCI snoop. Never publish captures containing them. Reset an Escort before selling it. No such writes went to the Cobra. Verified, HCI snoop.
@@ -218,16 +238,18 @@ The REDLINE's and Cobra's setting values haven't been mapped. Don't assume they 
 
 Ranked by value to a client developer:
 
-1. Whether `9E` mutes a live alert, and whether `9E 00` unmutes.
+1. Whether `9E 01` mutes a live REDLINE or MAXcam alert, and whether a second `9E 01` unmutes.
 2. Lockout `80` and unlock `81` on a live alert.
-3. The `A9` record from our own captures, with direction.
+3. Direction in the `A9` record, and the meaning of r3 and of band byte bit 5.
 4. The frequency rule against a known source.
-5. Status byte bits (`03`, `0B`, `0F`).
-6. Cobra service and characteristic UUIDs, and its advertising.
-7. How to answer `A6` and `A7`, and whether that stops the drops.
-8. REDLINE and Cobra settings maps.
-9. The REDLINE's extra characteristics and the MAXcam's second service.
-10. Which Device Information string is detector firmware.
-11. Whether a detector accepts more than one bonded phone.
+5. A photo radar alert (band byte bit 6) on any Escort-family model.
+6. Status byte bits (`03`, `0B`, `0F`).
+7. Cobra service and characteristic UUIDs, its advertising, and mute over BLE.
+8. How to answer `A6` and `A7`, and whether that stops the drops.
+9. REDLINE and Cobra settings maps.
+10. The MAXcam's second service (dash cam) and the REDLINE's extra characteristics.
+11. Which Device Information string is detector firmware.
+12. Whether a detector accepts more than one bonded phone.
+13. Every Escort model we haven't tested.
 
 Escort, REDLINE, MAXcam, Drive Smarter, Cobra, and RAD 700i are trademarks of their owners. Not affiliated with or endorsed by Escort, Cobra, or Cedar Electronics.
