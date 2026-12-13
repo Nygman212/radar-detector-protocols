@@ -24,7 +24,7 @@ gatt:
   evidence: bench capture
   differences:
     - {characteristic: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, note: "never notifies, poll about once a second", status: verified, evidence: bench capture}
-    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "notify behavior unknown", status: unknown}
+    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "often no notification during live alerts, poll about once a second", status: verified, evidence: bench capture}
     - {characteristic: data characteristics, note: "all list read, write-without-response, notify", status: verified, evidence: bench capture}
   device_information:
     manufacturer: ATTOWAVE
@@ -32,7 +32,7 @@ gatt:
     revision_prefix: "DS1/"
 
 commands:
-  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, evidence: bench capture}
+  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, evidence: bench capture, note: "the DS1 may change its own mute state (inferred, possibly GPS low-speed muting). Show what it reports, do not re-send to hold a mute"}
   - {id: "BTreqMUTE:0", name: unmute, risk: reversible, status: verified, evidence: bench capture}
   - {id: "BTreqMMEM:1,<f>", name: lock out, risk: persistent, status: unknown}
   - {id: "BTreqMMEM:0,<f>", name: remove lockout, risk: persistent, status: unknown}

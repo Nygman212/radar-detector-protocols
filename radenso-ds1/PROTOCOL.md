@@ -13,6 +13,8 @@ Labels: **Verified**, **Inferred**, **Unknown**, each with an evidence type. See
 - Connections at once: one. Verified, bench capture.
 - GATT layout: identical to Uniden. Verified, Mac GATT dump.
 - Telemetry: must be polled. Never notified on ours. Verified, bench capture.
+- Alerts: often not notified, so poll them too. Verified, bench capture.
+- Our display links to the DS1 without trouble. Verified, bench capture.
 - Alerts seen so far: laser only. Verified, bench capture.
 
 ## Finding the detector
@@ -39,7 +41,7 @@ Data service `18424398-7cbc-11e9-8f9e-2a86e4085a59`, every characteristic read, 
 - Settings 1 `2d86686a-53dc-25b3-0c4a-f0e10c8dee20`.
 - Settings 2 `5a87b4ef-3bfa-76a8-e642-92933c31434f`. Not read.
 - POI `15005991-b131-3396-014c-664c9867b917`. Not read.
-- Alerts `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. Our display polls it once a second. Whether it notifies is Unknown.
+- Alerts `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. The DS1 often sent no notification on it during live alerts, so our display polls it once a second. Verified, bench capture. Whether it ever notifies reliably is Unknown.
 - Telemetry `6c290d2e-1c03-aca1-ab48-a9b908bae79e`. Lists notify but never notified on ours.
 
 Command service `1842467c-7cbc-11e9-8f9e-2a86e4085a59`:
@@ -101,6 +103,7 @@ Not seen yet: radar alerts, POP, photo radar (MRCD, Gatso, both in the DS1's ban
 ## Mute and lockout
 
 - Mute and unmute verified, as above.
+- **The DS1 seems to change its own mute state.** On the bench, the DS1 reported an alert as unmuted after a manual mute. Inferred, bench capture. GPS low-speed muting is a likely cause (Inferred). A client must show the mute state the DS1 reports and must not keep re-sending `BTreqMUTE:1` to hold a mute. Our display did that at first, and it fought the detector.
 - Lockout states and commands: Unknown.
 
 ## Settings
@@ -141,6 +144,6 @@ Ranked by value:
 6. Telemetry fields 3 and 4, and real voltage.
 7. Why polled reads stall.
 8. Which Device Information string is which.
-9. Whether alerts notify.
+9. Whether alerts ever notify reliably, and what changes the DS1's own mute state.
 
 Radenso and DS1 are trademarks of their owners. Not affiliated with or endorsed by Radenso.

@@ -2,14 +2,22 @@
 
 How Bluetooth LE radar detectors talk to apps and displays, written for developers who want to build tools for detectors they own.
 
-**Status: private draft.** Not published. Nothing here has been reviewed for public release yet.
+**Status: work in progress, contributions welcome.** Many facts are still Unknown, and every claim carries a confidence label. If you own one of these detectors, a short capture can close a gap. See `COVERAGE.md` for open gaps, `CAPTURING.md` for how to capture, and `CONTRIBUTING.md` for how to send it.
+
+## How to report a capture
+
+1. Pick a gap in `COVERAGE.md`, or anything your detector does differently from what's written here.
+2. Capture it on your own detector and your own phone. See `CAPTURING.md`.
+3. Strip personal data from the excerpt. See the privacy steps in `CAPTURING.md`.
+4. Open an issue with the **Capture report** template, or send a pull request that edits the family's `PROTOCOL.md` and `opcodes.yaml` together.
 
 ## Scope
 
 - Bluetooth LE links between a detector and a phone app or secondary display.
 - GATT services and characteristics, message framing, opcodes, alert records, mute and lockout commands, and quirks.
 - Photo radar and photo enforcement alerts on every detector, such as Uniden `SPEEDCAM`, MRCD, and Gatso, V1 photo radar types, the Escort second band table, and the DS1.
-- Dash cam control over Bluetooth LE on the Escort MAXcam 360c.
+- Dash cam control over Bluetooth LE on the Escort MaxCam 360c.
+- Product names use the maker's prose spelling, such as Redline and MaxCam. Strings a detector sends over the air are quoted exactly in the detector's own spelling, such as `REDLINE 360c` and `MAXcam360`.
 - One folder per protocol family. Each has a `PROTOCOL.md` for people and an `opcodes.yaml` for code.
 - `COVERAGE.md` shows every model and feature with its status and the bench test that would close each gap.
 - Out of scope: firmware images, firmware update protocols, Wi-Fi setup, camera database contents, video transfer, and standalone dash cams.
@@ -18,9 +26,9 @@ How Bluetooth LE radar detectors talk to apps and displays, written for develope
 
 - **Uniden R4, R4W, R8, R8W, R9W** (`uniden/`). Most complete. Text protocol. Alerts, telemetry, mute, jammer modes, lockout, and two settings verified on our own units. Most of the settings table is still unmapped.
 - **Valentine One Gen2** (`valentine-one/`). Well understood because Valentine Research publishes the ESP protocol. We document what we verified and link to the official spec for the rest.
-- **Escort REDLINE 360c and MAXcam 360c** (`escort/`). Binary `F5` frames behind a challenge and response login. The MAXcam works end to end. The REDLINE is verified from captures of the official app and live Ka, K, and laser alerts. Direction, lockout, and the MAXcam dash cam service are still open. Other Escort models are untested.
-- **Cobra RAD 700i** (`escort/`). Speaks the Escort `F5` protocol, verified from a capture of the official app. Documented as an Escort-family device. Service UUID, advertising, and mute over BLE are still unknown.
-- **Radenso DS1** (`radenso-ds1/`). Same GATT and text format as Uniden, with differences. Laser alerts, telemetry, and mute verified. Radar alerts and most settings unknown.
+- **Escort Redline 360c and MaxCam 360c** (`escort/`). Binary `F5` frames behind a challenge and response login. The MaxCam works end to end, including Ka and laser alerts and mute. The Redline is verified from captures of the official app and live Ka, K, and laser alerts. Direction, lockout, unmute, and the MaxCam dash cam service are still open. Other Escort models, such as the Max 4, Max 360c, and Redline Ci 360c, are untested.
+- **Cobra RAD 700i** (`escort/`). Speaks the Escort `F5` protocol, verified from captures of the official app. Documented as an Escort-family device. Its laser alerts carry the gun's pulse rate. The official app's mute frames are verified, but which value mutes is still unknown, as are the service UUID and advertising.
+- **Radenso DS1** (`radenso-ds1/`). Same GATT and text format as Uniden, with differences. Laser alerts, telemetry, and mute verified. Alerts often aren't notified, so poll. Radar alerts and most settings unknown.
 
 ## Confidence legend
 
@@ -32,8 +40,8 @@ Every fact carries one label and an evidence type.
 
 Evidence types:
 
-- **bench capture.** Traffic logged by our own client (ESP32 display, phone client, or Mac GATT dump), talking to our own detector.
-- **HCI snoop.** Bluetooth traffic between the official app and our own detector, logged on our own phone. We record what crossed the air, not how the app works inside.
+- **bench capture.** Traffic logged on the bench between our own detector and a client we control: our ESP32 display, a test app on a phone, or a Mac GATT dump.
+- **HCI snoop.** A bench capture between the official app and our own detector, logged on our own phone. We record what crossed the air, not how the app works inside.
 - **app behavior.** What an app visibly does with our detector or with our display.
 - **published spec.** A manufacturer's own protocol document.
 - **public notes.** Community research we credit but haven't confirmed.
@@ -66,4 +74,4 @@ Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort,
 - Code, including the YAML files: MIT. See `LICENSE`.
 - Third-party specs keep their own terms. Valentine's ESP specification isn't covered by our licenses.
 
-See `CONTRIBUTING.md` to add a detector or correct a fact, and `CHANGELOG.md` for history.
+See `CONTRIBUTING.md` to add a detector or correct a fact, `CAPTURING.md` for how to capture, and `CHANGELOG.md` for history.

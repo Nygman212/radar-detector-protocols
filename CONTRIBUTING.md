@@ -2,6 +2,11 @@
 
 Corrections and new detectors are welcome. Disagreements stay visible: if your detector behaves differently, add a line for your model and firmware. Don't overwrite ours.
 
+## How to send it
+
+- **Issue.** Open a new issue with the **Capture report** template. Good for a single finding or a question.
+- **Pull request.** Edit the family's `PROTOCOL.md` and `opcodes.yaml` together, and `COVERAGE.md` if a status changes. The PR template has a checklist.
+
 ## What to send
 
 - Detector model and firmware version.
@@ -35,6 +40,8 @@ grep -nEi '([0-9a-f]{2}:){5}[0-9a-f]{2}|ssid|serial|@[0-9a-f]{2}\b|password|toke
 ```
 
 ## How to capture safely
+
+Step-by-step instructions for Android, nRF Connect, and iOS are in `CAPTURING.md`.
 
 - Use your own detector and your own phone.
 - Android's Bluetooth HCI snoop log records what the official app sends. Describe the traffic, not the app.

@@ -1,41 +1,42 @@
-# Escort family (REDLINE 360c, MAXcam 360c, Cobra RAD 700i), machine-readable.
+# Escort family (Redline 360c, MaxCam 360c, Cobra RAD 700i), machine-readable.
 # The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
 # status: verified | inferred | unknown
 # evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
 # risk: read-only | reversible | persistent | risky
+# Names: prose spelling Redline and MaxCam. Quoted over-the-air strings (advertised names, model replies) keep the detector's own spelling.
 schema_version: 1
 family: escort
 models:
-  - {name: MAXcam 360c, maker_byte: "00", status: verified, evidence: bench capture}
-  - {name: REDLINE 360c, alert_form: A9, status: verified, evidence: "HCI snoop, bench capture"}
+  - {name: MaxCam 360c, maker_byte: "00", alert_form: "82", status: verified, evidence: bench capture}
+  - {name: Redline 360c, alert_form: A9, status: verified, evidence: "HCI snoop, bench capture"}
   - {name: RAD 700i, brand: Cobra, maker_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, arrows_evidence: manual, status: verified, evidence: HCI snoop}
-  - {name: "MAX 4, MAX 360, MAX 360c, MAX 360 MKII, REDLINE Ci 360c", status: unknown, note: "not tested, protocol not confirmed"}
+  - {name: "Max 4, Max 360, Max 360c, Max 360 MKII, Redline Ci 360c", status: unknown, note: "not tested, protocol not confirmed"}
 transport: ble
 encryption: required (bonded)
 
 advertising:
-  - {model: REDLINE 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified, evidence: bench capture}
-  - {model: MAXcam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified, evidence: bench capture}
-  - {model: MAXcam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified, evidence: bench capture}
+  - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified, evidence: bench capture}
+  - {model: MaxCam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified, evidence: bench capture}
+  - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified, evidence: bench capture}
   - {model: RAD 700i, name: unknown, services: unknown, status: unknown}
 
 gatt:
   - service: detector
     uuid: b5e22de9-31ee-42ab-be6a-9be0837aa344
-    models: [REDLINE 360c, MAXcam 360c]
+    models: [Redline 360c, MaxCam 360c]
     characteristics:
       - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified, evidence: bench capture}
       - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], use: "detector to client F5 frames", status: verified, evidence: bench capture}
-      - {name: unknown, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [REDLINE 360c], status: unknown}
-      - {name: unknown, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [REDLINE 360c], status: unknown}
-      - {name: unknown, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [REDLINE 360c], status: unknown}
-      - {name: unknown, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [REDLINE 360c], status: unknown}
-      - {name: unknown, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [REDLINE 360c], status: unknown}
-      - {name: unknown, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [REDLINE 360c], status: unknown}
-      - {name: unknown, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [REDLINE 360c], status: unknown}
+      - {name: unknown, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], status: unknown}
+      - {name: unknown, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], status: unknown}
+      - {name: unknown, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], status: unknown}
+      - {name: unknown, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], status: unknown}
+      - {name: unknown, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], status: unknown}
+      - {name: unknown, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], status: unknown}
+      - {name: unknown, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], status: unknown}
   - service: maxcam second service
     uuid: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
-    models: [MAXcam 360c]
+    models: [MaxCam 360c]
     purpose: "dash cam control (inferred, manual). In scope"
     status: unknown
   - service: cobra detector service
@@ -67,19 +68,28 @@ requests:
   - {cmd: "97", name: gps fitted, frame: "F5 01 97", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "9A", name: display message, risk: reversible, status: inferred, evidence: public notes}
   - {cmd: "9B", name: play tone, risk: reversible, status: inferred, evidence: public notes}
-  - {cmd: "9E", name: mute, frame: "F5 02 9E 01 (mute), F5 02 9E 00 (unmute)", risk: reversible, status: verified, evidence: bench capture, note: "echo verified on MAXcam. REDLINE treats 9E as a mute button press, no separate unmute (inferred, app behavior)"}
+  - cmd: "9E"
+    name: mute
+    frame: "F5 02 9E 01"
+    risk: reversible
+    status: verified
+    evidence: "bench capture (test app), HCI snoop (official app)"
+    per_model:
+      MaxCam 360c: {mutes: "9E 01", echo: "same frame, about 0.7 s", unmute: none seen, status: verified, evidence: bench capture (test app)}
+      Redline 360c: {behavior: "mute button press, no separate unmute", status: inferred, evidence: app behavior}
+      RAD 700i: {sent_by_official_app: ["F5 02 9E 00", "F5 02 9E 01"], echo: "same frame, 70 to 150 ms", which_mutes: unknown, status: verified, evidence: HCI snoop}
   - {cmd: "A0", name: model number, risk: read-only, status: inferred, evidence: public notes}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A4", name: login answer, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A5", name: login state, frame: "F5 01 A5", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A6", name: connection delay, frame: "F5 01 A6", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A8", name: serial number, risk: read-only, status: inferred, evidence: public notes, note: "never publish the reply"}
-  - {cmd: "A9", name: speed limit update, frame: "F5 03 A9 00 00", risk: reversible, status: verified, evidence: HCI snoop, models: [REDLINE 360c, RAD 700i], note: "official app sends about once a second"}
+  - {cmd: "A9", name: speed limit update, frame: "F5 03 A9 00 00", risk: reversible, status: verified, evidence: HCI snoop, models: [Redline 360c, RAD 700i], note: "official app sends about once a second"}
   - {cmd: "AA", name: actual speed update, frame: "F5 03 AA 00 00", risk: reversible, status: verified, evidence: HCI snoop, models: [RAD 700i]}
   - {cmd: "AB", name: over-speed data, frame: "F5 02 AB 00", risk: reversible, status: verified, evidence: HCI snoop, models: [RAD 700i], note: "about every 5 seconds"}
   - {cmd: "AC", name: display capabilities, frame: "F5 01 AC", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "C0", name: comm init, status: inferred, evidence: public notes}
-  - {cmd: "AE", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "AE", name: end of alert, frame: "F5 01 AE", status: inferred, evidence: HCI snoop, note: "official app sends it about 7 s after an alert ends, to every connected detector. Not a mute"}
   - {cmd: "AF", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "D1", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "D3", name: unknown, status: unknown, evidence: HCI snoop}
@@ -87,7 +97,7 @@ requests:
 replies:
   - {cmd: "80", name: mute button pressed, status: inferred, evidence: public notes}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified, evidence: bench capture}
-  - {cmd: "82", name: alert list short, record_len: 4, status: verified, evidence: "bench capture, HCI snoop", models: [MAXcam 360c, RAD 700i]}
+  - {cmd: "82", name: alert list short, record_len: 4, status: verified, evidence: "bench capture, HCI snoop", models: [MaxCam 360c, RAD 700i]}
   - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, evidence: bench capture}
   - {cmd: "8B", name: setting info, format: "<n> <allowed values>", status: verified, evidence: bench capture}
   - {cmd: "8C", name: band enables, example: "F5 06 8C 22 02 3A 39 00", status: verified, evidence: bench capture, note: "not decoded"}
@@ -95,8 +105,8 @@ replies:
   - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", examples: ["ESCORT MAXcam 360cR23", "@M1.2.4.0 (RAD 700i)"], status: verified, evidence: "bench capture, HCI snoop"}
   - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "03 RAD 700i"], status: verified, evidence: "bench capture, HCI snoop"}
   - {cmd: "97", name: unknown after setting change, example: "F5 03 97 1B 01", status: unknown, evidence: bench capture}
-  - {cmd: "99", name: status, values_seen: ["03", "0B", "0F"], status: verified, evidence: "bench capture, HCI snoop", note: "03, 0B, 0F on RAD 700i. Bit meanings unknown"}
-  - {cmd: "9E", name: mute echo, status: verified, evidence: bench capture}
+  - {cmd: "99", name: status, values_seen: ["03", "0B", "0F"], status: verified, evidence: "bench capture, HCI snoop", note: "03, 0B, 0F on RAD 700i, 0F during alerts. Bit meanings unknown"}
+  - {cmd: "9E", name: mute echo, format: "same frame as received", status: verified, evidence: "bench capture, HCI snoop", note: "RAD 700i 70 to 150 ms, MaxCam about 0.7 s"}
   - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified, evidence: bench capture}
   - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified, evidence: bench capture}
   - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified, evidence: bench capture}
@@ -104,7 +114,7 @@ replies:
   - {cmd: "A6", name: detector asks for speed limit, example: "F5 02 A6 01", status: verified, evidence: bench capture}
   - {cmd: "A7", name: detector asks for over-speed data, example: "F5 01 A7", status: verified, evidence: bench capture}
   - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", status: verified, evidence: bench capture}
-  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, evidence: "HCI snoop, bench capture", models: [REDLINE 360c], note: "len 01 none, 06 one, 0B two, 10 three. About once a second while alerting"}
+  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, evidence: "HCI snoop, bench capture", models: [Redline 360c], note: "len 01 none, 06 one, 0B two, 10 three. About once a second while alerting"}
   - {cmd: "AE", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "F0", name: unsupported, status: inferred, evidence: public notes}
   - {cmd: "F3", name: setting unknown, status: inferred, evidence: public notes}
@@ -115,7 +125,19 @@ alert_record:
     cmd: "82"
     bytes: [freq_lo, freq_hi, band, strength]
     status: verified
-    evidence: bench capture
+    evidence: "bench capture, HCI snoop"
+    models: [MaxCam 360c, RAD 700i]
+    strength_values_seen: ["06", "0C", "12", "18", "1E"]
+    strength_note: "steps of 6 on both models. Five-step meter is inferred"
+    laser_frequency_field:
+      RAD 700i: {meaning: "gun pulse rate, pps", decode: "r0 | (r1 << 8)", samples: {"7D 00": 125, "64 00": 100, "39 01": 313}, status: verified, evidence: HCI snoop}
+      MaxCam 360c: {value: "00 00", status: verified, evidence: bench capture}
+    samples:
+      - {bytes: "5A 0E 32 06", band: Ka, model: MaxCam 360c}
+      - {bytes: "00 00 38 xx", band: laser, model: MaxCam 360c}
+      - {bytes: "73 0E 32 xx", band: Ka, model: RAD 700i}
+      - {bytes: "58 3C 29 xx", band: K, model: RAD 700i}
+      - {bytes: "7D 00 38 xx", band: laser, model: RAD 700i, note: "125 pps gun"}
   long_form:
     cmd: "A9"
     bytes: [freq_lo, freq_hi, band, unknown, "strength 0-31 (inferred)"]
@@ -127,12 +149,14 @@ alert_record:
       - {bytes: "00 00 38 5F 20", band: laser}
     r3: {status: unknown, public_notes: "bits 0-4 strength, bits 5-6 direction (0 none, 1 front, 2 rear, 3 side)", note: "not confirmed by our captures"}
     r4: {meaning: strength, status: inferred, evidence: bench capture, note: "falls 1F to 00 as a signal fades. Laser sent 20"}
+    laser_frequency_field: {value: "00 00", status: verified, evidence: bench capture}
+    multiple_records_one_source: {seen: "up to 3 Ka records for one close Ka source, Cobra beside it sent 1", status: verified, evidence: HCI snoop, cause: "overload (inferred)"}
   direction:
     short_form: none
     long_form: unknown
     rule: "treat direction as absent, not front, when the record has none or the model has no arrows"
   frequency:
-    formula: "((r1 & 0x7F) << 7) | (r0 & 0x7F), plus 16384 for K types or 32768 for Ka, in MHz"
+    formula: "((r1 & 0x7F) << 7) | (r0 & 0x7F), plus 16384 for K types or 32768 for Ka, in MHz. Radar only. Cobra laser uses a different field, see short_form"
     status: inferred
     evidence: bench capture
     samples: {"73 0E Ka": 34675, "57 3C K": 24151, "5A 0E Ka": 34650, "58 3C K": 24152}
@@ -144,14 +168,14 @@ alert_record:
     status: inferred
     evidence: public notes
     verified_entries: {"0x32": "4 Ka", "0x29": "2 K", "0x38": "6 laser"}
-    verified_evidence: "bench capture (REDLINE, MAXcam), HCI snoop (RAD 700i)"
+    verified_evidence: "bench capture (Redline, MaxCam), HCI snoop (RAD 700i)"
     bit5: {status: unknown, note: "set in every band byte seen"}
   all_clear: "F5 01 82 or F5 01 A9"
 
 settings:
   status: inferred
   evidence: public notes
-  verified_on: MAXcam 360c
+  verified_on: MaxCam 360c
   list:
     - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}, note: "06 by elimination"}
     - {n: "02", name: brightness, values: {"00": Dark, "01": Min, "02": Med, "03": Max, "04": Auto}}
