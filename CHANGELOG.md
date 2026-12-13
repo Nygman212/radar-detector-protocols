@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.3.2 (2026-12-13)
+
+- Cobra laser pulse rate uses the seven-bit rule (185 and 200 pps, not 313 and 328). Cobra mute button toggles, each press sends `80 01`.
+
 ## 0.3.1 (2026-12-13)
 
 - Escort family: Cobra mute `9E 01` verified by ear, mute state in status `99` bit 2 verified, front panel mute button event `80 01` verified.
