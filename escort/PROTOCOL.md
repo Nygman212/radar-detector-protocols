@@ -174,7 +174,7 @@ Records from our Redline. Verified, bench capture:
 
 **Several records for one source.** With one close Ka source, the Redline sent up to three Ka records in one frame, with frequency fields `74 0E`, `4B 0E`, and `1C 0F` or `1B 0F`. A Cobra beside it reported one record, `73 0E`. Verified, HCI snoop. That this is receiver overload from a strong, close source is Inferred. A client shouldn't assume each record is a separate source.
 
-**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our Redline, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MaxCam send the same values (Verified, HCI snoop and bench capture). Bit 5 (`0x20`) was set in every band byte we saw. Its meaning is Unknown. Bits 0 and 1 are Unknown.
+**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our Redline, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MaxCam send the same values (Verified, HCI snoop and bench capture). Bit 5 (`0x20`) clear means the alert is locked out. On a Cobra RAD 700i, a K alert locked out with the detector's own buttons changed from `0x29` to `0x09`, and went back to `0x29` after an unlock. Verified, bench capture. Laser records with `0x18` (bit 5 clear) were also seen on the Cobra. Whether that means a laser lockout is Unknown. Bits 0 and 1 are Unknown.
 
 **Photo radar, band byte bit 6.** When bit 6 (`0x40`) is set, the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. Inferred, public notes. Not seen on a real signal. Photo radar alerts are in scope. Camera database contents are not.
 
@@ -191,7 +191,7 @@ Records from our Redline. Verified, bench capture:
 - **Redline: `9E` acts like a mute button press.** Unmute failed from the official app and from our own client on a live Redline alert. So the detector treats `9E` as a button event and has no separate unmute. Inferred, app behavior. Send `9E 01` to mute and don't rely on `9E 00`. Whether a second `9E 01` toggles mute off is Unknown.
 - **Cobra: `F5 02 9E 01` mutes.** With the Cobra's own auto mute off, the official app sent `F5 02 9E 01` during a live Ka alert, the Cobra echoed it in 60 to 150 ms, and the alert went quiet. Verified, HCI snoop plus listening, three times. Earlier presses sent `F5 02 9E 00`, also echoed. Whether `9E 00` mutes is Unknown.
 - **Mute state is in status `99`, bit 2 (`0x04`).** Cobra RAD 700i, auto mute off: an unmuted Ka alert reported `F5 02 99 0B`. After an app mute or the front panel mute button, it reported `F5 02 99 0F` within 2 to 7 seconds, then `0B` again 20 to 30 seconds after the alert ended. Verified, HCI snoop. Bit 3 (`0x08`) was set in both. Its meaning is Unknown. On a MaxCam the mute bit stayed set from one alert into the next one about a minute later, so treat it as detector state, not a per-alert flag. Verified, bench capture.
-- **The Cobra's mute button toggles.** Each press during an alert sends `F5 02 80 01`, whether it mutes or unmutes (pressed twice in a row: muted, then unmuted, by ear). A client has to flip its mute state on each `80 01`. Verified, bench capture.
+- **The Cobra's mute button toggles** (see the button sequence under Settings for K alerts). Each press during an alert sends `F5 02 80 01`, whether it mutes or unmutes (pressed twice in a row: muted, then unmuted, by ear). A client has to flip its mute state on each `80 01`. Verified, bench capture.
 - **Front panel mute button: `F5 02 80 01` from the detector.** Pressing the Cobra's mute button during a Ka alert sent `F5 02 80 01`, then a settings burst (`8A`, `8C`, `97`). Status turned muted two seconds later. Verified, HCI snoop.
 - With a Redline and a Cobra connected to the official app at the same time, the app sent mute only to the Cobra, never to the Redline. Verified, HCI snoop.
 - In an earlier session, mutes pressed on the Cobra itself produced no `9E` from the app. Verified, HCI snoop.
@@ -232,7 +232,9 @@ Cobra RAD 700i, from its own menu and buttons while connected:
 
 - `01` Sensitivity. `0A` (10) at power on, which the unit showed as Extreme. The front button cycles Extreme, High, Medium, Low, Auto, then back to Extreme. One press read back `09`. That the rest step down from there is Inferred. Verified for `0A` and the cycle order, bench capture.
 - `1D` (29) Quiet Drive. `01` On, `00` Off. It changed when Quiet Drive was switched in the menu. With it on, a laser alert went quiet by itself after a few seconds. Verified, bench capture.
-- `F5 02 84 6F` and `F5 02 86 6F` came from the Cobra around a K lockout and an unlock done with its buttons. That `84` reports a lockout and `86` an unlock is Inferred. `6F` is Unknown.
+- **Lockout reports:** `F5 02 84 6F` when the Cobra locks out the current alert from its buttons, `F5 02 86 6F` when it's unlocked. Verified, bench capture, matched to the band byte bit 5 change. `6F` is Unknown.
+- **Cobra buttons during K:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Each press sends `80 01`, followed by a full settings dump (`8A`). When muted, one press unmutes. Verified, bench capture.
+- **A second `9E 01` doesn't unmute the Cobra.** `9E 01` sets muted. The unmute write is Unknown. Verified, bench capture.
 
 The Redline's setting values haven't been mapped. Don't assume they match.
 

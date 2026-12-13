@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.3.4 (2026-12-13)
+
+- Escort family: band byte bit 5 clear means locked out (verified on the Cobra). Cobra lockout reports `84` and `86` verified. A second `9E 01` doesn't unmute.
+
 ## 0.3.3 (2026-12-13)
 
 - Cobra settings: sensitivity `01` and its button cycle, Quiet Drive `1D`, and the lockout and unlock reports (inferred).
