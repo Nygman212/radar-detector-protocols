@@ -60,7 +60,8 @@ def test_stream(path, case):
     _, mod = load(path)
     buf = mod.FrameBuffer()
     frames = [f for chunk in case["notifications"] for f in buf.feed(unhex(chunk))]
-    assert ["%02X" % f[2] for f in frames] == case["expect_cmds"]
+    cmd_of = getattr(mod, "frame_cmd", lambda f: f[2])
+    assert ["%02X" % cmd_of(f) for f in frames] == case["expect_cmds"]
     assert not buf.buf, "bytes left over"
 
 

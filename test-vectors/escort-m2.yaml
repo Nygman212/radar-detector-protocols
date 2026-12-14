@@ -1,0 +1,86 @@
+# Escort M2 dash cam test vectors. The M2 is a dash cam, not a detector.
+# Every frame below was captured from a real camera. None are made up.
+# source: where the bytes came from. Times are UTC on 2026-12-13.
+#   snoop = Android HCI log of the official app talking to the camera
+# Left out on purpose: driver ID text (19), Wi-Fi details (15, 16, 17), and the second service's traffic.
+# expect: fields the decoder in clients/escort/m2.py must return. Only the listed keys are checked.
+schema_version: 1
+brand: escort-m2
+decoder: clients/escort/m2.py
+
+frames:
+  - name: setting info, GPS coordinate format (type 0, list)
+    model: M2
+    source: snoop 18:52:56.663
+    hex: "AA 55 09 00 08 0C 00 00 00 00 00 01 00 15 00 BB 66"
+    expect: {type: setting_info, setting: "0C", kind: 0, words: [0, 1]}
+  - name: setting info, display refresh rate (type 0, list)
+    model: M2
+    source: snoop 18:54:08.662
+    hex: "AA 55 09 00 08 09 00 00 00 01 00 02 00 14 00 BB 66"
+    expect: {type: setting_info, setting: "09", kind: 0, words: [1, 2]}
+  - name: setting info, volume (type 1, four words)
+    model: M2
+    source: snoop 18:53:25.939
+    hex: "AA 55 0D 00 08 03 00 01 00 01 00 19 00 19 00 64 00 A3 00 BB 66"
+    expect: {type: setting_info, setting: "03", kind: 1, words: [1, 25, 25, 100]}
+  - name: setting info, setting 21 (type 2, mask)
+    model: M2
+    source: snoop 18:54:04.819
+    hex: "AA 55 07 00 08 21 00 02 00 1B 00 46 00 BB 66"
+    expect: {type: setting_info, setting: "21", kind: 2, words: [27]}
+  - name: SD card info
+    model: M2
+    source: snoop 18:57:48.024
+    hex: "AA 55 0B 00 12 00 00 46 ED 00 01 80 36 0A 00 06 02 BB 66"
+    expect: {type: sd_info, status: 0, word1: 15549952, byte: 1, word2: 669312}
+  - name: SD card format reply
+    model: M2
+    source: snoop 18:57:53.302
+    hex: "AA 55 02 00 13 00 13 00 BB 66"
+    expect: {type: sd_format, result: 0}
+  - name: SD card status
+    model: M2
+    source: snoop 18:57:54.742
+    hex: "AA 55 02 00 14 02 16 00 BB 66"
+    expect: {type: sd_status, value: 2}
+  - name: firmware version
+    model: M2
+    source: snoop 18:11:26.416
+    hex: "AA 55 07 00 1F 01 31 00 31 34 00 B6 00 BB 66"
+    expect: {type: firmware, version: "1.14"}
+  - name: 06 reply, meaning open
+    model: M2
+    source: snoop 18:11:19.222
+    hex: "AA 55 04 00 06 01 02 04 0D 00 BB 66"
+    expect: {type: other, data: "01 02 04"}
+
+streams:
+  - name: all settings, split over six notifications
+    model: M2
+    source: snoop 18:52:52.822 to 18:52:52.824
+    notifications:
+      - "AA 55 65 00 07 01 00 00 00 02 00 00 00 03 00 00 00 05 00 01"
+      - "00 06 00 01 00 09 00 02 00 0B 00 01 00 0C 00 00 00 0E 00 00"
+      - "00 0F 00 01 00 11 00 01 00 12 00 02 00 14 00 01 00 16 00 01"
+      - "00 17 00 26 00 18 00 02 00 19 00 01 00 1A 00 06 00 1D 00 00"
+      - "00 20 00 00 00 21 00 19 00 22 00 00 00 23 00 00 00 24 00 04"
+      - "00 25 00 08 00 4F 02 BB 66"
+    expect_cmds: ["07"]
+  - name: setting info with only the last trailer byte in the next notification
+    model: M2
+    source: snoop 18:53:22.579 to 18:53:22.581
+    notifications:
+      - "AA 55 0D 00 08 22 00 00 00 00 00 02 00 03 00 04 00 33 00 BB"
+      - "66"
+    expect_cmds: ["08"]
+
+client_frames:
+  - {name: read all settings, model: M2, source: snoop 18:52:52.254, hex: "AA 55 03 00 07 00 00 07 00 BB 66", cmd: "07", data: ["00", "00"]}
+  - {name: setting info request, model: M2, source: snoop 18:52:55.924, hex: "AA 55 03 00 08 0C 00 14 00 BB 66", cmd: "08", data: ["0C", "00"]}
+  - {name: GPS on, model: M2, source: snoop 18:52:56.694, hex: "AA 55 05 00 0A 0B 00 01 00 16 00 BB 66", cmd: "0A", data: ["0B", "00", "01", "00"]}
+  - {name: volume 50, model: M2, source: snoop 18:53:28.892, hex: "AA 55 05 00 0A 03 00 32 00 3F 00 BB 66", cmd: "0A", data: ["03", "00", "32", "00"]}
+  - {name: SD card info request, model: M2, source: snoop 18:57:47.249, hex: "AA 55 01 00 12 12 00 BB 66", cmd: "12", data: []}
+  - {name: SD card status request, model: M2, source: snoop 18:57:53.787, hex: "AA 55 01 00 14 14 00 BB 66", cmd: "14", data: []}
+  - {name: 06 request, model: M2, source: snoop 18:11:18.292, hex: "AA 55 01 00 06 06 00 BB 66", cmd: "06", data: []}
+  - {name: firmware version request, model: M2, source: snoop 18:11:25.467, hex: "AA 55 01 00 1F 1F 00 BB 66", cmd: "1F", data: []}

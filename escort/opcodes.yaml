@@ -110,7 +110,7 @@ requests:
   - {cmd: "A0", name: model number, risk: read-only, status: inferred}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: risky, status: verified, note: "always finish the login. A Redline refused a client for over ten minutes after a session with none"}
   - {cmd: "A4", name: login answer, data_len: 10, risk: risky, status: verified}
-  - {cmd: "A5", name: login state, frame: "F5 01 A5", risk: read-only, status: verified, note: "the MaxCam sent its own challenge only after this. The Max 4 sends A1 right after its first A2, before any A5. Accept A1 at any point after your A3"}
+  - {cmd: "A5", name: login state, frame: "F5 02 A5 00", risk: read-only, status: verified, note: "sent as F5 02 A5 00 to the Redline, Max 4, and MAX 360c MKII in every capture. Never F5 01 A5. The MaxCam sent its own challenge only after this. The Max 4 sends A1 right after its first A2, before any A5. Accept A1 at any point after your A3"}
   - {cmd: "A6", name: connection delay, frame: "F5 01 A6", reply: "F5 03 A4 05 00", risk: read-only, status: verified}
   - {cmd: "A8", name: serial number, risk: read-only, status: inferred, note: "never publish the reply"}
   - {cmd: "A9", name: speed limit update, frame: "F5 03 A9 00 00", reply: "F5 01 A9", risk: reversible, status: verified, note: "official app sends about once a second"}
@@ -149,7 +149,7 @@ replies:
   - {cmd: "9E", name: mute echo, format: "same frame as received", status: verified}
   - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified}
   - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified}
-  - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified}
+  - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified, note: "00 accepted. The Redline and MAX 360c MKII sent F5 02 A3 01 after A5, before the last A4. Not logged in yet is inferred"}
   - {cmd: "A4", name: connection delay reply, example: "F5 03 A4 05 00", status: verified}
   - {cmd: "A6", name: detector asks for speed limit, example: "F5 02 A6 01", status: verified, models: [MaxCam 360c, Max 4], note: "Max 4 stops once the client sends A9 and AB about once a second"}
   - {cmd: "A7", name: detector asks for over-speed data, example: "F5 01 A7", status: verified, models: [MaxCam 360c, Max 4]}
@@ -336,7 +336,7 @@ m2_dash_cam:
     example: "AA 55 05 00 0A 0B 00 01 00 16 00 BB 66 (GPS on)"
   commands:
     - {cmd: "07", name: read all settings, send: "07 00 00", reply: "07 then 25 pairs of id16, value16", risk: read-only, status: verified}
-    - {cmd: "08", name: read allowed values, send: "08 <id16>", reply: "08 <id16> <type16> ...", types: {"0": list, "1": "step, min, max (inferred)", "2": bitmask}, risk: read-only, status: verified}
+    - {cmd: "08", name: read allowed values, send: "08 <id16>", reply: "08 <id16> <type16> ...", types: {"0": list, "1": "four words: a first word seen as 1 (meaning open), then step, min, max (inferred)", "2": bitmask}, risk: read-only, status: verified}
     - {cmd: "0A", name: write setting, send: "0A <id16> <value16>", reply: none, risk: persistent, status: verified, note: "read 07 again to confirm"}
     - {cmd: "19", name: driver ID text, send: "19 (read) or 19 <ASCII> (write)", reply: "19 <ASCII>", risk: persistent, status: verified, note: "no length byte, no terminator. User data, don't log it"}
     - {cmd: "12", name: SD card info, reply: "12 <status> <u32> <byte> <u32>", risk: read-only, status: verified, meaning: "total and used KB (inferred)"}

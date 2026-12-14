@@ -10,6 +10,10 @@ Each fact is tagged **Verified** (seen working on a real detector) or **Inferred
 
 Before settings writes work, the detector and client run a two-way challenge and response login. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them.
 
+Every hex example on this page was captured from a real detector, from the official app's traffic. Login challenge and answer bytes are never shown, and neither is the pre-login step.
+
+Reference code: [`../clients/escort/`](../clients/escort/client.py). Test vectors: [`../test-vectors/escort.yaml`](../test-vectors/escort.yaml).
+
 Spelling: prose uses Redline, MAX 360c MKII, MaxCam, and Max 4. Strings the detector itself sends are quoted exactly, for example `REDLINE 360c`, `MAXcam360`, and `MAX 4`.
 
 ## Model differences at a glance
@@ -32,6 +36,43 @@ Spelling: prose uses Redline, MAX 360c MKII, MaxCam, and Max 4. Strings the dete
 | Family byte in `95` | `00` | `00` | `00` | `00` |
 
 Other Escort models (Max 360, Max 360c, Max 360 MKII, Redline Ci 360c) haven't been tested. Whether they use this protocol is an open question.
+
+## Main flow
+
+Connect, log in, subscribe, receive an alert, and mute it. Frames from a Redline 360c session with the official app on 2026-12-13. Login bytes are left out, and so is the withheld pre-login step.
+
+```mermaid
+sequenceDiagram
+    participant P as Phone
+    participant D as Redline 360c
+    P->>D: Connect, pair (Just Works), discover b5e22de9
+    P->>D: Notify on b5e22deb (CCCD 01 00)
+    Note over P,D: Redline and MAX 360c MKII: withheld pre-login step here
+    P->>D: F5 0B A3 + 10 bytes, your challenge
+    D-->>P: F5 0B A1 + 10 bytes, its challenge
+    P->>D: F5 0B A4 + 10 bytes, your answer
+    D-->>P: F5 0B A2 + 10 bytes, its answer
+    P->>D: F5 02 A5 00
+    D-->>P: F5 0B A1 + 10 bytes, a new challenge
+    D-->>P: F5 02 A3 01, not logged in yet
+    P->>D: F5 0B A4 + 10 bytes, your answer
+    D-->>P: F5 02 A3 00, login accepted
+    D-->>P: F5 02 A6 01, F5 01 A7
+    P->>D: F5 01 94, status
+    D-->>P: F5 02 99 03
+    P->>D: F5 01 91, model
+    D-->>P: F5 0F 95 00 REDLINE 360c 00
+    loop About once a second
+        P->>D: F5 03 A9 00 00, speed limit
+        D-->>P: F5 01 A9, no alerts
+    end
+    D-->>P: F5 06 A9 75 0E 32 51 17, Ka 34.677 GHz
+    P->>D: F5 02 9E 01, mute
+    D-->>P: F5 02 9E 01, echo
+    D-->>P: F5 02 99 07, muted
+```
+
+The order of `A1`, `A2`, and `A4` varies by model and session. Accept `A1` at any point after your `A3` and answer each one. See Login order.
 
 ## Framing (Verified)
 
@@ -105,74 +146,872 @@ Device Information on the MAX 360c MKII (Verified):
 - PnP ID: USB vendor source, vendor `0x22E3`, product `0x0059`, version `0x0100`.
 - Serial Number: present.
 
+
 ## Startup sequence
 
 What works from a third-party client on the MaxCam, the Max 4, and the Cobra. Verified. The Redline and MAX 360c MKII also need the withheld pre-login step.
 
 1. MaxCam: delete any old bond. Connect, pair, turn on notifications on `...deb`.
 2. Send status `F5 01 94`. Reply `F5 02 99 <s>`.
-3. Run the login both ways: your challenge `A3`, the detector's answer `A2`, then `F5 01 A5`, the detector's challenge `A1`, your answer `A4`, and `F5 02 A3 00` on success. The MaxCam didn't send its challenge until it got `A5`. The Max 4 and Redline send their challenge `A1` right after their first answer `A2`, before any `A5`. Accept `A1` at any point after your `A3`.
+3. Run the login both ways. See Login order.
 4. Read model `91`, version `89`, GPS `97`, and all settings `F5 02 84 00`.
 5. Poll status about once a second. Handle alerts as they arrive.
 
-**Max 4 re-challenges.** For the whole session the Max 4 sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Verified with a third-party client. Whether the official app sees the same is open. Don't log every round.
-
 The official app, after the login, reads status, model, all settings, setting info `82` for each setting, GPS, version, capabilities `AC`, band enables `86`, and on the Redline the K filter group `D1` and `D3`. The Max 4 answers `D1 00` with `F5 02 F0 D1` (unsupported). It then sends speed updates about once a second. Verified.
 
-## Commands, client to detector
+## Login order (Verified)
 
-Full list with risk classes in `opcodes.yaml`.
+Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detector's challenge `A1`, your answer `A4`, and `F5 02 A3 00` on success. See [`../CONCEPTS.md`](../CONCEPTS.md#login-and-authentication).
 
-Verified:
+- **`A5` is `F5 02 A5 00`.** Earlier versions of this page said `F5 01 A5`. Every capture shows the two-byte form: the official app sent `F5 02 A5 00` to the Redline, the Max 4, and the MAX 360c MKII, seven times in all, and never `F5 01 A5`. Verified.
+- The MaxCam didn't send its challenge until it got `A5`. The Max 4 and Redline send their challenge `A1` right after their first answer `A2`, or even before it, before any `A5`. Accept `A1` at any point after your `A3`.
+- The Redline and MAX 360c MKII sent `F5 02 A3 01` after `A5`, then a new `A1`. After the app answered it, `F5 02 A3 00` followed. Verified. That `01` means "not logged in yet" is Inferred.
+- **Max 4 re-challenges.** For the whole session the Max 4 sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Verified with a third-party client. Whether the official app sees the same is open. Don't log every round.
 
-- `F5 01 94` status. Reply `99`.
-- `F5 01 91` model. Reply `95`.
-- `F5 01 89` version. Reply `92`.
-- `F5 01 97` GPS fitted. Reply `F5 02 81 01` (GPS present).
-- `F5 01 A6` connection delay. Reply `F5 03 A4 05 00`.
-- `F5 01 AC` display capabilities. Reply `F5 02 A8 07`.
-- `F5 02 84 00` all settings. Reply `8A`.
-- `F5 02 82 <n>` setting info. Reply `8B <n> <allowed values>`.
-- `F5 03 83 <n> <v>` change setting. Reply `F5 03 8A <n> <v>`. Ignored until the login finishes.
-- `F5 01 86` read band block. Reply `8C`.
-- `F5 <len> 85 <block>` write band block. Reply `8C` with the same bytes. See Band block.
-- `F5 03 93 <m1> <m2>` write marker bits (Redline, Max 4). Reply `F5 03 97 <m1> <m2>`.
-- `F5 03 D0 <id> <v>` write one K filter setting (Redline, MAX 360c MKII). Reply `F5 03 AC <id> <v>`.
-- `F5 02 D1 00` read all K filter settings (Redline, MAX 360c MKII). Reply `AC` with id and value pairs.
-- `F5 02 D3 <id>` read one K filter setting's range (Redline, MAX 360c MKII). Reply `F5 05 AE <id> 00 00 01`, meaning 0 or 1.
-- `F5 02 9E 01` mute. See Mute.
-- `A3` and `A4` login frames, 10 data bytes each. `F5 01 A5` login state.
-- `F5 03 A9 00 00` speed limit, `F5 03 AA 00 00` actual speed, `F5 02 AB 00` over-speed data. The official app sends `A9` and `AA` about once a second and `AB` every 4 to 5 seconds. The detector answers each `A9` with an empty `F5 01 A9`.
+## Message reference
 
-Inferred, not tried on Escort models: `F5 01 80` lock out, `F5 01 81` unlock. See Lockout.
+Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with no checksum. See [Framing](../CONCEPTS.md#framing). Full list with risk classes in `opcodes.yaml`.
 
-Inferred, from public notes, not tried: `9A` display message, `9B` play tone, `A0` model number, `A8` serial number, `C0` comm init.
+| Cmd | Name | Direction | Captured example |
+|---|---|---|---|
+| `94` | Status request | phone to detector | `F5 01 94` |
+| `91` | Model request | phone to detector | `F5 01 91` |
+| `89` | Version request | phone to detector | `F5 01 89` |
+| `97` | GPS request | phone to detector | `F5 01 97` |
+| `A6` | Connection delay request | phone to detector | No captured example yet |
+| `AC` | Display capabilities request | phone to detector | `F5 01 AC` |
+| `A3` | Login challenge | phone to detector | withheld |
+| `A5` | Login state | phone to detector | `F5 02 A5 00` |
+| `A4` | Login answer | phone to detector | withheld |
+| `84` | Read all settings | phone to detector | `F5 02 84 00` |
+| `82` | Setting info request | phone to detector | `F5 02 82 01` |
+| `83` | Change setting | phone to detector | `F5 03 83 16 02` |
+| `86` | Read band block | phone to detector | `F5 01 86` |
+| `85` | Write band block | phone to detector | `F5 07 85 00 02 3A 79 00 00` |
+| `93` | Write marker bits | phone to detector | `F5 03 93 1B 21` |
+| `D0` | Write one K filter | phone to detector | `F5 03 D0 02 00` |
+| `D1` | Read all K filters | phone to detector | `F5 02 D1 00` |
+| `D3` | Read one K filter's range | phone to detector | `F5 02 D3 02` |
+| `9E` | Mute and unmute | phone to detector | `F5 02 9E 01` |
+| `80`, `81` | Lock out, unlock | phone to detector | No captured example yet |
+| `A9`, `AA`, `AB` | Speed data | phone to detector | `F5 03 A9 00 00` |
+| `A2` | Login answer | detector to phone | withheld |
+| `A1` | Login challenge | detector to phone | withheld |
+| `A3` | Login state | detector to phone | `F5 02 A3 00` |
+| `A6`, `A7` | After the login | detector to phone | `F5 02 A6 01` |
+| `99` | Status | detector to phone | `F5 02 99 03` |
+| `95` | Model | detector to phone | `F5 0F 95 00 52 45 44 4C 49 4E 45 20 33 36 30 63 00` |
+| `92` | Version | detector to phone | `F5 0E 92 40 34 2E 30 36 38 57 33 2E 32 31 33 39` |
+| `81` | GPS fitted | detector to phone | `F5 02 81 01` |
+| `A4` | Connection delay | detector to phone | No captured example yet |
+| `A8` | Display capabilities | detector to phone | `F5 02 A8 07` |
+| `8A` | Settings | detector to phone | `F5 03 8A 16 02` |
+| `8B` | Setting info | detector to phone | `F5 06 8B 01 00 01 05 06` |
+| `8C` | Band block | detector to phone | `F5 07 8C 20 02 3A 79 00 00` |
+| `8F` | Supported band mask | detector to phone | `F5 07 8F 2F 02 7F 7F 06 02` |
+| `97` | Marker bits | detector to phone | `F5 03 97 1B 01` |
+| `9B` | Supported marker mask | detector to phone | `F5 03 9B 1B 21` |
+| `AC` | K filter values | detector to phone | `F5 09 AC 02 01 03 01 05 01 06 00` |
+| `AE` | K filter range | detector to phone | `F5 05 AE 02 00 00 01` |
+| `82` | Alert list, short form | detector to phone | `F5 05 82 74 0E 32 1E` |
+| `A9` | Alert list, long form | detector to phone | `F5 06 A9 75 0E 32 51 17` |
+| `9E` | Mute echo | detector to phone | `F5 02 9E 01` |
+| `80` | Button pressed | detector to phone | `F5 02 80 01` |
+| `F0` | Unsupported command | detector to phone | `F5 02 F0 D1` |
+| `F3`, `F4` | Unknown setting | detector to phone | No captured example yet |
 
-Sent by the official app, meaning open, don't send:
+Login bytes are withheld on purpose, not missing. The repo doesn't publish them. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or MAX 360c MKII on 2026-12-13 or 2026-12-14. No MaxCam capture is on disk yet, so MaxCam samples below are listed as text only.
 
-- `F5 01 AE` 3 to 7 seconds after an alert ends, and after a lockout tap. Not a mute. With several detectors connected it goes to some of them at once, not always all.
-- `F5 06 AD 03 01 00 <b> <x>` near the end of an alert, to every connected detector. Seen with `38 48`, `18 46`, `00 4B`.
-- `AF`.
+### Phone to detector
 
-## Replies, detector to client
+#### `94` Status request (Verified)
 
-- `99` status. `F5 02 99 <s>`. See Status byte. Verified. A longer `99` frame carries the status byte and then a full alert list. See Combined status frame. Verified.
-- `80` front button event, `F5 02 80 01`. Sent by the Redline when its mute button is pressed. Verified. See Mute.
-- `95` model. Family byte, then name: `F5 15 95 00 "ESCORT MAXcam 360c" 00`, `F5 0F 95 00 "REDLINE 360c" 00`, `F5 10 95 00 "MAX 360c MKII" 00`, `F5 08 95 00 "MAX 4" 00`. Verified. The Cobra RAD 700i sends `03` and the RAD 490i sends `00`, so the family byte doesn't tell Escort from Cobra. Identify by name or service. Verified.
-- `92` version. MaxCam `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. Max 4 `F5 0E 92 40 "10.050\3.006"`, with no `00`. MAX 360c MKII `F5 0E 92 40 "1.066X4.1965"`, with no `00`. Redline `92 40 "4.068W3.2139"`. Verified. Which part of the Max 4 string is the detector firmware is open.
-- `8A` settings, pairs of number and value. The full dump after `84 00` and after any menu change on the detector. One frame, 43 bytes on the Redline. Verified.
-- `8B` allowed values for one setting. For speed settings it's min, max, step instead (`14 A0 05` is 20 to 160 in steps of 5). The list comes in the order the menu shows it, not numeric order. Verified.
-- `8C` band block. Verified.
-- `97` marker bits, `F5 03 97 <m1> <m2>`. Sent after writes and after setting changes. Verified on the Redline.
-- `9B` supported marker mask, `F5 03 9B 1B 21` at connect on the Redline and MAX 360c MKII. Verified as sent. Meaning Inferred.
-- `9E` echo of the mute frame. Redline in about 0.2 s, MaxCam in 0.3 to 0.7 s. Verified.
-- `82` alert list, 4-byte records. `A9` alert list, 5-byte records. Verified.
-- `A1` detector's login challenge, `A2` its answer, `F5 02 A3 00` login accepted. Verified.
-- `F5 02 A6 01` and `F5 01 A7`: after the login the MaxCam and Max 4 ask for speed limit and over-speed data every 5 and 2 seconds. Verified. Meaning Inferred. On the Max 4 they stop once the client sends `A9` and `AB` about once a second. Verified.
-- `AC` K filter values, `AE` K filter range. Redline. Verified.
-- `8F`. Seen in app sessions. Meaning open.
-- `F5 02 F0 <cmd>` unsupported command, echoing the command byte. Verified on the Max 4 (`F5 02 F0 D1`).
-- `F3`, `F4` unknown or unsupported setting. Inferred.
+Phone to detector. Reply: `99`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `94` |
+
+```text
+F5 01 94      status request. Redline, official app
+```
+
+- Send it about once a second as a keepalive.
+
+#### `91` Model request (Verified)
+
+Phone to detector. Reply: `95`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `91` |
+
+```text
+F5 01 91      model request. Redline, official app
+```
+
+#### `89` Version request (Verified)
+
+Phone to detector. Reply: `92`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `89` |
+
+```text
+F5 01 89      version request. Redline, official app
+```
+
+#### `97` GPS request (Verified)
+
+Phone to detector. Reply: `81`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `97` |
+
+```text
+F5 01 97      GPS request. Redline, official app
+```
+
+#### `A6` Connection delay request (Verified)
+
+Phone to detector. Reply: `F5 03 A4 05 00`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `A6` |
+
+No captured example yet. The official app didn't send it in any capture on disk.
+
+- Not to be confused with the detector's own `F5 02 A6 01` after the login.
+
+#### `AC` Display capabilities request (Verified)
+
+Phone to detector. Reply: `A8`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `AC` |
+
+```text
+F5 01 AC      capabilities request. Redline, official app
+```
+
+#### `A3` Login challenge (Verified)
+
+Phone to detector. Starts the login. Reply: `A2`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A3` |
+| 3 | 10 | challenge | your challenge. Not documented |
+
+Example withheld.
+
+#### `A5` Login state (Verified)
+
+Phone to detector, after the detector's `A2`. The MaxCam sends its challenge `A1` only after this.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `A5` |
+| 3 | 1 | value | `00`, the only value seen |
+
+```text
+F5 02 A5 00
+         00   Redline, Max 4, and MAX 360c MKII, official app
+```
+
+- Not `F5 01 A5`. See Login order.
+
+#### `A4` Login answer (Verified)
+
+Phone to detector, answering the detector's `A1`. Reply: `A3`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A4` |
+| 3 | 10 | answer | your answer. Not documented |
+
+Example withheld.
+
+#### `84` Read all settings (Verified)
+
+Phone to detector. Reply: `8A` with every setting.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `84` |
+| 3 | 1 | value | `00` |
+
+```text
+F5 02 84 00
+         00   Redline, official app
+```
+
+#### `82` Setting info request (Verified)
+
+Phone to detector. Reply: `8B` with the allowed values.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `82` |
+| 3 | 1 | setting | setting number. See Settings |
+
+```text
+F5 02 82 01
+         01   sensitivity. Redline, official app
+```
+
+- On the Max 4, `82 <n>` returns `8B` only.
+
+#### `83` Change setting (Verified)
+
+Phone to detector. Reply: `F5 03 8A <n> <v>` within about 0.2 s. Ignored until the login finishes.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `83` |
+| 3 | 1 | setting | setting number |
+| 4 | 1 | value | new value. Read `8B` first |
+
+```text
+F5 03 83 16 02
+         16      display color
+            02   Green. Redline, official app. Reply F5 03 8A 16 02
+```
+
+#### `86` Read band block (Verified)
+
+Phone to detector. Reply: `8C`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `86` |
+
+```text
+F5 01 86      read band block. Redline, official app
+```
+
+#### `85` Write band block (Verified)
+
+Phone to detector. Reply: `8C` with the same bytes. Write back every byte you read.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `07` for six bytes |
+| 2 | 1 | cmd | `85` |
+| 3 | 6 | block | b0 to b5. See Band block |
+
+```text
+F5 07 85 00 02 3A 79 00 00
+         00                  b0: X, K, Ka SuperWide, POP, and laser all off
+            02 3A 79 00 00   b1 to b5 unchanged. Redline, official app, X toggled from the default 20
+```
+
+#### `93` Write marker bits (Verified, Redline and Max 4)
+
+Phone to detector. Reply: `F5 03 97 <m1> <m2>`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `93` |
+| 3 | 1 | m1 | marker bits. See Settings |
+| 4 | 1 | m2 | marker bits |
+
+```text
+F5 03 93 1B 21
+         1B      red light camera, speed camera, speed trap, other
+            21   red light and speed camera, air patrol on. Redline, official app
+```
+
+#### `D0` Write one K filter (Verified, Redline)
+
+Phone to detector. Reply: `F5 03 AC <id> <v>`. The MAX 360c MKII answers the same way.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `D0` |
+| 3 | 1 | id | `02` K filter, `03` K notch, `05` K notch 2, `06` second K notch (name Inferred) |
+| 4 | 1 | value | `00` off, `01` on |
+
+```text
+F5 03 D0 02 00
+         02      K filter
+            00   off. Redline, official app
+```
+
+#### `D1` Read all K filters (Verified, Redline and MAX 360c MKII)
+
+Phone to detector. Reply: `AC` with id and value pairs. The Max 4 answers `F5 02 F0 D1`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `D1` |
+| 3 | 1 | value | `00` |
+
+```text
+F5 02 D1 00      Redline, official app
+```
+
+#### `D3` Read one K filter's range (Verified, Redline and MAX 360c MKII)
+
+Phone to detector. Reply: `F5 05 AE <id> 00 00 01`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `D3` |
+| 3 | 1 | id | K filter id, as in `D0` |
+
+```text
+F5 02 D3 02
+         02   K filter. Redline, official app
+```
+
+#### `9E` Mute and unmute (Verified)
+
+Phone to detector. The detector echoes the frame. See Mute.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `9E` |
+| 3 | 1 | value | `01` mute, `00` unmute |
+
+```text
+F5 02 9E 01
+         01   mute. Redline, official app, during Ka. Echo 160 ms later, status 07
+```
+
+- The Redline echoes `9E 00` but doesn't unmute.
+
+#### `80` Lock out, `81` Unlock (Inferred)
+
+Phone to detector. Not tried on Escort models. They work on the Cobra RAD 700i, see the Cobra page.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `80` lock out, `81` unlock |
+
+No captured example yet on an Escort model.
+
+#### `A9`, `AA`, `AB` Speed data (Verified as sent)
+
+Phone to detector. The official app sends `A9` about once a second and `AB` every 4 to 5 seconds. The detector answers each `A9` with an empty `F5 01 A9`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` for `A9` and `AA`, `02` for `AB` |
+| 2 | 1 | cmd | `A9` speed limit, `AA` actual speed, `AB` over-speed data |
+| 3 | 1 or 2 | value | only `00` bytes seen |
+
+```text
+F5 03 A9 00 00      speed limit. Redline, Max 4, and MAX 360c MKII, official app
+F5 02 AB 00         over-speed data
+```
+
+- `AA`: no captured example yet on an Escort model. The Cobra page has one.
+- On the Max 4, sending `A9` and `AB` about once a second stops its `A6 01` and `A7` requests. Verified.
+
+#### Sent by the official app, meaning open (Verified as sent)
+
+Don't send these from your own client.
+
+| Frame | When | Example |
+|---|---|---|
+| `AE` | 3 to 7 seconds after an alert ends, and after a lockout tap. Not a mute. With several detectors connected it goes to some of them at once, not always all | `F5 01 AE` |
+| `AD` | near the end of an alert, to every connected detector. Seen with `38 48`, `18 46`, `00 4B` | No captured example yet on an Escort model |
+| `AF` | after the login | `F5 01 AF` |
+| `95`, `92`, `99`, `8C` | after the login, as requests | `F5 01 95` |
+
+#### From public notes, not tried (Inferred)
+
+`9A` display message, `9B` play tone, `A0` model number, `A8` serial number, `C0` comm init. No captured example yet. Don't confuse the `9B` and `A8` requests with the detector's own `9B` and `A8` replies below.
+
+### Detector to phone
+
+#### `A2` Login answer (Verified)
+
+Detector to phone, answering your `A3`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A2` |
+| 3 | 10 | answer | not documented |
+
+Example withheld.
+
+#### `A1` Login challenge (Verified)
+
+Detector to phone. Answer it with `A4`. When it arrives depends on the model, see Login order.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A1` |
+| 3 | 10 | challenge | not documented |
+
+Example withheld.
+
+#### `A3` Login state (Verified)
+
+Detector to phone, after `A5` or `A4`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `A3` |
+| 3 | 1 | result | `00` accepted. `01` seen before the last `A4`, "not logged in yet" Inferred |
+
+```text
+F5 02 A3 01
+         01   Redline, official app, after A5. A new A1 came in the same notification
+F5 02 A3 00
+         00   accepted, 150 ms later
+```
+
+#### `A6` and `A7` After the login (Verified)
+
+Detector to phone, right after `A3 00`, then every 5 and 2 seconds on the MaxCam and Max 4. Asking for speed limit and over-speed data is Inferred.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` for `A6`, `01` for `A7` |
+| 2 | 1 | cmd | `A6` or `A7` |
+| 3 | 1 | value | `A6` only. `01` on Escort models. The Cobra sends `03` |
+
+```text
+F5 02 A6 01
+         01   Redline, Max 4, and MAX 360c MKII, official app
+F5 01 A7      same models
+```
+
+- On the Max 4 they stop once the client sends `A9` and `AB` about once a second. Verified.
+- On the MaxCam a client that doesn't answer gets dropped about every 3 minutes. See Quirks.
+
+#### `99` Status (Verified)
+
+Detector to phone, after `94` and on its own about every 5 seconds in app sessions. A longer `99` carries an alert list too, see Combined status frame.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02`. Longer for a combined status frame |
+| 2 | 1 | cmd | `99` |
+| 3 | 1 | status | bit 2 (`04`) mute. Bit 3 (`08`) meaning open. See Status byte |
+| 4 | rest | alert list | combined status frame only: `82` or `A9`, then records |
+
+```text
+F5 02 99 07
+         07   bits 0, 1, and 2: muted. Redline, official app, 40 ms after the mute echo
+```
+
+#### `95` Model (Verified)
+
+Detector to phone, after `91`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | name length + 3 |
+| 2 | 1 | cmd | `95` |
+| 3 | 1 | family | `00` on every Escort model. The Cobra RAD 700i sends `03` |
+| 4 | n | name | ASCII, ends `00` |
+
+```text
+F5 0F 95 00 52 45 44 4C 49 4E 45 20 33 36 30 63 00
+         00                                           family
+            52 45 44 4C 49 4E 45 20 33 36 30 63 00    "REDLINE 360c". Redline, official app
+```
+
+Other models: `F5 08 95 00 "MAX 4" 00`, `F5 10 95 00 "MAX 360c MKII" 00`. The MaxCam sends `F5 15 95 00 "ESCORT MAXcam 360c" 00`.
+
+- The family byte doesn't tell Escort from Cobra. Identify by name or service. Verified.
+
+#### `92` Version (Verified)
+
+Detector to phone, after `89`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | string length + 2 |
+| 2 | 1 | cmd | `92` |
+| 3 | 1 | prefix | `40` |
+| 4 | n | version | ASCII. No `00` on the Redline, Max 4, or MAX 360c MKII |
+
+```text
+F5 0E 92 40 34 2E 30 36 38 57 33 2E 32 31 33 39
+         40                                        prefix
+            34 2E 30 36 38 57 33 2E 32 31 33 39    "4.068W3.2139". Redline, official app
+```
+
+Other models: Max 4 `"10.050\3.006"`, MAX 360c MKII `"1.066X4.1965"`. The MaxCam sends `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. Which part of each string is the detector firmware is open.
+
+#### `81` GPS fitted (Verified)
+
+Detector to phone, after `97`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `81` |
+| 3 | 1 | gps | `01` GPS present |
+
+```text
+F5 02 81 01
+         01   GPS present. Redline, official app. Max 4 and MAX 360c MKII the same
+```
+
+#### `A4` Connection delay (Verified)
+
+Detector to phone, after your `A6`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `A4` |
+| 3 | 2 | value | `05 00` seen. Meaning open |
+
+No captured example yet.
+
+#### `A8` Display capabilities (Verified)
+
+Detector to phone, after `AC`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `A8` |
+| 3 | 1 | value | `07` on every Escort model. Bits Inferred |
+
+```text
+F5 02 A8 07
+         07   Redline, official app
+```
+
+#### `8A` Settings (Verified)
+
+Detector to phone, after `84 00`, after each `83` write, and after any menu change on the detector.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `2B` for the Redline's full dump, `03` for one setting |
+| 2 | 1 | cmd | `8A` |
+| 3 | 2 per setting | pairs | setting number, value. See Settings |
+
+```text
+F5 03 8A 16 02
+         16      display color
+            02   Green. Redline, official app, 210 ms after F5 03 83 16 02
+```
+
+The Redline's full dump, 21 pairs in one frame:
+
+```text
+F5 2B 8A 01 00 02 04 04 00 06 07 1B 01 07 03 08 03 09 03 0A 00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01
+```
+
+- The Max 4 sends 20 pairs, `F5 29 8A ...`. The MAX 360c MKII sends 21, like the Redline.
+- Pairs aren't in numeric order. `1B` comes after `06`.
+- A single `F5 03 8A 01 00` also arrives with the login accepted frame.
+
+#### `8B` Setting info (Verified)
+
+Detector to phone, after `82 <n>`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | count + 2 |
+| 2 | 1 | cmd | `8B` |
+| 3 | 1 | setting | setting number |
+| 4 | rest | allowed | allowed values in menu order. For speed settings: min, max, step |
+
+```text
+F5 06 8B 01 00 01 05 06
+         01               sensitivity
+            00 01 05 06   Auto, AutoNoX, Highway, AutoLoK. Redline, official app
+F5 05 8B 13 14 A0 05
+         13               cruise alert
+            14 A0 05      20 to 160 mph, step 5
+```
+
+- The list comes in menu order, not numeric order: meter mode is `00 04 05 02 06 07 08 03`.
+
+#### `8C` Band block (Verified)
+
+Detector to phone, after `86` and after `85`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `07` for six bytes. The MaxCam sent five |
+| 2 | 1 | cmd | `8C` |
+| 3 | 6 | block | b0 to b5. See Band block |
+
+```text
+F5 07 8C 20 02 3A 79 00 00
+         20                  b0: laser on, X, K, Ka SuperWide, and POP off
+            02               b1: TSR on
+               3A 79         b2, b3: Ka and K segments
+                     00 00   b4, b5: MultaRadar and Mesta Fusion off. Redline default
+```
+
+#### `8F` Supported band mask (Verified as sent, meaning Inferred)
+
+Detector to phone, after the app's `F5 01 8C` request.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `07` |
+| 2 | 1 | cmd | `8F` |
+| 3 | 6 | mask | the band block bits this model supports. Inferred |
+
+```text
+F5 07 8F 2F 02 7F 7F 06 02      Redline, Max 4, and MAX 360c MKII, the same bytes
+```
+
+#### `97` Marker bits (Verified)
+
+Detector to phone, after `93`, after `97`, and after setting changes.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `97` |
+| 3 | 1 | m1 | marker bits. See Settings |
+| 4 | 1 | m2 | marker bits |
+
+```text
+F5 03 97 1B 01
+         1B      red light camera, speed camera, speed trap, other
+            01   red light and speed camera. Redline default
+```
+
+#### `9B` Supported marker mask (Verified as sent, meaning Inferred)
+
+Detector to phone, at connect on the Redline, Max 4, and MAX 360c MKII.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `9B` |
+| 3 | 2 | mask | m1, m2 bits this model supports. Inferred |
+
+```text
+F5 03 9B 1B 21      matches every marker bit used. Redline, official app
+```
+
+#### `AC` K filter values (Verified, Redline and MAX 360c MKII)
+
+Detector to phone, after `D1 00` (all) or `D0` (the one written).
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | pairs × 2 + 1 |
+| 2 | 1 | cmd | `AC` |
+| 3 | 2 per filter | pairs | id, value. See `D0` |
+
+```text
+F5 09 AC 02 01 03 01 05 01 06 00
+         02 01                      K filter on
+               03 01                K notch on
+                     05 01          K notch 2 on
+                           06 00    second K notch off. Redline, official app
+```
+
+#### `AE` K filter range (Verified, Redline and MAX 360c MKII)
+
+Detector to phone, after `D3 <id>`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `05` |
+| 2 | 1 | cmd | `AE` |
+| 3 | 1 | id | K filter id |
+| 4 | 3 | range | `00 00 01`, meaning 0 or 1 |
+
+```text
+F5 05 AE 02 00 00 01
+         02             K filter
+            00 00 01    off or on. Redline, official app
+```
+
+#### `82` Alert list, short form (Verified, MaxCam and Max 4)
+
+Detector to phone, about once a second while alerting, and `F5 01 82` when clear. Four bytes per alert. The Cobra models use this form too.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` all clear, `05` one record. Several per frame is Inferred |
+| 2 | 1 | cmd | `82` |
+| 3 | 1 | r0 | frequency low 7 bits. Laser: `00` |
+| 4 | 1 | r1 | frequency middle 7 bits. Laser: `00` |
+| 5 | 1 | r2 | band byte. See Band byte |
+| 6 | 1 | r3 | strength. Max 4: 0 to 31. MaxCam: steps of 6 |
+
+```text
+F5 05 82 74 0E 32 1E
+         74 0E          frequency: ((0x32 & 3) << 14) | (0x0E << 7) | 0x74 = 34676 MHz
+               32       band: (0x32 & 0x1F) >> 2 = 4, Ka
+                  1E    strength 30. Max 4, official app
+```
+
+More detail and samples under Alert records.
+
+#### `A9` Alert list, long form (Verified, Redline and MAX 360c MKII)
+
+Detector to phone, about once a second while alerting, `F5 01 A9` when clear, and `F5 01 A9` in reply to each speed limit `A9`. Five bytes per alert.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` none, `06` one, `0B` two, `10` three |
+| 2 | 1 | cmd | `A9` |
+| 3 | 1 | r0 | frequency low 7 bits. Redline laser: a type field |
+| 4 | 1 | r1 | frequency middle 7 bits. Laser: `00` |
+| 5 | 1 | r2 | band byte. See Band byte |
+| 6 | 1 | r3 | bits 5 and 6 arrow, bits 0 to 4 front strength. Inferred |
+| 7 | 1 | r4 | rear strength. Inferred |
+
+```text
+F5 06 A9 75 0E 32 51 17
+         75 0E             frequency: ((0x32 & 3) << 14) | (0x0E << 7) | 0x75 = 34677 MHz
+               32          band: Ka
+                  51       arrow (0x51 >> 5) & 3 = 2, front strength 0x51 & 0x1F = 17
+                     17    rear strength 23. Redline, official app
+```
+
+Laser and Ka in one frame:
+
+```text
+F5 0B A9 02 00 38 5F 20 72 14 32 28 00
+         02 00 38 5F 20                   laser, r0 = 02
+                        72 14 32 28 00    Ka 35442 MHz. Redline, official app
+```
+
+More detail and samples under Alert records.
+
+#### `9E` Mute echo (Verified)
+
+Detector to phone, after your `9E`. Same bytes as the request.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `9E` |
+| 3 | 1 | value | `01` mute, `00` unmute, as sent |
+
+```text
+F5 02 9E 01
+         01   mute echoed. Redline, 160 ms after the request, in one notification with an A9
+```
+
+- Redline in about 0.2 s, MaxCam in 0.3 to 0.7 s.
+
+#### `80` Button pressed (Verified, Redline)
+
+Detector to phone, on each press of the Redline's mute button.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `80` |
+| 3 | 1 | value | `01`, the only value seen |
+
+```text
+F5 02 80 01
+         01   mute button. Redline, official app, during laser
+```
+
+- Take the mute state from the next `99`, not from counting `80 01`. See Mute.
+
+#### `F0` Unsupported command (Verified, Max 4)
+
+Detector to phone, when it doesn't support a request.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `F0` |
+| 3 | 1 | request | the command byte it refused |
+
+```text
+F5 02 F0 D1
+         D1   Max 4 has no K filter group. Official app
+```
+
+#### `F3`, `F4` Unknown setting (Inferred)
+
+Unknown or unsupported setting. No captured example yet.
+
+#### Other replies, meaning open (Verified as sent)
+
+| Frame | Model | When |
+|---|---|---|
+| `F5 02 85 0A` | Redline, Max 4, MAX 360c MKII | after the login, among the replies to the app's requests |
+| `F5 02 AB 00` | Redline, Max 4, MAX 360c MKII | same |
+
+Which request each answers is open question 9. Not to be confused with your own `85` band block write or `AB` over-speed data.
 
 ## Status byte
 
