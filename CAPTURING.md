@@ -38,7 +38,7 @@ The bug report holds far more than Bluetooth, including accounts, app lists, and
 6. Writing commands is optional. Only send ones marked `read-only` or `reversible` in `opcodes.yaml`, and only on your own detector.
 7. Export or copy the log from the app's log view.
 
-Escort-family detectors need a login before most commands work, and a Redline refused one client for over ten minutes after a session with no login. For those, prefer the snoop log of the official app.
+Escort and Cobra detectors need a login before most commands work, and a Redline refused one client for over ten minutes after a session with no login. For those, prefer the snoop log of the official app.
 
 Pick a question from `OPEN-QUESTIONS.md` before you start, so your capture covers exactly what's missing.
 
@@ -57,7 +57,7 @@ Do every step, every time.
 
 1. **Cut, don't export.** Copy only the packets that show the behavior, a few seconds around each event. Never attach a full log, a pcap, or a bug report.
 2. **Bluetooth addresses.** Replace the whole address with `xx:xx:xx:xx:xx:xx`, including your phone's. A vendor prefix that the docs already discuss, such as `E0:00:01`, may stay. Name suffixes made from the address, such as the two hex digits after `@` in a DS1 or Uniden name, become `@xx`.
-3. **Login traffic.** Leave out every login challenge and answer, any key, and any frame you can't explain that follows connection setup. On Escort-family detectors that means `A1`, `A2`, `A3`, and `A4` frames with data.
+3. **Login traffic.** Leave out every login challenge and answer, any key, and any frame you can't explain that follows connection setup. On Escort and Cobra detectors that means `A1`, `A2`, `A3`, and `A4` frames with data.
 4. **Account details.** Remove any frame that contains an email address, password, or token.
 5. **Serial numbers and per-unit values.** Replace serial numbers with `<serial>`. Remove System ID and similar values.
 6. **Wi-Fi names and passwords.** Replace with `<ssid>`.

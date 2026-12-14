@@ -39,23 +39,43 @@ What works on each detector model, feature by feature. Details live in each fami
 | Lockout | n/a, apps do it |
 | Settings | Inferred |
 
-## Escort family
+## Escort
 
-| Feature | Redline 360c | MaxCam 360c | Cobra RAD 700i |
-|---|---|---|---|
-| Connect and login | Verified with the official app. Third-party client open | Verified | Verified |
-| Alerts | Verified (`A9`) | Verified (`82`) | Verified (`82`) |
-| Direction | Open | Open | n/a (Inferred) |
-| Photo radar | Open | Open | Open |
-| Mute | Verified | Verified | Verified |
-| Unmute | Verified none | Open | Verified (`9E 00`) |
-| Lockout | Inferred | Inferred | Verified (needs GPS fix, Inferred) |
-| Settings | Verified (full map) | Verified (read, sensitivity write) | Verified (6 settings) |
-| Band block | Verified | Inferred | Verified |
-| Laser pulse rate | n/a | n/a | Verified |
-| Dash cam | n/a | Open | n/a |
+| Feature | Redline 360c | MaxCam 360c |
+|---|---|---|
+| Connect and login | Verified with the official app. Third-party client open | Verified |
+| Alerts | Verified (`A9`) | Verified (`82`) |
+| Direction | Open | Open |
+| Photo radar | Open | Open |
+| Mute | Verified | Verified |
+| Unmute | Verified none | Open |
+| Lockout | Inferred | Inferred |
+| Settings | Verified (full map) | Verified (read, sensitivity write) |
+| Band block | Verified | Inferred |
+| Laser pulse rate | n/a | n/a |
+| Dash cam | n/a | Open |
 
 Not tested: Max 4, Max 360, Max 360c, Max 360 MKII, Redline Ci 360c. Whether they use the Escort protocol is open.
+
+## Cobra
+
+Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
+
+| Feature | RAD 700i |
+|---|---|
+| Connect and login | Verified |
+| Alerts | Verified (`82`) |
+| Direction | n/a (Inferred) |
+| Photo radar | Open |
+| Mute | Verified |
+| Unmute | Verified (`9E 00`) |
+| Lockout | Verified (needs GPS fix, Inferred) |
+| Settings | Verified (6 settings) |
+| Band block | Verified |
+| Laser pulse rate | Verified |
+| Dash cam | n/a |
+
+Not yet captured: RAD 490i.
 
 ## Radenso DS1
 

@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.5.1 (2026-12-14)
+
+Cobra moved to its own folder, the same way `radenso-ds1/` sits apart from `uniden/`. No new facts.
+
+- New `cobra/PROTOCOL.md` and `cobra/opcodes.yaml` for the Cobra RAD 700i. They link to `escort/` for the shared framing, login, and alert record layout. The RAD 490i is listed as not yet captured.
+- `escort/PROTOCOL.md` and `escort/opcodes.yaml` now cover the Redline 360c and MaxCam 360c, with a pointer to `cobra/`. Lockout `80` and unlock `81` stay in `escort/` as Inferred for the Redline and MaxCam.
+- `README.md`, `COVERAGE.md`, and `CAPTURING.md` point to `cobra/`. `COVERAGE.md` has a separate Cobra table.
+- `OPEN-QUESTIONS.md`: the shared section is now "Shared Escort `F5` protocol". The `6F` question moved under Cobra RAD 700i, since only the Cobra sends `84 6F` and `86 6F`. Questions are renumbered.
+
 ## 0.5.0 (2026-12-14)
 
 First public version, written for forum readers and developers.

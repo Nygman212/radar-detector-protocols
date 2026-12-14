@@ -1,4 +1,5 @@
-# Escort family (Redline 360c, MaxCam 360c, Cobra RAD 700i), machine-readable.
+# Escort (Redline 360c, MaxCam 360c), machine-readable.
+# The Cobra RAD 700i shares the framing and login. Its entries are in cobra/opcodes.yaml.
 # The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
@@ -9,7 +10,6 @@ family: escort
 models:
   - {name: Redline 360c, family_byte: "00", alert_form: A9, unmute: false, status: verified}
   - {name: MaxCam 360c, family_byte: "00", alert_form: "82", unmute: open, status: verified}
-  - {name: RAD 700i, brand: Cobra, family_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, unmute: true, status: verified}
   - {name: "Max 4, Max 360, Max 360c, Max 360 MKII, Redline Ci 360c", status: open, note: "not tested"}
 transport: ble
 encryption: required (bonded)
@@ -19,8 +19,6 @@ advertising:
   - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified}
   - {model: MaxCam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified}
   - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified}
-  - {model: RAD 700i, name: "RAD 700i", status: verified}
-  - {model: RAD 700i, services: open, status: open}
 
 gatt:
   - service: detector
@@ -41,10 +39,6 @@ gatt:
     models: [MaxCam 360c]
     purpose: "dash cam control (inferred)"
     status: open
-  - service: cobra detector service
-    uuid: open
-    models: [RAD 700i]
-    note: "one write and one notify characteristic, same pattern as Escort (verified)"
 
 framing:
   layout: [F5, len, cmd, data]
@@ -56,12 +50,12 @@ framing:
   status: verified
 
 requests:
-  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", reply: "F5 02 84 6F", risk: persistent, status: verified, models: [RAD 700i], note: "stored by GPS, applies on the next encounter. Needs a GPS fix (inferred). The ack is not proof, check band byte bit 5. Inferred on Redline and MaxCam"}
-  - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified, models: [RAD 700i], note: "inferred on Redline and MaxCam"}
+  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c], note: "not tried. Verified on the Cobra, see cobra/opcodes.yaml"}
+  - {cmd: "81", name: unlock, frame: "F5 01 81", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c], note: "not tried. Verified on the Cobra, see cobra/opcodes.yaml"}
   - {cmd: "82", name: setting info, frame: "F5 02 82 <n>", reply: "8B", risk: read-only, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "ignored before login. Numbers and values differ per model"}
   - {cmd: "84", name: all settings, frame: "F5 02 84 00", reply: "8A", risk: read-only, status: verified}
-  - {cmd: "85", name: write band block, frame: "F5 <len> 85 <block>", reply: "8C with the same bytes", risk: persistent, status: verified, models: [Redline 360c, RAD 700i], note: "Redline 6 bytes, Cobra 5 bytes. Write back every byte you read"}
+  - {cmd: "85", name: write band block, frame: "F5 <len> 85 <block>", reply: "8C with the same bytes", risk: persistent, status: verified, models: [Redline 360c], note: "Redline 6 bytes. Write back every byte you read. Cobra in cobra/opcodes.yaml"}
   - {cmd: "86", name: read band block, frame: "F5 01 86", reply: "8C", risk: read-only, status: verified}
   - {cmd: "89", name: version, frame: "F5 01 89", reply: "92", risk: read-only, status: verified}
   - {cmd: "91", name: model info, frame: "F5 01 91", reply: "95", risk: read-only, status: verified}
@@ -77,8 +71,7 @@ requests:
     per_model:
       Redline 360c: {mute: "F5 02 9E 01 (verified)", unmute: "none. 9E 00 is echoed and ignored (verified)"}
       MaxCam 360c: {mute: "F5 02 9E 01 (verified)", unmute: "9E 00 is echoed, effect open"}
-      RAD 700i: {mute: "F5 02 9E 01 (verified)", unmute: "F5 02 9E 00 (verified)", note: "a second 9E 01 does not unmute (verified)"}
-    echo: "same frame. Cobra 60 to 150 ms, Redline about 0.2 s, MaxCam 0.3 to 0.7 s"
+    echo: "same frame. Redline about 0.2 s, MaxCam 0.3 to 0.7 s"
   - {cmd: "A0", name: model number, risk: read-only, status: inferred}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: risky, status: verified, note: "always finish the login. A Redline refused a client for over ten minutes after a session with none"}
   - {cmd: "A4", name: login answer, data_len: 10, risk: risky, status: verified}
@@ -98,23 +91,20 @@ requests:
   - {cmd: "AF", name: open, risk: risky, status: open}
 
 replies:
-  - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, models: [RAD 700i], note: "every press. The mute button toggles, so flip mute state on each"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified}
-  - {cmd: "82", name: alert list short, record_len: 4, status: verified, models: [MaxCam 360c, RAD 700i]}
-  - {cmd: "84", name: lockout acknowledged, example: "F5 02 84 6F", status: verified, models: [RAD 700i], note: "after a client 80 or a button lockout. Not proof of a lockout. 6F open"}
-  - {cmd: "86", name: unlock acknowledged, example: "F5 02 86 6F", status: verified, models: [RAD 700i]}
+  - {cmd: "82", name: alert list short, record_len: 4, status: verified, models: [MaxCam 360c], note: "the Cobra uses it too"}
   - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, note: "full dump after 84 00 and after menu changes on the detector. Single pair after an 83 write"}
   - {cmd: "8B", name: setting info, format: "<n> <allowed values in menu order>, or <n> <min> <max> <step> for speed settings", status: verified}
   - {cmd: "8C", name: band block, status: verified}
   - {cmd: "8F", name: open, status: open}
-  - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", examples: ["ESCORT MAXcam 360cR23", "@M1.2.4.0 (RAD 700i)"], status: verified}
-  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "00 REDLINE 360c", "03 RAD 700i"], status: verified}
-  - {cmd: "97", name: marker bits, format: "<m1> <m2>", status: verified, models: [Redline 360c], note: "MaxCam 97 1B 01 and Cobra 97 1B 00 are the same report (inferred)"}
+  - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", examples: ["ESCORT MAXcam 360cR23"], status: verified}
+  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "00 REDLINE 360c"], status: verified, note: "family 03 is the Cobra, see cobra/opcodes.yaml"}
+  - {cmd: "97", name: marker bits, format: "<m1> <m2>", status: verified, models: [Redline 360c], note: "MaxCam 97 1B 01 is the same report (inferred)"}
   - cmd: "99"
     name: status
     values_seen: ["03", "07", "0B", "0F"]
     status: verified
-    bit2: {meaning: muted, status: verified, note: "Redline and Cobra 03 to 07 and back. Once stayed clear after a working mute, so also use the 9E echo"}
+    bit2: {meaning: muted, status: verified, note: "Redline 03 to 07 and back"}
     bit3: {status: open, note: "set in some sessions"}
     long_form: {note: "len 8 seen during alerts. Extra bytes are alert records (inferred)"}
   - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 21", status: verified, models: [Redline 360c], meaning_status: inferred}
@@ -138,17 +128,14 @@ alert_record:
     cmd: "82"
     bytes: [freq_lo, freq_hi, band, strength]
     status: verified
-    models: [MaxCam 360c, RAD 700i]
+    models: [MaxCam 360c]
+    note: "the Cobra uses this form too, see cobra/opcodes.yaml"
     strength_values_seen: ["06", "0C", "12", "18", "1E"]
     laser_frequency_field:
-      RAD 700i: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "00 01": 128, "39 01": 185}, status: verified}
       MaxCam 360c: {value: "00 00", status: verified}
     samples:
       - {bytes: "5A 0E 32 06", band: Ka, model: MaxCam 360c}
       - {bytes: "00 00 38 xx", band: laser, model: MaxCam 360c}
-      - {bytes: "73 0E 32 xx", band: Ka, model: RAD 700i}
-      - {bytes: "58 3C 29 xx", band: K, model: RAD 700i}
-      - {bytes: "7D 00 38 xx", band: laser, model: RAD 700i, note: "125 pps gun"}
   long_form:
     cmd: "A9"
     bytes: [freq_lo, freq_hi, band, r3, "strength 0-31 (inferred)"]
@@ -177,7 +164,6 @@ alert_record:
     status: inferred
     verified_entries: {"0x32": Ka, "0x29": K, "0x38": laser}
     bit5:
-      RAD 700i: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
       Redline 360c: {status: open, note: "only seen set"}
       MaxCam 360c: {status: open, note: "only seen set"}
   all_clear: "F5 01 82 or F5 01 A9"
@@ -194,13 +180,6 @@ band_block:
       b3: "bits 0-2 Ka segments 8-10, bits 3-6 K segments 1-4"
       b4: {"0x02": MRCD, "0x04": MRCT}
       b5: {"0x02": "MultaRadar toggle, Mesta Fusion (inferred)"}
-  rad_700i:
-    write: "F5 06 85 b0 00 00 00 b4"
-    default: "26 .. .. .. 06"
-    status: verified
-    bits:
-      b0: {"0x01": "Expand (inferred)", "0x02": Ka, "0x04": Ka Super Wide, "0x20": laser}
-      b4: {"06": MultaRadar on, "00": MultaRadar off, note: "app sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
   maxcam_360c: {seen: "22 02 3A 39 00", layout: "same as the Redline's first five bytes (inferred)"}
 
 settings:
@@ -245,13 +224,3 @@ settings:
     numbers: "same as Redline (inferred)"
     allowed_seen: {"01": ["00", "01", "06", "05"], "16": ["03", "02", "01", "00"], "1B": ["01", "02", "04"]}
     write_tested: {frame: "F5 03 83 01 05 then F5 03 83 01 00", status: verified}
-  rad_700i:
-    status: verified
-    list:
-      - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
-      - {n: "07", name: auto mute, values: {"00": Off, "01": On}}
-      - {n: "13", name: cruise alert, values: "mph, 20 to 45 seen. 00 off (inferred)"}
-      - {n: "16", name: display color, values: {"01": Red, "02": Green, "03": Blue, "06": Yellow, "07": White}}
-      - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
-      - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
-    read_but_unmapped: ["02", "0A", "0E", "10", "14", "15", "24", "26", "28", "2B", "2C"]

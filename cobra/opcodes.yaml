@@ -1,0 +1,91 @@
+# Cobra (RAD 700i), machine-readable. Read escort/opcodes.yaml first. This file lists Cobra status and differences.
+# Framing, login, and alert record layout are shared with Escort and live in escort/opcodes.yaml.
+# status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
+# risk: read-only | reversible | persistent | risky
+# Setting numbers are hex.
+schema_version: 2
+family: cobra
+based_on: escort
+models:
+  - {name: RAD 700i, brand: Cobra, family_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, unmute: true, status: verified}
+  - {name: RAD 490i, brand: Cobra, status: open, note: "not yet captured"}
+transport: ble
+encryption: required (bonded)
+
+advertising:
+  - {model: RAD 700i, name: "RAD 700i", status: verified}
+  - {model: RAD 700i, services: open, status: open}
+  - {model: RAD 700i, note: "stops advertising while a phone holds its connection", status: inferred}
+
+gatt:
+  - service: cobra detector service
+    uuid: open
+    models: [RAD 700i]
+    note: "one write and one notify characteristic, same pattern as Escort (verified)"
+
+keepalive: {frame: "F5 01 94", interval: "about once a second", status: verified}
+
+requests:
+  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", reply: "F5 02 84 6F", risk: persistent, status: verified, note: "stored by GPS, applies on the next encounter. Needs a GPS fix (inferred). The ack is not proof, check band byte bit 5"}
+  - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified}
+  - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline's"}
+  - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read"}
+  - cmd: "9E"
+    name: mute and unmute
+    risk: reversible
+    status: verified
+    mute: "F5 02 9E 01"
+    unmute: "F5 02 9E 00"
+    note: "a second 9E 01 does not unmute (verified)"
+    echo: "same frame in 60 to 150 ms"
+
+replies:
+  - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. The mute button toggles, so flip mute state on each. Followed by 8A, 8C, 97"}
+  - {cmd: "82", name: alert list short, record_len: 4, status: verified}
+  - {cmd: "84", name: lockout acknowledged, example: "F5 02 84 6F", status: verified, note: "after a client 80 or a button lockout. Not proof of a lockout. 6F open"}
+  - {cmd: "86", name: unlock acknowledged, example: "F5 02 86 6F", status: verified}
+  - {cmd: "8A", name: settings dump, format: "pairs of number, value", status: verified, note: "after 84 00 and after each button press. F5 03 8A F7 F4 after a press with no alert, F7 F4 open"}
+  - {cmd: "8C", name: band block, status: verified, note: "after 86, after an 85 write, and after each button press"}
+  - {cmd: "92", name: version, example: "@M1.2.4.0", status: verified}
+  - {cmd: "95", name: model info, example: "F5 0B 95 03 RAD 700i", status: verified, note: "family byte 03 means Cobra (inferred)"}
+  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press. Same report as the Redline's 97 (inferred)"}
+  - cmd: "99"
+    name: status
+    status: verified
+    bit2: {meaning: muted, status: verified, note: "03 to 07 and back. Once stayed clear after a working mute, so also use the 9E echo"}
+
+alert_record:
+  form: short_form
+  layout: "see escort/opcodes.yaml alert_record.short_form"
+  laser_frequency_field: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "00 01": 128, "39 01": 185}, status: verified}
+  samples:
+    - {bytes: "73 0E 32 xx", band: Ka}
+    - {bytes: "58 3C 29 xx", band: K}
+    - {bytes: "7D 00 38 xx", band: laser, note: "125 pps gun"}
+  band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
+  direction: {arrows: false, status: inferred, rule: "treat direction as absent, not front"}
+
+band_block:
+  rad_700i:
+    write: "F5 06 85 b0 00 00 00 b4"
+    default: "26 .. .. .. 06"
+    status: verified
+    bits:
+      b0: {"0x01": "Expand (inferred)", "0x02": Ka, "0x04": Ka Super Wide, "0x20": laser}
+      b4: {"06": MultaRadar on, "00": MultaRadar off, note: "one MultaRadar setting in the detector's menu. App sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
+
+settings:
+  read_all: "F5 02 84 00"
+  info: "F5 02 82 <n>"
+  write: "F5 03 83 <n> <v>"
+  confirm: "F5 03 8A <n> <v>"
+  rad_700i:
+    status: verified
+    list:
+      - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
+      - {n: "07", name: auto mute, values: {"00": Off, "01": On}}
+      - {n: "13", name: cruise alert, values: "mph, 20 to 45 seen. 00 off (inferred)"}
+      - {n: "16", name: display color, values: {"01": Red, "02": Green, "03": Blue, "06": Yellow, "07": White}}
+      - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
+      - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
+    read_but_unmapped: ["02", "0A", "0E", "10", "14", "15", "24", "26", "28", "2B", "2C"]

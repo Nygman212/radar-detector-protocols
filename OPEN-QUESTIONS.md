@@ -4,48 +4,48 @@ Everything we don't know yet, grouped by detector. Each item says what would ans
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-## All Escort-family detectors (Redline 360c, MaxCam 360c, Cobra RAD 700i)
+## Shared Escort `F5` protocol (Redline 360c, MaxCam 360c, Cobra RAD 700i)
 
 1. **Does the frequency rule hold for K and X?** Only one Ka source has been checked against a reference. **How to answer:** log one K and one X source with a second detector or a known gun beside it, and compare.
 2. **Photo radar records.** Band byte bit 6 (MultaRadar, Gatso) has never been seen on a real signal. **How to answer:** enable MultaRadar in the band settings and log alert records at a known photo radar site.
 3. **Status byte bit 3 (`0x08`).** Set in some sessions, clear in others. **How to answer:** log `99` at idle, during an alert, with and without GPS fix, and after a power cycle.
 4. **Why status bit 2 sometimes stays clear after a working mute.** **How to answer:** mute from a third-party client and from the official app on the same alert type, and log `99` and `9E` for both.
 5. **What `AE`, `AD`, `AF`, and `8F` mean.** The official app sends `AE` after each alert ends and `AD` near the end of some alerts. **How to answer:** a capture of the official app with every tap and alert timed, so each frame lines up with an action.
-6. **What `6F` means in `84 6F` and `86 6F`.** **How to answer:** lock out and unlock on several bands and positions, and see if the byte ever changes.
-7. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam or Cobra, logging the `82` frames.
-8. **More than one bonded phone.** **How to answer:** bond two phones, then connect each in turn and note whether the first still works.
-9. **Untested Escort models.** Max 4, Max 360, Max 360c, Max 360 MKII, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app.
+6. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam or Cobra, logging the `82` frames.
+7. **More than one bonded phone.** **How to answer:** bond two phones, then connect each in turn and note whether the first still works.
+8. **Untested Escort models.** Max 4, Max 360, Max 360c, Max 360 MKII, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app.
 
 ## Escort Redline 360c
 
-10. **Direction in the `A9` record.** **How to answer:** hold one K source in front, then behind, then to the side, and log r3 of each record.
-11. **Are the extra Ka records receiver images?** **How to answer:** log one Ka source at several distances and count the records and their spacing.
-12. **Lockout `80` and unlock `81`.** **How to answer:** send `F5 01 80` during a live K alert with a GPS fix, check the next pass, then `F5 01 81`.
-13. **Band byte bit 5.** Only seen set so far. **How to answer:** log records on a returning locked-out K alert.
-14. **Band block b0 bit 1.** A band toggle, off by default. Which band is it? **How to answer:** toggle each band in the official app's menu one at a time and log the `85` write.
-15. **Setting `08` value names, and the meaning of `10` and `17`.** **How to answer:** change each on the detector's own menu, one at a time, and log the `8A` dump.
-16. **Laser shifter value `03` and pilot `04` mapping.** **How to answer:** set each value from the detector's menu and log `8A`.
-17. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Does the Redline accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
-18. **Name of K filter id `06`.** **How to answer:** toggle each K filter item in the menu and log the `D0` write.
-19. **A full session from a third-party client.** Ours paired but hasn't completed a session with a Redline yet. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline.
-20. **Which Device Information string is the detector firmware**, `2.1` or `8.43`. **How to answer:** compare with the version shown at power-on with MRK and MUTE held.
-21. **What the long `99` status frame carries during alerts.** **How to answer:** log full `99` frames during one known alert.
+9. **Direction in the `A9` record.** **How to answer:** hold one K source in front, then behind, then to the side, and log r3 of each record.
+10. **Are the extra Ka records receiver images?** **How to answer:** log one Ka source at several distances and count the records and their spacing.
+11. **Lockout `80` and unlock `81`.** **How to answer:** send `F5 01 80` during a live K alert with a GPS fix, check the next pass, then `F5 01 81`.
+12. **Band byte bit 5.** Only seen set so far. **How to answer:** log records on a returning locked-out K alert.
+13. **Band block b0 bit 1.** A band toggle, off by default. Which band is it? **How to answer:** toggle each band in the official app's menu one at a time and log the `85` write.
+14. **Setting `08` value names, and the meaning of `10` and `17`.** **How to answer:** change each on the detector's own menu, one at a time, and log the `8A` dump.
+15. **Laser shifter value `03` and pilot `04` mapping.** **How to answer:** set each value from the detector's menu and log `8A`.
+16. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Does the Redline accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
+17. **Name of K filter id `06`.** **How to answer:** toggle each K filter item in the menu and log the `D0` write.
+18. **A full session from a third-party client.** Ours paired but hasn't completed a session with a Redline yet. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline.
+19. **Which Device Information string is the detector firmware**, `2.1` or `8.43`. **How to answer:** compare with the version shown at power-on with MRK and MUTE held.
+20. **What the long `99` status frame carries during alerts.** **How to answer:** log full `99` frames during one known alert.
 
 ## Escort MaxCam 360c
 
-22. **Does `9E 00` unmute?** **How to answer:** mute a live alert with `F5 02 9E 01`, send `F5 02 9E 00`, and listen.
-23. **Direction.** The `82` form has no direction byte. Does the MaxCam ever switch to `A9`? **How to answer:** rear and side sources, logging every alert frame.
-24. **Lockout `80` and unlock `81`.** **How to answer:** as for the Redline.
-25. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** How to reach it and what it accepts. **How to answer:** a full service dump after connecting, and a capture of the official app while pressing emergency clip and microphone.
-26. **Do speed updates stop the link drops?** **How to answer:** send `A9`, `AA`, and `AB` like the official app does and time the session.
-27. **Are the setting numbers the same as the Redline's?** **How to answer:** `82` reads for every number, then one-change diffs.
-28. **A K and an X alert record.** **How to answer:** a door opener or a K and X source, logging `82`.
+21. **Does `9E 00` unmute?** **How to answer:** mute a live alert with `F5 02 9E 01`, send `F5 02 9E 00`, and listen.
+22. **Direction.** The `82` form has no direction byte. Does the MaxCam ever switch to `A9`? **How to answer:** rear and side sources, logging every alert frame.
+23. **Lockout `80` and unlock `81`.** **How to answer:** as for the Redline.
+24. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** How to reach it and what it accepts. **How to answer:** a full service dump after connecting, and a capture of the official app while pressing emergency clip and microphone.
+25. **Do speed updates stop the link drops?** **How to answer:** send `A9`, `AA`, and `AB` like the official app does and time the session.
+26. **Are the setting numbers the same as the Redline's?** **How to answer:** `82` reads for every number, then one-change diffs.
+27. **A K and an X alert record.** **How to answer:** a door opener or a K and X source, logging `82`.
 
 ## Cobra RAD 700i
 
-29. **Service and characteristic UUIDs.** **How to answer:** a scan and GATT dump with every phone's Bluetooth off.
-30. **Unmapped settings** `02`, `0A`, `0E`, `10`, `14`, `15`, `24`, `26`, `28`, `2B`, `2C`. **How to answer:** change one menu item on the detector and log the `8A` dump before and after.
-31. **Does lockout need a GPS fix?** **How to answer:** send `80` with and without a fix, and check band byte bit 5 on the next pass.
+28. **Service and characteristic UUIDs.** **How to answer:** a scan and GATT dump with every phone's Bluetooth off.
+29. **Unmapped settings** `02`, `0A`, `0E`, `10`, `14`, `15`, `24`, `26`, `28`, `2B`, `2C`. **How to answer:** change one menu item on the detector and log the `8A` dump before and after.
+30. **Does lockout need a GPS fix?** **How to answer:** send `80` with and without a fix, and check band byte bit 5 on the next pass.
+31. **What `6F` means in `84 6F` and `86 6F`.** **How to answer:** lock out and unlock on several bands and positions, and see if the byte ever changes.
 32. **Band byte bit 5 on laser with Quiet Drive off.** **How to answer:** a laser alert with Quiet Drive off, logging the band byte.
 33. **Band block b0 bit 0 (Expand), and separate MRCD and MRCT.** **How to answer:** toggle Expand and read back `8C`. Write b4 `02` and `04` and see what the detector's menu shows.
 34. **Cruise alert `00`.** Off is assumed. **How to answer:** turn cruise alert off in the menu and log `8A`.
