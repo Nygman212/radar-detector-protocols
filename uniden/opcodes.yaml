@@ -27,7 +27,7 @@ gatt:
     characteristics:
       - {name: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, properties: [read, notify], status: verified, note: "R8 never notifies, poll it"}
       - {name: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, properties: [read, notify], status: verified}
-      - {name: poi, uuid: 15005991-b131-3396-014c-664c9867b917, properties: [read], status: verified, note: "holds real locations, never publish"}
+      - {name: poi, uuid: 15005991-b131-3396-014c-664c9867b917, properties: [read, notify], status: verified, note: "R9W notifies nearby records while driving. Holds real locations, never publish"}
       - {name: settings1, uuid: 2d86686a-53dc-25b3-0c4a-f0e10c8dee20, properties: [read], length: 240, status: verified}
       - {name: settings2, uuid: 5a87b4ef-3bfa-76a8-e642-92933c31434f, properties: [read], status: verified, note: "all ff on R8W and R4W"}
   - service: command

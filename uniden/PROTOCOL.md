@@ -92,7 +92,7 @@ Data service `18424398-7cbc-11e9-8f9e-2a86e4085a59` (Verified):
 
 - **Telemetry** `6c290d2e-1c03-aca1-ab48-a9b908bae79e`. Read, notify. About once a second.
 - **Alerts** `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. Read, notify. Full snapshot on every change.
-- **POI** `15005991-b131-3396-014c-664c9867b917`. Read. Binary camera and user-mark records. Holds real locations, never publish its contents.
+- **POI** `15005991-b131-3396-014c-664c9867b917`. Read, notify. Binary camera and user-mark records. An R9W declared it with properties `0x16` and notified it while driving, sending the records near the car as they changed (Verified, Dukes DevTrace 2026-12-14). Records seen are 13 bytes starting `01 0B` and 12 bytes starting `02 0A`, each with two big-endian float32 coordinates. The other fields are open. Holds real locations, never publish its contents.
 - **Settings 1** `2d86686a-53dc-25b3-0c4a-f0e10c8dee20`. Read. 240-byte settings table.
 - **Settings 2** `5a87b4ef-3bfa-76a8-e642-92933c31434f`. Read. All `ff` on the R8W and R4W.
 
@@ -301,7 +301,7 @@ Mute state, field 7:
 |---|---|---|
 | `1` | Not muted | Verified |
 | `2` | Muted by a person (button, app, or display) | Verified |
-| `3` | Mute memory (saved lockout) | Verified on R9W |
+| `3` | Mute memory (saved lockout) | Verified on R9W, on K and MRCD |
 | `4` | Auto mute memory (learned lockout) | Inferred |
 | `5` | Seen on an R9W on a returning K signal while the screen said Mute Memory, no button pressed | Inferred |
 | `6` | Quiet Ride (low-speed mute) | Verified on R9W. Also seen on an R8W during MRCD |
@@ -464,7 +464,7 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 - A returning locked-out signal reports `1`, then `3` about 0.3 seconds later. Verified on R9W.
 - Lockout frequency `<f>`: take field 5, remove the dot, drop the last digit. `24.1500` becomes `24150`. Verified on R9W.
 - Lockouts live in the detector. The detector and every client agree after a lockout with nothing stored on the phone. Verified.
-- K lockout is Verified. X always lockable, Ka and MRCD lockable only with Mute Memory set to X, K, and Ka and GPS on, and no lockout for laser and Gatso are Inferred from the manual and menu.
+- K lockout is Verified. MRCD lockout is Verified on an R9W: a rear MRCD alert at 24.0790 went from Quiet Ride (`6`) to mute memory (`3`) when locked out by hand, `0&0&0&0&1,00,MRCD,4,28,24.0790,R,3,&0&0&0` (Dukes DevTrace 2026-12-14). X always lockable, Ka and MRCD lockable only with Mute Memory set to X, K, and Ka and GPS on, and no lockout for laser and Gatso are Inferred from the manual and menu.
 - Some R8W firmware reportedly answers lockouts with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead of `BTdnSDEND` and `BTdnGDEND`. Inferred. Accept both.
 
 ## Settings
