@@ -7,9 +7,9 @@
 schema_version: 1
 family: escort
 models:
-  - {name: MaxCam 360c, maker_byte: "00", alert_form: "82", status: verified, evidence: bench capture}
+  - {name: MaxCam 360c, family_byte: "00", alert_form: "82", status: verified, evidence: bench capture}
   - {name: Redline 360c, alert_form: A9, status: verified, evidence: "HCI snoop, bench capture"}
-  - {name: RAD 700i, brand: Cobra, maker_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, arrows_evidence: manual, status: verified, evidence: HCI snoop}
+  - {name: RAD 700i, brand: Cobra, family_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, arrows_evidence: manual, status: verified, evidence: "HCI snoop, bench capture", note: "our own display connects, logs in, reads settings, gets alerts, and mutes it"}
   - {name: "Max 4, Max 360, Max 360c, Max 360 MKII, Redline Ci 360c", status: unknown, note: "not tested, protocol not confirmed"}
 transport: ble
 encryption: required (bonded)
@@ -18,7 +18,8 @@ advertising:
   - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified, evidence: bench capture}
   - {model: MaxCam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified, evidence: bench capture}
   - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified, evidence: bench capture}
-  - {model: RAD 700i, name: unknown, services: unknown, status: unknown}
+  - {model: RAD 700i, name: "RAD 700i", status: verified, evidence: "bench capture (our own phone's Bluetooth log)"}
+  - {model: RAD 700i, services: unknown, status: unknown, note: "not yet logged from our own scan"}
 
 gatt:
   - service: detector
@@ -75,9 +76,9 @@ requests:
     status: verified
     evidence: "bench capture (test app), HCI snoop (official app)"
     per_model:
-      MaxCam 360c: {mutes: "9E 01", echo: "same frame, about 0.7 s", unmute: none seen, status: verified, evidence: bench capture (test app)}
-      Redline 360c: {behavior: "mute button press, no separate unmute", status: inferred, evidence: app behavior}
-      RAD 700i: {sent_by_official_app: ["F5 02 9E 00", "F5 02 9E 01"], echo: "same frame, 70 to 150 ms", which_mutes: unknown, status: verified, evidence: HCI snoop}
+      MaxCam 360c: {mutes: "9E 01", echo: "same frame, 0.3 to 0.7 s", unmute: none seen, status: verified, evidence: bench capture (test app)}
+      Redline 360c: {seen: "unmute failed from two clients on a live alert", seen_status: verified, seen_evidence: app behavior, no_separate_unmute: inferred, mute_with_9E_01: unknown}
+      RAD 700i: {mutes: "9E 01", echo: "same frame, 60 to 150 ms", status: verified, evidence: "HCI snoop plus listening, bench capture", second_9E_01: "does not unmute (verified, bench capture)", "9E 00": "sent by the official app and echoed. Effect unknown", unmute: unknown}
   - {cmd: "A0", name: model number, risk: read-only, status: inferred, evidence: public notes}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A4", name: login answer, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
@@ -95,9 +96,11 @@ requests:
   - {cmd: "D3", name: unknown, status: unknown, evidence: HCI snoop}
 
 replies:
-  - {cmd: "80", name: mute button pressed, status: inferred, evidence: public notes}
+  - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, evidence: "HCI snoop, bench capture", models: [RAD 700i], note: "every press, with or without an alert. The mute button toggles, so flip mute state on each"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified, evidence: bench capture}
   - {cmd: "82", name: alert list short, record_len: 4, status: verified, evidence: "bench capture, HCI snoop", models: [MaxCam 360c, RAD 700i]}
+  - {cmd: "84", name: lockout added, example: "F5 02 84 6F", status: verified, evidence: bench capture, models: [RAD 700i], note: "sent when the detector locks out the current alert from its buttons. One cycle seen. 6F unknown. Public notes call 84 a lock reply"}
+  - {cmd: "86", name: lockout removed, example: "F5 02 86 6F", status: verified, evidence: bench capture, models: [RAD 700i], note: "sent on unlock from the buttons. 6F unknown"}
   - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, evidence: bench capture}
   - {cmd: "8B", name: setting info, format: "<n> <allowed values>", status: verified, evidence: bench capture}
   - {cmd: "8C", name: band enables, example: "F5 06 8C 22 02 3A 39 00", status: verified, evidence: bench capture, note: "not decoded"}
@@ -105,8 +108,14 @@ replies:
   - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", examples: ["ESCORT MAXcam 360cR23", "@M1.2.4.0 (RAD 700i)"], status: verified, evidence: "bench capture, HCI snoop"}
   - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "03 RAD 700i"], status: verified, evidence: "bench capture, HCI snoop"}
   - {cmd: "97", name: unknown after setting change, example: "F5 03 97 1B 01", status: unknown, evidence: bench capture}
-  - {cmd: "99", name: status, values_seen: ["03", "0B", "0F"], status: verified, evidence: "bench capture, HCI snoop", note: "03, 0B, 0F on RAD 700i, 0F during alerts. Bit meanings unknown"}
-  - {cmd: "9E", name: mute echo, format: "same frame as received", status: verified, evidence: "bench capture, HCI snoop", note: "RAD 700i 70 to 150 ms, MaxCam about 0.7 s"}
+  - cmd: "99"
+    name: status
+    values_seen: ["03", "0B", "0F"]
+    status: verified
+    evidence: "bench capture, HCI snoop"
+    bit2: {meaning: "muted, sometimes", status: verified, evidence: "HCI snoop, bench capture", note: "set after official app and front panel mutes on the RAD 700i and after a test app mute on the MaxCam. Not set after a mute from our display or by Quiet Drive. A hint, not proof. Use the 9E echo and 80 01 events"}
+    bit3: {status: unknown, note: "set in 0B and 0F"}
+  - {cmd: "9E", name: mute echo, format: "same frame as received", status: verified, evidence: "bench capture, HCI snoop", note: "RAD 700i 60 to 150 ms, MaxCam 0.3 to 0.7 s"}
   - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified, evidence: bench capture}
   - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified, evidence: bench capture}
   - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified, evidence: bench capture}
@@ -173,9 +182,13 @@ alert_record:
   all_clear: "F5 01 82 or F5 01 A9"
 
 settings:
-  status: inferred
-  evidence: public notes
-  verified_on: MaxCam 360c
+  numbers: {status: inferred, evidence: public notes}
+  allowed_and_current_values: {status: verified, evidence: bench capture, models: [MaxCam 360c]}
+  value_names: {status: inferred, evidence: "manual, public notes", note: "unless a row says otherwise"}
+  write: {frame: "F5 03 83 01 05 then F5 03 83 01 00", status: verified, evidence: bench capture, models: [MaxCam 360c]}
+  rad_700i:
+    - {n: "01", name: sensitivity, values: {"0A": Extreme, "09": "one press after Extreme"}, button_cycle: [Extreme, High, Medium, Low, Auto], status: verified, evidence: bench capture, note: "values for High to Auto inferred to step down"}
+    - {n: "1D", name: quiet drive, values: {"01": on, "00": off}, status: verified, evidence: bench capture}
   list:
     - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}, note: "06 by elimination"}
     - {n: "02", name: brightness, values: {"00": Dark, "01": Min, "02": Med, "03": Max, "04": Auto}}

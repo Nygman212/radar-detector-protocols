@@ -14,9 +14,9 @@ Spelling: prose uses Redline and MaxCam. Strings the detector itself sends, such
 
 - **MaxCam 360c.** Works end to end from our display: pairing, login, model, version, settings read and write, Ka and laser alerts on `82`, and mute. Verified, bench capture.
 - **Redline 360c.** Paired from our display. Full sessions verified from an HCI snoop of the official app. Live Ka, K, and laser alert records verified from a bench capture. One strong source can show up as several Ka records. Verified, HCI snoop and bench capture.
-- **Cobra RAD 700i.** Speaks the same `F5` framing and login. Model reply `RAD 700i` with family byte `03`, firmware string `@M1.2.4.0`, alerts on `82`, laser pulse rate in the alert record, and `9E` mute frames echoed. Verified, HCI snoop. Never seen in our own scans.
+- **Cobra RAD 700i.** Speaks the same `F5` framing and login. Model reply `RAD 700i` with family byte `03`, firmware string `@M1.2.4.0`, alerts on `82`, laser pulse rate in the alert record, and `9E` mute frames echoed. Verified, HCI snoop. Our own display has since connected, logged in, read settings, received alerts, and muted it. Verified, bench capture.
 - **Other Escort models** (Max 4, Max 360, Max 360c, Max 360 MKII, Redline Ci 360c). Not tested. Whether they use this protocol is Unknown. See `../COVERAGE.md`.
-- Link: Bluetooth LE, encrypted and bonded. Verified, bench capture (Escort), HCI snoop (Cobra).
+- Link: Bluetooth LE, encrypted and bonded. Verified, bench capture (Escort and Cobra) and HCI snoop (Cobra).
 - Connections at once: Unknown. The MaxCam doesn't seem to keep more than one bond. Inferred, bench capture.
 
 ## Shared framing
@@ -37,7 +37,7 @@ F5  len  cmd  data...
 
 - **Redline 360c.** Name `REDLINE 360c`, in the detector's own spelling. Advertises service `b5e22de9-31ee-42ab-be6a-9be0837aa344`. No manufacturer data. TX power 0. Verified, Mac scan.
 - **MaxCam 360c.** One address, two adverts: `ESCORT MAXcam 360c` with the detector service, and `MAXcam360` with the detector service plus `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`. Both names are in the detector's own spelling. Public address. Verified, Mac scan.
-- **Cobra RAD 700i.** Advertised name and services Unknown. It never appeared in our Mac scans. A phone holding its connection is the likely cause (Inferred). Its model reply says `RAD 700i` (Verified, HCI snoop).
+- **Cobra RAD 700i.** Advertises the name `RAD 700i`. Verified, bench capture (our own phone's Bluetooth log). Its model reply says the same (Verified, HCI snoop). Advertised services Unknown from our own evidence. It never appeared in our Mac scans while a phone held its connection. That a held link stops its adverts is Inferred.
 - Filter on the detector service UUID for Escort, not the name. Verified, Mac scan.
 - Pairing-mode marker: none seen. Unknown whether one exists.
 - The MaxCam kept advertising while its bonded phone was disconnected. Verified, Mac scan.
@@ -101,7 +101,7 @@ Client to detector. Full list with risk classes in `opcodes.yaml`.
 - `82` setting info. `F5 02 82 <n>`. Verified, bench capture and HCI snoop.
 - `83` change setting. `F5 03 83 <n> <v>`. Ignored until the login finishes. Verified, bench capture.
 - `86` band enables. `F5 01 86`. No direct reply seen. Verified, bench capture.
-- `9E` mute. `F5 02 9E 01` mutes the MaxCam (Verified, bench capture with a test app). The official app sent both `9E 00` and `9E 01` to the Cobra (Verified, HCI snoop). No working unmute seen on any model. See Mute and lockout.
+- `9E` mute. `F5 02 9E 01` mutes the MaxCam (Verified, bench capture with a test app) and the Cobra (Verified, HCI snoop plus listening, and from our own display, bench capture). The official app also sent `9E 00` to the Cobra (Verified, HCI snoop). Its effect is Unknown. No working unmute seen on any model. See Mute and lockout.
 - `A3` login challenge, 10 data bytes. Verified opcode, bench capture.
 - `A4` login answer, 10 data bytes. Verified opcode, bench capture.
 - `A5` login state. `F5 01 A5`. Verified, bench capture.
@@ -115,7 +115,7 @@ Client to detector. Full list with risk classes in `opcodes.yaml`.
 
 Detector to client:
 
-- `99` status. `F5 02 99 <s>`. Values seen: `03` idle, `0B`, and `0F` on the Cobra, `0B` on the MaxCam. The Cobra sent `0F` during alerts and `03` or `0B` otherwise (Verified, HCI snoop). Bit meanings Unknown. Arrives about every 5 seconds in app sessions. Verified, bench capture and HCI snoop.
+- `99` status. `F5 02 99 <s>`. Values seen: `03` idle, `0B`, and `0F` on the Cobra, `0B` and `0F` on the MaxCam. On the Cobra an unmuted alert reported `0B` and a muted one often reported `0F`. Bit 2 (`0x04`) follows some mutes but not all, see Mute and lockout. Bit 3 (`0x08`) is Unknown. Arrives about every 5 seconds in app sessions. Verified, bench capture and HCI snoop.
 - `95` model info. Family byte, then name. `F5 15 95 00 "ESCORT MAXcam 360c" 00`. Cobra: `F5 0B 95 03 "RAD 700i"`. Verified, bench capture and HCI snoop. Family `00` Escort is Inferred, public notes. Family `03` Cobra is Inferred, from the one Cobra we have.
 - `92` version. MaxCam: `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. Cobra: firmware string `@M1.2.4.0`. Verified, bench capture and HCI snoop. The meaning of `40` and of `R23` is Unknown (`R23` as version 2.3 is Inferred).
 - `81` GPS fitted reply. `F5 02 81 01` means GPS present. Verified, bench capture.
@@ -125,12 +125,13 @@ Detector to client:
 - `8B` setting info, allowed values. Verified, bench capture.
 - `8C` band enables. `F5 06 8C 22 02 3A 39 00` seen after a setting change. Not decoded. Verified, bench capture.
 - `97` after a setting change, `F5 03 97 1B 01`. Meaning Unknown. Verified, bench capture.
-- `9E` mute echo. The detector sends back the same frame it received. Cobra in 70 to 150 ms (Verified, HCI snoop). MaxCam in about 0.7 seconds (Verified, bench capture with a test app).
+- `9E` mute echo. The detector sends back the same frame it received. Cobra in 60 to 150 ms (Verified, HCI snoop). MaxCam in 0.3 to 0.7 seconds (Verified, bench capture with a test app).
 - `82` alert list, 4-byte records. Verified, bench capture and HCI snoop.
 - `A9` alert list, 5-byte records. `F5 01 A9` (empty) answers each speed limit update. Sent about once a second while alerting, with one record per alert. Verified, HCI snoop and bench capture on Redline.
 - `A1` login challenge from the detector, `A2` login answer, `A3` login state. Verified opcodes, bench capture and HCI snoop. `F5 02 A3 00` followed a successful login.
 - `A6 01` and `A7`. The detector asks for speed limit and over-speed data after the login. Verified, bench capture. Meaning Inferred, public notes.
-- `80` from the detector: front panel mute button pressed, `F5 02 80 01`. Verified on the Cobra, HCI snoop. (As a write, `80` is lockout per public notes. Not tried.)
+- `80` from the detector: front panel button pressed, `F5 02 80 01`. Sent on every press, with or without an alert. Verified on the Cobra, HCI snoop and bench capture. (As a write, `80` is lockout per public notes. Not tried.)
+- `84` from the detector: `F5 02 84 6F` when the Cobra locks out the current alert from its buttons. `86`: `F5 02 86 6F` when it's unlocked. Verified on the Cobra, bench capture, one lock and unlock cycle. `6F` is Unknown. Public notes list `84` from the detector as a lock reply, which fits (Inferred, public notes).
 - `8F`, `AE` (len 5). Seen in app sessions. Meaning Unknown, HCI snoop.
 - `F0`, `F3`, `F4` unsupported or unknown setting. Inferred, public notes.
 
@@ -190,17 +191,20 @@ Records from our Redline. Verified, bench capture:
 
 ## Mute and lockout
 
-- **MaxCam: `F5 02 9E 01` mutes.** During a live alert, a test app sent `F5 02 9E 01`, the alert muted, and the MaxCam echoed `F5 02 9E 01` about 0.7 seconds later. Verified, bench capture. `9E 00` also echoes (Verified), but there is no unmute that we've seen work. Treat mute as one-way.
-- **Redline: `9E` acts like a mute button press.** Unmute failed from the official app and from our own client on a live Redline alert. So the detector treats `9E` as a button event and has no separate unmute. Inferred, app behavior. Send `9E 01` to mute and don't rely on `9E 00`. Whether a second `9E 01` toggles mute off is Unknown.
-- **Cobra: `F5 02 9E 01` mutes.** With the Cobra's own auto mute off, the official app sent `F5 02 9E 01` during a live Ka alert, the Cobra echoed it in 60 to 150 ms, and the alert went quiet. Verified, HCI snoop plus listening, three times. Earlier presses sent `F5 02 9E 00`, also echoed. Whether `9E 00` mutes is Unknown.
-- **Mute state is in status `99`, bit 2 (`0x04`).** Cobra RAD 700i, auto mute off: an unmuted Ka alert reported `F5 02 99 0B`. After an app mute or the front panel mute button, it reported `F5 02 99 0F` within 2 to 7 seconds, then `0B` again 20 to 30 seconds after the alert ended. Verified, HCI snoop. Bit 3 (`0x08`) was set in both. Its meaning is Unknown. On a MaxCam the mute bit stayed set from one alert into the next one about a minute later, so treat it as detector state, not a per-alert flag. Verified, bench capture.
-- **The Cobra's mute button toggles** (see the button sequence under Settings for K alerts). Each press during an alert sends `F5 02 80 01`, whether it mutes or unmutes (pressed twice in a row: muted, then unmuted, by ear). A client has to flip its mute state on each `80 01`. Verified, bench capture.
+- **MaxCam: `F5 02 9E 01` mutes.** During a live alert, a test app sent `F5 02 9E 01`, the alert muted, and the MaxCam echoed `F5 02 9E 01` 0.3 to 0.7 seconds later. Status bit 2 was set about 4 seconds after that. Verified, bench capture with a test app. `9E 00` also echoes (Verified), but there is no unmute that we've seen work. Treat mute as one-way.
+- **Redline: no working unmute seen.** Unmute failed from the official app and from a test app on a live Redline alert. Verified, app behavior. That the Redline has no separate unmute is Inferred from that failure. Send `9E 01` to mute and don't rely on `9E 00`. Whether `9E 01` mutes a live Redline alert, and whether a second `9E 01` toggles mute off, are Unknown.
+- **Cobra: `F5 02 9E 01` mutes.** With the Cobra's own auto mute off, the official app sent `F5 02 9E 01` during a live Ka alert, the Cobra echoed it in 60 to 150 ms, and the alert went quiet. Verified, HCI snoop plus listening, three times. The same frame from our own display also muted it. Verified, bench capture. Earlier presses sent `F5 02 9E 00`, also echoed. Whether `9E 00` mutes or unmutes is Unknown.
+- **Status `99` bit 2 (`0x04`) is a mute hint, not proof.** Cobra RAD 700i, auto mute off: an unmuted Ka alert reported `F5 02 99 0B`. After an official app mute or the front panel mute button, it reported `F5 02 99 0F` within 2 to 7 seconds, then `0B` again 20 to 30 seconds after the alert ended. Verified, HCI snoop. After a mute sent from our own display, the Cobra echoed `9E 01` and went quiet, but status stayed `0B` for the whole alert. Verified, bench capture. Quiet Drive quieting a laser alert didn't set it either (Verified, HCI snoop plus listening). Why bit 2 follows some mutes and not others is Unknown. Use the `9E` echo and `80 01` events for mute state. Bit 3 (`0x08`) was set in both `0B` and `0F`. Its meaning is Unknown. On a MaxCam the bit stayed set from one alert into the next one about a minute later, so treat it as detector state, not a per-alert flag. Verified, bench capture.
+- **The Cobra's mute button toggles.** Each press during an alert sends `F5 02 80 01`, whether it mutes or unmutes (pressed twice in a row: muted, then unmuted, by ear). When muted, one press unmutes. A client has to flip its mute state on each `80 01`. Verified, bench capture.
 - **Front panel mute button: `F5 02 80 01` from the detector.** Pressing the Cobra's mute button during a Ka alert sent `F5 02 80 01`, then a settings burst (`8A`, `8C`, `97`). Status turned muted two seconds later. Verified, HCI snoop.
 - With a Redline and a Cobra connected to the official app at the same time, the app sent mute only to the Cobra, never to the Redline. Verified, HCI snoop.
 - In an earlier session, mutes pressed on the Cobra itself produced no `9E` from the app. Verified, HCI snoop.
 - No per-alert mute or lockout flag found. Unknown.
 - Lockout `80` and unlock `81`: Inferred, public notes. Not tried.
-- Wait for the detector to confirm any change. The detector's buttons override the client.
+- **Cobra buttons during K:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Each press sends `80 01`, followed by a full settings dump (`8A`). Verified, bench capture.
+- **Cobra lockout reports:** `F5 02 84 6F` when the Cobra locks out the current alert from its buttons, `F5 02 86 6F` when it's unlocked. Verified, bench capture, one cycle. `6F` is Unknown.
+- **A second `9E 01` doesn't unmute the Cobra.** `9E 01` sets muted. The unmute write is Unknown. Verified, bench capture.
+- Wait for the detector to confirm any change. The detector's buttons override the client. Verified on the Cobra, where the front button unmutes a client mute, bench capture.
 
 ## Settings
 
@@ -235,9 +239,7 @@ Cobra RAD 700i, from its own menu and buttons while connected:
 
 - `01` Sensitivity. `0A` (10) at power on, which the unit showed as Extreme. The front button cycles Extreme, High, Medium, Low, Auto, then back to Extreme. One press read back `09`. That the rest step down from there is Inferred. Verified for `0A` and the cycle order, bench capture.
 - `1D` (29) Quiet Drive. `01` On, `00` Off. It changed when Quiet Drive was switched in the menu. With it on, a laser alert went quiet by itself after a few seconds. Verified, bench capture.
-- **Lockout reports:** `F5 02 84 6F` when the Cobra locks out the current alert from its buttons, `F5 02 86 6F` when it's unlocked. Verified, bench capture, matched to the band byte bit 5 change. `6F` is Unknown.
-- **Cobra buttons during K:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Each press sends `80 01`, followed by a full settings dump (`8A`). When muted, one press unmutes. Verified, bench capture.
-- **A second `9E 01` doesn't unmute the Cobra.** `9E 01` sets muted. The unmute write is Unknown. Verified, bench capture.
+Mute button and lockout behavior on the Cobra is under Mute and lockout.
 
 The Redline's setting values haven't been mapped. Don't assume they match.
 
@@ -263,13 +265,13 @@ Dash cam control over BLE is in scope for the MaxCam 360c. Video transfer over W
 
 Ranked by value to a client developer:
 
-1. Whether `9E 01` mutes a live Redline alert, which `9E` value mutes the Cobra, and whether any frame unmutes.
+1. Whether `9E 01` mutes a live Redline alert, and whether any frame unmutes a Redline or a Cobra (`9E 00` on a muted Cobra hasn't been tested by ear).
 2. Lockout `80` and unlock `81` on a live alert.
 3. Direction in the `A9` record, and the meaning of r3 and of band byte bit 5.
 4. The radar frequency rule against a known source, and whether the Redline's extra Ka records are overload.
 5. A photo radar alert (band byte bit 6) on any Escort-family model.
-6. Status byte bits (`03`, `0B`, `0F`), and what `AE` means.
-7. Cobra service and characteristic UUIDs and its advertising.
+6. Status byte bit 3, why bit 2 didn't follow a mute from our display, and what `AE` means.
+7. Cobra service and characteristic UUIDs from our own scan.
 8. How to answer `A6` and `A7`, and whether that stops the drops.
 9. Redline and Cobra settings maps.
 10. The MaxCam's second service (dash cam) and the Redline's extra characteristics.

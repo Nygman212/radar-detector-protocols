@@ -135,8 +135,8 @@ Not tested.
 - **Alerts: Verified**, bench capture. `A9` long form, one to three records per frame, live Ka, K, and laser. One close Ka source can show up as several Ka records (Verified, HCI snoop). That this is overload is Inferred. Test: log one Ka source at several distances and count the records. Capture X and POP to check the band table further.
 - **Direction and arrows: Unknown.** The detector has arrows (Inferred, manual's arrow mode). Where `A9` carries direction is Unknown. Test: hold one K source in front, then behind, then to the side, and log r3 of each record.
 - **Photo radar: Unknown.** Band byte bit 6 second table is Inferred, public notes. Test: enable MultaRadar in the band enables, log `A9` records at a known MRCD or Gatso site.
-- **Mute: Inferred.** The official app sends `9E` (Verified, HCI snoop), though with a Cobra connected at the same time it sent mute only to the Cobra. The detector treats `9E` as a mute button press (Inferred, app behavior). Test: send `F5 02 9E 01` during a live K alert, note whether the audio stops, and log any frame that changes.
-- **Unmute: Inferred.** No separate unmute. `9E 00` failed on a live alert (app behavior). Test: during a muted alert, send `9E 00`, then a second `9E 01`, and note the audio after each.
+- **Mute: Inferred.** The official app sends `9E` (Verified, HCI snoop), though with a Cobra connected at the same time it sent mute only to the Cobra. Unmute failed from two clients on a live alert (Verified, app behavior), so no separate unmute is Inferred. Test: send `F5 02 9E 01` during a live K alert, note whether the audio stops, and log any frame that changes.
+- **Unmute: Not available as far as we know.** Unmute failed on a live alert (Verified, app behavior). That there is no separate unmute is Inferred. Test: during a muted alert, send `9E 00`, then a second `9E 01`, and note the audio after each.
 - **Lockout: Inferred**, public notes. `80` lock, `81` unlock. Not tried. Test: send `80` during a live K door opener alert, check it stays quiet on the next pass, then send `81`.
 - **Settings: Unknown** mapping. Setting info reads by the official app are Verified, HCI snoop. Test: read all with `84`, change one menu item on the detector, read again, and diff.
 - **Dash cam: Not applicable.**
@@ -161,7 +161,7 @@ Not tested. This is an installed system, so BLE may differ from the windshield R
 - **Alerts: Verified**, bench capture with a test app. `82` short form, live Ka and laser. Strength in steps of 6. Laser frequency field `00 00`. Test: a K source, and two sources at once.
 - **Direction and arrows: Unknown.** The detector has an arrow mode setting (Verified, bench capture). The `82` form has no direction byte. Test: rear and side sources, check whether direction appears or the detector switches to `A9`.
 - **Photo radar: Unknown.** Test: log records at a known photo enforcement site, look for band byte bit 6.
-- **Mute: Verified**, bench capture with a test app. `F5 02 9E 01` muted a live alert and the MaxCam echoed it in about 0.7 seconds. Test: none needed.
+- **Mute: Verified**, bench capture with a test app. `F5 02 9E 01` muted a live alert and the MaxCam echoed it in 0.3 to 0.7 seconds. Test: none needed.
 - **Unmute: Not available as far as we know.** No unmute seen to work. `9E 00` echoes (Verified), with no unmute effect seen. Inferred. Test: during a muted alert, send `9E 00`, then a second `9E 01`, and note the audio after each.
 - **Lockout: Inferred**, public notes. Test: `80` then `81` on a live K alert.
 - **Settings: Verified**, bench capture. Read, allowed values, and a sensitivity write and restore. Most value names are Inferred. Test: one-change diffs for the unmapped items.
@@ -169,14 +169,14 @@ Not tested. This is an installed system, so BLE may differ from the windshield R
 
 ## Cobra RAD 700i
 
-- **Connect and login: Verified**, HCI snoop. Same `F5` login as Escort. Service UUID and advertising are Unknown from our own evidence. Test: with every phone's Bluetooth off, Mac scan and GATT dump, then connect from our display.
+- **Connect and login: Verified**, HCI snoop and bench capture. Same `F5` login as Escort. Our own display connects, logs in, reads settings, and gets alerts. It advertises as `RAD 700i` (Verified, bench capture). Service UUIDs are Unknown from our own evidence. Test: with every phone's Bluetooth off, Mac scan and GATT dump.
 - **Alerts: Verified**, HCI snoop. `82` short form, 4-byte records, Ka, K, and laser. Strength in steps of 6. The laser record carries the gun's pulse rate, read with the seven-bit rule (125, 100, 128, and 185 pps seen, Verified, HCI snoop). Test: two sources at once to see several records in one frame.
 - **Direction and arrows: Not applicable.** No arrows in the manual (Inferred, manual). No direction byte (Verified, HCI snoop).
 - **Photo radar: Unknown.** The manual lists X, K, Ka, and laser only (Inferred). Camera alerts the app shows come from its database and are out of scope. Test: check the band menu for MultaRadar, then log records at a known photo radar site.
-- **Mute: Inferred.** The official app sent `F5 02 9E 00` on one press and `F5 02 9E 01` on another, and the Cobra echoed each in 70 to 150 ms (Verified, HCI snoop). Which value mutes is Unknown. Test: during a live alert, send `9E 00`, listen, then `9E 01`, listen.
-- **Unmute: Unknown.** Test: once the muting value is known, send the other value during a muted alert and listen.
+- **Mute: Verified.** `F5 02 9E 01` mutes, echoed in 60 to 150 ms (HCI snoop plus listening, and from our own display, bench capture). The front button sends `80 01` on each press and toggles mute (Verified, bench capture). Test: none needed.
+- **Unmute: Unknown** over BLE. A second `9E 01` doesn't unmute (Verified, bench capture). The effect of `9E 00` is Unknown. One front button press unmutes (Verified, bench capture). Test: during a muted alert, send `9E 00` and listen.
 - **Lockout: Unknown** over BLE. The detector can lock out from its own buttons (Inferred, manual). Test: lock out on the detector during a snoop and look for any frame, then try `80` and `81` from our client.
-- **Settings: Unknown** mapping. Setting reads by the official app are Verified, HCI snoop. Test: `84`, then one-change diffs.
+- **Settings: Verified** for `01` sensitivity (`0A` Extreme) and `1D` Quiet Drive, bench capture. The rest are Unknown. Test: `84`, then one-change diffs.
 - **Dash cam: Not applicable.**
 
 ## Radenso DS1
