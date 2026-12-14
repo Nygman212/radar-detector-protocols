@@ -297,3 +297,20 @@ Ranked by value to a client developer:
 13. Every Escort model we haven't tested.
 
 Escort, Redline, MaxCam, Drive Smarter, Cobra, and RAD 700i are trademarks of their owners. Not affiliated with or endorsed by Escort, Cobra, or Cedar Electronics.
+
+
+## Cobra RAD 700i: settings, unmute, and app lockout (official app capture)
+
+Captured from the official app talking to a RAD 700i, every write matched to a narrated tap.
+
+- **Unmute: `F5 02 9E 00`.** The Cobra echoes `F5 02 9E 00` in about 100 ms and status `99` goes from `07` back to `03`. Same on radar and laser. Verified, HCI snoop.
+- **Mute status:** `99` reads `03` unmuted and `07` muted during an alert (bit 2 = muted). Verified, HCI snoop.
+- **Settings write:** `F5 03 83 <n> <v>`. The app reads each setting at link-up with `F5 02 82 <n>`. Verified, HCI snoop.
+  - `01` sensitivity: Auto 0, Low 7, Medium 8, High 9, Extreme 10. Verified.
+  - `07` auto mute: 1 on, 0 off. Verified.
+  - `13` cruise alert speed in mph (20 to 45 seen). 0 likely turns it off. Inferred.
+  - `16` display color: red 1, green 2, blue 3, yellow 6, white 7. Verified.
+  - `25` screen saver: off 0, 1 minute 1, 3 minutes 3. Verified.
+  - `29` Quiet Drive: 1 on, 0 off. Verified.
+- **Band settings:** read with `F5 01 86`, written whole with `F5 06 85 <b0> 00 00 00 <b4>`. In `b0` (default `26`), bit 5 is laser, bit 1 is Ka, bit 2 is Ka Super Wide. Verified, HCI snoop. Bit 0 followed an Expand toggle. Inferred. `b4` (default `06`) holds the MRCD and MRCT switches, mapping Unknown.
+- **App lockout request:** `F5 01 80`. The Cobra answered `F5 02 84 6F` within 80 ms but did not lock out the alert (the band byte kept bit 5 set and the detector showed no lockout). So `84 6F` alone is not proof of a lockout. Use the band byte. Verified, HCI snoop, two tries.

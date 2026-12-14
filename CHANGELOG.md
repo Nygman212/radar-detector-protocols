@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## Unreleased
+
+- `escort/`: Cobra unmute `F5 02 9E 00` verified, Cobra settings numbers (sensitivity, auto mute, display color, screen saver, Quiet Drive, cruise alert), band settings block, and the app lockout request that the Cobra acknowledged but did not apply.
+
 ## 0.4.0 (2026-12-14)
 
 Applied two independent reviews. Corrections first.
