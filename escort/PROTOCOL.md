@@ -72,6 +72,7 @@ F5  len  cmd  data...
 - **Stale bond on the Redline.** If the detector no longer has your bond, the link comes up, your encryption request gets no answer, and the link drops after about 5 seconds. Verified. Delete your bond and pair again. Another central pairing with the detector may replace your bond. Inferred.
 - **Always finish the login.** After a session that paired and sent a status request with no login, a Redline refused the same client for over ten minutes while other centrals could still connect. Verified. That only a power cycle clears it is Inferred.
 - **Pre-login step on the Redline 360c and MAX 360c MKII.** The official app performs an extra step before the login on the Redline 360c and the MAX 360c MKII. Details are withheld for now while we follow up with the manufacturer. A third-party client that skips it pairs and subscribes, but gets no reply at all to `A3` or `94`. Verified. That the step is required for the login is Inferred. Back off and show a clear status instead of re-pairing in a loop.
+- **MAX 360c MKII needs an encrypted, bonded link before the account characteristic write.** It uses numeric comparison pairing. Without the bond the write fails with ATT error `05`, and the detector does not answer until the link is bonded and encrypted. Verified.
 - The Redline drops an idle link after 30 to 60 seconds. Verified.
 
 ## GATT

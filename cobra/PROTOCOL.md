@@ -206,19 +206,22 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 |---|---|---|
 | `01` | Sensitivity | `00` Auto, `07` Low, `08` Medium, `09` High, `0A` Extreme |
 | `02` | Brightness | `00` Full dark, `01` Minimum, `02` Medium, `03` Maximum. No auto |
-| `07` | Auto mute | `00` Off, `01` On. Allowed values only, not written |
+| `07` | Auto mute | `00` Off, `01` On |
 | `0A` | Voice | `00` Off, `01` On |
 | `0E` | Units | `00` Imperial, `01` Metric |
 | `13` | Cruise alert | mph value `14` to `A0` (20 to 160), step 5, `00` Off |
-| `14` | Open, a speed setting | `14 A0 05`, 20 to 160 mph, step 5 |
+| `14` | Over Speed Alert | mph value, `00` Off. Allowed `14 A0 05`. Turning it on writes `14` (20 mph). Min 20, max 160, step 5 like the Escort models is Inferred |
 | `15` | Language | `00` English, `01` Spanish |
-| `24` | Open | `00 01` |
+| `24` | Detail | `00` Less, `01` More |
 | `25` | Screen saver | `00` Off, `01` 1 minute, `03` 3 minutes |
 | `29` | Quiet Drive | `00` Off, `01` On |
-| `2B` | Open | `00 01` |
-| `2C` | Open | `00 01` |
+| `2B` | K Low Band Enable | `00` Off, `01` On |
+| `2C` | Caution Area | `00` Off, `01` On |
 
 - The official app writes each change and relies on the `8A` echo. It doesn't read the settings again. Verified.
+- The official app re-sends a value even when it is already selected. Tapping English while English is set writes `15 00` again. Don't expect it to skip no-op writes. Verified.
+- Voice Off writes `0A 00`. Verified.
+- Over Speed Alert and Cruise Alert were only tried On (`14` mph) and Off (`00`). Stepping the mph value is open.
 - Cruise alert step down: the official app sends `00`, which turns the alert off. See the Escort page. Verified.
 
 Example `84 00` reply from a RAD 490i:
@@ -226,6 +229,15 @@ Example `84 00` reply from a RAD 490i:
 ```text
 F5 1B 8A  01 08  02 03  07 01  0A 01  0E 00  13 19  14 00  15 00  24 01  25 00  29 00  2B 00  2C 00
 ```
+
+### Markers (RAD 490i) (Verified)
+
+- `F5 03 93 <m1> <m2>` writes the marker bits. The detector echoes `F5 03 97 <m1> <m2>` with the new state. Same command as the Redline and Max 4.
+- m1 bit 0 is Red Light Camera, bit 1 is Speed Camera, bit 3 is Speed Trap. m2 stayed `00`.
+- Start state `1B 00`. Turning one switch off clears only its bit, for example Red Light Camera off writes `1A 00`.
+- At login the detector sends `F5 03 9B 0B 00` and the current bits `F5 03 97 1B 00`. `9B` is the supported mask: bits 0, 1, and 3 are the three switches the app shows. `97` is the current state. Inferred.
+- m1 bit 4 is set in the current state but is not in the mask. The app keeps it set in every write. Send back every bit you read. Verified.
+- The app doesn't read markers when its marker page opens. It relies on the login reply and the echo.
 
 ### Band block
 
@@ -241,6 +253,8 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 | b0 | 5 | `20` | Laser | Verified | Verified |
 | b4 | 1, 2 | `06` | MultaRadar | not tested | Verified |
 
+- At login the RAD 490i sends `F5 06 8F 27 00 00 00 00`. That is the supported band mask: X, K, Ka Super Wide, and laser, matching the four switches in the app. Inferred.
+- The 700i's `Ka` label for b0 bit 1 was wrong. The 700i offers the same four band switches. Inferred.
 - RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified.
 - **Correction:** b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
 - The RAD 490i accepts the X band bit (`27`) and echoes it. Verified. A RAD 700i write of `27` is also X band. Inferred.

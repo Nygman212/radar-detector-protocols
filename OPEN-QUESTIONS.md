@@ -76,7 +76,7 @@ Run every test parked, on your own detector. Note original settings before chang
 50. **Do other Cobra models send family byte `00` or `03`?** The RAD 700i sends `03`, the RAD 490i `00`. **How to answer:** the `95` reply from any other Cobra model.
 51. **GPS and lockout.** `97` answers `81 00`. **How to answer:** check the manual or screen for GPS, then send `F5 01 80` on a live alert and check band byte bit 5 on the next pass.
 52. **Does `9E 00` unmute?** With auto mute on, status bit 2 stays set until the alert ends, so the link can't show it. **How to answer:** set auto mute off (`07` = `00`), mute then unmute in one long Ka alert, listen, and log `99`.
-53. **Unmapped settings** `14`, `24`, `2B`, `2C`. **How to answer:** change each in the official app and log the `83` write.
+53. **Cruise Alert and Over Speed Alert stepping.** Only On (`14`, 20 mph) and Off (`00`) were tried. Are the limits 20 to 160 in steps of 5, as `8B` suggests? **How to answer:** step each up and down in the official app, log every `83` write, then write one mph value directly and read back `8A`.
 54. **What `A6 03` means**, sent after the login where Escort models send `A6 01`. **How to answer:** log what follows `A6 03` with and without sending `A9` and `AB` once a second.
 55. **An X record.** **How to answer:** an X source with X band on, logging `82`.
 56. **Why it refuses a client after a client-side drop, and what clears it.** **How to answer:** drop the link from a client, then try a fresh random address, a second central, and a detector power cycle, in that order, noting which one connects.

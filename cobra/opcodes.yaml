@@ -47,6 +47,7 @@ requests:
   - {cmd: "80", name: lock out current alert, frame: "F5 01 80", reply: "F5 02 84 6F", risk: persistent, status: verified, note: "stored by GPS, applies on the next encounter. Needs a GPS fix (inferred). The ack is not proof, check band byte bit 5"}
   - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline's"}
+  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", models: [RAD 490i], risk: persistent, status: verified, note: "m1 bit 0 red light camera, bit 1 speed camera, bit 3 speed trap. m2 00. Write back every bit you read, including bit 4"}
   - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "F5 06 8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read. Verified on the RAD 700i and RAD 490i"}
   - cmd: "9E"
     name: mute and unmute
@@ -71,7 +72,9 @@ replies:
   - {cmd: "8C", name: band block, status: verified, note: "after 86, after an 85 write, and after each button press"}
   - {cmd: "92", name: version, examples: ["@M1.2.4.0 (RAD 700i)", "F5 0C 92 40 M0.1.1.10 00 (RAD 490i)"], status: verified}
   - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00"], status: verified, note: "family byte doesn't mean Cobra"}
-  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press. Same report as the Redline's 97 (inferred)"}
+  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline's 97 (inferred)"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
   - cmd: "99"
     name: status
     status: verified
@@ -135,17 +138,18 @@ settings:
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
       - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum}}
-      - {n: "07", name: auto mute, allowed: ["00", "01"], values: {"00": Off, "01": On}, note: "not written"}
-      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "07", name: auto mute, allowed: ["00", "01"], values: {"00": Off, "01": On}}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}, note: "off writes 0A 00"}
       - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
       - {n: "13", name: cruise alert, values: "mph 14 to A0 step 5, 00 off"}
-      - {n: "14", name: "open, a speed setting", allowed: {min: "14", max: "A0", step: "05"}}
+      - {n: "14", name: over speed alert, values: "mph, 00 off. On writes 14 (20 mph)", allowed: {min: "14", max: "A0", step: "05"}, note: "min 20, max 160, step 5 inferred. Stepping not tried"}
       - {n: "15", name: language, values: {"00": English, "01": Spanish}}
-      - {n: "24", name: open, allowed: ["00", "01"]}
+      - {n: "24", name: detail, allowed: ["00", "01"], values: {"00": Less, "01": More}}
       - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
       - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
-      - {n: "2B", name: open, allowed: ["00", "01"]}
-      - {n: "2C", name: open, allowed: ["00", "01"]}
+      - {n: "2B", name: k low band enable, allowed: ["00", "01"], values: {"00": Off, "01": On}}
+      - {n: "2C", name: caution area, allowed: ["00", "01"], values: {"00": Off, "01": On}}
+    app_behavior: {note: "the official app re-sends a value that is already selected, and does not skip no-op writes", status: verified}
 
 quirks:
   - {models: [RAD 700i, RAD 490i], note: "can stop advertising after a client loses power mid-session", status: verified}

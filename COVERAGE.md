@@ -85,8 +85,9 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Mute | Verified | Verified (echo and status) |
 | Unmute | Verified (`9E 00`) | Echoed. Effect open (auto mute) |
 | Lockout | Verified (needs GPS fix, Inferred) | Open (no GPS, Inferred) |
-| Settings | Verified (6 settings) | Verified (9 of 13 named, writes) |
+| Settings | Verified (6 settings) | Verified (all 13 named, writes. Cruise and over speed stepping open) |
 | Band block | Verified | Verified (X, K, Ka Super Wide, laser bits) |
+| Markers (`93`, `97`, `9B`) | Open (`97` seen) | Verified (red light camera, speed camera, speed trap) |
 | Laser pulse rate | Verified | Verified |
 | Dash cam | n/a | n/a |
 

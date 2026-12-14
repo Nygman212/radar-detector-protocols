@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.7.1 (2026-12-14)
+
+RAD 490i settings map completed, and a MAX 360c MKII pairing note.
+
+- `cobra/`: RAD 490i settings now all named: `24` Detail, `14` Over Speed Alert, `2B` K Low Band Enable, `2C` Caution Area. Voice Off writes `0A 00`. Auto mute is now a verified write.
+- `cobra/`: marker command on the RAD 490i. `93` writes, `97` echoes the current bits, `9B` is the supported mask (bits 0 red light camera, 1 speed camera, 3 speed trap). `8F` at login is the supported band mask. The app re-sends a value even when it is already selected.
+- `escort/`: the MAX 360c MKII needs a bonded, encrypted link (numeric comparison pairing) before it accepts the account characteristic write, and won't answer until then. The pre-login step details stay withheld.
+- `COVERAGE.md` and `cobra/opcodes.yaml` updated. `OPEN-QUESTIONS.md`: unmapped RAD 490i settings removed, new question on cruise and over speed stepping.
+
 ## 0.7.0 (2026-12-14)
 
 One new detector, the Escort MAX 360c MKII, and a new page for the Escort M2 dash cam.
