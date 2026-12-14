@@ -71,7 +71,7 @@ Device Information on the Redline (Verified, Mac GATT dump):
 - Manufacturer Name: `ESCORT, Inc.`
 - Model Number: `RL360CV2`
 - Hardware Revision: `1.0`
-- Two revision strings, `2.1` and `8.43`. Which is detector firmware is Unknown. Our guess is `2.1` (Inferred).
+- Firmware Revision `0x2A26`: `2.1`. Software Revision `0x2A28`: `8.43`. Verified, Mac GATT dump. Which one is the detector firmware is Unknown. Our guess is `2.1` (Inferred).
 - PnP ID: USB vendor source, vendor `0x22E3`, product `0x005C`, version `0x0100`.
 - Serial Number: present. Never publish yours.
 
@@ -112,6 +112,7 @@ Client to detector. Full list with risk classes in `opcodes.yaml`.
 - `85` set band enables, `9A` display message, `9B` play tone, `A0` model number, `A8` serial number, `C0` comm init. Inferred, public notes. Not tried.
 - `AE`. `F5 01 AE`. The official app sent it to a Redline and a Cobra at once, about 7 seconds after each alert ended. Verified, HCI snoop. That it means end of alert or clear is Inferred. It isn't a mute.
 - `D1`, `D3`, `AF`. Sent by the official app. Meaning Unknown, HCI snoop.
+- `AD`. `F5 06 AD 03 01 00 <b> <x>`, sent by the official app to every connected detector at once, near the end of an alert. Seen with `<b> <x>` of `38 48`, `18 46`, and `00 4B`. `38` and `18` are laser band bytes. Meaning Unknown, HCI snoop. Don't send it.
 
 Detector to client:
 
@@ -122,9 +123,9 @@ Detector to client:
 - `A4` connection delay reply. `F5 03 A4 05 00`. Units Unknown. Verified, bench capture.
 - `A8` display capabilities reply. `F5 02 A8 07`. Bit meanings Inferred, public notes.
 - `8A` settings, pairs of number and value. Verified, bench capture.
-- `8B` setting info, allowed values. Verified, bench capture.
+- `8B` setting info, allowed values. Can arrive during alerts (MaxCam). Verified, bench capture.
 - `8C` band enables. `F5 06 8C 22 02 3A 39 00` seen after a setting change. Not decoded. Verified, bench capture.
-- `97` after a setting change, `F5 03 97 1B 01`. Meaning Unknown. Verified, bench capture.
+- `97` after a setting change, `F5 03 97 1B 01` (MaxCam). The Cobra sends `F5 03 97 1B 00` after every button press. Meaning Unknown. Verified, bench capture.
 - `9E` mute echo. The detector sends back the same frame it received. Cobra in 60 to 150 ms (Verified, HCI snoop). MaxCam in 0.3 to 0.7 seconds (Verified, bench capture with a test app).
 - `82` alert list, 4-byte records. Verified, bench capture and HCI snoop.
 - `A9` alert list, 5-byte records. `F5 01 A9` (empty) answers each speed limit update. Sent about once a second while alerting, with one record per alert. Verified, HCI snoop and bench capture on Redline.
@@ -162,7 +163,7 @@ F5 01 82                     all clear
 - Length tells the count: `F5 01 A9` none, `F5 06 A9` one, `F5 0B A9` two, `F5 10 A9` three. Verified, bench capture.
 - r0, r1: frequency. Verified that they change with frequency (two K alerts 2 MHz apart differ by 2 in r0).
 - r2: band, same table as the short form. Verified, see below.
-- r3: Unknown. Values `5B`, `36`, `5F` seen. Public notes put strength in bits 0 to 4 and direction in bits 5 and 6 (Inferred, public notes). Our captures don't confirm that yet.
+- r3: Unknown. Values `5B`, `36`, `5F` seen. Public notes put strength in bits 0 to 4 and direction in bits 5 and 6 (Inferred, public notes). Under that layout our samples decode cleanly: `5B` is strength 27 with direction bits 2, `36` is strength 22 with direction bits 1, and `5F` is strength 31 with direction bits 2. Inferred. Source positions weren't recorded, so direction is still unconfirmed.
 - r4: falls from `1F` to `00` as a signal fades, so it's likely strength, 0 to 31. Inferred, bench capture. Laser sent `20`, which is outside 0 to 31. Meaning of that bit Unknown.
 
 Records from our Redline. Verified, bench capture:
@@ -173,13 +174,25 @@ Records from our Redline. Verified, bench capture:
 00 00 38 5F 20      laser
 ```
 
-**Several records for one source.** With one close Ka source, the Redline sent up to three Ka records in one frame, with frequency fields `74 0E`, `4B 0E`, and `1C 0F` or `1B 0F`. A Cobra beside it reported one record, `73 0E`. Verified, HCI snoop. That this is receiver overload from a strong, close source is Inferred. A client shouldn't assume each record is a separate source.
+**Several records for one source.** With one close Ka source, the Redline sent up to three Ka records in one frame, with frequency fields `74 0E`, `4B 0E`, and `1C 0F` or `1B 0F`. A Cobra beside it reported one record, `73 0E`. Verified, HCI snoop. Decoded with the frequency rule, the Redline's records are 34.676, 34.635, and 34.716 or 34.715 GHz. The true source was near 34.676 GHz, so the extras sit about 40 MHz below and above it. That they are receiver images from a strong, close source is Inferred. A client can drop Ka records that sit about 40 MHz either side of a stronger Ka record in the same frame (Inferred), and shouldn't assume each record is a separate source.
 
-**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our Redline, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MaxCam send the same values (Verified, HCI snoop and bench capture). **Bit 5 (`0x20`) on the Cobra RAD 700i.** A K alert locked out with the detector's own buttons changed from `0x29` to `0x09`, and went back to `0x29` after an unlock. The mute press just before the lockout didn't change it. Verified, bench capture, one lock and unlock cycle. Bit 5 was also clear (`0x18`) on most laser records while Quiet Drive was quieting them, and laser can't be locked out. So the bit most likely means the detector itself is suppressing the alert (lockout or Quiet Drive), not lockout alone. Inferred. A user mute doesn't clear it: Ka records stayed `0x32` after app mutes. Verified, HCI snoop. On the Redline and MaxCam, bit 5 has only been seen set. Its meaning there is Unknown. Bits 0 and 1 are Unknown.
+**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our Redline, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MaxCam send the same values (Verified, HCI snoop and bench capture). **Bit 5 (`0x20`) on the Cobra RAD 700i.** A K alert locked out with the detector's own buttons changed from `0x29` to `0x09`, and went back to `0x29` after an unlock. The mute press just before the lockout didn't change it. Verified, bench capture, one lock and unlock cycle. Bit 5 was also clear (`0x18`) on most laser records while Quiet Drive was quieting them, and laser can't be locked out. So the bit most likely means the detector itself is suppressing the alert (lockout or Quiet Drive), not lockout alone. Inferred. A user mute doesn't clear it: Ka records stayed `0x32` after app mutes. Verified, HCI snoop. On the Redline and MaxCam, bit 5 has only been seen set. Its meaning there is Unknown. Bits 0 and 1 are the top two bits of the frequency, see Frequency (Inferred).
 
 **Photo radar, band byte bit 6.** When bit 6 (`0x40`) is set, the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. Inferred, public notes. Not seen on a real signal. Photo radar alerts are in scope. Camera database contents are not.
 
-**Frequency.** Read r0 and r1 as seven bits each: `(r1 << 7) | r0` MHz. Add 16384 for K-band types or 32768 for Ka. Inferred. Every sample lands inside its band. Redline Ka `73 0E` is 34.675 GHz and K `57 3C` is 24.151 GHz. MaxCam Ka `5A 0E` is 34.650 GHz. Cobra K `58 3C` is 24.152 GHz and Ka `73 0E` is 34.675 GHz. None came from a source of known frequency, so only show a frequency that lands inside its band. Laser frequency field:
+**Frequency.** One 16-bit number in MHz, packed as 2 + 7 + 7 bits:
+
+```text
+MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
+```
+
+Inferred, bench capture and HCI snoop. The low two bits of the band byte are the top of the number: Ka `0x32` has `10` (32768), K `0x29` and locked-out K `0x09` have `01` (16384), and laser `0x38` and `0x18` have `00`. That is the same as "add 16384 for K or 32768 for Ka", without a lookup. No record has had r0 or r1 at `80` or above, which fits seven-bit fields. An X or Ku sample, expected to have low bits `00`, would test it further.
+
+Every sample lands inside its band. Redline Ka `73 0E` is 34.675 GHz and K `57 3C` is 24.151 GHz. MaxCam Ka `5A 0E` is 34.650 GHz and `72 0E` is 34.674 GHz. Cobra K `58 3C` is 24.152 GHz and Ka `73 0E` is 34.675 GHz.
+
+Cross-check: for one Ka source, a Valentine One Gen2 beside the Cobra read 34.676 GHz, the Cobra sent `73 0E` (34.675 by the rule), and the official app showed 34.67. Verified to within 1 MHz on one Ka source, bench capture and app behavior. K hasn't been checked against a reference, so only show a frequency that lands inside its band.
+
+Laser frequency field:
 
 - Redline and MaxCam send `00 00`. Verified, bench capture. Public samples agree.
 - The Cobra sends the laser gun's pulse rate, read with the same seven-bit rule as radar: `((r1 & 0x7F) << 7) | (r0 & 0x7F)`. Laser band bytes have low bits `00`, so no offset is added.
@@ -237,11 +250,12 @@ Setting numbers come from public notes. Value names come from the manuals matche
 
 Cobra RAD 700i, from its own menu and buttons while connected:
 
-- `01` Sensitivity. `0A` (10) at power on, which the unit showed as Extreme. The front button cycles Extreme, High, Medium, Low, Auto, then back to Extreme. One press read back `09`. That the rest step down from there is Inferred. Verified for `0A` and the cycle order, bench capture.
-- `1D` (29) Quiet Drive. `01` On, `00` Off. It changed when Quiet Drive was switched in the menu. With it on, a laser alert went quiet by itself after a few seconds. Verified, bench capture.
+- `01` Sensitivity. `0A` (10) at power on, which the unit showed as Extreme. The front button cycles Extreme, High, Medium, Low, Auto, then back to Extreme. One press read back `09`. That the rest step down from there is Inferred. Verified for `0A` and the cycle order, bench capture. The manual lists Highway, Medium, Low, and Auto, which doesn't match the unit (Inferred, manual).
+- `1D` (29) Quiet Drive. `01` On, `00` Off. It changed when Quiet Drive was switched in the menu. With it on, a laser alert went quiet by itself after a few seconds, with no mute frame sent and status still `0B`. Verified, bench capture and HCI snoop plus listening.
+- Volume is a physical dial. No volume control was seen over BLE. Whether the dial position is reported is Unknown. The unit has GPS, but no speed has been seen in any frame. Verified by absence, HCI snoop and bench capture.
 Mute button and lockout behavior on the Cobra is under Mute and lockout.
 
-The Redline's setting values haven't been mapped. Don't assume they match.
+The Redline's setting values haven't been mapped. Don't assume they match. Its manual lists: Sensitivity Highway, Auto, AutoNoX, and AutoLoK. Meter mode has 8 choices. AutoPower Off, 1, 2, 4, or 8 hours. Setting `03` is Dark mode, Standard or Full. Inferred, manual and public notes. The Redline's numbering for these values is Unknown.
 
 ## Dash cam (MaxCam 360c)
 
@@ -260,6 +274,9 @@ Dash cam control over BLE is in scope for the MaxCam 360c. Video transfer over W
 - The Redline accepted CCCD writes without encryption, but nothing arrived. Verified, Mac GATT dump.
 - On the detector: hold MRK and MUTE at power-on to show serial and version. Hold MRK and BRT to restore defaults. Inferred, manual.
 - The Cobra shows a Bluetooth icon while paired with a phone. Inferred, manual.
+- **The Cobra can stop advertising after a client loses power.** In 48 abrupt power cuts of our client mid-session, the Cobra stopped advertising entirely 3 times. Nothing saw it for 10 minutes, and only a power cycle of the Cobra brought it back. Cutting the Cobra's own power, alone or together with the client, always recovered. Verified, bench capture.
+- A Cobra front button press with no alert sent `F5 02 80 01`, then `F5 03 8A F7 F4`. Meaning of `F7 F4` Unknown. Verified, bench capture.
+- Pressing mute on a locked-out Cobra alert removes the lockout. Verified, bench capture.
 
 ## Unknowns
 
@@ -268,7 +285,7 @@ Ranked by value to a client developer:
 1. Whether `9E 01` mutes a live Redline alert, and whether any frame unmutes a Redline or a Cobra (`9E 00` on a muted Cobra hasn't been tested by ear).
 2. Lockout `80` and unlock `81` on a live alert.
 3. Direction in the `A9` record, the meaning of r3, and whether band byte bit 5 means lockout or any detector-side suppression (repeat with Quiet Drive off, and on a Redline and a MaxCam).
-4. The radar frequency rule against a known source, and whether the Redline's extra Ka records are overload.
+4. The radar frequency rule against a known K or X source, and whether the Redline's extra Ka records are receiver images.
 5. A photo radar alert (band byte bit 6) on any Escort-family model.
 6. Status byte bit 3, why bit 2 didn't follow a mute from our display, and what `AE` means.
 7. Cobra service and characteristic UUIDs from our own scan.

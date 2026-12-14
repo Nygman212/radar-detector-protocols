@@ -144,7 +144,7 @@ Not tested.
 ## Escort Redline 360c
 
 - **Connect and login: Verified**, HCI snoop of the official app and bench capture. Never leave a session without the login, or the detector may refuse the client for a while. Test: none needed.
-- **Alerts: Verified**, bench capture. `A9` long form, one to three records per frame, live Ka, K, and laser. One close Ka source can show up as several Ka records (Verified, HCI snoop). That this is overload is Inferred. Test: log one Ka source at several distances and count the records. Capture X and POP to check the band table further.
+- **Alerts: Verified**, bench capture. `A9` long form, one to three records per frame, live Ka, K, and laser. One close Ka source can show up as several Ka records about 40 MHz apart (Verified, HCI snoop). That the extras are receiver images is Inferred. Test: log one Ka source at several distances and count the records. Capture X and POP to check the band table further.
 - **Direction and arrows: Unknown.** The detector has arrows (Inferred, manual's arrow mode). Where `A9` carries direction is Unknown. Test: hold one K source in front, then behind, then to the side, and log r3 of each record.
 - **Photo radar: Unknown.** Band byte bit 6 second table is Inferred, public notes. Test: enable MultaRadar in the band enables, log `A9` records at a known MRCD or Gatso site.
 - **Mute: Inferred.** The official app sends `9E` (Verified, HCI snoop), though with a Cobra connected at the same time it sent mute only to the Cobra. Unmute failed from two clients on a live alert (Verified, app behavior), so no separate unmute is Inferred. Test: send `F5 02 9E 01` during a live K alert, note whether the audio stops, and log any frame that changes.

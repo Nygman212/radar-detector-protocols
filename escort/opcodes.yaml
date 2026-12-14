@@ -95,6 +95,7 @@ requests:
   - {cmd: "AF", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "D1", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "D3", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "AD", name: unknown, frame: "F5 06 AD 03 01 00 <b> <x>", seen: ["38 48", "18 46", "00 4B"], risk: risky, status: unknown, evidence: HCI snoop, note: "official app sends it to every connected detector near the end of an alert. 38 and 18 are laser band bytes. Do not send"}
 
 replies:
   - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, evidence: "HCI snoop, bench capture", models: [RAD 700i], note: "every press, with or without an alert. The mute button toggles, so flip mute state on each"}
@@ -108,7 +109,7 @@ replies:
   - {cmd: "8F", name: unknown, status: unknown, evidence: HCI snoop}
   - {cmd: "92", name: version, format: "flag byte, ASCII string, 00", examples: ["ESCORT MAXcam 360cR23", "@M1.2.4.0 (RAD 700i)"], status: verified, evidence: "bench capture, HCI snoop"}
   - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "03 RAD 700i"], status: verified, evidence: "bench capture, HCI snoop"}
-  - {cmd: "97", name: unknown after setting change, example: "F5 03 97 1B 01", status: unknown, evidence: bench capture}
+  - {cmd: "97", name: unknown after setting change, examples: ["F5 03 97 1B 01 (MaxCam, after a write)", "F5 03 97 1B 00 (RAD 700i, after each button press)"], status: unknown, evidence: bench capture}
   - cmd: "99"
     name: status
     values_seen: ["03", "0B", "0F"]
@@ -157,19 +158,20 @@ alert_record:
       - {bytes: "73 0E 32 5B 1F", band: Ka}
       - {bytes: "57 3C 29 36 1F", band: K}
       - {bytes: "00 00 38 5F 20", band: laser}
-    r3: {status: unknown, public_notes: "bits 0-4 strength, bits 5-6 direction (0 none, 1 front, 2 rear, 3 side)", note: "not confirmed by our captures"}
+    r3: {status: unknown, public_notes: "bits 0-4 strength, bits 5-6 direction (0 none, 1 front, 2 rear, 3 side)", decoded_under_public_layout: {"5B": "strength 27, direction bits 2", "36": "strength 22, direction bits 1", "5F": "strength 31, direction bits 2"}, decode_status: inferred, note: "source positions not recorded, direction unconfirmed"}
     r4: {meaning: strength, status: inferred, evidence: bench capture, note: "falls 1F to 00 as a signal fades. Laser sent 20"}
     laser_frequency_field: {value: "00 00", status: verified, evidence: bench capture}
-    multiple_records_one_source: {seen: "up to 3 Ka records for one close Ka source, Cobra beside it sent 1", status: verified, evidence: HCI snoop, cause: "overload (inferred)"}
+    multiple_records_one_source: {seen: "up to 3 Ka records for one close Ka source, Cobra beside it sent 1", raw: ["74 0E", "4B 0E", "1C 0F or 1B 0F"], decoded_GHz: [34.676, 34.635, 34.716], status: verified, evidence: HCI snoop, cause: "receiver images about 40 MHz either side (inferred)", client_rule: "drop Ka records about 40 MHz from a stronger Ka record in the same frame (inferred)"}
   direction:
     short_form: none
     long_form: unknown
     rule: "treat direction as absent, not front, when the record has none or the model has no arrows"
   frequency:
-    formula: "((r1 & 0x7F) << 7) | (r0 & 0x7F), plus 16384 for K types or 32768 for Ka, in MHz. Radar only. Cobra laser uses a different field, see short_form"
+    formula: "((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F), in MHz. The band byte's low two bits are the top of the number (Ka 10, K 01, laser 00). Same as adding 16384 for K or 32768 for Ka. On the Cobra the same rule gives laser pulse rate, see short_form"
     status: inferred
-    evidence: bench capture
-    samples: {"73 0E Ka": 34675, "57 3C K": 24151, "5A 0E Ka": 34650, "58 3C K": 24152}
+    evidence: "bench capture, HCI snoop"
+    samples: {"73 0E 32 Ka": 34675, "57 3C 29 K": 24151, "5A 0E 32 Ka": 34650, "72 0E 32 Ka": 34674, "58 3C 29 K": 24152}
+    cross_check: {source: "one Ka source", reference: "Valentine One Gen2 read 34.676 GHz", cobra: "73 0E = 34.675", official_app: "34.67", status: verified, evidence: "bench capture, app behavior", note: "within 1 MHz. K not checked against a reference"}
   band:
     index: "(r2 & 0x1F) >> 2"
     table1: {"0": X, "1": Ku, "2": K, "4": Ka, "5": POP, "6": laser, "7": Strelka}
@@ -192,7 +194,8 @@ settings:
   write: {frame: "F5 03 83 01 05 then F5 03 83 01 00", status: verified, evidence: bench capture, models: [MaxCam 360c]}
   rad_700i:
     - {n: "01", name: sensitivity, values: {"0A": Extreme, "09": "one press after Extreme"}, button_cycle: [Extreme, High, Medium, Low, Auto], status: verified, evidence: bench capture, note: "values for High to Auto inferred to step down"}
-    - {n: "1D", name: quiet drive, values: {"01": on, "00": off}, status: verified, evidence: bench capture}
+    - {n: "1D", name: quiet drive, values: {"01": on, "00": off}, status: verified, evidence: bench capture, note: "when on, laser went quiet by itself with no mute frame and status still 0B"}
+  redline_360c: {status: inferred, evidence: "manual, public notes", sensitivity: [Highway, Auto, AutoNoX, AutoLoK], meter_mode_choices: 8, autopower: ["Off", "1 h", "2 h", "4 h", "8 h"], "03": "dark mode, Standard or Full", note: "numbering of values unknown"}
   list:
     - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}, note: "06 by elimination"}
     - {n: "02", name: brightness, values: {"00": Dark, "01": Min, "02": Med, "03": Max, "04": Auto}}
