@@ -540,7 +540,7 @@ F5 02 99 07
 
 - `03` normal, `07` muted, back to `03` on unmute. Verified.
 - The RAD 700i also sends `0B` and `0F` (bit 3 set). Verified. Meaning open, the same as on Escort.
-- Once, a mute from a third-party client was echoed and worked, but status bit 2 stayed clear. Verified. Use the `9E` echo as well as the status byte.
+- Once, a mute from a third-party client was echoed and worked, but status bit 2 stayed clear. Verified. So a clear bit 2 right after a `9E 01` doesn't prove the mute failed. The `9E` echo doesn't prove it worked either: the echo only shows the frame arrived. See Mute.
 - RAD 490i with auto mute on: status went from `03` to `07` about 1 second into each Ka alert, with no mute from the client, and back to `03` after. Verified. That bit 2 here shows the detector's own auto mute is Inferred. On this model, bit 2 alone doesn't mean the user muted.
 
 #### `95` Model (Verified)
@@ -860,7 +860,7 @@ F5 02 80 01
          01   button press. RAD 700i, during Ka. Followed within 6 ms by 8A, 8C, and 97
 ```
 
-- The mute button toggles, so flip your mute state on each `80 01`. See Mute.
+- Treat `80 01` as a button event, not a mute state. What a press does depends on the alert: during K the second press opens the lockout prompt, not an unmute. Read the mute state from `99` bit 2. See Mute and Lockout and unlock with GPS.
 
 #### `84` Lockout acknowledged (Verified, RAD 700i)
 
@@ -910,7 +910,7 @@ Which request each answers is open question 9. Not to be confused with your own 
 
 ### RAD 490i
 
-- `F5 02 9E 01` is the official app's mute, on K and laser. The detector echoes the frame in about 0.1 s. Verified. Status went to `07` within 1 s on K, and only about 9 s later on laser. Verified. Use the echo, not the status byte, to confirm.
+- `F5 02 9E 01` is the official app's mute, on K and laser. The detector echoes the frame in about 0.1 s. Verified. Status went to `07` within 1 s on K, and only about 9 s later on laser. Verified. The echo only shows the frame arrived. It doesn't show the detector changed state: the Redline echoes `9E 00` without unmuting (see the Escort page). Use status bit 2 for the state, and mind the auto mute caveat below.
 - `F5 02 9E 00` is echoed in about 0.1 s. Verified. Status bit 2 stayed set until the alert ended. Verified.
 - **Auto mute caveat.** With auto mute on (`07` = `01`), the RAD 490i sets status bit 2 by itself during alerts. So bit 2 can't show whether the unmute worked. Whether `9E 00` unmutes is open. Inferred: expect the RAD 700i behavior.
 - Band byte bit 5 stays set while muted, so mute isn't flagged per record. Verified.
@@ -920,8 +920,8 @@ Which request each answers is open question 9. Not to be confused with your own 
 - `F5 02 9E 01` mutes during a live alert. The detector echoes the frame.
 - **`F5 02 9E 00` unmutes**, on radar and laser. Echoed in about 100 ms, status back to `03`.
 - A second `9E 01` does not unmute.
-- **The mute button toggles.** Each press sends `F5 02 80 01`, then a settings dump (`8A`, `8C`, `97`). One press mutes, the next unmutes. Flip your mute state on each `80 01`.
-- The detector's own buttons override the client. Wait for the echo or status before showing a change.
+- **The mute button.** Each press sends `F5 02 80 01`, then a settings dump (`8A`, `8C`, `97`). Verified. In the captures where it toggled (the `80 01` capture was during Ka), one press muted and the next unmuted. Verified. **During K it doesn't toggle:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Verified. See Lockout and unlock with GPS. So don't flip a mute state on each `80 01`. Log it as an event and read the state from `99` bit 2.
+- The detector's own buttons override the client. Wait for the status before showing a change. An echo alone only shows your frame arrived.
 
 ## Lockout and unlock with GPS (RAD 700i)
 

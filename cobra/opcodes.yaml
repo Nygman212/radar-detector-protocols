@@ -68,7 +68,7 @@ requests:
       RAD 490i: {mute: "echoed in about 0.1 s, status 07 within 1 s on K and about 9 s later on laser (verified)", unmute: "echoed (verified). Effect open: with auto mute on, status bit 2 stays set until the alert ends"}
 
 replies:
-  - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. The mute button toggles, so flip mute state on each. Followed by 8A, 8C, 97"}
+  - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. A button event, not a mute state: during K press 2 opens the lockout prompt. Read mute from 99 bit 2. Followed by 8A, 8C, 97"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 00", models: [RAD 490i], status: verified, note: "no GPS (inferred)"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", models: [RAD 700i], status: verified}
   - {cmd: "82", name: alert list short, record_len: 4, status: verified}
