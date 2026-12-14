@@ -2,7 +2,7 @@
 
 The Radenso DS1 talks almost exactly like a Uniden R-series detector: same services and characteristics, same text formats, same `BTreq...` vocabulary. Read `../uniden/PROTOCOL.md` first. This page covers the differences. The big one is the settings layout, which is the DS1's own.
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published code, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published code, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
 Every example on this page was captured from a real DS1. Where no DS1 capture exists yet, the entry says so.
 
@@ -276,11 +276,11 @@ Settings 1 layout. Every row Inferred. **Action** rows are one-shot writes, not 
 | 43 | GPS | 0/1 |
 | 44 | GPS signal announce | 0/1 |
 | 45 | Auto lockout | 0/1 |
-| 46 | Lockout limit | value times 50, 0 is no limit |
+| 46 | Lockout limit | value times 50, 0 is no limit. See below the table |
 | 47 | **Action: set home** | write 1. Risky |
 | 48, 49, 50 | Red light camera, speed camera, red light and speed camera | 0/1 |
 | 51 | Alert distance | 0 Auto, 1 Short, 2 Medium, 3 Long |
-| 52 | Red light camera auto mute | 0 to 200 |
+| 52 | Red light camera auto mute | 0 to 200. See below the table |
 | 53 | **Action: delete all user marks** | write 1. Risky. Uniden's 53 is display color |
 | 54 | **Action: delete all GPS lockouts** | write 1. Risky |
 | 55 | Region | 0 US, 1 Canada, 2 Australia |
@@ -308,6 +308,9 @@ Settings 1 layout. Every row Inferred. **Action** rows are one-shot writes, not 
 | 78 | Auto learn or unlearn lockout | 0/1 |
 | 79 | Ka low speed mute | 0 off, else speed |
 | 80 | Auto mute all bands | 0/1 |
+
+- **Lockout limit (46).** The [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=8) offers a home auto lockout radius of No Limit, 50, 100, 150, or 200 miles. Documented by the manufacturer. That fits value times 50 with 0 as no limit. Whether the unit changes in km/h mode is open, question 89.
+- **Red light camera auto mute (52).** The [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=9) offers Off, 55 to 70 mph in steps of 5, or 90 to 110 km/h in steps of 10. Documented by the manufacturer. The display units follow the Units setting. Radenso Nexus (`app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java` in the [public source](https://github.com/nolimits-enterprises/RadensoNexus/blob/e04a49cbef5914ad6d0e56f7930687170752b9f6/app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java)) writes the speed itself for both, but labels both mph. Inferred. The stored scale on a real DS1 is open, question 89.
 
 ## Quirks
 

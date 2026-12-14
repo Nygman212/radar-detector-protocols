@@ -1,7 +1,7 @@
 # Valentine One Gen2, machine-readable.
 # Works in connection with Valentine's ESP Serial Protocol. See the official spec for authoritative details.
 # Only packets a display needs or that have been tested are listed. This is not a copy of the spec.
-# status: verified (seen working on a real detector) | inferred (from patterns, published code, or published notes) | open (see OPEN-QUESTIONS.md)
+# status: verified (seen working on a real detector) | inferred (from patterns, published code, or published notes) | documented (stated in the manufacturer's spec, not yet captured) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
 schema_version: 2
 family: valentine-one
@@ -56,7 +56,7 @@ packets:
   - {id: "0x42", name: reqStopAlertData, direction: client_to_detector, risk: read-only, status: inferred}
   - {id: "0x43", name: respAlertData, direction: detector_to_client, payload_len: 7, status: verified}
   - {id: "0x62", name: reqBatteryVoltage, direction: client_to_detector, risk: read-only, status: inferred}
-  - {id: "0x63", name: respBatteryVoltage, direction: detector_to_client, status: open, note: "whether the second byte is tenths or hundredths is open"}
+  - {id: "0x63", name: respBatteryVoltage, direction: detector_to_client, status: documented, scale: "byte 0 whole volts, byte 1 tenths", note: "ESP 3.016 page 39. Not yet captured, a meter check is open (question 97)"}
 
 display_data:
   status: verified

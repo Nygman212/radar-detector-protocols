@@ -192,7 +192,7 @@ alert_record:
       - {bytes: "2C 08 32 23 00", band: Ka, arrow: front, model: MAX 360c MKII}
       - {bytes: "67 07 32 40 17", band: Ka, arrow: rear, model: MAX 360c MKII}
     r3: {status: inferred, layout: "bits 0-4 front antenna strength, bits 5-6 arrow (0 none, 1 front, 2 rear, 3 side)", note: "only 0, 1, 2 seen. Which way front points not confirmed"}
-    r4: {status: inferred, meaning: "rear antenna strength", note: "00 when r3 is 2x. Reached 2D on K, so not capped at 31 (verified). Redline laser always 20"}
+    r4: {status: inferred, meaning: "rear antenna strength", note: "00 when r3 is 2x. Reached 2D on K (verified): strength 45, or 13 plus a bit 5 flag, open (question 22). Redline laser always 20"}
     laser_r0:
       models: [Redline 360c]
       r1: "00"
@@ -271,7 +271,7 @@ settings:
       - {id: "02", name: K filter, values: {"00": Off, "01": On}}
       - {id: "03", name: K notch, values: {"00": Off, "01": On}}
       - {id: "05", name: K notch 2, values: {"00": Off, "01": On}}
-      - {id: "06", name: "second K notch control (name inferred)", values: {"00": Off, "01": On}}
+      - {id: "06", name: "second K notch control (name inferred)", values: {"00": Off, "01": On}, note: "Ka Notch is the candidate name: Escort documents it for the Redline 360c, MAX 360c MKII, and Max 360 MKII. Open, question 19"}
     marker_bits:
       m1: {"0x01": red light camera, "0x02": speed camera, "0x08": speed trap, "0x10": other}
       m2: {"0x01": red light and speed camera, "0x20": air patrol}

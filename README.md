@@ -103,6 +103,7 @@ Out of scope: firmware images and update flows, Wi-Fi setup, camera database con
 
 - **Verified**: seen working on a real detector.
 - **Inferred**: from patterns, published code, or published notes, not yet confirmed on a detector.
+- **Documented by the manufacturer**: stated in the maker's own manual, support page, or published spec, with a link. Not yet seen in our captures.
 - Anything nobody knows yet is not guessed on the pages. It goes in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 
 A section heading tagged Verified covers everything under it.

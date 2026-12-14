@@ -56,6 +56,6 @@ Step-by-step instructions for Android, nRF Connect, and iOS are in `CAPTURING.md
 
 - Plain English, American spelling, short sentences.
 - No semicolons and no em dashes.
-- Every fact gets one tag: Verified (seen working on a real detector) or Inferred (from patterns or published sources). No evidence details after the tag.
+- Every fact gets one tag: Verified (seen working on a real detector), Inferred (from patterns or published sources), or Documented by the manufacturer (stated in the maker's own manual, support page, or spec). No evidence details after the tag. Put the source link in the sentence before it.
 - Things nobody knows yet go in `OPEN-QUESTIONS.md`, with the test that would answer them.
 - Keep `PROTOCOL.md` and `opcodes.yaml` in step.

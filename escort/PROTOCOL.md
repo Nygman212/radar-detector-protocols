@@ -6,7 +6,7 @@ The Cobra RAD 700i and RAD 490i use the same framing and login. They have their 
 
 The Escort M2 dash cam is not a detector. It has its own page: [`M2.md`](M2.md).
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published notes, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
 Before settings writes work, the detector and client run a two-way challenge and response login. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them.
 
@@ -1070,7 +1070,7 @@ F5 01 82                     all clear
   - r3 bits 5 and 6: the arrow. Only `1` and `2` (and `0`) seen. Public notes say 1 front, 2 rear, 3 side.
   - r3 bits 0 to 4: front antenna strength.
   - r4: rear antenna strength. When r3 is `2x` (front), r4 is `00`. When r3 is `40` (rear), r3 bits 0 to 4 are `0` and the strength is in r4. Verified as a pattern.
-  - r4 reached `2D` (45) on a K alert, so it isn't capped at 31. Verified.
+  - r4 reached `2D` on a K alert. Verified. Read as a full byte that is strength 45, past the 0 to 31 scale. Read as five bits plus a flag it is strength 13 with bit 5 set. Both fit. Redline laser records carry r4 `20` (bit 5 alone), which fits a flag. Which reading is right is open, question 22.
   - Which way "front" points hasn't been checked with a known source. Open.
 - Laser on the Redline sent r4 `20` in every record. Verified.
 
@@ -1119,6 +1119,7 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 ### Direction
 
 - The short form has no direction. Verified.
+- The MaxCam itself shows arrows (single, multiple, or per band) and front and rear strength meters, per the [MaxCam manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9). Documented by the manufacturer. Its `82` records still carry no arrow, so a client can't show one from `82` alone. Whether it sends direction anywhere else is question 27.
 - The long form carries an arrow in r3 bits 5 and 6. Inferred. See Long form.
 - The Max 4 has no direction byte and no arrow mode setting. That it has no arrows is Inferred.
 - Treat direction as absent, not front, when the record has none or the model has no arrows. Draw no arrow rather than a guessed one.
@@ -1143,6 +1144,8 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 
 - Redline, MAX 360c MKII, MaxCam, and Max 4: `F5 01 80` lock out and `F5 01 81` unlock are Inferred. Not tried.
 - They work on the Cobra RAD 700i. See the Cobra page.
+- The MaxCam has its own TrueLock GPS filter. Three mute presses on an X, K, or laser alert lock it out, per the [MaxCam manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13). Documented by the manufacturer. Whether `80` and `81` reach that store from a client is question 28.
+- **The "Unlock?" prompt.** The [MaxCam](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) and [Redline Ci](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30) manuals say the first mute press on a stored, locked-out signal shows "Unlock?" and a second press removes it from memory. The Cobra RAD 700i manual says the same. Documented by the manufacturer. On the RAD 700i a mute press on a locked-out alert removed the lockout, Verified, see the Cobra page. Never retry mute automatically on a locked-out alert: a repeat can delete the saved point. Whether a client's `9E 01` follows the same path as the button is open.
 
 ## Settings
 
@@ -1186,7 +1189,7 @@ Sensitivity is confirmed with two identical `8A` frames on the Redline and Max 4
 - `02` K filter.
 - `03` K notch.
 - `05` K notch 2.
-- `06` a second K notch control, off by default. Name Inferred.
+- `06` a second K notch control, off by default. Name Inferred. Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists four controls on the Redline 360c, MAX 360c MKII, and Max 360 MKII: K Notch, K Notch 2, Ka Notch, and K Filter. Documented by the manufacturer. That makes Ka Notch the candidate name for `06`. The name alone can't confirm the id, question 19.
 
 **Marker bits, Redline and Max 4.** Written with `F5 03 93 <m1> <m2>`, confirmed with `97`. A set bit shows that marker type. Verified on both.
 

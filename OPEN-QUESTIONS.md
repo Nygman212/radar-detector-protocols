@@ -6,16 +6,18 @@ Run every test parked, on your own detector. Note original settings before chang
 
 Numbers stay fixed so links don't break. Questions 100 and up were added in 0.9.0 and sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
+A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
+
 ## Shared Escort `F5` protocol (Redline 360c, MAX 360c MKII, MaxCam 360c, Max 4, Cobra RAD 700i, Cobra RAD 490i)
 
-1. **Does the frequency rule hold for K and X?** Only one Ka source has been checked against a reference. **How to answer:** log one K and one X source with a second detector or a known gun beside it, and compare.
+1. **Does the frequency rule hold for K and X?** Only one Ka source has been checked against a reference. **Lead:** the Max 4 K sample `57 3C 29` and the RAD 490i K sample `59 3C 29` decode to 24,151 and 24,153 MHz with the rule. That's an arithmetic check, not a reference. X has no sample at all. **How to answer:** log one K and one X source with a second detector or a known gun beside it, and compare.
 2. **Photo radar records.** Band byte bit 6 (MultaRadar, Gatso) has never been seen on a real signal. **How to answer:** enable MultaRadar in the band settings and log alert records at a known photo radar site.
 3. **Status byte bit 3 (`0x08`).** Set in some sessions, clear in others. **How to answer:** log `99` at idle, during an alert, with and without GPS fix, and after a power cycle.
 4. **Why status bit 2 sometimes stays clear after a working mute.** **How to answer:** mute from a third-party client and from the official app on the same alert type, and log `99` and `9E` for both.
 5. **What `AE`, `AD`, `AF`, and `8F` mean.** The official app sends `AE` after alerts end and `AD` near the end of some alerts. **How to answer:** a capture of the official app with every tap and alert timed, so each frame lines up with an action.
 6. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam, Max 4, or Cobra, logging the `82` frames.
 7. **More than one bonded phone.** **How to answer:** bond two phones, then connect each in turn and note whether the first still works.
-8. **Untested Escort models.** Max 360, Max 360c, Max 360 MKII, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app.
+8. **Untested Escort models.** Max 360, Max 360c, Max 360 MKII, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. **Capture wanted (Redline Ci 360c):** keep it separate from the windshield Redline 360c. On one firmware, log a fresh connection and a reconnect, and time model recognition, session ready, first status, first alert, first clear, and any drop. Count combined status and alert frames separately. If a native lockout already exists, note any unexpected prompt, and don't change the saved point. The [Redline Ci manual](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511) documents physical arrows ([page 23](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=23)) and GPS filtering ([page 30](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30)).
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
 10. **Which detector does the official app follow when several are connected?** Pop-ups, mute, and `AE` went to one detector, the first one connected. **How to answer:** connect the Max 4 alone and trigger Ka and laser. Then connect the Max 4 first and a Cobra second and repeat, noting which alerts pop up.
 100. **What `F5 02 A3 01` means.** The Redline and MAX 360c MKII sent it after `A5`, with a new `A1`, before the final `A3 00`. "Not logged in yet" is Inferred. **How to answer:** log a full login from the official app on the Max 4 and a Cobra, and note whether `A3 01` ever appears without a following `A1`.
@@ -41,13 +43,13 @@ The Escort page gives a real hex example for every message except these. Login b
 16. **What laser r0 means.** Values `00`, `01`, `02`, `09`, and `0A` seen, changing within one alert. **How to answer:** fire known guns one at a time and log r0 for each. Then cover both laser lenses with opaque tape for 2 minutes and see whether the records stop.
 17. **Does each mute button press send exactly one `80 01`?** **How to answer:** press the button once every 5 seconds for a minute, count the `80 01` frames, and note the screen.
 18. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Does the Redline accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
-19. **Name of K filter id `06`.** **How to answer:** toggle each K filter item in the menu and log the `D0` write.
+19. **Name of K filter id `06`.** **Lead:** Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists Ka Notch beside K Notch, K Notch 2, and K Filter on the Redline 360c, MAX 360c MKII, and Max 360 MKII. That makes Ka Notch the candidate for `06`. The name alone can't confirm the id. **How to answer:** toggle each K filter item in the menu and log the `D0` write.
 20. **A full session from a third-party client.** It needs the withheld pre-login step. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline or MAX 360c MKII.
 21. **Which Device Information string is the detector firmware**, `2.1` or `8.43`. **How to answer:** compare with the version shown at power-on with MRK and MUTE held.
 
 ## Escort MAX 360c MKII
 
-22. **Front and rear in r3 and r4.** **How to answer:** one Ka or K source in front, then behind, 30 seconds each, with times, logging every `A9` record.
+22. **Front and rear in r3 and r4.** **Lead:** the MAX 360c MKII's r4 value `2D` on a K alert fits two readings: full-byte strength 45, or five-bit strength 13 with bit 5 set as a flag. **How to answer:** one Ka or K source in front, then behind, 30 seconds each, with times, logging every `A9` record. For a record like `2D`, keep its r3 partner byte, and film the arrow and meter in sync.
 23. **Mute, unmute, and lockout.** **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline.
 24. **Laser records.** **How to answer:** a laser gun, logging `A9`, and check whether r0 behaves as on the Redline.
 25. **Setting writes.** The map matches the Redline's by `82` reads only. **How to answer:** change one setting in the official app and log the `83` write and `8A` echo.
@@ -55,8 +57,8 @@ The Escort page gives a real hex example for every message except these. Login b
 ## Escort MaxCam 360c
 
 26. **Does `9E 00` unmute?** **How to answer:** mute a live alert with `F5 02 9E 01`, send `F5 02 9E 00`, and listen.
-27. **Direction.** The `82` form has no direction byte. Does the MaxCam ever switch to `A9`? **How to answer:** rear and side sources, logging every alert frame.
-28. **Lockout `80` and unlock `81`.** **How to answer:** as for the Redline.
+27. **Direction.** The `82` form has no direction byte. Does the MaxCam ever switch to `A9`? **Lead:** the [MaxCam manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9) documents arrows and front and rear meters, so the detector knows direction. **How to answer:** rear and side sources, logging every alert frame.
+28. **Lockout `80` and unlock `81`.** **Lead:** the [MaxCam manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) documents a native TrueLock GPS filter with lockout and unlock from the mute button. Whether a client can reach it over BLE is a separate question. **How to answer:** as for the Redline.
 29. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** On the M2 it carries the `AA 55` camera channel. How to reach it on the MaxCam is open. **How to answer:** a full service dump after connecting, and a capture of the official app while changing a camera setting.
 30. **Do speed updates stop the link drops?** **How to answer:** send `A9`, `AA`, and `AB` like the official app does and time the session.
 31. **Are the setting numbers the same as the Redline's?** **How to answer:** `82` reads for every number, then one-change diffs.
@@ -75,10 +77,10 @@ The Escort page gives a real hex example for every message except these. Login b
 
 39. **Answered in 0.8.0.** The RAD 700i uses the same service and characteristic ids as the RAD 490i. Number kept so the others don't shift.
 40. **Unmapped settings** `10`, `14`, `24`, `26`, `28`, `2B`, `2C`, and whether `02`, `0A`, `0E`, `15` match the RAD 490i. **How to answer:** change one menu item on the detector and log the `8A` dump before and after.
-41. **Does lockout need a GPS fix?** **How to answer:** send `80` with and without a fix, and check band byte bit 5 on the next pass.
+41. **Does lockout need a GPS fix?** **Lead:** an `84` acknowledgment without a persistent lockout on the return pass is too weak to call a stored GPS point. A clear bit 5 can also come from Quiet Drive. **How to answer:** with Quiet Drive off, send `80` with and without a fix, and check band byte bit 5 on the next pass.
 42. **What `6F` means in `84 6F` and `86 6F`.** **How to answer:** lock out and unlock on several bands and positions, and see if the byte ever changes.
 43. **Band byte bit 5 on laser with Quiet Drive off.** **How to answer:** a laser alert with Quiet Drive off, logging the band byte.
-44. **Band block X and K bits, and separate MRCD and MRCT.** **How to answer:** toggle X and K in the official app and read back `8C`. Write b4 `02` and `04` and see what the detector's menu shows.
+44. **Band block X and K bits, and separate MRCD and MRCT.** **Lead:** b0 bit 1 is K on the RAD 490i and Max 4. Confirm it on the RAD 700i on its own. **How to answer:** toggle X and K in the official app and read back `8C`. Write b4 `02` and `04` and see what the detector's menu shows.
 45. **Photo radar.** Does the RAD 700i alert on MultaRadar, and how does it look? **How to answer:** log records at a known photo radar site with MultaRadar on.
 46. **Is the volume dial position reported?** **How to answer:** turn the dial and log `8A` and `99`.
 47. **What `8A F7 F4` means**, sent after a button press with no alert. **How to answer:** press each button with no alert and log what follows.
@@ -88,13 +90,13 @@ The Escort page gives a real hex example for every message except these. Login b
 
 49. **Does the link need bonding?** The official app connected and logged in with no pairing. **How to answer:** from a client with no bond, turn on notifications on `b5e22deb` and send `F5 01 94`.
 50. **Do other Cobra models send family byte `00` or `03`?** The RAD 700i sends `03`, the RAD 490i `00`. **How to answer:** the `95` reply from any other Cobra model.
-51. **GPS and lockout.** `97` answers `81 00`. **How to answer:** check the manual or screen for GPS, then send `F5 01 80` on a live alert and check band byte bit 5 on the next pass.
+51. **GPS and lockout.** `97` answers `81 00`. **Lead:** Cobra's [RAD 490i support page](https://support.cobra.com/support/solutions/articles/47001286583-cobra-rad490i) says Auto mode uses the phone's GPS. That fits `81 00`. It doesn't mention lockouts. **How to answer:** with the official app connected and location on, send `F5 01 80` on a live alert, then check band byte bit 5 on a return pass. Keep native lockout open until a return shows it held.
 52. **Does `9E 00` unmute?** With auto mute on, status bit 2 stays set until the alert ends, so the link can't show it. **How to answer:** set auto mute off (`07` = `00`), mute then unmute in one long Ka alert, listen, and log `99`.
 53. **Cruise Alert and Over Speed Alert stepping.** Only On (`14`, 20 mph) and Off (`00`) were tried. Are the limits 20 to 160 in steps of 5, as `8B` suggests? **How to answer:** step each up and down in the official app, log every `83` write, then write one mph value directly and read back `8A`.
 54. **What `A6 03` means**, sent after the login where Escort models send `A6 01`. **How to answer:** log what follows `A6 03` with and without sending `A9` and `AB` once a second.
 55. **An X record.** **How to answer:** an X source with X band on, logging `82`.
 56. **Why it refuses a client after a client-side drop, and what clears it.** **How to answer:** drop the link from a client, then try a fresh random address, a second central, and a detector power cycle, in that order, noting which one connects.
-57. **No write for a Voice off tap.** The official app once sent nothing when Voice was turned off. **How to answer:** toggle Voice in the app with a screen recording and log the `83` writes.
+57. **No write for a Voice off tap.** Voice Off writes `0A 00` and the `8A` echo confirms it (Verified, see the Cobra page). What's left: in one session the official app sent nothing when Voice was turned off. The app re-sends unchanged values elsewhere, so "it was already off" isn't a sure answer. **How to answer:** note the starting Voice state, read `84 00` fresh, then toggle Voice in the app with a screen recording and log the `83` writes.
 
 ### Cobra messages with no captured example yet
 
@@ -123,10 +125,10 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 65. **Band strings for X, POP, MRCT, and Gatso.** `K`, `KA`, `LASER`, and `MRCD` (on an R8W) have been seen. **How to answer:** an X or POP source, or a drive past a photo radar site with those bands on, logging alert slots.
 66. **A live red-light camera warning.** **How to answer:** drive past a known red-light camera with GPS on and log telemetry.
 67. **Telemetry fields 5 and 6**, and confirmation of fields 3 and 4. **How to answer:** log telemetry with and without a GPS fix, at low supply voltage, and over the speed alert.
-68. **km/h speed and altitude units.** **How to answer:** switch units in the menu and log telemetry while moving.
+68. **km/h speed and altitude units.** **Lead:** the [R9W manual](https://uniden.info/download/ompdf/R9Wom.pdf#page=46) shows altitude in feet with mph and meters with km/h on the screen. Whether telemetry field 2 follows is open. **How to answer:** switch units in the menu and log telemetry while moving. For altitude, compare at one fixed spot in each unit, and skip readings right after the GPS fix arrives.
 69. **Raw signal scale (field 4).** **How to answer:** log one source at several known distances.
 70. **Laser gun number table (field 5).** Seen `1` and `16`. **How to answer:** fire known guns and log field 5 with the gun's name.
-71. **Mute state `4`, and what separates `5` from `3`.** **How to answer:** a raw capture of a returning learned lockout and a returning manual lockout.
+71. **Mute state `4`, and what separates `5` from `3`.** **Lead:** the R9W manual documents learned lockouts, Auto Mute Memory ([page 41](https://uniden.info/download/ompdf/R9Wom.pdf#page=41)), and saved Mute Memory ([page 45](https://uniden.info/download/ompdf/R9Wom.pdf#page=45)). **How to answer:** a raw capture of a returning learned lockout and a returning manual lockout. **Capture wanted (R9W):** for a previously recorded event, keep every original slot, idle ones too. For each slot keep whether field 8 is present and what it holds, frequency, strength, direction, and mute value, all on one relative clock. Say whether the lockout existed before the pass or was saved during it: a `1` to `3` change on a return can happen with no new save.
 72. **MRCD lockout.** **How to answer:** `BTreqMMEM:1,<f>` on a live MRCD alert, logging the reply.
 73. **`BTdnGDEND` versus `RDrptMUTE` and `BTdnSDEND` versus `RDrptMMEM`.** Which firmware sends which? **How to answer:** the `0x2A26` and `0x2A28` strings plus the reply to a mute and a lockout.
 74. **The rest of Settings 1.** Only bytes 1 and 53 are mapped. **How to answer:** read Settings 1, change one menu item on the detector, read again, and diff. GPS, gun ID, Mute Memory, colors, display mode, units, time zone, Dim, and the R9W direction bars are all open.
@@ -136,7 +138,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 78. **The original R9 (non-W).** **How to answer:** a scan, the `0x2A26` string, and one alert.
 79. **Does R4 telemetry notify?** **How to answer:** subscribe and count notifications for a minute.
 80. **Mute, unmute, and lockout on the R4 and R8, and lockout on the R4W and R8W.** **How to answer:** send each command on a live K alert and log the reply and field 7.
-81. **R9W duplicates in raw form.** **How to answer:** one K source in front, logging raw alert packets with a lockout set, so both groups and their mute states show.
+81. **R9W duplicates in raw form.** **Lead:** the [R9W manual](https://uniden.info/download/ompdf/R9Wom.pdf#page=45) deletes a saved mute by front, rear, or both. That alone can't show which slot group belongs to which antenna. **How to answer:** one K source in front, logging raw alert packets with a lockout set, so both groups and their mute states show. **Capture wanted:** the same slot-by-slot record as question 71, for one single source and for one known close pair, to test the 1 MHz merge rule. Keep the direction with every observation.
 82. **Do the R4W, R9W, R4, and R8 use the same setting offsets as the R8W?** **How to answer:** read Settings 1, change sensitivity on the detector, read again, and diff.
 102. **Display color Green on the R8W.** After Green was set, byte 53 read `01`, the same as Amber. **How to answer:** set Green, confirm it on the screen, read Settings 1, and compare with Amber.
 
@@ -155,7 +157,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 86. **Display color byte 30.** One unit read Red while its screen looked Blue. **How to answer:** change the display color in the menu and diff Settings 1.
 87. **Lockout with `BTreqMMEM`, and mute states 3 to 6.** **How to answer:** send `BTreqMMEM:1,<f>` on a K alert, check the next pass, then remove it.
 88. **A first confirmed `BTreqSETC` write.** **How to answer:** write a harmless byte such as 65 (volume), read Settings 1 back, and restore it. Never 47, 53, or 54.
-89. **Bytes 64 and 66, and the units of lockout limit and red-light auto mute.** **How to answer:** one-change diffs from the DS1 menu.
+89. **Bytes 64 and 66, and the units of lockout limit and red-light auto mute.** **Lead:** the [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=8) gives the lockout radius as No Limit, 50, 100, 150, or 200 miles, and [page 9](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=9) gives red-light auto mute as Off, 55 to 70 mph in steps of 5, or 90 to 110 km/h in steps of 10. That settles the display units. The [Radenso Nexus source](https://github.com/nolimits-enterprises/RadensoNexus/blob/e04a49cbef5914ad6d0e56f7930687170752b9f6/app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java) writes the speed itself in both modes but labels both mph. The stored scale on a real DS1 and bytes 64 and 66 are still open. **How to answer:** one-change diffs from the DS1 menu, in mph and in km/h.
 90. **Pairing-mode advertising marker.** **How to answer:** a scan while the DS1 is in pairing mode.
 91. **Telemetry with a GPS fix, real voltage, and a camera warning.** **How to answer:** log telemetry while driving past a known camera.
 92. **Photo radar alerts (MRCD, Gatso).** **How to answer:** enable both and log alerts at a known site.
@@ -174,9 +176,9 @@ Only idle telemetry, an all clear, and Settings 1 reads are on disk.
 ## Valentine One Gen2
 
 94. **A real photo radar alert row.** **How to answer:** enable the photo types in the user bytes, drive past a known photo radar site, and log `0x43` rows.
-95. **`reqMuteOff` against Logic and Auto Mute on 4.1039.** **How to answer:** unmute a Logic-muted K alert and log the display mute bits.
+95. **`reqMuteOff` against Logic and Auto Mute on 4.1039.** **Answered from the spec in 0.9.1.** [ESP 3.016, page 30](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=30) gives different end conditions: a Logic override lasts until the V1 stops tracking alerts, and Auto Mute can resume when a new alert arrives. See Mute on the Valentine One page. Documented by the manufacturer. **Hardware check still wanted:** unmute a Logic-muted K alert, then bring in an overlapping second alert, and log the display mute bits. Repeat with Auto Mute.
 96. **User byte writes from a client's own code.** **How to answer:** read the six user bytes, flip one bit, write all six back, read again, then restore.
-97. **Battery voltage reply scale.** Tenths or hundredths in the second byte. **How to answer:** send `reqBatteryVoltage` and compare with a meter.
+97. **Battery voltage reply scale.** **Answered from the spec in 0.9.1.** The second byte is tenths: volts = first byte + second byte / 10, per the worked example in [ESP 3.016, page 39](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=39). Documented by the manufacturer. **Hardware check still wanted:** send `reqBatteryVoltage`, log the `63` reply, and compare with a meter at the V1's connector.
 98. **Long characteristics on the built-in radio.** **How to answer:** send a request whose reply needs the long characteristic and log it.
 99. **Does the built-in radio answer its own version request?** **How to answer:** send `reqVersion` addressed to the radio's device ID and log the reply.
 104. **Does the V1 echo `reqMuteOn` and `reqMuteOff`?** It echoed `reqVersion` and `reqStartAlertData`. A display sent the mute requests many times, but no echo was logged. **How to answer:** log every raw notification for 2 seconds after a mute request.
@@ -189,4 +191,4 @@ The page has real frames for `01`, `41`, `02`, `31`, and `43`, and the request e
 - **`36` reqChangeMode.** **How to answer:** change mode from a client and log the request and the next display packet.
 - **`42` reqStopAlertData.**
 - **`11` reqUserBytes, `12` respUserBytes, and `13` reqWriteUserBytes.** Question 96.
-- **`62` reqBatteryVoltage and `63` respBatteryVoltage.** A display sent `62` thousands of times and logged no `63`. Question 97.
+- **`62` reqBatteryVoltage and `63` respBatteryVoltage.** A display sent `62` thousands of times and logged no `63`. The scale is documented, the capture is still wanted. Question 97.

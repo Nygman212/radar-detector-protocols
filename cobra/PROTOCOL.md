@@ -2,7 +2,7 @@
 
 The Cobra RAD 700i and RAD 490i use the Escort `F5` framing and the Escort login, and work with the same official app. [`../CONCEPTS.md`](../CONCEPTS.md) explains the framing and the login once. [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) has the shared details: pairing, the startup sequence, the frequency rule, and the band table. This page covers what is Cobra-specific, then gives every message the Cobra sends or accepts as a reference entry.
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published notes, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
 Every hex example on this page was captured from a real detector, from the official app's traffic or a third-party client's log. Login challenge and answer bytes are never shown.
 
@@ -925,12 +925,13 @@ Which request each answers is open question 9. Not to be confused with your own 
 
 ## Lockout and unlock with GPS (RAD 700i)
 
-The RAD 490i reports no GPS. Whether it accepts a lockout is open.
+The RAD 490i reports no GPS. Cobra's [RAD 490i support page](https://support.cobra.com/support/solutions/articles/47001286583-cobra-rad490i) says its Auto sensitivity mode uses the phone's GPS, through the official app with location permission. Documented by the manufacturer. That fits the `81 00` reply. The page doesn't mention lockouts, so whether the RAD 490i stores one is open, question 51.
 
 - **`F5 01 80` locks out the current alert, `F5 01 81` unlocks.** The Cobra acknowledges with `F5 02 84 6F` and `F5 02 86 6F`. Verified.
 - The lockout is stored by GPS position and applies on the next encounter. The active alert keeps alerting. Next time, it alerts for a few seconds, then the band byte clears bit 5. After unlock, bit 5 is set again within seconds. Verified.
 - **The acknowledgment is not proof.** Without a GPS fix, `84 6F` came back but nothing was locked out. Use band byte bit 5. Lockout needs a GPS fix. Inferred.
 - **Buttons during K:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. The Cobra sends `84 6F` on lockout and `86 6F` on unlock from its buttons too. Pressing mute on a locked-out alert removes the lockout. Verified.
+- **The "Unlock?" prompt.** The [RAD 700i manual](https://cdn.shopify.com/s/files/1/2203/2035/files/RAD700i_WEB_MANUAL_REV_091323_837ece78-05cb-442a-ad13-db309a159ef4.pdf?v=1694634365#page=10) says the first mute press on a stored, locked-out signal shows "Unlock?" and a second press removes it from memory. The Escort [Redline Ci](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30) and [MaxCam](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) manuals say the same. Documented by the manufacturer. This fits the finding above. Never retry mute automatically on a locked-out alert: a repeat can delete the saved point. Whether a client's `9E 01` follows the same path as the button is open.
 
 ## Settings
 
@@ -976,7 +977,7 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 
 - The official app writes each change and relies on the `8A` echo. It doesn't read the settings again. Verified.
 - The official app re-sends a value even when it is already selected. Tapping English while English is set writes `15 00` again. Don't expect it to skip no-op writes. Verified.
-- Voice Off writes `0A 00`. Verified.
+- Voice Off writes `0A 00`, and the `8A` echo confirms it. Verified. In one other session a Voice Off tap sent no write at all. Why is open, question 57.
 - Over Speed Alert and Cruise Alert were only tried On (`14` mph) and Off (`00`). Stepping the mph value is open.
 - Cruise alert step down: the official app sends `00`, which turns the alert off. See the Escort page. Verified.
 

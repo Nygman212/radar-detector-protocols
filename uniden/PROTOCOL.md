@@ -4,7 +4,7 @@ Uniden's Bluetooth detectors send short UTF-8 text messages over Bluetooth LE. A
 
 The Radenso DS1 uses the same GATT layout and text format, with a different settings table. See `../radenso-ds1/`.
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published notes, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
 Every example string on this page was captured from a real detector unless it's marked synthetic. Wi-Fi network names are never shown.
 
@@ -341,6 +341,7 @@ Without a fix:
 - Without a fix the first three GPS values are `0,0,0` placeholders. Show "no data," not 0 mph.
 - `SPEEDCAM`: no captured example yet.
 - Speed and altitude can spike right after status goes from `D` to `C`. Skip the first readings. Inferred.
+- On the R9W's own screen, altitude follows the speed unit: feet with mph, meters with km/h, per the [R9W manual](https://uniden.info/download/ompdf/R9Wom.pdf#page=46). Documented by the manufacturer. Whether telemetry field 2 switches with it is open, question 68.
 
 #### Settings 1 (Verified)
 

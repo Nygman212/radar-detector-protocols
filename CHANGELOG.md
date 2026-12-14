@@ -2,6 +2,18 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.9.1 (2026-12-14)
+
+Public-source notes from the Dukes app developer: two answers from Valentine's spec, and leads from Escort, Cobra, Uniden, and Radenso manuals and support pages. We opened each cited source before using it. No new captures.
+
+- New label, **Documented by the manufacturer**, for facts stated in a maker's own manual, support page, or spec. Defined in `README.md`, `CONTRIBUTING.md`, and each detector page. The YAML adds a `documented` status.
+- `valentine-one/`: `63` respBatteryVoltage is whole volts plus tenths, from ESP 3.016 page 39. After `reqMuteOff` on 4.1039, a Logic override lasts until tracking ends, and Auto Mute can resume on a new alert, from ESP 3.016 page 30. Both documented, both linked, no spec text copied. Questions 95 and 97 answered from the spec, with the hardware check kept.
+- `cobra/`: the "Unlock?" prompt. The RAD 700i, Redline Ci, and MaxCam manuals say the first mute press on a locked-out signal asks to unlock and the second removes it, next to our RAD 700i finding. Don't retry mute automatically on a locked-out alert. The RAD 490i uses the phone's GPS for Auto mode, per Cobra's support page. Voice Off notes point at question 57's remaining gap.
+- `escort/`: Ka Notch is the candidate name for K filter id `06`. The MaxCam's arrows, front and rear meters, and TrueLock, from its manual. The unlock prompt. Correction: r4 `2D` on the MAX 360c MKII was called strength 45 past the 31 cap. It could also be 13 with a bit 5 flag, so that is open now.
+- `uniden/`: the R9W screen shows altitude in feet with mph and meters with km/h, from its manual.
+- `radenso-ds1/`: lockout limit and red-light auto mute choices from the DS1 manual, and how Radenso Nexus writes the auto mute speed (Inferred).
+- `OPEN-QUESTIONS.md`: leads on questions 1, 19, 22, 27, 28, 41, 44, 51, 57, 68, 71, 81, and 89. Capture wanted notes on questions 8, 71, and 81. Numbers unchanged.
+
 ## 0.9.0 (2026-12-14)
 
 The reference format now covers every brand: Escort and the M2 dash cam, Uniden, Radenso DS1, and Valentine One, each with a client, a decoder, and test vectors.

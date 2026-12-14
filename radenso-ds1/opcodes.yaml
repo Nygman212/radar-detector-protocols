@@ -108,13 +108,13 @@ settings1:
     - {offset: 43, name: GPS, values: bool}
     - {offset: 44, name: GPS signal announce, values: bool}
     - {offset: 45, name: auto lockout, values: bool}
-    - {offset: 46, name: lockout limit, values: "value times 50, 0 no limit"}
+    - {offset: 46, name: lockout limit, values: "value times 50, 0 no limit", note: "manual offers No Limit, 50, 100, 150, 200 miles (documented). km/h behavior open, question 89"}
     - {offset: 47, name: set home, action: true, risk: risky}
     - {offset: 48, name: red light camera, values: bool}
     - {offset: 49, name: speed camera, values: bool}
     - {offset: 50, name: red light and speed camera, values: bool}
     - {offset: 51, name: alert distance, values: {"0": Auto, "1": Short, "2": Medium, "3": Long}}
-    - {offset: 52, name: red light camera auto mute, values: "0 to 200"}
+    - {offset: 52, name: red light camera auto mute, values: "0 to 200", note: "manual offers Off, 55-70 mph step 5, 90-110 km/h step 10 (documented). Radenso Nexus writes the speed itself (inferred). Stored scale open, question 89"}
     - {offset: 53, name: delete all user marks, action: true, risk: risky, note: "Uniden 53 is display color. Never test on a unit you care about"}
     - {offset: 54, name: delete all GPS lockouts, action: true, risk: risky, note: "never test on a unit you care about"}
     - {offset: 55, name: region, values: {"0": US, "1": Canada, "2": Australia}}

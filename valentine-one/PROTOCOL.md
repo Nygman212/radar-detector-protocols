@@ -10,7 +10,7 @@ Valentine Research publishes the protocol. **Read the official documents first.*
 
 The ESP documents carry Valentine's own license. You accept it when you use them.
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec, not yet confirmed on a V1 Gen2). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec, not yet confirmed on a V1 Gen2). A fact tied to a specific page of the spec, with a link to that page, is tagged **Documented by the manufacturer**. A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
 Every hex example on this page was captured from a real V1 Gen2. The spec's own examples aren't used.
 
@@ -323,10 +323,13 @@ Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo
 
 `12` respUserBytes, `63` respBatteryVoltage, `04` serial number reply. No captured example yet. The display sent `62` thousands of times and logged no `63`. Never publish a serial number.
 
+**`63` respBatteryVoltage scale.** Two payload bytes: whole volts, then tenths. Volts = first byte + second byte / 10. The worked example on [page 39 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=39) only fits tenths. Documented by the manufacturer. Whether a V1 Gen2 reading matches a meter is still open, question 97.
+
 ## Mute
 
 - `reqMuteOn` mutes like the V1's button until the V1 stops tracking the current alerts. Verified.
-- `reqMuteOff` unmutes. Verified. On 4.1031 and newer it also overrides Logic muting, and on 4.1039 it pauses Auto Mute for current alerts. Inferred.
+- `reqMuteOff` unmutes. Verified.
+- **Logic and Auto Mute end differently** after `reqMuteOff` on 4.1039 and newer. A Logic mute stays overridden until the V1 stops tracking every alert. Auto Mute stays off only until a new alert is found or tracking ends, so it can resume sooner. For 4.1031 to 4.1038 the spec describes only the Logic override. [Page 30 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=30) gives both end conditions. Documented by the manufacturer. Our test unit runs 4.1039. How it behaves with an overlapping alert hasn't been captured, question 95.
 - The V1's own button mutes but never unmutes. Verified.
 - **Mute needs two bits.** Soft mute is aux0 bit 0. Automatic mutes (rear mute, K muting) only light the MUTE LED, bit 4 of the band image. Read both, or an auto-muted alert looks unmuted. Verified.
 - Mute source bits in aux1 changed meaning in 4.1039. Check the spec against the firmware version. Inferred.
