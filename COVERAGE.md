@@ -40,13 +40,25 @@ Features: connect and login, alerts, direction and arrows, photo radar, mute, un
 ## Uniden R9W
 
 - **Connect and login: Verified**, bench capture. Test: none needed.
-- **Alerts: Verified**, bench capture. Eight slots in two groups. Test: capture X and POP sources for band strings.
+- **Alerts: Verified**, bench capture. Eight slots in two groups. One signal often appears in both groups, up to about 1 MHz apart, sometimes with different mute states (Inferred, decoded drive log). Test: raw capture of one K source with a lockout, logging both groups. Capture X and POP sources for band strings.
 - **Direction and arrows: Verified**, bench capture, including laser. Test: none needed.
 - **Photo radar: Unknown.** As for the R4W. Test: log telemetry and alerts at a known photo enforcement site.
 - **Mute: Verified**, bench capture. Test: none needed.
 - **Unmute: Inferred.** As for the R4W. Test: mute and unmute a live alert, log field 7.
 - **Lockout: Verified**, bench capture. Lock and unlock by frequency, state `3` on a returning signal. Test: none needed. MRCD lockout encoding is still Unknown.
 - **Settings: Inferred.** Same table as the R8W is assumed. Test: one-change diffs on the R9W, including the direction bars setting.
+- **Dash cam: Not applicable.**
+
+## Uniden R4
+
+- **Connect and login: Verified**, bench capture. Slow to accept a connection after the other side restarts, up to about 90 seconds. Whether telemetry notifies is Unknown (our notes conflict). Test: subscribe to telemetry and count notifications for a minute.
+- **Alerts: Verified**, bench capture. Four slots, same format as the R4W. Test: capture X and POP sources for band strings.
+- **Direction and arrows: Inferred** absent. No arrows, by analogy with the R4W. Test: one radar source in front, log field 6.
+- **Photo radar: Unknown.** As for the R4W. Test: log telemetry and alerts at a known photo enforcement site.
+- **Mute: Inferred.** Verified on the R8W, R4W, and R9W. Test: send `BTreqMUTE:1` during a live alert and log the reply and field 7.
+- **Unmute: Inferred.** Test: send `BTreqMUTE:0` after a mute and log field 7.
+- **Lockout: Inferred.** Test: lock out and remove a K alert.
+- **Settings: Inferred.** Test: read Settings 1, make one change on the detector, diff.
 - **Dash cam: Not applicable.**
 
 ## Uniden R8 (original)

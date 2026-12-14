@@ -20,7 +20,7 @@ How Bluetooth LE radar detectors talk to apps and displays, written for develope
 - Product names use the maker's prose spelling, such as Redline and MaxCam. Strings a detector sends over the air are quoted exactly in the detector's own spelling, such as `REDLINE 360c` and `MAXcam360`.
 - One folder per protocol family. Each has a `PROTOCOL.md` for people and an `opcodes.yaml` for code.
 - `COVERAGE.md` shows every model and feature with its status and the bench test that would close each gap.
-- Out of scope: firmware images, firmware update protocols, Wi-Fi setup, camera database contents, video transfer, and standalone dash cams.
+- Out of scope: firmware images, firmware update protocols, Wi-Fi setup, camera database contents, video transfer, and standalone dash cams. Where a detector answers a read-only query about updates or Wi-Fi, we list the query and its reply shape so a client can recognize it, not the flow behind it.
 
 ## Status by detector
 
