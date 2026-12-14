@@ -2,6 +2,18 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.6.0 (2026-12-14)
+
+Two new detectors: the Escort Max 4 and the Cobra RAD 490i.
+
+- `escort/`: Max 4. Advert, GATT (`dea`, `deb`, and an unused `dec`), pairing before the first write, Device Information, and the login order (it sends `A1` right after its first `A2`, before `A5`). Model `F5 08 95 00 "MAX 4" 00` and version `10.050\3.006` with no ending `00`. Short `82` alert records with strength 0 to 31 and no direction. The settings list with allowed values (no `1B` or `1C`, new `2A`), the six-byte band block, and `D1` unsupported (`F5 02 F0 D1`).
+- `escort/`: the long `99` frame is status plus a full alert list, sent about every 80 seconds. Verified on the Max 4 and Redline. `F0` is the unsupported command reply, now Verified. The Max 4 sends non-`F5` notifications. Clients drop them.
+- `escort/`: short note on the Escort M2 dash cam. It advertises the Cobra service id, isn't a detector, and doesn't use `F5`. Clients filter it out.
+- `cobra/`: RAD 490i. Cobra service `2a668fa4-2902-4468-8568-3ebe69a930a0` with the Escort `dea` and `deb` characteristics, Device Information, login order, family byte `00`, no GPS, no display color setting, settings with allowed values, `82` answered with `8B` and `8A`, the five-byte band block, `A6 03`, and Ka alerts. Moved from "not yet captured" to covered.
+- Correction: the family byte doesn't mean Cobra. The RAD 490i sends `00`. Identify by name or service.
+- `README.md`, `COVERAGE.md`, and both `opcodes.yaml` files cover the Max 4 and RAD 490i.
+- `OPEN-QUESTIONS.md`: new sections for the Max 4, RAD 490i, and M2, and a shared question on which reply answers which official app request. The Redline long `99` question is answered and removed. The RAD 700i UUID question points at the RAD 490i ids. Questions are renumbered.
+
 ## 0.5.1 (2026-12-14)
 
 Cobra moved to its own folder, the same way `radenso-ds1/` sits apart from `uniden/`. No new facts.

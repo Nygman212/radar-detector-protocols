@@ -12,7 +12,11 @@ This is a first version with known gaps. Everything we know is in the detector p
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login. Alerts, mute, and the full settings, band, and marker maps are confirmed. No unmute. Direction and lockout are open. |
 | Escort MaxCam 360c | [`escort/`](escort/PROTOCOL.md) | Works end to end from a third-party client: login, alerts, mute, settings. Unmute, direction, and the dash cam service are open. |
+| Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login, model and version, Ka alerts, the settings list with allowed values, and the band block are confirmed with the official app. Mute, lockout, and setting writes are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, and six settings are confirmed. |
+| Cobra RAD 490i | [`cobra/`](cobra/PROTOCOL.md) | Services, login, Ka alerts, the settings list with allowed values, and the band block are confirmed with the official app. No GPS. Sends family byte `00`, so identify it by name or service. Mute and setting writes are open. |
+
+The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Clients should skip it. See the [Escort page](escort/PROTOCOL.md).
 | Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. Laser alerts, mute, and unmute confirmed. Poll alerts and telemetry. Radar alert text is open. |
 
 Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).

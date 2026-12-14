@@ -1,4 +1,4 @@
-# Cobra (RAD 700i), machine-readable. Read escort/opcodes.yaml first. This file lists Cobra status and differences.
+# Cobra (RAD 700i, RAD 490i), machine-readable. Read escort/opcodes.yaml first. This file lists Cobra status and differences.
 # Framing, login, and alert record layout are shared with Escort and live in escort/opcodes.yaml.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
@@ -8,20 +8,38 @@ family: cobra
 based_on: escort
 models:
   - {name: RAD 700i, brand: Cobra, family_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, unmute: true, status: verified}
-  - {name: RAD 490i, brand: Cobra, status: open, note: "not yet captured"}
+  - {name: RAD 490i, brand: Cobra, family_byte: "00", firmware_string: "M0.1.1.10", alert_form: "82", gps: false, gps_status: inferred, display_color_setting: false, arrows: false, unmute: open, status: verified, note: "mute, lockout, and setting writes not tested"}
+identify_by: "name or the Cobra service. Not the family byte: RAD 700i sends 03, RAD 490i sends 00 (verified)"
 transport: ble
-encryption: required (bonded)
+encryption:
+  RAD 700i: required (bonded)
+  RAD 490i: {status: open, note: "the official app connected and logged in with no pairing"}
 
 advertising:
   - {model: RAD 700i, name: "RAD 700i", status: verified}
   - {model: RAD 700i, services: open, status: open}
   - {model: RAD 700i, note: "stops advertising while a phone holds its connection", status: inferred}
+  - {model: RAD 490i, name: "RAD 490i", services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, status: verified}
+  - {not_a_detector: Escort M2 dash cam, name: "M2", note: "also advertises 2a668fa4. No F5 protocol. Filter it out, see escort/opcodes.yaml not_a_detector", status: verified}
 
 gatt:
   - service: cobra detector service
-    uuid: open
+    uuid: 2a668fa4-2902-4468-8568-3ebe69a930a0
+    models: [RAD 490i]
+    status: verified
+    characteristics:
+      - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], descriptors: ["2901"], use: "client to detector F5 frames", status: verified}
+      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify], descriptors: ["2902", "2901"], use: "detector to client F5 frames", status: verified}
+  - service: cobra detector service
+    uuid: "2a668fa4-2902-4468-8568-3ebe69a930a0 (inferred)"
     models: [RAD 700i]
-    note: "one write and one notify characteristic, same pattern as Escort (verified)"
+    note: "one write and one notify characteristic, same pattern as Escort (verified). Same ids as the RAD 490i (inferred)"
+
+device_information:
+  RAD 490i: {manufacturer: "Cobra Electronics", model: ESCD5, software_revision: "M0.1.1.10", pnp: {vendor: "0x22E3", product: "0x800E", version: "0x0100"}, regulatory_certification: present, status: verified}
+
+login_order:
+  RAD 490i: {order: "A3, A2, A5, A1, A4, A3 00", note: "waits for A5 before sending A1, like the MaxCam", status: verified}
 
 keepalive: {frame: "F5 01 94", interval: "about once a second", status: verified}
 
@@ -41,29 +59,38 @@ requests:
 
 replies:
   - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. The mute button toggles, so flip mute state on each. Followed by 8A, 8C, 97"}
+  - {cmd: "81", name: gps fitted reply, example: "F5 02 81 00", models: [RAD 490i], status: verified, note: "no GPS (inferred)"}
   - {cmd: "82", name: alert list short, record_len: 4, status: verified}
   - {cmd: "84", name: lockout acknowledged, example: "F5 02 84 6F", status: verified, note: "after a client 80 or a button lockout. Not proof of a lockout. 6F open"}
   - {cmd: "86", name: unlock acknowledged, example: "F5 02 86 6F", status: verified}
+  - {cmd: "8B", name: setting info, models: [RAD 490i], status: verified, note: "the RAD 490i answers each 82 <n> with 8B and then 8A <n> <v> with the current value. Expect both"}
   - {cmd: "8A", name: settings dump, format: "pairs of number, value", status: verified, note: "after 84 00 and after each button press. F5 03 8A F7 F4 after a press with no alert, F7 F4 open"}
   - {cmd: "8C", name: band block, status: verified, note: "after 86, after an 85 write, and after each button press"}
-  - {cmd: "92", name: version, example: "@M1.2.4.0", status: verified}
-  - {cmd: "95", name: model info, example: "F5 0B 95 03 RAD 700i", status: verified, note: "family byte 03 means Cobra (inferred)"}
+  - {cmd: "92", name: version, examples: ["@M1.2.4.0 (RAD 700i)", "F5 0C 92 40 M0.1.1.10 00 (RAD 490i)"], status: verified}
+  - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00"], status: verified, note: "family byte doesn't mean Cobra"}
   - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press. Same report as the Redline's 97 (inferred)"}
   - cmd: "99"
     name: status
     status: verified
     bit2: {meaning: muted, status: verified, note: "03 to 07 and back. Once stayed clear after a working mute, so also use the 9E echo"}
+    rad_490i: {seen: "03 to 07 about 1 s into each Ka alert and back, with auto mute on and no client mute", meaning: "detector's own auto mute (inferred)", status: verified}
+  - {cmd: "A6", name: open, example: "F5 02 A6 03", models: [RAD 490i], status: verified, note: "three times after the login, no A7. Escort models send A6 01. Meaning open"}
+  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 05", models: [RAD 490i], status: verified, note: "Escort models send 07"}
 
 alert_record:
   form: short_form
   layout: "see escort/opcodes.yaml alert_record.short_form"
   laser_frequency_field: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "00 01": 128, "39 01": 185}, status: verified}
   samples:
-    - {bytes: "73 0E 32 xx", band: Ka}
-    - {bytes: "58 3C 29 xx", band: K}
-    - {bytes: "7D 00 38 xx", band: laser, note: "125 pps gun"}
+    - {bytes: "73 0E 32 xx", band: Ka, model: RAD 700i}
+    - {bytes: "58 3C 29 xx", band: K, model: RAD 700i}
+    - {bytes: "7D 00 38 xx", band: laser, note: "125 pps gun", model: RAD 700i}
+    - {bytes: "76 0E 32 18", band: Ka, mhz: 34678, model: RAD 490i}
+    - {bytes: "70 0E 32 1E", band: Ka, mhz: 34672, model: RAD 490i}
+    - {bytes: "79 0E 32 1E", band: Ka, mhz: 34681, model: RAD 490i}
+  strength: {seen: ["06", "0C", "12", "18", "1E"], note: "steps of 6 on both models"}
   band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
-  direction: {arrows: false, status: inferred, rule: "treat direction as absent, not front"}
+  direction: {arrows: false, models: [RAD 700i, RAD 490i], status: inferred, rule: "treat direction as absent, not front"}
 
 band_block:
   rad_700i:
@@ -73,6 +100,10 @@ band_block:
     bits:
       b0: {"0x01": "Expand (inferred)", "0x02": Ka, "0x04": Ka Super Wide, "0x20": laser}
       b4: {"06": MultaRadar on, "00": MultaRadar off, note: "one MultaRadar setting in the detector's menu. App sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
+  rad_490i:
+    seen: "26 00 00 00 00"
+    status: verified
+    layout: "same as the RAD 700i (inferred). b0 26 Ka, Ka Super Wide, laser. b4 00 MultaRadar off"
 
 settings:
   read_all: "F5 02 84 00"
@@ -89,3 +120,22 @@ settings:
       - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
       - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
     read_but_unmapped: ["02", "0A", "0E", "10", "14", "15", "24", "26", "28", "2B", "2C"]
+  rad_490i:
+    status: verified
+    names: "from the RAD 700i map (inferred) unless open. Allowed values verified. No writes tested"
+    info_reply: "8B <n> <values>, then 8A <n> <v>"
+    not_present: ["10", "16", "26", "28"]
+    list:
+      - {n: "01", name: sensitivity, allowed: ["00", "07", "08", "09", "0A"], values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
+      - {n: "02", name: open, allowed: ["00", "01", "02", "03"]}
+      - {n: "07", name: auto mute, allowed: ["00", "01"], values: {"00": Off, "01": On}}
+      - {n: "0A", name: open, allowed: ["00", "01"]}
+      - {n: "0E", name: open, allowed: ["00", "01"]}
+      - {n: "13", name: cruise alert, allowed: {min: "14", max: "A0", step: "05"}}
+      - {n: "14", name: "open, a speed setting", allowed: {min: "14", max: "A0", step: "05"}}
+      - {n: "15", name: open, allowed: ["00", "01"]}
+      - {n: "24", name: open, allowed: ["00", "01"]}
+      - {n: "25", name: screen saver, allowed: ["00", "01", "03"], values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
+      - {n: "29", name: quiet drive, allowed: ["00", "01"], values: {"00": Off, "01": On}}
+      - {n: "2B", name: open, allowed: ["00", "01"]}
+      - {n: "2C", name: open, allowed: ["00", "01"]}
