@@ -10,7 +10,7 @@ Valentine Research publishes the protocol. **Read the official documents first.*
 
 The ESP documents carry Valentine's own license. You accept it when you use them.
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec, not yet confirmed on a V1 Gen2). A fact tied to a specific page of the spec, with a link to that page, is tagged **Documented by the manufacturer**. A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec, not yet confirmed on a V1 Gen2). A fact tied to a specific page of the spec, with a link to that page, is tagged **Documented by the manufacturer**. A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
 Every hex example on this page was captured from a real V1 Gen2. The spec's own examples aren't used.
 

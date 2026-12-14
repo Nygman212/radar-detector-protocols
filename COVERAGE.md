@@ -4,7 +4,7 @@ What works on each detector model, feature by feature. Details live in each fami
 
 - **Verified**: seen working on a real detector.
 - **Inferred**: from patterns, published code, or published notes, not yet confirmed.
-- **Open**: nobody knows yet. See `OPEN-QUESTIONS.md`.
+- **Open**: I don't know yet. See `OPEN-QUESTIONS.md`.
 - **n/a**: the model doesn't have the feature.
 
 ## Reference pages, code, and test vectors

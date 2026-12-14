@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.9.2 (2026-12-14)
+
+Naming, one Uniden answer, and wording. No new captures.
+
+- Escort model names: prose now uses Redline 360c, MaxCam 360c, Max 360c Mk II, and Redline Ci 360c. Plain Redline is a different, older detector, so it's never used for the 360c. Advertised names, model replies, and strings the code matches on keep the detector's own spelling, such as `REDLINE 360c`, `MAX 360c MKII`, and `ESCORT MAXcam 360c`.
+- `uniden/`: why the R9W reports duplicates. Per my hands-on use, it treats its front and rear antennas as separate detectors. A close signal reaches both and shows up as more than one alert record, and a distant one may reach only the antenna aimed at it and show up once. The captured four-slot copies and copies that disagree on mute state are tied to this. Question 81 now covers only the raw slot mapping.
+- Open questions are worded as things I don't know yet, not things nobody knows. The top of `OPEN-QUESTIONS.md` invites manufacturers, app developers, and anyone with captures to help through an issue or a pull request.
+
 ## 0.9.1 (2026-12-14)
 
 Public-source notes from the Dukes app developer: two answers from Valentine's spec, and leads from Escort, Cobra, Uniden, and Radenso manuals and support pages. We opened each cited source before using it. No new captures.
@@ -113,15 +121,15 @@ Applied two independent reviews. Corrections first.
 
 - Evidence policy: new evidence type **published GPL code**, for code a maker publishes under an open source license (so far Radenso's Nexus repo). Facts from it are always Inferred and cited by repo and file path only. The ban on closed-source app internals and firmware dumps stays. The legend now lists the sub-types the pages use.
 - `escort/`: the seven-bit pulse rate rule is now in `opcodes.yaml` and `COVERAGE.md` too. The `00 01` record (128, not 256) settles seven-bit over 16-bit. The `48 01` (200 pps) sample and the Dragon Eye attribution are dropped, since no capture on file backs them.
-- `escort/`: Cobra mute `9E 01` is Verified in every file. Unmute over BLE stays Unknown. Status `99` bit 2 is a hint, not proof: it didn't set after a mute from our display. Redline 360c mute now states only what was observed.
-- `escort/`: Cobra band byte bit 5 is Verified for one K lockout and unlock only. It was also clear on laser while Quiet Drive was on, so a wider "detector is suppressing this alert" meaning is Inferred. Unknown on the Redline 360c and MaxCam 360c.
+- `escort/`: Cobra mute `9E 01` is Verified in every file. I don't know yet whether unmute works over BLE. Status `99` bit 2 is a hint, not proof: it didn't set after a mute from our display. Redline 360c mute now states only what was observed.
+- `escort/`: Cobra band byte bit 5 is Verified for one K lockout and unlock only. It was also clear on laser while Quiet Drive was on, so a wider "detector is suppressing this alert" meaning is Inferred. I don't know yet what it does on the Redline 360c and MaxCam 360c.
 - `uniden/`: the R9W duplicate merge rule was Verified at 3 MHz. It is now Inferred at 1 MHz and marked as our recommendation. Mute state `5` seen with Mute Memory on screen. Lockable bands other than K are from the manual.
 - `radenso-ds1/`: settings notifications are 81 bytes, not 130. The byte 53 frame color claim is retracted. New safety section: `BTreqSETC:53=1` is Amber on a Uniden but deletes all user marks on a DS1, 54 deletes all GPS lockouts. Never test them on a unit you care about.
 - Privacy process: `CAPTURING.md` now says name suffixes become `@xx` (the placeholder was empty). The `CONTRIBUTING.md` grep now includes `email`.
 
 Additions, each labeled:
 
-- `escort/`: one frequency formula using the band byte's low two bits (Inferred), a Ka cross-check within 1 MHz (Verified), Redline 360c extra Ka records about 40 MHz either side (images, Inferred), detector replies `80`, `84`, `86`, Cobra settings `01` and `1D`, the official app write `AD` (Unknown), Cobra advertising stop after client power cuts (Verified), and Cobra hardware facts.
+- `escort/`: one frequency formula using the band byte's low two bits (Inferred), a Ka cross-check within 1 MHz (Verified), Redline 360c extra Ka records about 40 MHz either side (images, Inferred), detector replies `80`, `84`, `86`, Cobra settings `01` and `1D`, the official app write `AD` (meaning I don't know yet), Cobra advertising stop after client power cuts (Verified), and Cobra hardware facts.
 - `radenso-ds1/`: the 81-byte settings layout, `BTreqSETC` format, mute rule, subscribe order, telemetry tokens, and Device Information meaning, all Inferred, published GPL code.
 - `uniden/`: band string candidates and telemetry field hints from the DS1 code (Inferred), R9W mixed mute states and single-slot case, `RDrptMUTE`, and a COVERAGE section for the R4.
 
@@ -146,7 +154,7 @@ Additions, each labeled:
 - Ready for public contributors: README status and "How to report a capture" section, `CAPTURING.md` (Android HCI snoop, nRF Connect, iOS PacketLogger, privacy stripping), a capture report issue template, and a pull request template.
 - Spelling: prose now uses Redline, MaxCam, Max 4, Max 360, and Max 360c. Over-the-air strings keep the detector's own spelling, such as `REDLINE 360c` and `MAXcam360`.
 - `escort/`: Cobra RAD 700i laser records carry the gun's pulse rate in the frequency field, read as little-endian 16-bit (125, 100, 313 pps, Verified). Corrected in 0.3.2: the seven-bit rule applies, so `39 01` is 185, not 313. Redline 360c and MaxCam 360c send `00 00` there.
-- `escort/`: Cobra mute. The official app sent `F5 02 9E 00` on one press and `F5 02 9E 01` on another. The Cobra echoes the same frame in 70 to 150 ms. Which value mutes is Unknown. The app sent no mute to a Redline 360c connected at the same time.
+- `escort/`: Cobra mute. The official app sent `F5 02 9E 00` on one press and `F5 02 9E 01` on another. The Cobra echoes the same frame in 70 to 150 ms. I don't know yet which value mutes. The app sent no mute to a Redline 360c connected at the same time.
 - `escort/`: MaxCam 360c alerts use `82` 4-byte records (Ka and laser). `F5 02 9E 01` mutes it, echoed in about 0.7 s (Verified). No unmute seen.
 - `escort/`: `82` strength only seen in steps of 6 (`06` to `1E`). `F5 01 AE` from the official app about 7 s after an alert ends (Inferred end of alert). Redline 360c can report one close Ka source as several records (Inferred overload).
 - `radenso-ds1/`: alerts often aren't notified, so poll. The DS1 seems to change its own mute state (Inferred, possibly GPS low-speed muting).
@@ -155,7 +163,7 @@ Additions, each labeled:
 
 - Scope: photo radar and photo enforcement alerts are in scope for every detector. Dash cam control over BLE on the MaxCam 360c is in scope. Camera database contents stay out.
 - Added `COVERAGE.md`: every model and feature with Verified, Inferred, Unknown, or Not applicable, and a bench test to close each gap.
-- `escort/`: live Redline 360c `A9` alert records for Ka, K, and laser, with one to three records per frame. The band table decode is now verified for `0x32` Ka, `0x29` K, and `0x38` laser. Band byte bit 5 is Unknown. The last record byte is likely strength (Inferred).
+- `escort/`: live Redline 360c `A9` alert records for Ka, K, and laser, with one to three records per frame. The band table decode is now verified for `0x32` Ka, `0x29` K, and `0x38` laser. I don't know yet what band byte bit 5 means. The last record byte is likely strength (Inferred).
 - `escort/`: photo radar second band table (bit 6) documented as in scope.
 - `escort/`: Redline 360c mute treated as a button press with no separate unmute (Inferred, app behavior).
 - `escort/`: Cobra RAD 700i model reply, family byte `03`, firmware string `@M1.2.4.0`, `82` alerts, and polling by the official app.

@@ -2,7 +2,7 @@
 
 The Cobra RAD 700i and RAD 490i use the Escort `F5` framing and the Escort login, and work with the same official app. [`../CONCEPTS.md`](../CONCEPTS.md) explains the framing and the login once. [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) has the shared details: pairing, the startup sequence, the frequency rule, and the band table. This page covers what is Cobra-specific, then gives every message the Cobra sends or accepts as a reference entry.
 
-Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
 Every hex example on this page was captured from a real detector, from the official app's traffic or a third-party client's log. Login challenge and answer bytes are never shown.
 

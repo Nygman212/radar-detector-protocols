@@ -4,7 +4,7 @@ Uniden's Bluetooth detectors send short UTF-8 text messages over Bluetooth LE. A
 
 The Radenso DS1 uses the same GATT layout and text format, with a different settings table. See `../radenso-ds1/`.
 
-Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
 Every example string on this page was captured from a real detector unless it's marked synthetic. Wi-Fi network names are never shown.
 

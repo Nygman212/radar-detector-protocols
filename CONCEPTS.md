@@ -179,4 +179,4 @@ Don't trust a write until the detector answers.
 
 - [Escort](escort/PROTOCOL.md), [Cobra](cobra/PROTOCOL.md), [Uniden](uniden/PROTOCOL.md), [Radenso DS1](radenso-ds1/PROTOCOL.md), [Valentine One](valentine-one/PROTOCOL.md).
 - Reference code and test vectors: see the [README](README.md#quick-start).
-- What's still unknown, including messages with no captured example yet: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
+- What I don't know yet, including messages with no captured example yet: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).

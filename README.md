@@ -12,7 +12,7 @@ How Bluetooth LE radar detectors talk to apps and displays. Written for develope
 
 New here? Read **[CONCEPTS.md](CONCEPTS.md)** first. It explains connection, pairing, framing, checksums, and the login once, with each brand's differences called out.
 
-This is a first version with known gaps. Everything we know is in the detector pages. Everything we don't know yet is in **[OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)**, with the capture or test that would answer each one. If you own one of these detectors, that's the best place to help.
+This is a first version with known gaps. Everything I know so far is in the detector pages. Everything I don't know yet is in **[OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)**, with the capture or test that would answer each one. If you own one of these detectors, that's the best place to help.
 
 ## Detectors
 
@@ -46,7 +46,7 @@ test-vectors/escort-m2.yaml  the same for the M2
 tests/                     pytest runner for the test vectors
 mkdocs.yml                 docs site over these files
 COVERAGE.md                feature status per model
-OPEN-QUESTIONS.md          what nobody knows yet, and how to find out
+OPEN-QUESTIONS.md          what I don't know yet, and how to find out
 ```
 
 Every detector page and the M2 page use the reference format: each message has its direction, a byte table, and a real captured example with a decode, or says "No captured example yet." Each page opens with a Mermaid diagram of the main flow. [CONCEPTS.md](CONCEPTS.md#reading-a-reference-entry) explains how to read an entry.
@@ -104,7 +104,7 @@ Out of scope: firmware images and update flows, Wi-Fi setup, camera database con
 - **Verified**: seen working on a real detector.
 - **Inferred**: from patterns, published code, or published notes, not yet confirmed on a detector.
 - **Documented by the manufacturer**: stated in the maker's own manual, support page, or published spec, with a link. Not yet seen in our captures.
-- Anything nobody knows yet is not guessed on the pages. It goes in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
+- Anything I don't know yet isn't guessed on the pages. It goes in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 
 A section heading tagged Verified covers everything under it.
 

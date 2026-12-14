@@ -1,6 +1,8 @@
 # Open questions
 
-Everything we don't know yet, grouped by detector. Each item says what would answer it. If you own one of these detectors, pick one and send a capture. See `CAPTURING.md` for how, and strip Bluetooth addresses and GPS data before you share anything.
+The people who built these detectors know many of these answers, and other developers using the protocols may have worked some out. If you're a manufacturer, an app developer, or anyone with captures, please help fill them in with an issue or a pull request. `CONTRIBUTING.md` explains how.
+
+Everything I don't know yet, grouped by detector. Each item says what would answer it. If you own one of these detectors, pick one and send a capture. See `CAPTURING.md` for how, and strip Bluetooth addresses and GPS data before you share anything.
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
