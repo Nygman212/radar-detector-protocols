@@ -181,7 +181,10 @@ Records from our Redline. Verified, bench capture:
 **Frequency.** Read r0 and r1 as seven bits each: `(r1 << 7) | r0` MHz. Add 16384 for K-band types or 32768 for Ka. Inferred. Every sample lands inside its band. Redline Ka `73 0E` is 34.675 GHz and K `57 3C` is 24.151 GHz. MaxCam Ka `5A 0E` is 34.650 GHz. Cobra K `58 3C` is 24.152 GHz and Ka `73 0E` is 34.675 GHz. None came from a source of known frequency, so only show a frequency that lands inside its band. Laser frequency field:
 
 - Redline and MaxCam send `00 00`. Verified, bench capture. Public samples agree.
-- The Cobra sends the laser gun's pulse rate, read with the same seven-bit rule as radar, `(r1 << 7) | r0`. `7D 00` is 125, `64 00` is 100, `39 01` is 185, and `48 01` is 200 pulses per second, each matching the gun setting used (125 and 100 on one gun, 185 and about 200 on a Dragon Eye). Verified, HCI snoop and bench capture. An earlier draft read these as plain 16-bit numbers (313 and 328), which was wrong.
+- The Cobra sends the laser gun's pulse rate, read with the same seven-bit rule as radar: `((r1 & 0x7F) << 7) | (r0 & 0x7F)`. Laser band bytes have low bits `00`, so no offset is added.
+  - Bytes seen: `7D 00` (125), `64 00` (100), `7C 00` (124), `67 00` (103), `63 00` (99), `00 01` (128), and `39 01` (185). Verified, HCI snoop and bench capture. The 125 and 100 records matched the gun settings used. `67 00` and `63 00` came while the gun drifted around its 100 setting.
+  - Why seven bits: on one gun the field went `7C 00`, `7D 00`, then `00 01` while the gun's own readout drifted from 125 to 128. Seven-bit gives 124, 125, 128. Plain 16-bit gives 124, 125, 256. No record has had r0 at `80` or above. Verified, HCI snoop.
+  - `39 01` reads as 185, a rate one of our guns can be set to. Which gun and setting produced it wasn't logged, so that pairing is Inferred. An earlier draft read it as a plain 16-bit number (313), which was wrong.
 
 **Direction.** The short form has no direction byte (Verified). Where the long form carries direction is Unknown (see r3). Some detectors have no arrows. The Cobra RAD 700i's manual shows no arrows (Inferred, manual). A client must treat direction as absent, not as front, whenever the record has no direction or the model has no arrows. Draw no arrow rather than a guessed one.
 

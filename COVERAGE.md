@@ -170,7 +170,7 @@ Not tested. This is an installed system, so BLE may differ from the windshield R
 ## Cobra RAD 700i
 
 - **Connect and login: Verified**, HCI snoop. Same `F5` login as Escort. Service UUID and advertising are Unknown from our own evidence. Test: with every phone's Bluetooth off, Mac scan and GATT dump, then connect from our display.
-- **Alerts: Verified**, HCI snoop. `82` short form, 4-byte records, Ka, K, and laser. Strength in steps of 6. The laser record carries the gun's pulse rate (125, 100, and 313 pps seen, matching the gun settings). Test: two sources at once to see several records in one frame.
+- **Alerts: Verified**, HCI snoop. `82` short form, 4-byte records, Ka, K, and laser. Strength in steps of 6. The laser record carries the gun's pulse rate, read with the seven-bit rule (125, 100, 128, and 185 pps seen, Verified, HCI snoop). Test: two sources at once to see several records in one frame.
 - **Direction and arrows: Not applicable.** No arrows in the manual (Inferred, manual). No direction byte (Verified, HCI snoop).
 - **Photo radar: Unknown.** The manual lists X, K, Ka, and laser only (Inferred). Camera alerts the app shows come from its database and are out of scope. Test: check the band menu for MultaRadar, then log records at a known photo radar site.
 - **Mute: Inferred.** The official app sent `F5 02 9E 00` on one press and `F5 02 9E 01` on another, and the Cobra echoed each in 70 to 150 ms (Verified, HCI snoop). Which value mutes is Unknown. Test: during a live alert, send `9E 00`, listen, then `9E 01`, listen.

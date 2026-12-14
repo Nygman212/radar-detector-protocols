@@ -22,7 +22,7 @@ All notable changes to this repository. Dates are UTC.
 
 - Ready for public contributors: README status and "How to report a capture" section, `CAPTURING.md` (Android HCI snoop, nRF Connect, iOS PacketLogger, privacy stripping), a capture report issue template, and a pull request template.
 - Spelling: prose now uses Redline, MaxCam, Max 4, Max 360, and Max 360c. Over-the-air strings keep the detector's own spelling, such as `REDLINE 360c` and `MAXcam360`.
-- `escort/`: Cobra RAD 700i laser records carry the gun's pulse rate in the frequency field, read as little-endian 16-bit (125, 100, 313 pps, Verified). Redline and MaxCam send `00 00` there.
+- `escort/`: Cobra RAD 700i laser records carry the gun's pulse rate in the frequency field, read as little-endian 16-bit (125, 100, 313 pps, Verified). Corrected in 0.3.2: the seven-bit rule applies, so `39 01` is 185, not 313. Redline and MaxCam send `00 00` there.
 - `escort/`: Cobra mute. The official app sent `F5 02 9E 00` on one press and `F5 02 9E 01` on another. The Cobra echoes the same frame in 70 to 150 ms. Which value mutes is Unknown. The app sent no mute to a Redline connected at the same time.
 - `escort/`: MaxCam 360c alerts use `82` 4-byte records (Ka and laser). `F5 02 9E 01` mutes it, echoed in about 0.7 s (Verified). No unmute seen.
 - `escort/`: `82` strength only seen in steps of 6 (`06` to `1E`). `F5 01 AE` from the official app about 7 s after an alert ends (Inferred end of alert). Redline can report one close Ka source as several records (Inferred overload).

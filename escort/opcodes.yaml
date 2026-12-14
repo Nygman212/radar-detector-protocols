@@ -130,7 +130,7 @@ alert_record:
     strength_values_seen: ["06", "0C", "12", "18", "1E"]
     strength_note: "steps of 6 on both models. Five-step meter is inferred"
     laser_frequency_field:
-      RAD 700i: {meaning: "gun pulse rate, pps", decode: "r0 | (r1 << 8)", samples: {"7D 00": 125, "64 00": 100, "39 01": 313}, status: verified, evidence: HCI snoop}
+      RAD 700i: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "7C 00": 124, "67 00": 103, "63 00": 99, "00 01": 128, "39 01": 185}, status: verified, evidence: "HCI snoop, bench capture", note: "00 01 seen as the gun drifted to 128 settles seven-bit over 16-bit. Gun setting behind 39 01 not logged (inferred)"}
       MaxCam 360c: {value: "00 00", status: verified, evidence: bench capture}
     samples:
       - {bytes: "5A 0E 32 06", band: Ka, model: MaxCam 360c}
