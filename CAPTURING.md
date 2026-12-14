@@ -54,7 +54,7 @@ Escort-family detectors need a login before most commands work, and a Redline re
 Do every step, every time.
 
 1. **Cut, don't export.** Copy only the packets that show the behavior, a few seconds around each event. Never attach a full log, a pcap, or a bug report.
-2. **Bluetooth addresses.** Replace the whole address with `xx:xx:xx:xx:xx:xx`, including your phone's. A vendor prefix that the docs already discuss, such as `E0:00:01`, may stay. Name suffixes made from the address, such as the two hex digits after `@` in a DS1 or Uniden name, become ``.
+2. **Bluetooth addresses.** Replace the whole address with `xx:xx:xx:xx:xx:xx`, including your phone's. A vendor prefix that the docs already discuss, such as `E0:00:01`, may stay. Name suffixes made from the address, such as the two hex digits after `@` in a DS1 or Uniden name, become `@xx`.
 3. **Login traffic.** Leave out every login challenge and answer, any key, and any frame you can't explain that follows connection setup. On Escort-family detectors that means `A1`, `A2`, `A3`, and `A4` frames with data.
 4. **Account writes.** Some official apps write the user's account email and a password or token to the detector right after connecting. Remove those writes entirely.
 5. **Serial numbers and per-unit values.** Replace serial numbers with `<serial>`. Remove System ID and similar values.
@@ -67,11 +67,13 @@ Do every step, every time.
    grep -nEi '([0-9a-f]{2}:){5}[0-9a-f]{2}|ssid|serial|@[0-9a-f]{2}\b|password|token|email' your-excerpt.txt
    ```
 
+   The grep is a backstop, not a full check. It can't see account writes, Wi-Fi names, or login bytes unless those words appear. Read the excerpt yourself too.
+
 ## What a good excerpt looks like
 
 ```text
-12:00:00.120  app -> detector  write 0x22  F5 02 9E 00
-12:00:00.231  detector -> app  notify 0x24 F5 02 9E 00
+12:00:00.120  app -> detector  write 0x22  F5 02 9E 01
+12:00:00.231  detector -> app  notify 0x24 F5 02 9E 01
 ```
 
 Then say what you saw and heard: "Ka alert on screen, tone stopped" or "no change." Send it with the **Capture report** issue template. See `CONTRIBUTING.md` for the rest.

@@ -48,7 +48,7 @@ time  direction  handle or UUID  bytes or text
 
 **Privacy check**
 
-- [ ] Bluetooth addresses replaced with `xx:xx:xx:xx:xx:xx`
+- [ ] Bluetooth addresses replaced with `xx:xx:xx:xx:xx:xx`, and name suffixes after `@` with `@xx`
 - [ ] No login challenge or answer bytes, keys, or account writes
 - [ ] No serial numbers, Wi-Fi names, GPS, or camera database records
 - [ ] Nothing that identifies me or my phone

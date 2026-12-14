@@ -37,8 +37,10 @@ Check every excerpt for these and replace them:
 A quick check before posting:
 
 ```sh
-grep -nEi '([0-9a-f]{2}:){5}[0-9a-f]{2}|ssid|serial|@[0-9a-f]{2}\b|password|token' your-excerpt.txt
+grep -nEi '([0-9a-f]{2}:){5}[0-9a-f]{2}|ssid|serial|@[0-9a-f]{2}\b|password|token|email' your-excerpt.txt
 ```
+
+The grep is a backstop. It can't see account writes, Wi-Fi names, or login bytes unless those words appear, so read the excerpt yourself too.
 
 ## How to capture safely
 
