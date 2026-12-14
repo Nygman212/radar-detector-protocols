@@ -1,0 +1,243 @@
+# Uniden R4, R4W, R8, R8W, and R9W test vectors.
+# Every string below was captured from a real detector. None are made up.
+# source: log file and line. The logs come from a third-party display that reads the
+#   detector over Bluetooth LE and logs every alert, telemetry, command, and reply string.
+#   Paths are relative to the maintainers' capture folder. Captured 2026-12-10 to 2026-12-13.
+# Wi-Fi network names (RDrptWIAP) are left out on purpose.
+# char: the characteristic the text came from (alerts, telemetry, response).
+# expect: fields the decoder in clients/uniden/decoder.py must return. Only the listed keys are checked.
+schema_version: 1
+brand: uniden
+decoder: clients/uniden/decoder.py
+
+frames:
+  # ---- alerts
+  - name: all clear, eight slots
+    model: R9W
+    source: drive-r9w/drive-log.txt:259
+    char: alerts
+    text: "0&0&0&0&0&0&0&0"
+    expect: {type: alerts, slots: 8, alerts: []}
+  - name: all clear, four slots
+    model: R8W
+    source: overnight/drivelog.txt:2398
+    char: alerts
+    text: "0&0&0&0"
+    expect: {type: alerts, slots: 4, alerts: []}
+  - name: strong Ka from behind
+    model: R8W
+    source: uniden-first-link.log:43
+    char: alerts
+    text: "1,00,KA,8,160,34.6760,R,1&0&0&0"
+    expect: {type: alerts, alerts: [{slot: 0, id: "00", band: KA, bars: 8, raw: 160, mhz: 34676, direction: rear, mute: 1, muted: false}]}
+  - name: MRCD photo radar
+    model: R8W
+    source: drive-R8W-1211/dl2.txt:2493
+    char: alerts
+    text: "1,00,MRCD,4,43,24.0820,R,1&0&0&0"
+    expect: {type: alerts, alerts: [{band: MRCD, bars: 4, mhz: 24082, direction: rear, muted: false}]}
+  - name: returning lockout, first frame says 1
+    model: R9W
+    source: drive-r9w/drive-log.txt:305
+    char: alerts
+    text: "0&0&0&0&1,00,K,2,81,24.1240,R,1,&0&0&0"
+    expect: {type: alerts, slots: 8, alerts: [{slot: 4, band: K, mhz: 24124, direction: rear, mute: 1}]}
+  - name: returning lockout, 0.5 s later says 3 (mute memory)
+    model: R9W
+    source: drive-r9w/drive-log.txt:306
+    char: alerts
+    text: "0&0&0&0&1,00,K,2,81,24.1240,R,3,&0&0&0"
+    expect: {type: alerts, alerts: [{slot: 4, mute: 3, muted: true}]}
+  - name: Quiet Ride on a strong K
+    model: R9W
+    source: drive-r9w/drive-log.txt:345
+    char: alerts
+    text: "1,00,K,5,153,24.2000,F,6,&0&0&0&0&0&0&0"
+    expect: {type: alerts, alerts: [{slot: 0, band: K, bars: 5, raw: 153, mhz: 24200, direction: front, mute: 6, muted: true}]}
+  - name: laser with a direction and gun 16
+    model: R9W
+    source: drive-r9w/drive-log.txt:309
+    char: alerts
+    text: "1,01,LASER,5,127,16,F,1,0&0&0&0&0&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", band: LASER, gun: "16", direction: front, muted: false}]}
+  - name: one Ka in both slot groups
+    model: R9W
+    source: drive-r9w/drive-log.txt:315
+    char: alerts
+    text: "1,00,KA,1,22,34.6740,R,1,&1,00,KA,1,22,34.6740,R,1&0&0&1,00,KA,1,49,34.6750,R,1,&0&0&0"
+    expect:
+      type: alerts
+      slots: 8
+      alerts: [{slot: 0, mhz: 34674}, {slot: 1, mhz: 34674}, {slot: 4, mhz: 34675, raw: 49}]
+  - name: copies of one Ka with different mute states
+    model: R9W
+    source: drive-r9w/drive-log.txt:709
+    char: alerts
+    text: "1,00,KA,1,22,34.6740,R,2,&1,00,KA,1,22,34.6740,R,1&0&0&1,00,KA,1,39,34.6740,R,2,&0&0&0"
+    expect: {type: alerts, alerts: [{slot: 0, mute: 2}, {slot: 1, mute: 1}, {slot: 4, mute: 2}]}
+  - name: Ka, no direction on the R4W
+    model: R4W
+    source: jammer-capture-r4w.log:115
+    char: alerts
+    text: "1,00,KA,5,122,34.6760,0,1&0&0&0"
+    expect: {type: alerts, alerts: [{band: KA, mhz: 34676, direction: null, muted: false}]}
+  - name: K muted from the display
+    model: R4W
+    source: jammer-capture-r4w.log:145
+    char: alerts
+    text: "1,00,K,5,119,24.2010,0,2&0&0&0"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24201, mute: 2, muted: true}]}
+  - name: laser while jammers jam, armed
+    model: R4W
+    source: jammer-capture-r4w.log:110
+    char: alerts
+    text: "1,02,LASER,5,0,1,0,1,0&0&0&0"
+    expect: {type: alerts, alerts: [{id: "02", band: LASER, gun: "1", jammer: 0}]}
+  - name: laser, jammers in receive only
+    model: R4W
+    source: jammer-capture-r4w.log:196
+    char: alerts
+    text: "1,01,LASER,5,0,1,0,1,-1&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", jammer: -1}]}
+  - name: jamming gun 16
+    model: R4W
+    source: jammer-capture-r4w.log:254
+    char: alerts
+    text: "1,02,LASER,5,0,16,0,1,0&0&0&0"
+    expect: {type: alerts, alerts: [{id: "02", gun: "16", jammer: 0}]}
+
+  # ---- telemetry
+  - name: GPS fix, idle
+    model: R9W
+    source: drive-r9w/drive-log.txt:257
+    char: telemetry
+    text: "13.6&0&N,0,482,C&0&56&C&D"
+    expect: {type: telemetry, fields: 7, voltage: 13.6, camera: null, gps: {fix: true, heading: N, speed: 0, altitude: 482}, warning: "0", scan: 56}
+  - name: GPS fix, moving
+    model: R9W
+    source: drive-r9w/drive-log.txt:431
+    char: telemetry
+    text: "13.4&0&S,38,104,C&0&0&C&D"
+    expect: {type: telemetry, gps: {fix: true, heading: S, speed: 38, altitude: 104}}
+  - name: no GPS fix
+    model: R8W
+    source: overnight/drivelog.txt:2400
+    char: telemetry
+    text: "12.0&0&0,0,0,D&0&5&C&N"
+    expect: {type: telemetry, voltage: 12.0, gps: {fix: false, speed: null}, scan: 5, extra: [C, N]}
+  - name: no GPS fix, polled
+    model: R8
+    source: overnight/drivelog.txt:830
+    char: telemetry
+    text: "11.6&0&0,0,0,D&0&9&N&N"
+    expect: {type: telemetry, voltage: 11.6, gps: {fix: false}, extra: [N, N]}
+  - name: no GPS fix
+    model: R4W
+    source: overnight/drivelog.txt:2360
+    char: telemetry
+    text: "12.5&0&0,0,0,D&0&16&C&D"
+    expect: {type: telemetry, voltage: 12.5, extra: [C, D]}
+  - name: no GPS fix
+    model: R4
+    source: overnight/drivelog.txt:1592
+    char: telemetry
+    text: "12.4&0&0,0,0,D&0&18&N&D"
+    expect: {type: telemetry, voltage: 12.4, extra: [N, D]}
+
+  # ---- Settings 1 (binary, the only non-text value in this file)
+  - name: Settings 1, baseline (byte 53 reads 05, Red in the map)
+    model: R8W
+    source: r8w-set1-baseline.txt (read 2026-12-10, before the color changes)
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, length: 240, sensitivity: 2, display_color: 5}
+  - name: Settings 1, display color Amber
+    model: R8W
+    source: r8w-set1-amber.txt (read 2026-12-10, display color set to Amber on the detector)
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 01 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, length: 240, sensitivity: 2, display_color: 1}
+  - name: Settings 1, display color Blue
+    model: R8W
+    source: r8w-set1-blue.txt (read 2026-12-10, display color set to Blue on the detector)
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 00 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, length: 240, sensitivity: 2, display_color: 0}
+
+  # ---- responses
+  - name: command accepted
+    model: R9W
+    source: drive-r9w/drive-log.txt:347
+    char: response
+    text: "RDrespACK"
+    expect: {type: ack, ok: true}
+  - name: command refused
+    model: R8W
+    source: drive-R8W-1211/dl2.txt:2570
+    char: response
+    text: "RDrespNAK"
+    expect: {type: ack, ok: false}
+  - name: mute done
+    model: R9W
+    source: drive-r9w/drive-log.txt:378
+    char: response
+    text: "BTdnGDEND:1=1"
+    expect: {type: done, of: mute, arg: "1", ok: true}
+  - name: mute refused under Quiet Ride
+    model: R9W
+    source: drive-r9w/drive-log.txt:385
+    char: response
+    text: "BTdnGDEND:1=0"
+    expect: {type: done, of: mute, arg: "1", ok: false}
+  - name: unmute done
+    model: R9W
+    source: drive-r9w/drive-log.txt:840
+    char: response
+    text: "BTdnGDEND:0=1"
+    expect: {type: done, of: mute, arg: "0", ok: true}
+  - name: jammers to receive only, unprompted
+    model: R4W
+    source: jammer-capture-r4w.log:105
+    char: response
+    text: "BTdnGDEND:4=1"
+    expect: {type: done, arg: "4", ok: true}
+  - name: jammers back, unprompted
+    model: R4W
+    source: jammer-capture-r4w.log:107
+    char: response
+    text: "BTdnGDEND:3=1"
+    expect: {type: done, arg: "3", ok: true}
+  - name: lockout done
+    model: R9W
+    source: drive-r9w/drive-log.txt:348
+    char: response
+    text: "BTdnSDEND:1=1,24200"
+    expect: {type: done, of: lockout, arg: "1", ok: true, freq: 24200}
+  - name: unlock done
+    model: R9W
+    source: drive-r9w/drive-log.txt:355
+    char: response
+    text: "BTdnSDEND:0=1,24200"
+    expect: {type: done, of: lockout, arg: "0", ok: true, freq: 24200}
+  - name: firmware update URL
+    model: R4W
+    source: jammer-capture-r4w.log:150
+    char: response
+    text: "RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin"
+    expect: {type: update_url, url: "https://www.unidenup.com/R4W/R4W_latest.bin"}
+  - name: BTdnSDSTR after a setting change, meaning open
+    model: R9W
+    source: drive-r9w/drive-log.txt:717
+    char: response
+    text: "BTdnSDSTR:1"
+    expect: {type: other, text: "BTdnSDSTR:1"}
+
+# Commands as the display wrote them. Tests check that frame() builds the same text.
+client_frames:
+  - {name: mute, model: R9W, source: drive-r9w/drive-log.txt:376, text: "BTreqMUTE:1", code: MUTE, args: "1"}
+  - {name: unmute, model: R9W, source: drive-r9w/drive-log.txt:837, text: "BTreqMUTE:0", code: MUTE, args: "0"}
+  - {name: lock out 24.200, model: R9W, source: drive-r9w/drive-log.txt:346, text: "BTreqMMEM:1,24200", code: MMEM, args: "1,24200"}
+  - {name: remove the lockout, model: R9W, source: drive-r9w/drive-log.txt:353, text: "BTreqMMEM:0,24200", code: MMEM, args: "0,24200"}
+  - {name: jammers to receive only, model: R4W, source: jammer-capture-r4w.log:189, text: "BTreqMUTE:4", code: MUTE, args: "4"}
+  - {name: jammers back, model: R4W, source: jammer-capture-r4w.log:201, text: "BTreqMUTE:3", code: MUTE, args: "3"}
+  - {name: firmware update URL, model: R4W, source: jammer-capture-r4w.log:148, text: "BTreqGURL:", code: GURL, args: ""}

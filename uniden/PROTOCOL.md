@@ -6,6 +6,10 @@ The Radenso DS1 uses the same GATT layout and text format, with a different sett
 
 Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published notes, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
+Every example string on this page was captured from a real detector unless it's marked synthetic. Wi-Fi network names are never shown.
+
+Reference code: [`../clients/uniden/`](../clients/uniden/client.py). Test vectors: [`../test-vectors/uniden.yaml`](../test-vectors/uniden.yaml).
+
 ## At a glance (Verified)
 
 - Models: R4, R4W, R8, R8W, R9W. The original R9 (non-W) hasn't been tested.
@@ -27,6 +31,29 @@ Each fact is tagged **Verified** (seen working on a real detector) or **Inferred
 - The R4 can take up to about 90 seconds to accept a connection after the other side restarts.
 - The R9W often reports one signal in both slot groups. See R9W front and rear duplicates.
 - Alerts notify on every model.
+
+## Main flow
+
+Connect, subscribe, receive an alert, and mute it. No login. Strings from an R4W session with a third-party display on 2026-12-10 (`jammer-capture-r4w.log` lines 127 to 147).
+
+```mermaid
+sequenceDiagram
+    participant P as Phone or display
+    participant D as R4W
+    P->>D: Connect. Bond once, in BT Pairing mode
+    P->>D: Notify on Response 5987b4ef
+    P->>D: Notify on Alerts 6eb675ab and Telemetry 6c290d2e
+    D-->>P: Alerts: 0&0&0&0, all clear
+    D-->>P: Telemetry: 12.6&0&0,0,0,D&0&0&C&D
+    D-->>P: Alerts: 1,00,K,5,119,24.2010,0,1&0&0&0
+    P->>D: Command: BTreqMUTE:1
+    D-->>P: Response: RDrespACK
+    D-->>P: Response: BTdnGDEND:1=1
+    D-->>P: Alerts: 1,00,K,5,119,24.2010,0,2&0&0&0, muted
+    D-->>P: Alerts: 0&0&0&0, all clear
+```
+
+On an R8, telemetry never notifies. Read it about once a second instead.
 
 ## Finding the detector (Verified)
 
@@ -102,68 +129,171 @@ Other GATT notes:
 4. Subscribe to Response before sending commands.
 5. Subscribe to alerts and telemetry. On an R8, poll telemetry about once a second.
 
-## Commands
+## Message reference
 
-Full list with risk classes in `opcodes.yaml`.
+Every message is UTF-8 text with no length, checksum, or line ending, so the tables give a character offset for fixed parts and a field number for `,` or `&` separated parts. Full list with risk classes in `opcodes.yaml`.
 
-| Send | Does | Reply | Tag |
+Every example below was captured from a real detector by a third-party display that logs each string it reads and writes. Source lines are in [`../test-vectors/uniden.yaml`](../test-vectors/uniden.yaml). Reference code: [`../clients/uniden/`](../clients/uniden/client.py).
+
+| Message | Name | Direction | Captured example |
 |---|---|---|---|
-| `BTreqMUTE:1` | Mute current alerts | `RDrespACK`, `BTdnGDEND:1=1` | Verified on R4W, R8W, R9W. Inferred on R4, R8 |
-| `BTreqMUTE:0` | Unmute | `RDrespACK`, `BTdnGDEND:0=1` | Verified |
-| `BTreqMUTE:4` | Laser jammers to receive only | `RDrespACK`, `BTdnGDEND:4=1` | Verified on R4W with jammers |
-| `BTreqMUTE:3` | Jammers back to their previous mode | `RDrespACK`, `BTdnGDEND:3=1` | Verified on R4W |
-| `BTreqMMEM:1,<f>` | Lock out frequency `<f>` | `RDrespACK`, `BTdnSDEND:1=1,<f>` | Verified on R9W. Inferred on others |
-| `BTreqMMEM:0,<f>` | Remove that lockout | `RDrespACK`, `BTdnSDEND:0=1,<f>` | Verified on R9W. Inferred on others |
-| `BTreqSETC:<n>=<v>` | Change a setting | `RDrespACK`, `RDrptSETC` | Verified for settings 1 and 53 on R8W |
-| `BTreqGURL` or `BTreqGWURL:` | Firmware update URL | `RDrptDURL:<url>` | Verified on R8W |
-| `BTreqGWAP:` | Saved Wi-Fi network name | `RDrptWIAP:<name>` | Verified on R8W |
-| `BTreqUMRK:1` / `:0` | Add or delete a user mark here | | Inferred, not tried |
+| `BTreqMUTE:1`, `:0` | Mute, unmute | phone to detector | `BTreqMUTE:1` |
+| `BTreqMUTE:4`, `:3` | Jammers to receive only, and back | phone to detector | `BTreqMUTE:4` |
+| `BTreqMMEM:1,<f>`, `:0,<f>` | Lock out, unlock | phone to detector | `BTreqMMEM:1,24200` |
+| `BTreqSETC:<n>=<v>` | Change a setting | phone to detector | No captured example yet |
+| `BTreqGURL:`, `BTreqGWURL:` | Firmware update URL | phone to detector | `BTreqGURL:` |
+| `BTreqGWAP:` | Saved Wi-Fi network name | phone to detector | `BTreqGWAP:` |
+| `BTreqUMRK:1`, `:0` | Add or delete a user mark | phone to detector | No captured example yet |
+| Alerts value | Alert snapshot | detector to phone | `1,00,KA,8,160,34.6760,R,1&0&0&0` |
+| Telemetry value | Telemetry | detector to phone | `13.6&0&N,0,482,C&0&56&C&D` |
+| Settings 1 value | Settings table | detector to phone | 240 bytes, see below |
+| `RDrespACK`, `RDrespNAK` | Command accepted, refused | detector to phone | `RDrespACK` |
+| `BTdnGDEND:<cmd>=<r>` | Mute command done | detector to phone | `BTdnGDEND:1=1` |
+| `BTdnSDEND:<op>=<r>,<f>` | Lockout done | detector to phone | `BTdnSDEND:1=1,24200` |
+| `RDrptSETC` | Setting changed | detector to phone | No captured example yet |
+| `RDrptDURL:<url>` | Firmware update URL | detector to phone | `RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin` |
+| `RDrptWIAP:<name>` | Saved Wi-Fi network name | detector to phone | withheld, user data |
+| `BTdnSDSTR:1` | Meaning open | detector to phone | `BTdnSDSTR:1` |
+| `RDrptMMEM`, `RDrptMUTE` | Older lockout and mute replies | detector to phone | No captured example yet |
 
-- The update URL and Wi-Fi queries are listed only so a client can recognize them. The update and Wi-Fi setup flows are out of scope.
-- `BTdnGDEND:<cmd>=<1|0>` means command done (`1`) or refused (`0`). Also sent unprompted when jammer mode changes on the detector's buttons. Verified.
-- `BTdnSDSTR:1` is seen sometimes. Meaning open. Never send any `BTdn...` string.
+### Phone to detector
 
-## Telemetry
+All commands go to the Command characteristic `2c86686a`, write without response. Subscribe to Response first.
 
-Seven fields separated by `&`:
+#### `BTreqMUTE` Mute and jammer control (Verified)
 
-```text
-11.9&0&0,0,0,D&0&4&C&N
-```
+Phone to detector. Replies: `RDrespACK` or `RDrespNAK`, then `BTdnGDEND:<arg>=<1|0>`.
 
-- 0: supply voltage, volts, one decimal. Verified.
-- 1: camera warning. `0`, or `SPEEDCAM,<distance>,<limit>`. Verified. Distance in feet is Inferred.
-- 2: GPS group `heading,speed,altitude,status`. Verified.
-  - heading: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`.
-  - speed: whole number, mph with mph selected. Inferred.
-  - altitude: whole number, feet. Inferred.
-  - status: `C` with a fix, `D` without. Without a fix the first three are `0,0,0` placeholders. Show "no data," not 0 mph.
-- 3: always `0` so far. A warning such as `OVERSPEED` or `LOWBATT`, as on the DS1, is Inferred.
-- 4: 0 to 108, rises and falls. A scan count, as on the DS1, is Inferred.
-- 5: `C` on the R8W, `D` on the R4W, `N` on the R8. Meaning open.
-- 6: `N`, `D`, or `B`. Meaning open.
-
-Speed and altitude can spike right after status goes from `D` to `C`. Skip the first readings. Inferred.
-
-## Alert records
-
-Each alert packet is a full snapshot. Slots are separated by `&`. An empty slot is `0`. Verified.
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `MUTE` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | arg | `1` mute, `0` unmute, `4` jammers to receive only, `3` jammers back to their previous mode |
 
 ```text
-1,00,KA,3,33,33.7850,R,1&0&0&0
+BTreqMUTE:1
+          1   mute. R4W during K 24.201, then RDrespACK and BTdnGDEND:1=1. Next alert shows mute 2
 ```
 
-Fields in an active slot:
+- `1` and `0`: Verified on R4W, R8W, and R9W. Inferred on the R4 and R8.
+- `4` and `3`: Verified on an R4W with laser jammers.
+- Muting an already muted alert gets `RDrespNAK`. Verified.
 
-- 0: `1` (active). Verified.
-- 1: alert ID, two hex digits. `00` radar, `01` laser, `02` laser while jammers are jamming. Verified.
-- 2: band text. `K`, `KA`, `LASER` seen. Verified. Compare case-insensitively and accept unknown text. Likely other strings: `X`, `POP`, `MRCD`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.
-- 3: strength bars, 1 to 8. Verified.
-- 4: raw signal, finer scale. Up to 159 seen on a strong Ka. Verified. Units open.
-- 5: radar frequency in GHz with four decimals (`34.6760`), or a laser gun number. Verified. Gun numbers seen: `1` on an R8W, `16` on an R4W.
-- 6: direction `F`, `S`, `R`, or `0` for none. Verified. The R4W sends `0` even for radar. R8W laser sends `0`. R9W laser carries a direction.
-- 7: mute state, see below.
-- 8: jammer state. Present on laser slots only when jammers are connected. Verified on an R4W. On the R9W, slots 0 and 4 can carry an empty ninth field (`...,1,`) with no jammers. Verified.
+#### `BTreqMMEM` Lock out and unlock (Verified, R9W)
+
+Phone to detector. Replies: `RDrespACK`, then `BTdnSDEND:<op>=<1|0>,<f>`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `MMEM` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | op | `1` lock out, `0` remove the lockout |
+| 11 | 1 | separator | `,` |
+| 12 | 5 | f | frequency in MHz. Alert field 5 with the dot removed and the last digit dropped |
+
+```text
+BTreqMMEM:1,24200
+          1         lock out
+            24200   from alert field 5 "24.2000". R9W, during Quiet Ride. Reply BTdnSDEND:1=1,24200
+```
+
+- Inferred on the other models.
+
+#### `BTreqSETC` Change a setting (Verified, R8W)
+
+Phone to detector. Replies: `RDrespACK`, then `RDrptSETC`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `SETC` |
+| 9 | 1 | separator | `:` |
+| 10 | n | n | Settings 1 byte offset, decimal |
+| | 1 | separator | `=` |
+| | n | v | new value, decimal |
+
+No captured example yet. Verified for offsets 1 and 53 on the R8W in an earlier session whose log isn't on disk.
+
+- **Never send these numbers to a Radenso DS1.** See Settings.
+
+#### `BTreqGURL` and `BTreqGWAP` Update URL and Wi-Fi name (Verified, R4W and R8W)
+
+Phone to detector. Listed so a client can recognize them. The update and Wi-Fi flows are out of scope.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `GURL` update URL, `GWAP` saved Wi-Fi network name. `GWURL` is Inferred to be the same as `GURL` |
+| 9 | 1 | separator | `:`, no arguments |
+
+```text
+BTreqGURL:      R4W. Reply RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin
+BTreqGWAP:      R4W. Reply RDrptWIAP with the network name, withheld here
+```
+
+#### `BTreqUMRK` User mark (Inferred)
+
+`BTreqUMRK:1` adds a user mark here, `:0` deletes it. Not tried. No captured example yet.
+
+### Detector to phone
+
+#### Alert snapshot (Verified)
+
+Detector to phone, on the Alerts characteristic `6eb675ab`, on every change. Each value is the full set of slots, separated by `&`. An empty slot is `0`. Four slots, or eight on the R9W.
+
+Fields in an active slot, separated by `,`:
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| field 0 | 1 | active | `1` |
+| field 1 | 2 | alert ID | hex. `00` radar, `01` laser, `02` laser while jammers are jamming |
+| field 2 | text | band | `K`, `KA`, `LASER`, and `MRCD` seen. Compare case-insensitively and accept unknown text |
+| field 3 | 1 | bars | strength, 1 to 8 |
+| field 4 | text | raw | finer signal, up to 202 seen on a strong K. Units open |
+| field 5 | text | frequency | GHz with four decimals. Laser: a gun number |
+| field 6 | 1 | direction | `F`, `S`, `R`, or `0` for none |
+| field 7 | 1 | mute | `1` not muted. See Mute state |
+| field 8 | text | jammer | laser slots with jammers only: `0` armed, `-1` receive only. Can be empty |
+
+```text
+1,00,KA,8,160,34.6760,R,1&0&0&0
+1                                 active
+  00                              radar
+     KA                           band
+        8                         8 bars
+          160                     raw signal
+              34.6760             34676 MHz
+                      R           rear
+                        1         not muted
+                          0&0&0   slots 1 to 3 empty. R8W, strong Ka from behind
+```
+
+An R9W with one Ka in both slot groups:
+
+```text
+1,00,KA,1,22,34.6740,R,1,&1,00,KA,1,22,34.6740,R,1&0&0&1,00,KA,1,49,34.6750,R,1,&0&0&0
+slot 0                   slot 1                   2 3 slot 4                   5 6 7
+```
+
+More captured slots:
+
+```text
+1,00,MRCD,4,43,24.0820,R,1&0&0&0          R8W, MRCD photo radar 24.082 GHz
+1,00,K,5,153,24.2000,F,6,&0&0&0&0&0&0&0   R9W, K 24.200, Quiet Ride (6). Empty ninth field
+0&0&0&0&1,00,K,2,81,24.1240,R,3,&0&0&0    R9W, returning lockout in slot 4, mute memory (3)
+1,01,LASER,5,127,16,F,1,0&0&0&0&0&0&0&0   R9W, laser gun 16 from the front
+1,00,KA,5,122,34.6760,0,1&0&0&0           R4W, Ka with no direction
+1,02,LASER,5,0,16,0,1,0&0&0&0             R4W, jammers jamming gun 16, armed
+1,01,LASER,5,0,1,0,1,-1&0&0&0             R4W, laser gun 1, jammers in receive only
+0&0&0&0                                   all clear, four slots
+0&0&0&0&0&0&0&0                           all clear, eight slots (R9W)
+```
+
+- The R4W sends direction `0` even for radar. R8W laser sends `0`. R9W laser carries a direction. Verified.
+- Likely other band strings: `X`, `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1. `MRCD` is Verified on an R8W.
+- All clear arrives about two seconds after the last alert frame. Inferred.
 
 Mute state, field 7:
 
@@ -174,16 +304,141 @@ Mute state, field 7:
 | `3` | Mute memory (saved lockout) | Verified on R9W |
 | `4` | Auto mute memory (learned lockout) | Inferred |
 | `5` | Seen on an R9W on a returning K signal while the screen said Mute Memory, no button pressed | Inferred |
-| `6` | Quiet Ride (low-speed mute) | Verified on R9W |
+| `6` | Quiet Ride (low-speed mute) | Verified on R9W. Also seen on an R8W during MRCD |
 
-Jammer state, field 8 (Verified on R4W): `0` armed, `-1` receive only until re-armed.
+#### Telemetry (Verified)
+
+Detector to phone, on the Telemetry characteristic `6c290d2e`, about once a second. The R8 never notifies, so poll it. Seven fields separated by `&`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| field 0 | text | voltage | volts, one decimal |
+| field 1 | text | camera warning | `0`, or `SPEEDCAM,<distance>,<limit>`. Distance in feet is Inferred |
+| field 2 | text | GPS | `heading,speed,altitude,status`. See below |
+| field 3 | text | warning | always `0` so far. `OVERSPEED` or `LOWBATT`, as on the DS1, is Inferred |
+| field 4 | text | scan | 0 to 108, rises and falls. A scan count is Inferred |
+| field 5 | 1 | open | `C` on the R9W, R8W, and R4W. `N` on the R8 and R4 |
+| field 6 | 1 | open | `D` on the R9W, R4W, and R4. `N` on the R8W and R8. `B` also reported |
 
 ```text
-1,02,LASER,5,0,16,0,1,0&0&0&0     jamming, armed
-1,01,LASER,5,0,1,0,2,-1&0&0&0     muted, receive only
+13.4&0&S,38,104,C&0&0&C&D
+13.4                         13.4 V
+     0                       no camera warning
+       S,38,104,C            heading S, 38 (mph Inferred), altitude 104 (feet Inferred), C = fix
+                  0          warning
+                    0        scan
+                      C&D    fields 5 and 6. R9W, moving
 ```
 
-All clear: `0&0&0&0`, or eight zeros on the R9W. Verified. It arrives about two seconds after the last alert frame. Inferred.
+Without a fix:
+
+```text
+12.0&0&0,0,0,D&0&5&C&N     R8W. D = no fix, so 0,0,0 are placeholders
+```
+
+- heading: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`.
+- Without a fix the first three GPS values are `0,0,0` placeholders. Show "no data," not 0 mph.
+- `SPEEDCAM`: no captured example yet.
+- Speed and altitude can spike right after status goes from `D` to `C`. Skip the first readings. Inferred.
+
+#### Settings 1 (Verified)
+
+Detector to phone, a read of `2d86686a`. 240 bytes, one byte per setting, `ff` where the model lacks it. See Settings.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 1 | 1 | sensitivity | `0` Highway, `1` City, `2` Auto, `3` Advanced (R8W) |
+| 53 | 1 | display color | `0` Blue, `1` Amber, `5` Red (R8W) |
+| others | 238 | settings | not mapped yet |
+
+```text
+01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 ...
+   02                                                byte 1: sensitivity Auto
+... byte 48: 01 00 01 00 01 05 ...
+                            05                       byte 53: Red. R8W, 2026-12-10
+```
+
+- The same R8W read back `01` at byte 53 after Amber was set on the detector, and `00` after Blue. Verified.
+
+#### `RDrespACK`, `RDrespNAK` (Verified)
+
+Detector to phone, on Response `5987b4ef`, first after every command.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 6 | prefix | `RDresp` |
+| 6 | 3 | result | `ACK` accepted, `NAK` refused |
+
+```text
+RDrespACK      R9W, 100 ms after BTreqMMEM:1,24200
+RDrespNAK      R8W, followed by BTdnGDEND:0=0
+```
+
+#### `BTdnGDEND` Mute command done (Verified)
+
+Detector to phone, on Response, after `RDrespACK`. Also sent unprompted when jammer mode changes on the detector's buttons.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 9 | prefix | `BTdnGDEND` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | arg | the `BTreqMUTE` argument it answers |
+| 11 | 1 | separator | `=` |
+| 12 | 1 | result | `1` done, `0` refused |
+
+```text
+BTdnGDEND:1=0
+          1     mute
+            0   refused. R9W, the alert was held by Quiet Ride (mute 6)
+```
+
+#### `BTdnSDEND` Lockout done (Verified, R9W)
+
+Detector to phone, on Response, after `RDrespACK`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 9 | prefix | `BTdnSDEND` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | op | `1` lock out, `0` unlock |
+| 11 | 1 | separator | `=` |
+| 12 | 1 | result | `1` done, `0` refused |
+| 13 | 1 | separator | `,` |
+| 14 | 5 | f | the frequency you sent |
+
+```text
+BTdnSDEND:1=1,24200
+          1           lock out
+            1         done
+              24200   R9W, 1 s after the request
+```
+
+- Some R8W firmware reportedly answers with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead. Inferred. Accept both. No captured example yet.
+
+#### `RDrptDURL` Firmware update URL (Verified)
+
+Detector to phone, after `BTreqGURL:`.
+
+```text
+RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin
+          the model's public update URL. R4W
+```
+
+#### `RDrptWIAP` Wi-Fi network name (Verified)
+
+Detector to phone, after `BTreqGWAP:`. `RDrptWIAP:<name>`. Example withheld: the name is user data.
+
+#### `RDrptSETC` Setting changed (Verified, R8W)
+
+Detector to phone, after `BTreqSETC`. No captured example yet.
+
+#### `BTdnSDSTR` (Verified as sent)
+
+Detector to phone. `BTdnSDSTR:1` came after a setting change on the R9W and R8W. Meaning open. Never send any `BTdn...` string.
+
+```text
+BTdnSDSTR:1      R9W, after a speed unit change from a display
+```
 
 ## R9W front and rear duplicates
 
@@ -232,7 +487,7 @@ A block of Settings 1 holds 16-bit big-endian frequencies in the K band with fla
 ## Photo radar and photo enforcement
 
 - Camera warning: telemetry field 1 is `SPEEDCAM,<distance>,<limit>` near a known camera. Verified.
-- Photo radar bands (MRCD, MRCT, Gatso) exist per Uniden's product material. Their band strings in alert slots are open. Accept any band text and show it.
+- Photo radar bands (MRCD, MRCT, Gatso) exist per Uniden's product material. An R8W sent `MRCD` in the band field. Verified. The strings for MRCT and Gatso are open. Accept any band text and show it.
 - Gatso can't be locked out. Inferred.
 - The POI records include a red-light camera type. Inferred.
 

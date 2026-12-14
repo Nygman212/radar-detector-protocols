@@ -74,7 +74,7 @@ telemetry:
     - {index: 2, name: gps, format: "heading,speed,altitude,status", status: verified, note: "status C = fix, D = no fix with 0,0,0 placeholders"}
     - {index: 3, name: warning, status: inferred, hint: "OVERSPEED or LOWBATT, as on the DS1. Always 0 so far"}
     - {index: 4, name: scan count, status: inferred, note: "0 to 108, rises and falls. Named after the DS1 field"}
-    - {index: 5, name: open, values_seen: [C, D, N], status: open}
+    - {index: 5, name: open, values_seen: [C, N], status: open, note: "C on the R9W, R8W, and R4W. N on the R8 and R4"}
     - {index: 6, name: open, values_seen: [N, D, B], status: open}
 
 alert_record:
@@ -85,7 +85,7 @@ alert_record:
   fields:
     - {index: 0, name: active, values: {"1": active}, status: verified}
     - {index: 1, name: alert id, values: {"00": radar, "01": laser, "02": "laser, jammers jamming"}, status: verified}
-    - {index: 2, name: band, seen: [K, KA, LASER], status: verified, note: "accept any text, compare case-insensitively", candidates: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], status: inferred, note: "from the DS1, same format"}}
+    - {index: 2, name: band, seen: [K, KA, LASER, MRCD], status: verified, note: "accept any text, compare case-insensitively", candidates: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], status: inferred, note: "from the DS1, same format"}}
     - {index: 3, name: strength, range: "1-8", status: verified}
     - {index: 4, name: raw signal, range_seen: "0-159", status: verified, note: "units open"}
     - {index: 5, name: frequency or laser gun number, format: "GHz with 4 decimals, or integer for laser", status: verified}

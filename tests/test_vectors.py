@@ -1,6 +1,7 @@
 """Run each brand's decoder against its test vectors.
 
-Every test-vectors/<brand>.yaml names its decoder module. Run with: pytest
+Every test-vectors/<brand>.yaml names its decoder module. Binary brands give hex,
+text brands give text. Run with: pytest
 """
 import importlib.util
 from pathlib import Path
@@ -52,7 +53,9 @@ def cases(section):
 @pytest.mark.parametrize("path,case", cases("frames"))
 def test_frame(path, case):
     _, mod = load(path)
-    subset(case["expect"], mod.decode(unhex(case["hex"])), case["name"])
+    data = case["text"].encode() if "text" in case else unhex(case["hex"])
+    args = [case["char"]] if "char" in case else []  # Uniden, Radenso DS1: which characteristic
+    subset(case["expect"], mod.decode(data, *args), case["name"])
 
 
 @pytest.mark.parametrize("path,case", cases("streams"))
@@ -68,6 +71,9 @@ def test_stream(path, case):
 @pytest.mark.parametrize("path,case", cases("client_frames"))
 def test_client_frame(path, case):
     _, mod = load(path)
+    if "text" in case:
+        assert mod.frame(case["code"], case["args"]) == case["text"].encode()
+        return
     data = [int(x, 16) for x in case["data"]]
     assert mod.frame(int(case["cmd"], 16), *data) == unhex(case["hex"])
 
