@@ -1,7 +1,9 @@
-# Escort Redline 360c, Max 360c Mk II, and Max 4 test vectors.
+# Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, and Max 4 test vectors.
 # Every frame below was captured from a real detector. None are made up.
 # source: where the bytes came from. Times are UTC on 2026-12-13 unless marked.
 #   snoop = Android HCI log of the official app talking to the detector
+#   ci-devtrace = a third-party iPhone client's diagnostic log of our own Redline Ci 360c on 2026-12-14.
+#   Its times are local (UTC-8) as written in the log.
 # Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
 # Non-F5 notifications from the Max 4 are left out too. Their meaning is open.
 # No MaxCam 360c frames: none of its captures are on disk yet.
@@ -277,6 +279,93 @@ frames:
     hex: "F5 05 AE 02 00 00 01"
     expect: {type: k_filter_range, id: "02", range: [0, 0, 1]}
 
+  # ---- Redline Ci 360c, 2026-12-14
+  - name: laser, real TruSpeed S, r1 08
+    model: Redline Ci 360c
+    source: ci-devtrace 09:29:01.528
+    hex: "F5 06 A9 01 08 38 3F 00"
+    expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 1, laser_r1: 8, arrow: 1, front: 31, rear: 0, bit5: true}]}
+  - name: laser, first frame of the morning real TruSpeed S, r1 0A
+    model: Redline Ci 360c
+    source: ci-devtrace 08:56:35.844
+    hex: "F5 06 A9 01 0A 38 3F 00"
+    expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 10}]}
+  - name: laser, tester PL3/PL4/ProLite+ by shot order, r1 16
+    model: Redline Ci 360c
+    source: ci-devtrace 09:30:12.864
+    hex: "F5 06 A9 01 16 38 3F 00"
+    expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 22}]}
+  - name: laser, tester PL2/Laser Atlanta by shot order, r1 18
+    model: Redline Ci 360c
+    source: ci-devtrace 09:30:27.234
+    hex: "F5 06 A9 01 18 38 3F 00"
+    expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 24}]}
+  - name: laser, tester Stalker/StalkerLR by shot order, r1 1E
+    model: Redline Ci 360c
+    source: ci-devtrace 09:31:05.606
+    hex: "F5 06 A9 01 1E 38 3F 00"
+    expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 30}]}
+  - name: laser, tester LRB/Marksman by shot order, r1 20
+    model: Redline Ci 360c
+    source: ci-devtrace 09:31:36.056
+    hex: "F5 06 A9 01 20 38 3F 00"
+    expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 32}]}
+  - name: live K, rear arrow, strength in r4, bit 5 set
+    model: Redline Ci 360c
+    source: ci-devtrace 08:43:12.640
+    hex: "F5 06 A9 3B 3C 29 40 0D"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24123, arrow: 2, front: 0, rear: 13, bit5: true}]}
+  - name: locked-out K, bit 5 clear
+    model: Redline Ci 360c
+    source: ci-devtrace 08:46:11.488
+    hex: "F5 06 A9 19 3C 09 01 00"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24089, arrow: 0, front: 1, rear: 0, bit5: false}]}
+  - name: three locked-out K records in one frame
+    model: Redline Ci 360c
+    source: ci-devtrace 09:49:32.433
+    hex: "F5 10 A9 53 3C 09 00 08 3B 3C 09 05 00 29 3C 09 00 00"
+    expect:
+      type: alerts
+      alerts: [{band: K, mhz: 24147, front: 0, rear: 8, bit5: false}, {band: K, mhz: 24123, front: 5, rear: 0, bit5: false}, {band: K, mhz: 24105, bit5: false}]
+  - name: combined status with a locked-out K
+    model: Redline Ci 360c
+    source: ci-devtrace 08:46:23.514
+    hex: "F5 08 99 0B A9 19 3C 09 00 00"
+    expect: {type: status, status: 11, muted: false, form: long, alerts: [{band: K, mhz: 24089, bit5: false}]}
+  - name: combined status with laser
+    model: Redline Ci 360c
+    source: ci-devtrace 09:29:54.294
+    hex: "F5 08 99 0B A9 01 08 38 3F 00"
+    expect: {type: status, status: 11, alerts: [{band: Laser, laser_r1: 8}]}
+  - name: model
+    model: Redline Ci 360c
+    source: ci-devtrace 09:28:40.828
+    hex: "F5 12 95 00 52 45 44 4C 49 4E 45 20 43 69 20 33 36 30 63 00"
+    expect: {type: model, family: 0, name: "REDLINE Ci 360c"}
+  - name: full settings dump, shifter 09 = 01
+    model: Redline Ci 360c
+    source: ci-devtrace 08:44:09.406
+    hex: "F5 2B 8A 01 05 02 03 04 00 06 07 1B 02 07 03 08 03 09 01 0A 00 0D 00 0E 00 0F 01 10 01 13 2D 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01"
+    expect: {type: settings, settings: {"01": 5, "09": 1, "0E": 0, "17": 1}}
+  - {name: shifter write echoed, Shift, model: Redline Ci 360c, source: ci-devtrace 09:31:49.225, hex: "F5 03 8A 09 02", expect: {type: settings, settings: {"09": 2}}}
+  - {name: shifter write echoed, Shift 4 s, model: Redline Ci 360c, source: ci-devtrace 09:32:35.215, hex: "F5 03 8A 09 03", expect: {type: settings, settings: {"09": 3}}}
+  - {name: keypad push, sensitivity 01, model: Redline Ci 360c, source: ci-devtrace 09:48:41.752, hex: "F5 03 8A 01 01", expect: {type: settings, settings: {"01": 1}}}
+  - {name: keypad push, sensitivity 06, model: Redline Ci 360c, source: ci-devtrace 09:48:42.503, hex: "F5 03 8A 01 06", expect: {type: settings, settings: {"01": 6}}}
+  - {name: keypad push, sensitivity 05, model: Redline Ci 360c, source: ci-devtrace 09:48:43.459, hex: "F5 03 8A 01 05", expect: {type: settings, settings: {"01": 5}}}
+  - {name: shifter allowed values, model: Redline Ci 360c, source: ci-devtrace 09:28:49.107, hex: "F5 09 8B 09 00 01 02 03 04 05 06", expect: {type: setting_info, setting: "09", allowed: [0, 1, 2, 3, 4, 5, 6]}}
+  - {name: sensitivity allowed values, model: Redline Ci 360c, source: ci-devtrace 08:44:10.517, hex: "F5 06 8B 01 00 01 05 06", expect: {type: setting_info, setting: "01", allowed: [0, 1, 5, 6]}}
+  - name: band block before the keypad change
+    model: Redline Ci 360c
+    source: ci-devtrace 08:49:48.800
+    hex: "F5 07 8C 02 02 3A 79 00 00"
+    expect: {type: band_block, bits: {x: false, k: true, laser: false, tsr: true, multaradar: 0, mesta_fusion: false}}
+  - name: band block after X, MultaRadar CD and CT, and Mesta Fusion on
+    model: Redline Ci 360c
+    source: ci-devtrace 08:50:03.200
+    hex: "F5 07 8C 03 02 3A 79 06 02"
+    expect: {type: band_block, block: "03 02 3A 79 06 02", bits: {x: true, k: true, multaradar: 6, mesta_fusion: true}}
+  - {name: supported band mask, model: Redline Ci 360c, source: ci-devtrace 08:36:31.448, hex: "F5 07 8F 0F 02 7F 7F 06 02", expect: {type: band_mask, block: "0F 02 7F 7F 06 02"}}
+
   # ---- replies whose meaning is open
   - name: 85 after the login
     model: Max 4
@@ -319,6 +408,21 @@ streams:
     expect_cmds: ["8A"]
 
 # Client frames as the official app sent them. Tests check that frame() builds the same bytes.
+  - name: login accepted, locked-out K, and A6 01 in one notification
+    model: Redline Ci 360c
+    source: ci-devtrace 08:46:46.700
+    notifications: ["F5 02 A3 00 F5 06 A9 19 3C 09 00 00 F5 02 A6 01"]
+    expect_cmds: ["A3", "A9", "A6"]
+  - name: status and combined status with laser in one notification
+    model: Redline Ci 360c
+    source: ci-devtrace 09:29:54.294
+    notifications: ["F5 02 99 0B F5 08 99 0B A9 01 08 38 3F 00"]
+    expect_cmds: ["99", "99"]
+  - name: one query answered twice, morning drive
+    model: Redline Ci 360c
+    source: ci-devtrace 08:44:10.517 and 08:44:10.597
+    notifications: ["F5 06 8B 01 00 01 05 06", "F5 06 8B 01 00 01 05 06"]
+    expect_cmds: ["8B", "8B"]
 client_frames:
   - {name: status request, model: Redline 360c, source: snoop 17:09:05.105, hex: "F5 01 94", cmd: "94", data: []}
   - {name: model request, model: Redline 360c, source: snoop 17:09:05.410, hex: "F5 01 91", cmd: "91", data: []}
@@ -341,3 +445,8 @@ client_frames:
   - {name: unmute, model: Redline 360c, source: snoop 17:09:44.525, hex: "F5 02 9E 00", cmd: "9E", data: ["00"]}
   - {name: speed limit, model: Redline 360c, source: snoop 17:09:06.235, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
   - {name: over-speed data, model: Redline 360c, source: snoop 17:09:08.886, hex: "F5 02 AB 00", cmd: "AB", data: ["00"]}
+  - {name: shifter Shift, model: Redline Ci 360c, source: ci-devtrace 09:31:49.058, hex: "F5 03 83 09 02", cmd: "83", data: ["09", "02"]}
+  - {name: shifter Shift 4 s, model: Redline Ci 360c, source: ci-devtrace 09:32:35.026, hex: "F5 03 83 09 03", cmd: "83", data: ["09", "03"]}
+  - {name: speed limit 35 mph, model: Redline Ci 360c, source: ci-devtrace 08:46:25.152, hex: "F5 03 A9 23 00", cmd: "A9", data: ["23", "00"]}
+  - {name: speed limit 30 mph, model: Redline Ci 360c, source: ci-devtrace 09:42:23.951, hex: "F5 03 A9 1E 00", cmd: "A9", data: ["1E", "00"]}
+  - {name: no speed limit, model: Redline Ci 360c, source: ci-devtrace 09:36:18.613, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}

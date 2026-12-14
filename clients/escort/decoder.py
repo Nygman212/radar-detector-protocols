@@ -1,4 +1,4 @@
-"""Decoder for Escort Redline 360c, Max 360c Mk II, MaxCam 360c, and Max 4 `F5` frames.
+"""Decoder for Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, MaxCam 360c, and Max 4 `F5` frames.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 See escort/PROTOCOL.md for the layouts. Field meanings marked Inferred there are
@@ -13,6 +13,30 @@ RX_UUID = "b5e22deb-31ee-42ab-be6a-9be0837aa344"  # notify, detector to client
 BANDS = {0: "X", 1: "Ku", 2: "K", 4: "Ka", 5: "POP", 6: "Laser", 7: "Strelka"}
 # Bit 6 set: the same index picks a photo radar type. Inferred, never seen on a real signal.
 PHOTO = {0: "MultaRadar CD", 1: "MultaRadar CT", 2: "Gatso", 3: "VG-2", 4: "Robot"}
+
+# Redline Ci 360c laser record r1, by the source shot at it on 2026-12-14. Tester entries are
+# named by shot order only, not yet checked against the Ci's own screen. Real TruSpeed S and the
+# tester's TruSpeed/TruCam button both gave 08.
+CI_LASER_R1 = {
+    0x08: "TruSpeed S (real) or tester TruSpeed/TruCam",
+    0x16: "tester PL3/PL4/ProLite+",
+    0x18: "tester PL2/Laser Atlanta",
+    0x1E: "tester Stalker/StalkerLR",
+    0x20: "tester LRB/100/200/Compact/Marksman",
+}
+
+
+def band_block_bits(block):
+    """Band block b0 to b5 as switches. Labels from the Max 4 map, also seen on the Redline Ci 360c.
+
+    multaradar is the b4 mask (02 and 04). Which bit is CD and which is CT on the Ci is open.
+    """
+    b = bytes(block)
+    out = {"x": bool(b[0] & 0x01), "k": bool(b[0] & 0x02), "ka_superwide": bool(b[0] & 0x04),
+           "pop": bool(b[0] & 0x08), "laser": bool(b[0] & 0x20), "tsr": bool(b[1] & 0x02)}
+    if len(b) >= 6:
+        out.update(multaradar=b[4] & 0x06, mesta_fusion=bool(b[5] & 0x02))
+    return out
 
 
 def frame(cmd, *data):
@@ -58,6 +82,7 @@ def _radar(r0, r1, r2, rec):
     """Frequency for radar. For laser, r0 and r1 aren't a frequency, so keep r0 as sent."""
     if rec["band"] == "Laser":
         rec["laser_r0"] = r0  # Redline 360c: a type field, meaning open. Others send 00
+        rec["laser_r1"] = r1  # Redline Ci 360c: gun ID, see CI_LASER_R1. Others send 00
     else:
         rec["mhz"] = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
     return rec
@@ -73,10 +98,11 @@ def decode_long(r):
     """Long form, five bytes. Redline 360c and Max 360c Mk II.
 
     r3 bits 5 and 6 are the arrow, r3 bits 0 to 4 front strength, r4 rear strength.
-    All three are Inferred.
+    All three are Inferred. bit5 is band byte bit 5. On the Redline Ci 360c it was
+    clear on locked-out signals and set on live ones (Verified).
     """
     r0, r1, r2, r3, r4 = r
-    rec = {"band": _band(r2), "arrow": (r3 >> 5) & 0x03, "front": r3 & 0x1F, "rear": r4}
+    rec = {"band": _band(r2), "arrow": (r3 >> 5) & 0x03, "front": r3 & 0x1F, "rear": r4, "bit5": bool(r2 & 0x20)}
     return _radar(r0, r1, r2, rec)
 
 
@@ -124,7 +150,7 @@ def decode(fr):
     elif cmd == 0x8B:
         out.update(type="setting_info", setting="%02X" % d[0], allowed=list(d[1:]))
     elif cmd == 0x8C:
-        out.update(type="band_block", block=d.hex(" ").upper())
+        out.update(type="band_block", block=d.hex(" ").upper(), bits=band_block_bits(d))
     elif cmd == 0x8F:
         out.update(type="band_mask", block=d.hex(" ").upper())
     elif cmd == 0x97:

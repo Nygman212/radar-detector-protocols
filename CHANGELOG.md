@@ -14,6 +14,19 @@ A new brand, the AntiLaser Priority (ALP) laser jammer, from one parked capture 
 - `9B 06`, `97 05`, and `9E 08` are withheld until we know they carry no serial or location.
 - `OPEN-QUESTIONS.md`: new questions 110 to 121 (disarm, jam states, park mode, settings, and more). `COVERAGE.md`, `README.md`, `CONCEPTS.md`, and the docs nav list the ALP.
 
+Escort Redline Ci 360c, from our own unit through a third-party iPhone client on 2026-12-14: two drives and a parked laser test.
+
+- `escort/`: the Ci is a tested model now, with its own column in the model table and a Redline Ci 360c section with a Mermaid flow. Name `REDLINE Ci 360c`, same `F5` login order, `A9` long-form alerts.
+- Laser: r0 is `01` and **r1 is a gun ID**. `08` for a real TruSpeed S and for the tester's TruSpeed/TruCam button, `16`, `18`, `1E`, and `20` for four more tester buttons. Names are by shot order until checked against the Ci's screen. One first frame had `0A`.
+- Setting `09` laser shifter: `01` Receive, `02` Shift, and `03` Shift 4 s were written, echoed, and read back. Names Inferred from the Redline 360c and Max 4 maps.
+- Band block on the Ci: X is b0 bit 0 and Mesta Fusion is b5 bit 1. MultaRadar CD and CT are `02` and `04` in b4, but which is which is open. The Ci's `8F` mask lacks the b0 laser bit.
+- Band byte bit 5 is clear on locked-out records and set on live ones, on the Ci. Up to three locked-out records came in one `A9`.
+- `A6 01` comes inside the login-accepted notification (limit only, Inferred). `A9` carries the speed limit in mph: `23` is 35, and `00` means none (Inferred).
+- Keypad steps push one-pair `8A` frames. Sensitivity steps `01`, `06`, `05` seen.
+- Observations, causes open: every query reply came twice on one drive and once on two later runs. Every Ci session ended in an iOS CBError 6 drop, typically within 15 to 60 s, with about 1 s of silence first, parked too.
+- `clients/escort/decoder.py` returns `laser_r1`, band byte `bit5`, and band block `bits`, and has a `CI_LASER_R1` table. 23 new frames, 3 streams, and 5 client frames in `test-vectors/escort.yaml`. New `tests/test_escort_ci.py`.
+- `OPEN-QUESTIONS.md`: question 8 updated, leads on 14, 15, and 16, and new questions 122 to 129.
+
 ## 0.9.3 (2026-12-14)
 
 Uniden R8W settings and laser jammer controls, from our own Android HCI snoop log of the official app talking to our R8W with laser jammers connected (UI firmware 144). Every write was matched to a timed note of the menu change.
