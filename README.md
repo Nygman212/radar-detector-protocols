@@ -18,7 +18,7 @@ This is a first version with known gaps. Everything we know is in the detector p
 
 | Detector | Folder | Where it stands |
 |---|---|---|
-| Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts, telemetry, mute, unmute, laser jammer modes, and lockout work. Most of the settings table is still unmapped. |
+| Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Most of the settings table is still unmapped. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, and marker maps are confirmed. No unmute. Direction is Inferred. Laser `r0` and lockout are open. |
 | Escort MAX 360c MKII | [`escort/`](escort/PROTOCOL.md) | Same layout and pre-login step as the Redline. Services, identity, settings read, and Ka and K alerts confirmed with the official app. Direction is Inferred. Mute and writes are open. |
@@ -39,15 +39,17 @@ Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).
 CONCEPTS.md                shared ideas: connection, pairing, framing, checksums, login
 <brand>/PROTOCOL.md        the detector page, for people
 <brand>/opcodes.yaml       the same facts, for code
-clients/<brand>/           reference client and decoder (Cobra so far)
-test-vectors/<brand>.yaml  real captured frames and their expected decodes (Cobra so far)
+clients/<brand>/           reference client.py and decoder.py for each brand
+clients/escort/m2.py       decoder for the Escort M2 dash cam
+test-vectors/<brand>.yaml  real captured frames and their expected decodes
+test-vectors/escort-m2.yaml  the same for the M2
 tests/                     pytest runner for the test vectors
 mkdocs.yml                 docs site over these files
 COVERAGE.md                feature status per model
 OPEN-QUESTIONS.md          what nobody knows yet, and how to find out
 ```
 
-The Cobra page is the first in the reference format: each message has its direction, a byte table, and a real captured hex example with a decode. The other brands follow.
+Every detector page and the M2 page use the reference format: each message has its direction, a byte table, and a real captured example with a decode, or says "No captured example yet." Each page opens with a Mermaid diagram of the main flow. [CONCEPTS.md](CONCEPTS.md#reading-a-reference-entry) explains how to read an entry.
 
 ## Quick start
 
@@ -59,14 +61,30 @@ pip install pytest pyyaml
 pytest
 ```
 
-Talk to a Cobra RAD 700i or RAD 490i you own, parked:
+Talk to a detector you own, parked. Install bleak, then run the client for your brand:
 
 ```sh
 pip install bleak
-python clients/cobra/client.py --auth my_auth.py
+python clients/uniden/client.py             # R4, R4W, R8, R8W, R9W. Bond in BT Pairing first
+python clients/radenso-ds1/client.py        # DS1. Bond in pairing mode first. Polls, never writes settings
+python clients/valentine-one/client.py      # V1 Gen2. No pairing
+python clients/escort/client.py --auth my_auth.py   # MaxCam 360c, Max 4. Bond first
+python clients/cobra/client.py --auth my_auth.py    # RAD 700i, RAD 490i
 ```
 
-The client connects, logs in, subscribes, and prints each alert. The login needs a module you write yourself, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py).
+Each client connects, does any login its detector needs, subscribes, and prints each alert. The Uniden, DS1, and Valentine One clients take `--mute` to mute the first alert once.
+
+- **Escort and Cobra need a login module you write yourself**, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py).
+- The Escort client skips the Redline 360c and MAX 360c MKII, which need a pre-login step whose details are withheld.
+- Each `clients/<brand>/decoder.py` has no Bluetooth code. Use it on your own logs, or in another app.
+
+| Brand | Client | Decoder | Test vectors |
+|---|---|---|---|
+| Escort | [`clients/escort/client.py`](clients/escort/client.py) | [`decoder.py`](clients/escort/decoder.py), [`m2.py`](clients/escort/m2.py) | [`escort.yaml`](test-vectors/escort.yaml), [`escort-m2.yaml`](test-vectors/escort-m2.yaml) |
+| Cobra | [`clients/cobra/client.py`](clients/cobra/client.py) | [`decoder.py`](clients/cobra/decoder.py) | [`cobra.yaml`](test-vectors/cobra.yaml) |
+| Uniden | [`clients/uniden/client.py`](clients/uniden/client.py) | [`decoder.py`](clients/uniden/decoder.py) | [`uniden.yaml`](test-vectors/uniden.yaml) |
+| Radenso DS1 | [`clients/radenso-ds1/client.py`](clients/radenso-ds1/client.py) | [`decoder.py`](clients/radenso-ds1/decoder.py), reuses Uniden's | [`radenso-ds1.yaml`](test-vectors/radenso-ds1.yaml) |
+| Valentine One | [`clients/valentine-one/client.py`](clients/valentine-one/client.py) | [`decoder.py`](clients/valentine-one/decoder.py) | [`valentine-one.yaml`](test-vectors/valentine-one.yaml) |
 
 Build the docs site:
 

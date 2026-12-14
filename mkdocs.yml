@@ -17,6 +17,11 @@ plugins:
   - same-dir
   - search
 
+# Strict builds also fail on a link to a missing heading.
+validation:
+  links:
+    anchors: warn
+
 exclude_docs: |
   site/
   .github/

@@ -4,6 +4,8 @@ Everything we don't know yet, grouped by detector. Each item says what would ans
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
+Numbers stay fixed so links don't break. Questions 100 and up were added in 0.9.0 and sit in their detector's section. Each detector also lists its messages with no captured example yet.
+
 ## Shared Escort `F5` protocol (Redline 360c, MAX 360c MKII, MaxCam 360c, Max 4, Cobra RAD 700i, Cobra RAD 490i)
 
 1. **Does the frequency rule hold for K and X?** Only one Ka source has been checked against a reference. **How to answer:** log one K and one X source with a second detector or a known gun beside it, and compare.
@@ -16,6 +18,18 @@ Run every test parked, on your own detector. Note original settings before chang
 8. **Untested Escort models.** Max 360, Max 360c, Max 360 MKII, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app.
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
 10. **Which detector does the official app follow when several are connected?** Pop-ups, mute, and `AE` went to one detector, the first one connected. **How to answer:** connect the Max 4 alone and trigger Ka and laser. Then connect the Max 4 first and a Cobra second and repeat, noting which alerts pop up.
+100. **What `F5 02 A3 01` means.** The Redline and MAX 360c MKII sent it after `A5`, with a new `A1`, before the final `A3 00`. "Not logged in yet" is Inferred. **How to answer:** log a full login from the official app on the Max 4 and a Cobra, and note whether `A3 01` ever appears without a following `A1`.
+
+### Escort messages with no captured example yet
+
+The Escort page gives a real hex example for every message except these. Login bytes and the pre-login step are withheld on purpose and aren't listed.
+
+- **`A6` connection delay request and its `A4` reply** (`F5 03 A4 05 00` was seen from a bench client whose log isn't on disk). **How to answer:** send `F5 01 A6` after the login and log the reply.
+- **`80` lockout and `81` unlock** on any Escort model. Questions 13, 23, 28, and 37.
+- **`AA` actual speed** and **`AD`** from the official app to an Escort model. Both are on the Cobra page. **How to answer:** a capture of the official app with a GPS fix, moving.
+- **`F3` and `F4`** unknown setting replies. **How to answer:** send `F5 02 82 <n>` for a setting number the model lacks.
+- **`9A`, `9B`, `A0`, `A8`, and `C0` requests** from public notes. Not tried.
+- **Any MaxCam frame.** The MaxCam samples on the page come from captures that aren't on disk, so none are in the test vectors. **How to answer:** any official app capture with a MaxCam.
 
 ## Escort Redline 360c
 
@@ -100,10 +114,13 @@ The Cobra page gives a real hex example for every message except these. Login by
 62. **SD card replies.** The middle byte of `12` and the `14` status values. **How to answer:** log `12` and `14` with no card, a full card, and a fresh card.
 63. **What `06` returns** (`01 02 04`). **How to answer:** compare on a second M2 or after a firmware update.
 64. **Why it advertises the Cobra service id.** Clients only need to filter it out. **How to answer:** scan other Escort cameras and see if they do the same.
+101. **The first word of a type `1` allowed values reply.** Volume sent `1, 25, 25, 100` and auto shut off `1, 1, 1, 24`. **How to answer:** read `08` for every range setting and see if the first word ever differs from `1`.
+
+Every M2 message on the page has a captured example. The `13` format request, driver ID text, and Wi-Fi details are withheld on purpose.
 
 ## Uniden R4, R4W, R8, R8W, R9W
 
-65. **Band strings for X, POP, MRCD, MRCT, and Gatso.** Only `K`, `KA`, and `LASER` have been seen. **How to answer:** an X or POP source, or a drive past a photo radar site with those bands on, logging alert slots.
+65. **Band strings for X, POP, MRCT, and Gatso.** `K`, `KA`, `LASER`, and `MRCD` (on an R8W) have been seen. **How to answer:** an X or POP source, or a drive past a photo radar site with those bands on, logging alert slots.
 66. **A live red-light camera warning.** **How to answer:** drive past a known red-light camera with GPS on and log telemetry.
 67. **Telemetry fields 5 and 6**, and confirmation of fields 3 and 4. **How to answer:** log telemetry with and without a GPS fix, at low supply voltage, and over the speed alert.
 68. **km/h speed and altitude units.** **How to answer:** switch units in the menu and log telemetry while moving.
@@ -121,6 +138,14 @@ The Cobra page gives a real hex example for every message except these. Login by
 80. **Mute, unmute, and lockout on the R4 and R8, and lockout on the R4W and R8W.** **How to answer:** send each command on a live K alert and log the reply and field 7.
 81. **R9W duplicates in raw form.** **How to answer:** one K source in front, logging raw alert packets with a lockout set, so both groups and their mute states show.
 82. **Do the R4W, R9W, R4, and R8 use the same setting offsets as the R8W?** **How to answer:** read Settings 1, change sensitivity on the detector, read again, and diff.
+102. **Display color Green on the R8W.** After Green was set, byte 53 read `01`, the same as Amber. **How to answer:** set Green, confirm it on the screen, read Settings 1, and compare with Amber.
+
+### Uniden messages with no captured example yet
+
+- **`BTreqSETC` and its `RDrptSETC` reply.** Verified on the R8W in a session whose log isn't on disk. **How to answer:** write byte 53 (display color) and log the command and both replies.
+- **`SPEEDCAM` in telemetry field 1.** Question 66.
+- **`BTreqUMRK`.** Not tried.
+- **`RDrptMMEM` and `RDrptMUTE`.** Question 73.
 
 ## Radenso DS1
 
@@ -135,6 +160,16 @@ The Cobra page gives a real hex example for every message except these. Login by
 91. **Telemetry with a GPS fix, real voltage, and a camera warning.** **How to answer:** log telemetry while driving past a known camera.
 92. **Photo radar alerts (MRCD, Gatso).** **How to answer:** enable both and log alerts at a known site.
 93. **Why polled reads stall.** **How to answer:** poll one characteristic at a time with no overlap and time how long it runs.
+103. **Does Settings 1 notify on a menu change?** Two 81-byte values 0.4 s apart differed only at byte 65 (volume 2 to 1), but the log doesn't show how the volume was changed. **How to answer:** subscribe to Settings 1, change the volume on the DS1's own menu, and log any notification.
+
+### Radenso DS1 messages with no captured example yet
+
+Only idle telemetry, an all clear, and Settings 1 reads are on disk.
+
+- **Any active alert slot**, including the laser alert the page shows. Question 84.
+- **`BTreqMUTE:1` and `:0` on a DS1, and the replies.** **How to answer:** mute and unmute a live alert from a client and log the command, `RDrespACK`, and `BTdnGDEND`.
+- **`BTreqSETC`.** Question 88.
+- **`BTreqMMEM`.** Question 87.
 
 ## Valentine One Gen2
 
@@ -144,3 +179,14 @@ The Cobra page gives a real hex example for every message except these. Login by
 97. **Battery voltage reply scale.** Tenths or hundredths in the second byte. **How to answer:** send `reqBatteryVoltage` and compare with a meter.
 98. **Long characteristics on the built-in radio.** **How to answer:** send a request whose reply needs the long characteristic and log it.
 99. **Does the built-in radio answer its own version request?** **How to answer:** send `reqVersion` addressed to the radio's device ID and log the reply.
+104. **Does the V1 echo `reqMuteOn` and `reqMuteOff`?** It echoed `reqVersion` and `reqStartAlertData`. A display sent the mute requests many times, but no echo was logged. **How to answer:** log every raw notification for 2 seconds after a mute request.
+
+### Valentine One messages with no captured example yet
+
+The page has real frames for `01`, `41`, `02`, `31`, and `43`, and the request echo.
+
+- **`34` reqMuteOn and `35` reqMuteOff.** Sent, but the bytes weren't logged. Question 104.
+- **`36` reqChangeMode.** **How to answer:** change mode from a client and log the request and the next display packet.
+- **`42` reqStopAlertData.**
+- **`11` reqUserBytes, `12` respUserBytes, and `13` reqWriteUserBytes.** Question 96.
+- **`62` reqBatteryVoltage and `63` respBatteryVoltage.** A display sent `62` thousands of times and logged no `63`. Question 97.

@@ -2,6 +2,22 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.9.0 (2026-12-14)
+
+The reference format now covers every brand: Escort and the M2 dash cam, Uniden, Radenso DS1, and Valentine One, each with a client, a decoder, and test vectors.
+
+- **Correction, Escort login:** the login state frame is `F5 02 A5 00`, not `F5 01 A5`. The official app sent `F5 02 A5 00` to the Redline, the Max 4, and the MAX 360c MKII seven times across the captures, and `F5 01 A5` never. Fixed in `escort/PROTOCOL.md` and `escort/opcodes.yaml`.
+- `escort/`: every message is a reference entry with direction, byte table, and a captured hex example with a decode. A Mermaid diagram shows a Redline session from login to mute. New: the Redline and MAX 360c MKII send `F5 02 A3 01` after `A5`, then a new `A1`, before `A3 00` ("not logged in yet" Inferred). The `8F` band mask is `2F 02 7F 7F 06 02` on all three models captured.
+- `escort/M2.md`: reference entries for every camera command with captured frames, and a main flow diagram. Correction: a type `1` allowed values reply carries four words, not three. The first was `1` both times, meaning open.
+- `uniden/`: reference entries and a main flow from an R4W mute. `MRCD` band text is Verified on an R8W. Correction: telemetry field 5 is `C` on the R4W, not `D`. Settings 1 reads confirm byte 53 as display color (`01` Amber, `00` Blue) on the R8W.
+- `radenso-ds1/`: reference entries for the DS1's differences, and a main flow from a polled session. An 81-byte Settings 1 read is on disk now. Most DS1 messages have no captured example yet.
+- `valentine-one/`: reference entries from real V1 Gen2 frames, checksums checked, replacing the synthetic alert example. The V1 echoing your own requests is Verified. Request bytes for mute and mode change were never captured, so they are no longer shown.
+- New clients and decoders: `clients/escort/` (MaxCam and Max 4, login module supplied by you, plus `m2.py` for the M2), `clients/uniden/`, `clients/radenso-ds1/` (reuses the Uniden decoder), and `clients/valentine-one/`.
+- New test vectors: `escort.yaml`, `escort-m2.yaml`, `uniden.yaml`, `radenso-ds1.yaml`, and `valentine-one.yaml`, every one from a real capture with its source. `tests/test_vectors.py` now handles text protocols and non-`F5` frame layouts. 213 tests pass.
+- `CONCEPTS.md`: Valentine One and text framing, how to read a reference entry, the `A3 01` login step, and how each brand confirms a command.
+- `mkdocs.yml`: strict builds now also check links to headings.
+- `README.md`: quick start for every client, and a table of clients, decoders, and test vectors. `COVERAGE.md`: a reference format table with captured example counts per page. `OPEN-QUESTIONS.md`: questions 100 to 104, and a list of messages with no captured example yet for each brand.
+
 ## 0.8.0 (2026-12-14)
 
 Reference format pilot on the Cobra page, plus shared concepts, reference code, test vectors, and a docs site.

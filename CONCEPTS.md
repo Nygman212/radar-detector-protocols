@@ -68,6 +68,49 @@ F5  len  cmd  data...
 - Requests and replies use different command bytes. For example, the model request is `91` and the reply is `95`.
 - Byte tables on the brand pages count offsets from the `F5`, so `cmd` is at offset 2 and data starts at offset 3.
 
+### Valentine One ESP packets (Verified)
+
+```text
+AA  dest  origin  id  len  payload...  checksum  AB
+```
+
+- `dest` is `D0` plus a device ID and `origin` is `E0` plus one. The V1 is `0A`. A client usually sends as ID 4, so its packets start `AA DA E4`.
+- `len` counts the payload and the checksum.
+- Payload bytes can be `AA`, so a lone `AA` isn't proof of a new packet. Accept one only when length, checksum, and `AB` agree.
+
+Example, the V1 Gen2's version reply:
+
+```text
+AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB
+|  |  |  |  |  └─ payload "V4.1039"     |  └─ end
+|  |  |  |  └──── len 8 (7 + checksum)  └──── checksum
+|  |  |  └─────── id 02, respVersion
+|  |  └────────── origin EA: the V1
+|  └───────────── dest D4: ID 4, the client that asked
+└──────────────── start
+```
+
+### Uniden and Radenso DS1 text (Verified)
+
+- Each characteristic value is one whole message: an alert snapshot, a telemetry line, or a reply. There's no length or end marker. Trim trailing NULs and spaces.
+- Fields are separated by `&` (slots or groups) and `,` (values). The brand pages number fields from 0 instead of giving byte offsets.
+- Commands are `BTreq` + a four-letter code + `:` + arguments, for example `BTreqMUTE:1`. No line ending.
+- Alert packets and every R9W packet are longer than 20 bytes, so ask for a bigger MTU.
+
+### Escort M2 dash cam
+
+`AA 55`, a 16-bit little-endian length, the command, data, a 16-bit sum, and `BB 66`. See [the M2 page](escort/M2.md#frame-format-verified).
+
+## Reading a reference entry
+
+Every brand page has a Message reference section. Each message gets:
+
+- **Direction**: phone to detector, or detector to phone.
+- **A byte table**: Offset, Size, Field, and Values/meaning. Binary protocols count offsets from the first byte of the frame. Text protocols give a character offset for fixed parts and a field number for separated parts.
+- **A real hex or text example** with an annotated decode. Every example was captured from a real detector. Where none exists yet, the entry says "No captured example yet" and the gap is listed in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md). Login bytes are withheld on purpose.
+
+The same examples, with their sources and expected decodes, are in `test-vectors/<brand>.yaml`. `pytest` runs each brand's decoder in `clients/<brand>/` against them.
+
 Example, the Cobra RAD 490i's mute echo:
 
 ```text
@@ -102,7 +145,7 @@ Both sides challenge each other. The order:
 
 1. You send your challenge `A3`.
 2. The detector answers it with `A2`.
-3. You send `A5`. Every capture so far shows it as `F5 02 A5 00`.
+3. You send `A5`. Every capture so far shows it as `F5 02 A5 00`, on Escort and Cobra models alike. Never `F5 01 A5`.
 4. The detector sends its challenge `A1`.
 5. You answer it with `A4`.
 6. The detector sends `F5 02 A3 00`: accepted.
@@ -111,7 +154,8 @@ Both sides challenge each other. The order:
 
 Brand differences:
 
-- When `A1` arrives depends on the model. The RAD 490i and MaxCam wait for your `A5`. The Max 4 and Redline send it right after their first `A2`. Accept `A1` at any point after your `A3`.
+- When `A1` arrives depends on the model. The RAD 490i and MaxCam wait for your `A5`. The Max 4 and Redline send it right after their first `A2`, or even before it. Accept `A1` at any point after your `A3`.
+- The Redline and MAX 360c MKII answered `A5` with `F5 02 A3 01` and a new `A1`. Answer it, and `F5 02 A3 00` follows. Verified. That `01` means "not logged in yet" is Inferred.
 - The Max 4 sends a new `A1` about every 7.5 seconds for the whole session. Answer each one.
 - **Always finish the login.** A Redline that saw a session with no login refused the same client for over ten minutes.
 
@@ -119,8 +163,10 @@ Brand differences:
 
 Don't trust a write until the detector answers.
 
-- **Echo.** Escort and Cobra echo mute frames (`9E`) and answer setting writes with the new value (`8A`).
-- **State.** The status byte or alert record shows the result, for example the Cobra band byte showing a lockout.
+- **Echo.** Escort and Cobra echo mute frames (`9E`) and answer setting writes with the new value (`8A`). The Valentine One echoes your own requests back with your origin, so ignore frames from your own ID.
+- **Done reply.** Uniden and the DS1 answer `RDrespACK` or `RDrespNAK`, then `BTdnGDEND` or `BTdnSDEND` with `1` done or `0` refused.
+- **State.** The status byte or alert record shows the result, for example the Cobra band byte showing a lockout, Uniden alert field 7, or the Valentine One's soft mute and MUTE LED bits.
+- **No reply at all.** The M2 dash cam doesn't confirm a setting write beyond the ATT Write Response. Read the value back.
 - **The detector's own buttons win.** Wait for the echo or the status before you show a change.
 
 ## Units and encodings
@@ -133,3 +179,4 @@ Don't trust a write until the detector answers.
 
 - [Escort](escort/PROTOCOL.md), [Cobra](cobra/PROTOCOL.md), [Uniden](uniden/PROTOCOL.md), [Radenso DS1](radenso-ds1/PROTOCOL.md), [Valentine One](valentine-one/PROTOCOL.md).
 - Reference code and test vectors: see the [README](README.md#quick-start).
+- What's still unknown, including messages with no captured example yet: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).

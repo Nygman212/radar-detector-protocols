@@ -7,6 +7,21 @@ What works on each detector model, feature by feature. Details live in each fami
 - **Open**: nobody knows yet. See `OPEN-QUESTIONS.md`.
 - **n/a**: the model doesn't have the feature.
 
+## Reference pages, code, and test vectors
+
+Every page uses the reference format: direction, byte table, and a captured example for each message. "No example yet" counts messages in the page's summary table with no capture on disk. Withheld means login bytes, user data, or the M2 format command, left out on purpose.
+
+| Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
+|---|---|---|---|---|---|---|
+| Escort | 45 | 37 | 4 | 4 | MaxCam, Max 4 | 51 frames, 4 streams, 21 client frames |
+| Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
+| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 41 frames, 2 streams, 11 client frames |
+| Uniden | 18 | 13 | 4 | 1 | all five models | 35 values, 7 commands |
+| Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
+| Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
+
+The gaps are listed under "Messages with no captured example yet" in `OPEN-QUESTIONS.md`.
+
 ## Uniden
 
 | Feature | R4 | R4W | R8 | R8W | R9W |
@@ -15,7 +30,7 @@ What works on each detector model, feature by feature. Details live in each fami
 | Alerts | Verified | Verified | Verified | Verified | Verified |
 | Direction | n/a (Inferred) | n/a | Verified | Verified | Verified |
 | Telemetry | Verified, notify open | Verified | Verified, poll only | Verified | Verified |
-| Photo radar | Open | Open | Open | Open | Open |
+| Photo radar | Open | Open | Open | Verified (`MRCD` band text) | Open |
 | Mute | Inferred | Verified | Inferred | Verified | Verified |
 | Unmute | Inferred | Inferred | Inferred | Inferred | Inferred |
 | Lockout | Inferred | Inferred | Inferred | Inferred | Verified |
@@ -43,7 +58,7 @@ What works on each detector model, feature by feature. Details live in each fami
 
 | Feature | Redline 360c | MAX 360c MKII | MaxCam 360c | Max 4 |
 |---|---|---|---|---|
-| Connect and login | Verified with the official app. Third-party client open (pre-login step) | Verified with the official app. Third-party client open (pre-login step) | Verified | Verified |
+| Connect and login | Verified with the official app (`A5` is `F5 02 A5 00`). Third-party client open (pre-login step) | Verified with the official app. Third-party client open (pre-login step) | Verified | Verified |
 | Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), Ka, K | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
 | Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Open | n/a (Inferred) |
 | Photo radar | Open | Open | Open | Open |
@@ -103,4 +118,4 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Mute | Verified |
 | Unmute | Verified |
 | Lockout | Open |
-| Settings | Inferred (full layout from Radenso's published code) |
+| Settings | Read Verified (81 bytes). Layout Inferred, from Radenso's published code |
