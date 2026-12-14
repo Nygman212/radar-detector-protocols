@@ -12,9 +12,9 @@ answers are computed. Pass a module that defines:
 Without it the client stops before connecting, because a session that skips the
 login can leave a detector refusing your client for minutes.
 
-The Redline 360c and MAX 360c MKII also need a pre-login step this repo withholds,
+The Redline 360c and Max 360c Mk II also need a pre-login step this repo withholds,
 so the client skips them. The link must be bonded first: pair with your OS. On a
-MaxCam, delete the bond and pair again before each connect.
+MaxCam 360c, delete the bond and pair again before each connect.
 """
 import argparse
 import asyncio
@@ -79,7 +79,7 @@ async def main(auth):
         await send(dec.frame(0x91))  # model, reply 95
 
         async def poll():
-            # Status about once a second. Speed data keeps a MaxCam or Max 4 from dropping the link.
+            # Status about once a second. Speed data keeps a MaxCam 360c or Max 4 from dropping the link.
             while True:
                 await send(dec.frame(0x94))
                 await send(dec.frame(0xA9, 0x00, 0x00))

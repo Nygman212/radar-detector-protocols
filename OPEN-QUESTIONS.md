@@ -8,19 +8,19 @@ Numbers stay fixed so links don't break. Questions 100 and up were added in 0.9.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
-## Shared Escort `F5` protocol (Redline 360c, MAX 360c MKII, MaxCam 360c, Max 4, Cobra RAD 700i, Cobra RAD 490i)
+## Shared Escort `F5` protocol (Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4, Cobra RAD 700i, Cobra RAD 490i)
 
 1. **Does the frequency rule hold for K and X?** Only one Ka source has been checked against a reference. **Lead:** the Max 4 K sample `57 3C 29` and the RAD 490i K sample `59 3C 29` decode to 24,151 and 24,153 MHz with the rule. That's an arithmetic check, not a reference. X has no sample at all. **How to answer:** log one K and one X source with a second detector or a known gun beside it, and compare.
 2. **Photo radar records.** Band byte bit 6 (MultaRadar, Gatso) has never been seen on a real signal. **How to answer:** enable MultaRadar in the band settings and log alert records at a known photo radar site.
 3. **Status byte bit 3 (`0x08`).** Set in some sessions, clear in others. **How to answer:** log `99` at idle, during an alert, with and without GPS fix, and after a power cycle.
 4. **Why status bit 2 sometimes stays clear after a working mute.** **How to answer:** mute from a third-party client and from the official app on the same alert type, and log `99` and `9E` for both.
 5. **What `AE`, `AD`, `AF`, and `8F` mean.** The official app sends `AE` after alerts end and `AD` near the end of some alerts. **How to answer:** a capture of the official app with every tap and alert timed, so each frame lines up with an action.
-6. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam, Max 4, or Cobra, logging the `82` frames.
+6. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam 360c, Max 4, or Cobra, logging the `82` frames.
 7. **More than one bonded phone.** **How to answer:** bond two phones, then connect each in turn and note whether the first still works.
-8. **Untested Escort models.** Max 360, Max 360c, Max 360 MKII, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. **Capture wanted (Redline Ci 360c):** keep it separate from the windshield Redline 360c. On one firmware, log a fresh connection and a reconnect, and time model recognition, session ready, first status, first alert, first clear, and any drop. Count combined status and alert frames separately. If a native lockout already exists, note any unexpected prompt, and don't change the saved point. The [Redline Ci manual](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511) documents physical arrows ([page 23](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=23)) and GPS filtering ([page 30](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30)).
+8. **Untested Escort models.** Max 360, Max 360c, Max 360 Mk II, and Redline Ci 360c. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. **Capture wanted (Redline Ci 360c):** keep it separate from the windshield Redline 360c. On one firmware, log a fresh connection and a reconnect, and time model recognition, session ready, first status, first alert, first clear, and any drop. Count combined status and alert frames separately. If a native lockout already exists, note any unexpected prompt, and don't change the saved point. The [Redline Ci 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511) documents physical arrows ([page 23](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=23)) and GPS filtering ([page 30](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30)).
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
 10. **Which detector does the official app follow when several are connected?** Pop-ups, mute, and `AE` went to one detector, the first one connected. **How to answer:** connect the Max 4 alone and trigger Ka and laser. Then connect the Max 4 first and a Cobra second and repeat, noting which alerts pop up.
-100. **What `F5 02 A3 01` means.** The Redline and MAX 360c MKII sent it after `A5`, with a new `A1`, before the final `A3 00`. "Not logged in yet" is Inferred. **How to answer:** log a full login from the official app on the Max 4 and a Cobra, and note whether `A3 01` ever appears without a following `A1`.
+100. **What `F5 02 A3 01` means.** The Redline 360c and Max 360c Mk II sent it after `A5`, with a new `A1`, before the final `A3 00`. "Not logged in yet" is Inferred. **How to answer:** log a full login from the official app on the Max 4 and a Cobra, and note whether `A3 01` ever appears without a following `A1`.
 
 ### Escort messages with no captured example yet
 
@@ -31,37 +31,37 @@ The Escort page gives a real hex example for every message except these. Login b
 - **`AA` actual speed** and **`AD`** from the official app to an Escort model. Both are on the Cobra page. **How to answer:** a capture of the official app with a GPS fix, moving.
 - **`F3` and `F4`** unknown setting replies. **How to answer:** send `F5 02 82 <n>` for a setting number the model lacks.
 - **`9A`, `9B`, `A0`, `A8`, and `C0` requests** from public notes. Not tried.
-- **Any MaxCam frame.** The MaxCam samples on the page come from captures that aren't on disk, so none are in the test vectors. **How to answer:** any official app capture with a MaxCam.
+- **Any MaxCam 360c frame.** The MaxCam 360c samples on the page come from captures that aren't on disk, so none are in the test vectors. **How to answer:** any official app capture with a MaxCam 360c.
 
 ## Escort Redline 360c
 
-11. **Which way the `A9` arrow points.** r3 bits 5 and 6 and r4 look like arrow and rear strength on the MAX 360c MKII. **How to answer:** hold one K source in front, then behind, then to the side, 30 seconds each, and log r3 and r4 of each record.
+11. **Which way the `A9` arrow points.** r3 bits 5 and 6 and r4 look like arrow and rear strength on the Max 360c Mk II. **How to answer:** hold one K source in front, then behind, then to the side, 30 seconds each, and log r3 and r4 of each record.
 12. **Are the extra Ka records receiver images?** **How to answer:** log one Ka source at several distances and count the records and their spacing.
 13. **Lockout `80` and unlock `81`.** **How to answer:** send `F5 01 80` during a live K alert with a GPS fix, check the next pass, then `F5 01 81`.
 14. **Band byte bit 5.** Only seen set so far. **How to answer:** log records on a returning locked-out K alert.
-15. **Band block labels on the Redline.** b0 bit 0 (X band or Expand), b0 bit 1 (K band), and b5 bit 1 (Mesta Fusion) are taken from the Max 4. **How to answer:** a screenshot of the Redline band settings page, then toggle each switch once and log the `85` write.
+15. **Band block labels on the Redline 360c.** b0 bit 0 (X band or Expand), b0 bit 1 (K band), and b5 bit 1 (Mesta Fusion) are taken from the Max 4. **How to answer:** a screenshot of the Redline 360c band settings page, then toggle each switch once and log the `85` write.
 16. **What laser r0 means.** Values `00`, `01`, `02`, `09`, and `0A` seen, changing within one alert. **How to answer:** fire known guns one at a time and log r0 for each. Then cover both laser lenses with opaque tape for 2 minutes and see whether the records stop.
 17. **Does each mute button press send exactly one `80 01`?** **How to answer:** press the button once every 5 seconds for a minute, count the `80 01` frames, and note the screen.
-18. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Does the Redline accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
-19. **Name of K filter id `06`.** **Lead:** Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists Ka Notch beside K Notch, K Notch 2, and K Filter on the Redline 360c, MAX 360c MKII, and Max 360 MKII. That makes Ka Notch the candidate for `06`. The name alone can't confirm the id. **How to answer:** toggle each K filter item in the menu and log the `D0` write.
-20. **A full session from a third-party client.** It needs the withheld pre-login step. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline or MAX 360c MKII.
+18. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Does the Redline 360c accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
+19. **Name of K filter id `06`.** **Lead:** Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists Ka Notch beside K Notch, K Notch 2, and K Filter on the Redline 360c, Max 360c Mk II, and Max 360 Mk II. That makes Ka Notch the candidate for `06`. The name alone can't confirm the id. **How to answer:** toggle each K filter item in the menu and log the `D0` write.
+20. **A full session from a third-party client.** It needs the withheld pre-login step. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline 360c or Max 360c Mk II.
 21. **Which Device Information string is the detector firmware**, `2.1` or `8.43`. **How to answer:** compare with the version shown at power-on with MRK and MUTE held.
 
-## Escort MAX 360c MKII
+## Escort Max 360c Mk II
 
-22. **Front and rear in r3 and r4.** **Lead:** the MAX 360c MKII's r4 value `2D` on a K alert fits two readings: full-byte strength 45, or five-bit strength 13 with bit 5 set as a flag. **How to answer:** one Ka or K source in front, then behind, 30 seconds each, with times, logging every `A9` record. For a record like `2D`, keep its r3 partner byte, and film the arrow and meter in sync.
-23. **Mute, unmute, and lockout.** **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline.
-24. **Laser records.** **How to answer:** a laser gun, logging `A9`, and check whether r0 behaves as on the Redline.
-25. **Setting writes.** The map matches the Redline's by `82` reads only. **How to answer:** change one setting in the official app and log the `83` write and `8A` echo.
+22. **Front and rear in r3 and r4.** **Lead:** the Max 360c Mk II's r4 value `2D` on a K alert fits two readings: full-byte strength 45, or five-bit strength 13 with bit 5 set as a flag. **How to answer:** one Ka or K source in front, then behind, 30 seconds each, with times, logging every `A9` record. For a record like `2D`, keep its r3 partner byte, and film the arrow and meter in sync.
+23. **Mute, unmute, and lockout.** **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
+24. **Laser records.** **How to answer:** a laser gun, logging `A9`, and check whether r0 behaves as on the Redline 360c.
+25. **Setting writes.** The map matches the Redline 360c's by `82` reads only. **How to answer:** change one setting in the official app and log the `83` write and `8A` echo.
 
 ## Escort MaxCam 360c
 
 26. **Does `9E 00` unmute?** **How to answer:** mute a live alert with `F5 02 9E 01`, send `F5 02 9E 00`, and listen.
-27. **Direction.** The `82` form has no direction byte. Does the MaxCam ever switch to `A9`? **Lead:** the [MaxCam manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9) documents arrows and front and rear meters, so the detector knows direction. **How to answer:** rear and side sources, logging every alert frame.
-28. **Lockout `80` and unlock `81`.** **Lead:** the [MaxCam manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) documents a native TrueLock GPS filter with lockout and unlock from the mute button. Whether a client can reach it over BLE is a separate question. **How to answer:** as for the Redline.
-29. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** On the M2 it carries the `AA 55` camera channel. How to reach it on the MaxCam is open. **How to answer:** a full service dump after connecting, and a capture of the official app while changing a camera setting.
+27. **Direction.** The `82` form has no direction byte. Does the MaxCam 360c ever switch to `A9`? **Lead:** the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9) documents arrows and front and rear meters, so the detector knows direction. **How to answer:** rear and side sources, logging every alert frame.
+28. **Lockout `80` and unlock `81`.** **Lead:** the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) documents a native TrueLock GPS filter with lockout and unlock from the mute button. Whether a client can reach it over BLE is a separate question. **How to answer:** as for the Redline 360c.
+29. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** On the M2 it carries the `AA 55` camera channel. How to reach it on the MaxCam 360c is open. **How to answer:** a full service dump after connecting, and a capture of the official app while changing a camera setting.
 30. **Do speed updates stop the link drops?** **How to answer:** send `A9`, `AA`, and `AB` like the official app does and time the session.
-31. **Are the setting numbers the same as the Redline's?** **How to answer:** `82` reads for every number, then one-change diffs.
+31. **Are the setting numbers the same as the Redline 360c's?** **How to answer:** `82` reads for every number, then one-change diffs.
 32. **A K and an X alert record.** **How to answer:** a door opener or a K and X source, logging `82`.
 
 ## Escort Max 4
@@ -70,7 +70,7 @@ The Escort page gives a real hex example for every message except these. Login b
 34. **What `b5e22dec` is for.** The official app doesn't use it. **How to answer:** read its properties and descriptors only. Don't write to it.
 35. **Which part of the version `10.050\3.006` is the detector firmware.** **How to answer:** compare with the version the detector shows at power-on.
 36. **An X record.** **How to answer:** an X source, logging `82`.
-37. **Mute, unmute, and lockout.** The official app never sent `9E` to the Max 4. **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline.
+37. **Mute, unmute, and lockout.** The official app never sent `9E` to the Max 4. **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
 38. **Does the official app see the 7.5 second re-challenge?** **How to answer:** a capture of the official app with the Max 4 alone for 5 minutes, counting `A1` frames.
 
 ## Cobra RAD 700i

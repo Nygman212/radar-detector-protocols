@@ -17,7 +17,7 @@ Reference code: [`../clients/cobra/`](../clients/cobra/client.py). Test vectors:
 
 Other Cobra models will go here as captures come in.
 
-## Differences from the Redline and MaxCam
+## Differences from the Redline 360c and MaxCam 360c
 
 | | Redline 360c | MaxCam 360c | Cobra RAD 700i | Cobra RAD 490i |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Other Cobra models will go here as captures come in.
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open |
 | Lockout `80` / unlock `81` | Inferred | Inferred | works, needs GPS fix | no GPS, open |
 | GPS `97` reply | `81 01` | `81 01` | `81 01` | `81 00` |
-| Settings map | full map | Redline map assumed | partial map below | map below |
+| Settings map | full map | Redline 360c map assumed | partial map below | map below |
 | Display color setting | yes | yes | yes | no |
 | Laser frequency field | `00 00` | `00 00` | gun pulse rate | gun pulse rate |
 | Family byte in `95` | `00` | `00` | `03` | `00` |
@@ -90,7 +90,7 @@ Device Information on the RAD 490i (Verified):
 
 ## Login order (Verified)
 
-The same order as the MaxCam: your `A3`, the detector's `A2`, your `A5`, the detector's challenge `A1`, your `A4`, then `F5 02 A3 00`. The RAD 490i waits for `A5` before it sends `A1`. On the RAD 700i, `A1` also came after `A5`, about 7 seconds later. See [`../CONCEPTS.md`](../CONCEPTS.md#login-and-authentication).
+The same order as the MaxCam 360c: your `A3`, the detector's `A2`, your `A5`, the detector's challenge `A1`, your `A4`, then `F5 02 A3 00`. The RAD 490i waits for `A5` before it sends `A1`. On the RAD 700i, `A1` also came after `A5`, about 7 seconds later. See [`../CONCEPTS.md`](../CONCEPTS.md#login-and-authentication).
 
 ## Keepalive
 
@@ -319,7 +319,7 @@ F5 03 83 29 01
             01   On. RAD 490i, official app. Reply F5 03 8A 29 01
 ```
 
-- **Numbers and values are not the Redline's.** Read `8B` before writing. See Settings.
+- **Numbers and values are not the Redline 360c's.** Read `8B` before writing. See Settings.
 
 #### `86` Read band block (Verified)
 
@@ -740,7 +740,7 @@ F5 03 97 1B 00
             00   m2. RAD 490i start state
 ```
 
-- The RAD 700i sends the same `F5 03 97 1B 00`. That it is the same marker bits report as on the Redline is Inferred.
+- The RAD 700i sends the same `F5 03 97 1B 00`. That it is the same marker bits report as on the Redline 360c is Inferred.
 
 #### `9B` Supported marker mask (Verified as sent, meaning Inferred)
 
@@ -910,7 +910,7 @@ Which request each answers is open question 9. Not to be confused with your own 
 
 ### RAD 490i
 
-- `F5 02 9E 01` is the official app's mute, on K and laser. The detector echoes the frame in about 0.1 s. Verified. Status went to `07` within 1 s on K, and only about 9 s later on laser. Verified. The echo only shows the frame arrived. It doesn't show the detector changed state: the Redline echoes `9E 00` without unmuting (see the Escort page). Use status bit 2 for the state, and mind the auto mute caveat below.
+- `F5 02 9E 01` is the official app's mute, on K and laser. The detector echoes the frame in about 0.1 s. Verified. Status went to `07` within 1 s on K, and only about 9 s later on laser. Verified. The echo only shows the frame arrived. It doesn't show the detector changed state: the Redline 360c echoes `9E 00` without unmuting (see the Escort page). Use status bit 2 for the state, and mind the auto mute caveat below.
 - `F5 02 9E 00` is echoed in about 0.1 s. Verified. Status bit 2 stayed set until the alert ended. Verified.
 - **Auto mute caveat.** With auto mute on (`07` = `01`), the RAD 490i sets status bit 2 by itself during alerts. So bit 2 can't show whether the unmute worked. Whether `9E 00` unmutes is open. Inferred: expect the RAD 700i behavior.
 - Band byte bit 5 stays set while muted, so mute isn't flagged per record. Verified.
@@ -931,11 +931,11 @@ The RAD 490i reports no GPS. Cobra's [RAD 490i support page](https://support.cob
 - The lockout is stored by GPS position and applies on the next encounter. The active alert keeps alerting. Next time, it alerts for a few seconds, then the band byte clears bit 5. After unlock, bit 5 is set again within seconds. Verified.
 - **The acknowledgment is not proof.** Without a GPS fix, `84 6F` came back but nothing was locked out. Use band byte bit 5. Lockout needs a GPS fix. Inferred.
 - **Buttons during K:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. The Cobra sends `84 6F` on lockout and `86 6F` on unlock from its buttons too. Pressing mute on a locked-out alert removes the lockout. Verified.
-- **The "Unlock?" prompt.** The [RAD 700i manual](https://cdn.shopify.com/s/files/1/2203/2035/files/RAD700i_WEB_MANUAL_REV_091323_837ece78-05cb-442a-ad13-db309a159ef4.pdf?v=1694634365#page=10) says the first mute press on a stored, locked-out signal shows "Unlock?" and a second press removes it from memory. The Escort [Redline Ci](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30) and [MaxCam](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) manuals say the same. Documented by the manufacturer. This fits the finding above. Never retry mute automatically on a locked-out alert: a repeat can delete the saved point. Whether a client's `9E 01` follows the same path as the button is open.
+- **The "Unlock?" prompt.** The [RAD 700i manual](https://cdn.shopify.com/s/files/1/2203/2035/files/RAD700i_WEB_MANUAL_REV_091323_837ece78-05cb-442a-ad13-db309a159ef4.pdf?v=1694634365#page=10) says the first mute press on a stored, locked-out signal shows "Unlock?" and a second press removes it from memory. The Escort [Redline Ci 360c](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30) and [MaxCam 360c](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) manuals say the same. Documented by the manufacturer. This fits the finding above. Never retry mute automatically on a locked-out alert: a repeat can delete the saved point. Whether a client's `9E 01` follows the same path as the button is open.
 
 ## Settings
 
-Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`, `F5 03 83 <n> <v>`. **Numbers and values are not the Redline's.** Read `8B` before writing. Numbers below are hex.
+Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`, `F5 03 83 <n> <v>`. **Numbers and values are not the Redline 360c's.** Read `8B` before writing. Numbers below are hex.
 
 ### RAD 700i (Verified unless marked)
 
@@ -983,7 +983,7 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 
 ### Markers (RAD 490i) (Verified)
 
-- `F5 03 93 <m1> <m2>` writes the marker bits. The detector echoes `F5 03 97 <m1> <m2>` with the new state. Same command as the Redline and Max 4.
+- `F5 03 93 <m1> <m2>` writes the marker bits. The detector echoes `F5 03 97 <m1> <m2>` with the new state. Same command as the Redline 360c and Max 4.
 - m1 bit 0 is Red Light Camera, bit 1 is Speed Camera, bit 3 is Speed Trap. m2 stayed `00`.
 - Start state `1B 00`. Turning one switch off clears only its bit, for example Red Light Camera off writes `1A 00`.
 - At login the detector sends `F5 03 9B 0B 00` and the current bits `F5 03 97 1B 00`. `9B` is the supported mask: bits 0, 1, and 3 are the three switches the app shows. `97` is the current state. Inferred.

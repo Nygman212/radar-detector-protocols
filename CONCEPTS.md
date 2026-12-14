@@ -29,7 +29,7 @@ All of these detectors use Bluetooth LE and hold one phone or client at a time.
 | Alerts arrive | notified | notified. DS1: poll them too | notified |
 | Keepalive | poll status `F5 01 94` once a second | R8: poll telemetry once a second | see its page |
 
-The Escort Redline drops an idle link after 30 to 60 seconds. Verified.
+The Escort Redline 360c drops an idle link after 30 to 60 seconds. Verified.
 
 ## Pairing and bonding
 
@@ -37,7 +37,7 @@ Pairing makes the keys. Bonding stores them, so the next connect can encrypt wit
 
 | | Needs a bond | How |
 |---|---|---|
-| Escort Redline, MAX 360c MKII, MaxCam, Max 4 | yes | "Just Works" with Secure Connections. MAX 360c MKII uses numeric comparison |
+| Escort Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4 | yes | "Just Works" with Secure Connections. Max 360c Mk II uses numeric comparison |
 | Cobra RAD 700i | yes | as Escort |
 | Cobra RAD 490i | open | the official app logged in with no pairing |
 | Uniden, Radenso DS1 | yes | "Just Works", only while the detector's pairing menu is on |
@@ -135,7 +135,7 @@ Some detectors want proof that the client is an approved app before they'll take
 | | Login | Notes |
 |---|---|---|
 | Escort, Cobra | two-way challenge and response | details below |
-| Escort Redline, MAX 360c MKII | plus a pre-login step | details withheld for now |
+| Escort Redline 360c, Max 360c Mk II | plus a pre-login step | details withheld for now |
 | Uniden, Radenso DS1 | none | the bond is the only gate |
 | Valentine One | none | |
 
@@ -154,10 +154,10 @@ Both sides challenge each other. The order:
 
 Brand differences:
 
-- When `A1` arrives depends on the model. The RAD 490i and MaxCam wait for your `A5`. The Max 4 and Redline send it right after their first `A2`, or even before it. Accept `A1` at any point after your `A3`.
-- The Redline and MAX 360c MKII answered `A5` with `F5 02 A3 01` and a new `A1`. Answer it, and `F5 02 A3 00` follows. Verified. That `01` means "not logged in yet" is Inferred.
+- When `A1` arrives depends on the model. The RAD 490i and MaxCam 360c wait for your `A5`. The Max 4 and Redline 360c send it right after their first `A2`, or even before it. Accept `A1` at any point after your `A3`.
+- The Redline 360c and Max 360c Mk II answered `A5` with `F5 02 A3 01` and a new `A1`. Answer it, and `F5 02 A3 00` follows. Verified. That `01` means "not logged in yet" is Inferred.
 - The Max 4 sends a new `A1` about every 7.5 seconds for the whole session. Answer each one.
-- **Always finish the login.** A Redline that saw a session with no login refused the same client for over ten minutes.
+- **Always finish the login.** A Redline 360c that saw a session with no login refused the same client for over ten minutes.
 
 ## Confirming a command
 

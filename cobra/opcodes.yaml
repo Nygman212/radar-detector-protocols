@@ -43,7 +43,7 @@ device_information:
   RAD 490i: {manufacturer: "Cobra Electronics", model: ESCD5, software_revision: "M0.1.1.10", pnp: {vendor: "0x22E3", product: "0x800E", version: "0x0100"}, regulatory_certification: present, status: verified}
 
 login_order:
-  RAD 490i: {order: "A3, A2, A5, A1, A4, A3 00", note: "waits for A5 before sending A1, like the MaxCam", status: verified}
+  RAD 490i: {order: "A3, A2, A5, A1, A4, A3 00", note: "waits for A5 before sending A1, like the MaxCam 360c", status: verified}
   RAD 700i: {order: "A3, A2, A5, A1, A4, A3 00", note: "A1 came about 7 s after A5", status: verified}
   a5_frame: {frame: "F5 02 A5 00", status: verified, note: "as sent by the official app to both models"}
 
@@ -52,7 +52,7 @@ keepalive: {frame: "F5 01 94", interval: "about once a second", status: verified
 requests:
   - {cmd: "80", name: lock out current alert, frame: "F5 01 80", reply: "F5 02 84 6F", risk: persistent, status: verified, note: "stored by GPS, applies on the next encounter. Needs a GPS fix (inferred). The ack is not proof, check band byte bit 5"}
   - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified}
-  - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline's"}
+  - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline 360c's"}
   - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", models: [RAD 490i], risk: persistent, status: verified, note: "m1 bit 0 red light camera, bit 1 speed camera, bit 3 speed trap. m2 00. Write back every bit you read, including bit 4"}
   - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "F5 06 8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read. Verified on the RAD 700i and RAD 490i"}
   - cmd: "9E"
@@ -79,7 +79,7 @@ replies:
   - {cmd: "8C", name: band block, status: verified, note: "after 86, after an 85 write, and after each button press"}
   - {cmd: "92", name: version, examples: ["@M1.2.4.0 (RAD 700i)", "F5 0C 92 40 M0.1.1.10 00 (RAD 490i)"], status: verified}
   - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00"], status: verified, note: "family byte doesn't mean Cobra"}
-  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline's 97 (inferred)"}
+  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline 360c's 97 (inferred)"}
   - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
   - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. b4 06 matching its MultaRadar setting is inferred"}
   - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i, RAD 700i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}

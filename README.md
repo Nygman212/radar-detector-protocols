@@ -21,7 +21,7 @@ This is a first version with known gaps. Everything we know is in the detector p
 | Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Most of the settings table is still unmapped. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, and marker maps are confirmed. No unmute. Direction is Inferred. Laser `r0` and lockout are open. |
-| Escort MAX 360c MKII | [`escort/`](escort/PROTOCOL.md) | Same layout and pre-login step as the Redline. Services, identity, settings read, and Ka and K alerts confirmed with the official app. Direction is Inferred. Mute and writes are open. |
+| Escort Max 360c Mk II | [`escort/`](escort/PROTOCOL.md) | Same layout and pre-login step as the Redline 360c. Services, identity, settings read, and Ka and K alerts confirmed with the official app. Direction is Inferred. Mute and writes are open. |
 | Escort MaxCam 360c | [`escort/`](escort/PROTOCOL.md) | Works end to end from a third-party client: login, alerts, mute, settings. Unmute, direction, and the dash cam service are open. |
 | Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts, and the full settings, band, and marker maps with writes are confirmed. Mute and lockout are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, and six settings are confirmed. |
@@ -75,7 +75,7 @@ python clients/cobra/client.py --auth my_auth.py    # RAD 700i, RAD 490i
 Each client connects, does any login its detector needs, subscribes, and prints each alert. The Uniden, DS1, and Valentine One clients take `--mute` to mute the first alert once.
 
 - **Escort and Cobra need a login module you write yourself**, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py).
-- The Escort client skips the Redline 360c and MAX 360c MKII, which need a pre-login step whose details are withheld.
+- The Escort client skips the Redline 360c and Max 360c Mk II, which need a pre-login step whose details are withheld.
 - Each `clients/<brand>/decoder.py` has no Bluetooth code. Use it on your own logs, or in another app.
 
 | Brand | Client | Decoder | Test vectors |

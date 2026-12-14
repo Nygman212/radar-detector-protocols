@@ -38,7 +38,7 @@ The bug report holds far more than Bluetooth, including accounts, app lists, and
 6. Writing commands is optional. Only send ones marked `read-only` or `reversible` in `opcodes.yaml`, and only on your own detector.
 7. Export or copy the log from the app's log view.
 
-Escort and Cobra detectors need a login before most commands work, and a Redline refused one client for over ten minutes after a session with no login. For those, prefer the snoop log of the official app.
+Escort and Cobra detectors need a login before most commands work, and a Redline 360c refused one client for over ten minutes after a session with no login. For those, prefer the snoop log of the official app.
 
 Pick a question from `OPEN-QUESTIONS.md` before you start, so your capture covers exactly what's missing.
 

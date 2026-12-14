@@ -1,4 +1,4 @@
-"""Decoder for Escort Redline 360c, MAX 360c MKII, MaxCam 360c, and Max 4 `F5` frames.
+"""Decoder for Escort Redline 360c, Max 360c Mk II, MaxCam 360c, and Max 4 `F5` frames.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 See escort/PROTOCOL.md for the layouts. Field meanings marked Inferred there are
@@ -57,20 +57,20 @@ def _band(r2):
 def _radar(r0, r1, r2, rec):
     """Frequency for radar. For laser, r0 and r1 aren't a frequency, so keep r0 as sent."""
     if rec["band"] == "Laser":
-        rec["laser_r0"] = r0  # Redline: a type field, meaning open. Others send 00
+        rec["laser_r0"] = r0  # Redline 360c: a type field, meaning open. Others send 00
     else:
         rec["mhz"] = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
     return rec
 
 
 def decode_short(r):
-    """Short form, four bytes: r0, r1 frequency, r2 band, r3 strength. MaxCam and Max 4."""
+    """Short form, four bytes: r0, r1 frequency, r2 band, r3 strength. MaxCam 360c and Max 4."""
     r0, r1, r2, r3 = r
     return _radar(r0, r1, r2, {"band": _band(r2), "strength": r3})
 
 
 def decode_long(r):
-    """Long form, five bytes. Redline and MAX 360c MKII.
+    """Long form, five bytes. Redline 360c and Max 360c Mk II.
 
     r3 bits 5 and 6 are the arrow, r3 bits 0 to 4 front strength, r4 rear strength.
     All three are Inferred.

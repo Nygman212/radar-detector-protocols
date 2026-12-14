@@ -13,7 +13,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 45 | 37 | 4 | 4 | MaxCam, Max 4 | 51 frames, 4 streams, 21 client frames |
+| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 51 frames, 4 streams, 21 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 41 frames, 2 streams, 11 client frames |
 | Uniden | 18 | 13 | 4 | 1 | all five models | 35 values, 7 commands |
@@ -56,7 +56,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 
 ## Escort
 
-| Feature | Redline 360c | MAX 360c MKII | MaxCam 360c | Max 4 |
+| Feature | Redline 360c | Max 360c Mk II | MaxCam 360c | Max 4 |
 |---|---|---|---|---|
 | Connect and login | Verified with the official app (`A5` is `F5 02 A5 00`). Third-party client open (pre-login step) | Verified with the official app. Third-party client open (pre-login step) | Verified | Verified |
 | Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), Ka, K | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
@@ -65,12 +65,12 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Mute | Verified. Button state in `99` | Open | Verified | Open |
 | Unmute | Verified none | Open | Open | Open |
 | Lockout | Inferred | Inferred | Inferred | Inferred |
-| Settings | Verified (full map) | Verified (read, Redline map). Writes open | Verified (read, sensitivity write) | Verified (full map, writes) |
+| Settings | Verified (full map) | Verified (read, Redline 360c map). Writes open | Verified (read, sensitivity write) | Verified (full map, writes) |
 | Band block | Verified, three labels Inferred | Verified (read) | Inferred | Verified (full map, writes) |
 | Laser pulse rate | n/a. r0 type field open | Open | n/a | n/a |
 | Dash cam | n/a | n/a | Open | n/a |
 
-Not tested: Max 360, Max 360c, Max 360 MKII, Redline Ci 360c. Whether they use the Escort protocol is open.
+Not tested: Max 360, Max 360c, Max 360 Mk II, Redline Ci 360c. Whether they use the Escort protocol is open.
 
 ## Escort M2 dash cam
 
