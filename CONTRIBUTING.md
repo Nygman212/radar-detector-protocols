@@ -11,12 +11,13 @@ Corrections and new detectors are welcome. Disagreements stay visible: if your d
 
 - Detector model and firmware version.
 - What you did, step by step, and what the detector sent back.
-- How you know it, using an evidence type from the README (bench capture, HCI snoop, app behavior, published spec, public notes, or manual).
+- How you know it, using an evidence type from the README (bench capture, HCI snoop, app behavior, published spec, published GPL code, public notes, or manual).
 - A short excerpt of the relevant packets, cleaned as described below. Never a whole capture file.
 
 ## What we can't accept
 
-- Decompiled app code, class or method names, string tables, or anything learned only from an app's internals.
+- Decompiled app code, class or method names, string tables, or anything learned only from a closed-source app's internals.
+- The one exception is code a maker publishes under an open source license (see published GPL code in the README). Label facts from it Inferred and cite it by public repo and file path only, not by class or method names.
 - Firmware dumps or anything taken from them.
 - Login keys, key tables, cipher constants, or challenge and response bytes from any detector.
 - Raw capture files (btsnoop logs, pcap files, full drive logs).

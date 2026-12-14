@@ -40,14 +40,17 @@ Every fact carries one label and an evidence type.
 
 Evidence types:
 
-- **bench capture.** Traffic logged on the bench between our own detector and a client we control: our ESP32 display, a test app on a phone, or a Mac GATT dump.
-- **HCI snoop.** A bench capture between the official app and our own detector, logged on our own phone. We record what crossed the air, not how the app works inside.
+- **bench capture.** Traffic logged on the bench between our own detector and a client we control: our ESP32 display, a test app on a phone, or a Mac. Pages sometimes name the form: Mac scan, Mac GATT dump, bench capture with a test app, or our own phone's Bluetooth log.
+- **HCI snoop.** A bench capture between the official app and our own detector, logged on our own phone. We record what crossed the air, not how the app works inside. "HCI snoop plus listening" means we also heard the detector's audio change.
 - **app behavior.** What an app visibly does with our detector or with our display.
 - **published spec.** A manufacturer's own protocol document.
+- **published GPL code.** Code a maker publishes under an open source license. So far that is one repo, Radenso's Nexus app (GPL-3.0, https://github.com/nolimits-enterprises/RadensoNexus), including its compiled library `DS1Library-debug/DS1Library-debug.aar`. Facts from it are always **Inferred** until seen on our own detector. We cite it by public repo and file path only.
 - **public notes.** Community research we credit but haven't confirmed.
-- **manual.** The owner's manual.
+- **manual.** The owner's manual, or the maker's own published instructions and product material.
 
-We never use decompiled app code, app internals, or firmware dumps as evidence.
+"Verified by absence" means we looked for something in our captures and it wasn't there.
+
+We never use decompiled closed-source app code, closed app internals, or firmware dumps as evidence. Published GPL code is the one exception, and only for code the maker chose to publish under that license.
 
 ## How to read a folder
 

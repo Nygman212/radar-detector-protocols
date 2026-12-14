@@ -1,7 +1,8 @@
 # Escort family (Redline 360c, MaxCam 360c, Cobra RAD 700i), machine-readable.
 # The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
 # status: verified | inferred | unknown
-# evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
+# evidence: bench capture | HCI snoop | app behavior | published spec | published GPL code | public notes | manual
+# published GPL code is always inferred until seen on our own detector. See the README.
 # risk: read-only | reversible | persistent | risky
 # Names: prose spelling Redline and MaxCam. Quoted over-the-air strings (advertised names, model replies) keep the detector's own spelling.
 schema_version: 1

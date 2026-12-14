@@ -23,7 +23,7 @@ Labels: **Verified**, **Inferred**, **Unknown**, each with an evidence type. See
 - Random static address starting `E0:00:01`. Uniden uses `E0:00:00:00`. Verified, bench capture.
 - No service UUIDs and no manufacturer data in the advert, out of pairing mode. Verified, Mac scan. Uniden sends a manufacturer byte even outside pairing mode, so the DS1 differs here.
 - Pairing-mode marker: Unknown. Needs a scan while the DS1 is in pairing mode.
-- Radenso's app lists a device only if the name starts `DS1` and the address starts `E0:00:01`. Inferred, published app source. Matches what we saw: an Android phone running it ignored our display until the display used a DS1-style address (Verified, app behavior).
+- Radenso's app lists a device only if the name starts `DS1` and the address starts `E0:00:01`. Inferred, published GPL code. Matches what we saw: an Android phone running it ignored our display until the display used a DS1-style address (Verified, app behavior).
 
 ## Pairing and connecting
 
@@ -112,7 +112,7 @@ Not seen yet: radar alerts, POP, photo radar (MRCD, Gatso, both in the DS1's ban
 - Uniden's sensitivity byte (1) doesn't line up. A DS1 set to Custom read as Highway. Verified, bench capture.
 - An HCI snoop of the official app showed two 130-byte settings-style notifications that differed in one byte, likely a setting change. Verified, HCI snoop. Not decoded.
 
-Menu options the official app exposes (Inferred, published app source). Byte positions and command numbers Unknown:
+Menu options the official app exposes (Inferred, published GPL code). Byte positions and command numbers Unknown:
 
 - Mode (Auto/City or Custom) and region (US, Canada, Australia).
 - Bands: K, Ka, laser, MRCD, Gatso, POP on K, POP on Ka.

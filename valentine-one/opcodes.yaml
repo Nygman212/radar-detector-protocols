@@ -2,7 +2,8 @@
 # Works in connection with Valentine's ESP Serial Protocol. See the official spec for authoritative details.
 # Only packets our display uses or that we tested are listed. This is not a copy of the spec.
 # status: verified | inferred | unknown
-# evidence: bench capture | HCI snoop | app behavior | published spec | public notes | manual
+# evidence: bench capture | HCI snoop | app behavior | published spec | published GPL code | public notes | manual
+# published GPL code is always inferred until seen on our own detector. See the README.
 # risk: read-only | reversible | persistent | risky
 schema_version: 1
 family: valentine-one

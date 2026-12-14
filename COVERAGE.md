@@ -184,7 +184,7 @@ Not tested. This is an installed system, so BLE may differ from the windshield R
 - **Connect and login: Verified**, bench capture. Just Works bonding in pairing mode. No app login. Test: none needed.
 - **Alerts: Verified** for laser, bench capture. The DS1 often sends no notifications, so poll (Verified, bench capture). Radar record format Unknown. Test: K door opener and a Ka source, log the polled slot text.
 - **Direction and arrows: Unknown.** Laser sent `0`. Front and rear arrows on the detector are Inferred. Test: one radar source in front, then behind.
-- **Photo radar: Unknown.** MRCD and Gatso are in the band menu (Inferred, published app source). Test: enable both, log alerts and telemetry at a known photo enforcement site.
+- **Photo radar: Unknown.** MRCD and Gatso are in the band menu (Inferred, published GPL code). Test: enable both, log alerts and telemetry at a known photo enforcement site.
 - **Mute: Verified**, bench capture. The DS1's own mute state also seems to change with no user input (Inferred, bench capture). GPS low-speed muting is a likely cause (Inferred). Test: turn low-speed muting off, hold a steady alert, and log field 7.
 - **Unmute: Verified**, bench capture. Test: none needed.
 - **Lockout: Unknown.** Test: send `BTreqMMEM:1,<f>` on a K alert, look for state `3` on the next pass, then remove it.

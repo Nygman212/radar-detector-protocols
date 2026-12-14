@@ -5,7 +5,7 @@
 ## Evidence
 
 - Model and firmware:
-- Evidence type (bench capture, HCI snoop, app behavior, published spec, public notes, manual):
+- Evidence type (bench capture, HCI snoop, app behavior, published spec, published GPL code, public notes, manual):
 - Linked issue or excerpt:
 
 ## Checklist
