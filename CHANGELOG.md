@@ -4,7 +4,7 @@ All notable changes to this repository. Dates are UTC.
 
 ## Unreleased
 
-- `escort/`: Cobra unmute `F5 02 9E 00` verified, Cobra settings numbers (sensitivity, auto mute, display color, screen saver, Quiet Drive, cruise alert), band settings block, and the app lockout request that the Cobra acknowledged but did not apply.
+- `escort/`: Cobra unmute `F5 02 9E 00` verified, Cobra settings numbers (sensitivity, auto mute, display color, screen saver, Quiet Drive, cruise alert), band settings block, Cobra lockout `F5 01 80` and unlock `F5 01 81` (GPS stored, applies on the next encounter), settings dump `8A`, Multi Radar as one setting.
 
 ## 0.4.0 (2026-12-14)
 

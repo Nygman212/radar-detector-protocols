@@ -312,5 +312,9 @@ Captured from the official app talking to a RAD 700i, every write matched to a n
   - `16` display color: red 1, green 2, blue 3, yellow 6, white 7. Verified.
   - `25` screen saver: off 0, 1 minute 1, 3 minutes 3. Verified.
   - `29` Quiet Drive: 1 on, 0 off. Verified.
-- **Band settings:** read with `F5 01 86`, written whole with `F5 06 85 <b0> 00 00 00 <b4>`. In `b0` (default `26`), bit 5 is laser, bit 1 is Ka, bit 2 is Ka Super Wide. Verified, HCI snoop. Bit 0 followed an Expand toggle. Inferred. `b4` (default `06`) holds the MRCD and MRCT switches, mapping Unknown.
-- **App lockout request:** `F5 01 80`. The Cobra answered `F5 02 84 6F` within 80 ms but did not lock out the alert (the band byte kept bit 5 set and the detector showed no lockout). So `84 6F` alone is not proof of a lockout. Use the band byte. Verified, HCI snoop, two tries.
+- **Band settings:** read with `F5 01 86`, written whole with `F5 06 85 <b0> 00 00 00 <b4>`. In `b0` (default `26`), bit 5 is laser, bit 1 is Ka, bit 2 is Ka Super Wide. Verified, HCI snoop. Bit 0 followed an Expand toggle. Inferred. `b4` (default `06`) is Multi Radar, see below.
+- **Lockout and unlock from the app:** lockout `F5 01 80`, unlock `F5 01 81`. The Cobra acknowledges with `F5 02 84 6F` and `F5 02 86 6F`. Verified, HCI snoop.
+  - The lockout is stored by GPS position and applies the next time the signal shows up. The alert that was active keeps alerting. On the next encounter it alerted for a few seconds, then the record's band byte cleared bit 5 (locked out). After unlock, bit 5 was set again within seconds. Verified, HCI snoop, one cycle.
+  - Without a GPS fix, two lockout requests were acknowledged with `84 6F` but nothing was locked out. So the acknowledgment alone is not proof. Use band byte bit 5. Inferred: lockout needs a GPS fix.
+- **Settings dump:** after a change from the detector's own menu, the Cobra sends `8A` with `<setting> <value>` pairs, and `8C` with the band block. Verified, bench capture.
+- **Multi Radar is one setting on the RAD 700i.** Its own menu has a single switch, and turning it off changed the band block `b4` from `06` to `00`. The official app shows separate MRCD and MRCT switches that sent `02` and `04`. Whether the Cobra honors one without the other is Unknown.
