@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 and up were added in 0.9.0 and sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0 and 105 to 109 in 0.9.3. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -133,20 +133,25 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 71. **Mute state `4`, and what separates `5` from `3`.** **Lead:** the R9W manual documents learned lockouts, Auto Mute Memory ([page 41](https://uniden.info/download/ompdf/R9Wom.pdf#page=41)), and saved Mute Memory ([page 45](https://uniden.info/download/ompdf/R9Wom.pdf#page=45)). **How to answer:** a raw capture of a returning learned lockout and a returning manual lockout. **Capture wanted (R9W):** for a previously recorded event, keep every original slot, idle ones too. For each slot keep whether field 8 is present and what it holds, frequency, strength, direction, and mute value, all on one relative clock. Say whether the lockout existed before the pass or was saved during it: a `1` to `3` change on a return can happen with no new save.
 72. **MRCD lockout.** **How to answer:** `BTreqMMEM:1,<f>` on a live MRCD alert, logging the reply.
 73. **`BTdnGDEND` versus `RDrptMUTE` and `BTdnSDEND` versus `RDrptMMEM`.** Which firmware sends which? **How to answer:** the `0x2A26` and `0x2A28` strings plus the reply to a mute and a lockout.
-74. **The rest of Settings 1.** Only bytes 1 and 53 are mapped. **How to answer:** read Settings 1, change one menu item on the detector, read again, and diff. GPS, gun ID, Mute Memory, colors, display mode, units, time zone, Dim, and the R9W direction bars are all open.
+74. **The rest of Settings 1.** **Mostly answered in 0.9.3** from a snoop log of the official app on our R8W: 85 settings with every value written, including GPS, Mute Memory options, colors, display mode, Dim, and the laser jammer settings. See Settings on the Uniden page. What's left is question 105, and the R9W direction bars.
 75. **Settings 2.** All `ff` on the R8W and R4W. **How to answer:** read it on an R9W, R4, and R8.
 76. **POI record format on real data.** **How to answer:** read POI near a known camera and compare with the documented layout. Share only the layout, never the records.
-77. **What `BTdnSDSTR:1` means.** **How to answer:** note what the detector was doing each time it appears.
+77. **What `BTdnSDSTR:1` means.** **Answered in 0.9.3.** It is the last reply to every `BTreqSETC` on an R8W, after `RDrespACK` and the Settings 1 notification, 389 times out of 389. Verified. Whether it can be `0` is question 107.
 78. **The original R9 (non-W).** **How to answer:** a scan, the `0x2A26` string, and one alert.
 79. **Does R4 telemetry notify?** **How to answer:** subscribe and count notifications for a minute.
 80. **Mute, unmute, and lockout on the R4 and R8, and lockout on the R4W and R8W.** **How to answer:** send each command on a live K alert and log the reply and field 7.
 81. **R9W duplicates in raw form.** **Why they happen is answered:** per my hands-on use, the R9W treats its front and rear antennas as separate detectors, so a close signal shows up as more than one record and a distant one may show up once. See the Uniden page. What's still open is the raw mapping below. **Lead:** the [R9W manual](https://uniden.info/download/ompdf/R9Wom.pdf#page=45) deletes a saved mute by front, rear, or both. That alone can't show which slot group belongs to which antenna. **How to answer:** one K source in front, logging raw alert packets with a lockout set, so both groups and their mute states show. **Capture wanted:** the same slot-by-slot record as question 71, for one single source and for one known close pair, to test the 1 MHz merge rule. Keep the direction with every observation.
 82. **Do the R4W, R9W, R4, and R8 use the same setting offsets as the R8W?** **How to answer:** read Settings 1, change sensitivity on the detector, read again, and diff.
-102. **Display color Green on the R8W.** After Green was set, byte 53 read `01`, the same as Amber. **How to answer:** set Green, confirm it on the screen, read Settings 1, and compare with Amber.
+102. **Display color Green on the R8W.** **Answered in 0.9.3.** The official app wrote `BTreqSETC:53=2` for Green and byte 53 went from `01` to `02`. The earlier `01` read was likely Amber still set. Verified.
+105. **The R8W settings the snoop log missed.** Index and values I don't know yet for Auto Mute Memory, Auto City Mode Speed, Speed Unit, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, Laser Gun ID Voice, Rear X, K, and Ka Band Balance, X, K, and Ka Band, K and Ka POP, MRCD, Gatso, K and Ka Band Filter, TSF, and K Block1 to 3 mode and direction. Also open: the value format of the filter frequency indices, the Ka filter mode codes past `1` Weak, what index 0 is (written `0` then `1` with no menu change noted), and what indices 182 to 207 and bytes 198 to 227 hold. **Lead:** Settings 1 bytes that already match these settings' screen values, such as byte 5 `32` (50) for Auto City Mode Speed 50 mph, are candidates only. **How to answer:** a snoop log of the official app while changing each of these one value at a time, with timed notes, then match each `BTreqSETC` to the Settings 1 notification after it.
+106. **Which Device Information UUID holds which version string.** The R8W gave `R8W/144/...` and `REV/0/0/999/999/0/0/0/0/0/999/999/0/999/999/999`. The official app showed "H/W Rev: 0. 0. 0". **How to answer:** a capture that includes service discovery, or a read of `0x2A26`, `0x2A27`, and `0x2A28` by UUID.
+107. **Does `BTdnSDSTR` ever carry `0`?** **How to answer:** send `BTreqSETC` with a value outside a setting's range, such as `BTreqSETC:65=9` on Scan Icon, and log the replies. Restore it after.
+108. **The R8W with no jammers connected.** On 2026-12-10 the jammer bytes (21 to 27, 139, 140, 190 to 192) read `ff` while byte 20 read `01`. On 2026-12-14 with jammers they held values. **How to answer:** read Settings 1 and the firmware string with the jammers unplugged and again plugged in, and see whether field 7 (Laser I/F) changes.
+109. **Do `BTreqMUTE:4` and `:3` change Laser TP Mode (byte 21)?** **How to answer:** subscribe to Settings 1, send `BTreqMUTE:4`, log any notification, then `BTreqMUTE:3`.
 
 ### Uniden messages with no captured example yet
 
-- **`BTreqSETC` and its `RDrptSETC` reply.** Verified on the R8W in a session whose log isn't on disk. **How to answer:** write byte 53 (display color) and log the command and both replies.
+- **`RDrptSETC`.** An R8W on UI firmware 144 answered 389 `BTreqSETC` writes with `RDrespACK` and `BTdnSDSTR:1`, never `RDrptSETC`. **How to answer:** a `BTreqSETC` capture from another model or firmware.
 - **`SPEEDCAM` in telemetry field 1.** Question 66.
 - **`BTreqUMRK`.** Not tried.
 - **`RDrptMMEM` and `RDrptMUTE`.** Question 73.
@@ -164,7 +169,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 91. **Telemetry with a GPS fix, real voltage, and a camera warning.** **How to answer:** log telemetry while driving past a known camera.
 92. **Photo radar alerts (MRCD, Gatso).** **How to answer:** enable both and log alerts at a known site.
 93. **Why polled reads stall.** **How to answer:** poll one characteristic at a time with no overlap and time how long it runs.
-103. **Does Settings 1 notify on a menu change?** Two 81-byte values 0.4 s apart differed only at byte 65 (volume 2 to 1), but the log doesn't show how the volume was changed. **How to answer:** subscribe to Settings 1, change the volume on the DS1's own menu, and log any notification.
+103. **Does Settings 1 notify on a menu change?** Two 81-byte values 0.4 s apart differed only at byte 65 (volume 2 to 1), but the log doesn't show how the volume was changed. **Lead:** an R8W notifies the whole Settings 1 table after every `BTreqSETC` that changes a value, so the volume change was likely a write. **How to answer:** subscribe to Settings 1, change the volume on the DS1's own menu, and log any notification.
 
 ### Radenso DS1 messages with no captured example yet
 

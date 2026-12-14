@@ -2,9 +2,10 @@
 # Every string below was captured from a real detector. None are made up.
 # source: log file and line. The logs come from a third-party display that reads the
 #   detector over Bluetooth LE and logs every alert, telemetry, command, and reply string.
-#   Paths are relative to the maintainers' capture folder. Captured 2026-12-10 to 2026-12-13.
+#   Paths are relative to the maintainers' capture folder. Captured 2026-12-10 to 2026-12-14.
+#   Sources named "snoop-..." are Android HCI snoop logs of the official app on our own R8W.
 # Wi-Fi network names (RDrptWIAP) are left out on purpose.
-# char: the characteristic the text came from (alerts, telemetry, response).
+# char: the characteristic the text came from (alerts, telemetry, response, settings1, firmware).
 # expect: fields the decoder in clients/uniden/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
 brand: uniden
@@ -164,6 +165,33 @@ frames:
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 00 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 2, display_color: 0}
 
+  # ---- Settings 1 notifications after a BTreqSETC (R8W, UI firmware 144, 2026-12-14)
+  # Source: Android HCI snoop of the official app on our own R8W with laser jammers. Times are Pacific.
+  - name: Settings 1 notify after BTreqSETC:53=2, display color Green
+    model: R8W
+    source: snoop-1214l btsnoop, 09:18:33
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 02 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, length: 240, display_color: 2, r8w: {display_color: Green, sensitivity: Auto, laser_tp: "On", laser_tp_mode: Pulse, laser_tp1: Front Rx, laser_tp2: Front Tx, laser_tp5: "Off", laser_pulse_on_time_s: 4, laser_pulse_off_time_s: 30, power_button_rx_mode: 30sec, any_button_rx_mode: "On", laser_rx_mode_tone: 5, k_band_tone: 2, k_bogey_tone: "Off", quiet_ride_mph: 35, red_light_camera_quiet_ride_mph: 60, volume: 1, auto_mute_alert_level: 4}}
+  - name: Settings 1 notify after BTreqSETC:20=0, Laser TP Off hides the jammer bytes
+    model: R8W
+    source: snoop-1214m btsnoop, 10:40:12
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r8w: {laser_tp: "Off", laser_tp_mode: null, laser_tp1: null, laser_tp6: null, laser_pulse_on_time_s: null, laser_pulse_off_time_s: null, power_button_rx_mode: null, any_button_rx_mode: null, laser_rx_mode_tone: null}}
+  - name: Settings 1 notify after BTreqSETC:174=0, Power Button Rx Mode Toggle
+    model: R8W
+    source: snoop-1214m btsnoop, 11:39:48
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r8w: {power_button_rx_mode: Toggle, laser_tp: "On"}, filters: {k_block1: {mode: 10, direction: Side, min_mhz: 24190, max_mhz: 24219}, user_k_block5: {mode: 0, min_mhz: 23900, max_mhz: 23900}, ka_block2: {mode: 0, direction: Side, min_mhz: 34999, max_mhz: 35001}}}
+  - name: Settings 1 notify after BTreqSETC:7=0, GPS Off also moves Left Display to Voltage
+    model: R8W
+    source: snoop-1214l btsnoop, 08:30:55
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 00 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 03 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r8w: {gps: "Off", left_display: Voltage}}
+
   # ---- responses
   - name: command accepted
     model: R9W
@@ -225,12 +253,33 @@ frames:
     char: response
     text: "RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin"
     expect: {type: update_url, url: "https://www.unidenup.com/R4W/R4W_latest.bin"}
-  - name: BTdnSDSTR after a setting change, meaning open
+  - name: BTdnSDSTR after a setting change
     model: R9W
     source: drive-r9w/drive-log.txt:717
     char: response
     text: "BTdnSDSTR:1"
-    expect: {type: other, text: "BTdnSDSTR:1"}
+    expect: {type: done, of: setting, arg: "1", ok: true}
+  - name: BTdnSDSTR after BTreqSETC:21=2, last of three replies
+    model: R8W
+    source: snoop-1214m btsnoop, 10:41:16
+    char: response
+    text: "BTdnSDSTR:1"
+    expect: {type: done, of: setting, ok: true}
+  - name: R8W firmware update URL
+    model: R8W
+    source: snoop-1214l btsnoop, 09:47:36
+    char: response
+    text: "RDrptDURL:https://www.unidenup.com/R8W/R8W_latest.bin"
+    expect: {type: update_url, url: "https://www.unidenup.com/R8W/R8W_latest.bin"}
+
+  # ---- Device Information string that starts with the model. The official app showed the
+  # same numbers on its Firmware Updates screen at the same minute, Laser I/F 124.
+  - name: R8W module versions, laser jammer interface 124
+    model: R8W
+    source: snoop-1214m btsnoop, 12:10:11
+    char: firmware
+    text: "R8W/144/113/127/107/20261110/116/124/126/999/999/999"
+    expect: {type: firmware, model: R8W, fields: 12, ui: "144", dsp: "113", gps: "127", sound_db: "107", gps_db: "20261110", keypad: "116", laser_if: "124", bt_wifi: "126"}
 
 # Commands as the display wrote them. Tests check that frame() builds the same text.
 client_frames:
@@ -241,3 +290,35 @@ client_frames:
   - {name: jammers to receive only, model: R4W, source: jammer-capture-r4w.log:189, text: "BTreqMUTE:4", code: MUTE, args: "4"}
   - {name: jammers back, model: R4W, source: jammer-capture-r4w.log:201, text: "BTreqMUTE:3", code: MUTE, args: "3"}
   - {name: firmware update URL, model: R4W, source: jammer-capture-r4w.log:148, text: "BTreqGURL:", code: GURL, args: ""}
+  - {name: display color Green, model: R8W, source: snoop-1214l btsnoop 09:18:33, text: "BTreqSETC:53=2", code: SETC, args: "53=2"}
+  - {name: Laser TP Off, model: R8W, source: snoop-1214m btsnoop 10:40:12, text: "BTreqSETC:20=0", code: SETC, args: "20=0"}
+  - {name: Laser TP Mode Receive, model: R8W, source: snoop-1214m btsnoop 10:41:16, text: "BTreqSETC:21=2", code: SETC, args: "21=2"}
+  - {name: Power Button Rx Mode Toggle, model: R8W, source: snoop-1214m btsnoop 11:39:48, text: "BTreqSETC:174=0", code: SETC, args: "174=0"}
+  - {name: Red Light Camera Quiet Ride 65 mph, model: R8W, source: snoop-1214l btsnoop 08:35:05, text: "BTreqSETC:11=65", code: SETC, args: "11=65"}
+
+# BTreqSETC index -> the Settings 1 byte that changed in the notification after it.
+# Every row is a write the official app sent to our R8W (UI 144) and the byte we saw change.
+# Tests check clients/uniden/decoder.py settings1_offset(). Times are Pacific, 2026-12-14.
+setc_offsets:
+  - {index: 7, offset: 7, source: "08:30:55 GPS Off"}
+  - {index: 11, offset: 11, source: "08:35:05 Red Light Camera Quiet Ride 65"}
+  - {index: 20, offset: 20, source: "10:40:12 Laser TP Off"}
+  - {index: 21, offset: 21, source: "10:41:16 Laser TP Mode Receive"}
+  - {index: 27, offset: 27, source: "11:37:58 Laser TP6 Front Rx"}
+  - {index: 53, offset: 53, source: "09:18:33 Background Color Green"}
+  - {index: 102, offset: 102, source: "10:16:13 Dim Off"}
+  - {index: 139, offset: 139, source: "10:42:34 Laser Pulse Mode On Time 3 sec"}
+  - {index: 140, offset: 140, source: "10:44:56 Laser Pulse Mode Off Time 40 sec"}
+  - {index: 153, offset: 159, source: "05:16:35 User K Block1 mode Level 2.0"}
+  - {index: 154, offset: 160, source: "07:55:18 User K Block1 direction Front"}
+  - {index: 157, offset: 165, source: "07:58:51 User K Block2 mode Level 2.5"}
+  - {index: 162, offset: 172, source: "08:04:14 User K Block3 direction Front"}
+  - {index: 165, offset: 177, source: "08:07:49 User K Block4 mode Level 4.5"}
+  - {index: 170, offset: 184, source: "08:12:56 User K Block5 direction Front"}
+  - {index: 174, offset: 190, source: "11:39:48 Power Button Rx Mode Toggle"}
+  - {index: 175, offset: 191, source: "11:41:08 Any Button Rx Mode Off"}
+  - {index: 176, offset: 192, source: "09:08:20 Laser Rx Mode Tone 1"}
+  - {index: 180, offset: 196, source: "09:58:45 Auto Mute Alert Level Off"}
+  - {index: 181, offset: 197, source: "09:13:41 Alert Temporary Volume Off"}
+  - {index: 208, offset: 228, source: "08:16:06 Ka Block1 mode Weak"}
+  - {index: 213, offset: 235, source: "08:21:13 Ka Block2 direction Front"}

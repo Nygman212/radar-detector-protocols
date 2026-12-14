@@ -2,6 +2,21 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.9.3 (2026-12-14)
+
+Uniden R8W settings and laser jammer controls, from our own Android HCI snoop log of the official app talking to our R8W with laser jammers connected (UI firmware 144). Every write was matched to a timed note of the menu change.
+
+- `uniden/`: `BTreqSETC` now has captured examples. 389 writes covered 85 settings. Each got `RDrespACK`, then a Settings 1 notification with the whole new table when the value changed, then `BTdnSDSTR:1`. Settings 1 notifies, so its properties are read and notify now.
+- **Correction:** the reply to `BTreqSETC` on this firmware is `BTdnSDSTR:1`, not `RDrptSETC`. `RDrptSETC` was never sent and is Inferred now.
+- **Correction:** the `BTreqSETC` index equals the Settings 1 byte offset only up to 140. Filter blocks take four indices but six bytes, because their frequencies are 16-bit big-endian MHz. Index 174 is byte 190, and index 208 is byte 228. The page has the full rule.
+- `uniden/`: full R8W settings map (GPS, camera alerts, Quiet Ride, voice, scan ranges, Ka segments, priority, mute memory options, colors, display modes, tones, volumes, Dim, filter modes and directions), with every value written.
+- `uniden/`: new Laser jammer settings section. Laser TP, Laser TP Mode (Constant, Pulse, Receive), pulse on and off times, TP1 to TP6 port settings (Front Rx, Front Tx, Rear Rx, Rear Tx, Off), Power Button Rx Mode, Any Button Rx Mode, and Laser Rx Mode Tone. Laser TP Off hides the other jammer bytes as `ff`.
+- `uniden/`: the jammer firmware version is field 7 (Laser I/F) of the Device Information string that starts with the model, `R8W/144/113/127/107/20261110/116/124/126/999/999/999`. All eight fields matched the official app's Firmware Updates screen.
+- `uniden/`: `BTdnSDSTR:1` means setting change done. Display color Green is `02`.
+- `clients/uniden/decoder.py`: decodes the mapped R8W settings and filter records, `BTdnSDSTR`, and the firmware string. New `settings1_offset()` maps a `BTreqSETC` index to its Settings 1 byte.
+- Test vectors: four Settings 1 notifications, five `BTreqSETC` commands, `BTdnSDSTR`, the R8W update URL, the firmware string, and 22 index to byte pairs. New `tests/test_uniden_settings.py`.
+- `OPEN-QUESTIONS.md`: questions 74, 77, and 102 answered. New questions 105 to 109. Lead on 103.
+
 ## 0.9.2 (2026-12-14)
 
 Naming, one Uniden answer, and wording. No new captures.
