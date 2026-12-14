@@ -292,7 +292,8 @@ More captured slots:
 ```
 
 - The R4W sends direction `0` even for radar. R8W laser sends `0`. R9W laser carries a direction. Verified.
-- Likely other band strings: `X`, `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1. `MRCD` is Verified on an R8W.
+- `X` is Verified on an R9W: `1,00,X,1,...,10.5230,F,1,` (Dukes DevTrace 2026-12-14). `MRCD` is Verified on an R8W and an R9W. Likely other band strings: `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.
+- `S` (side) is Verified on an R9W during a passing Ka signal, between `F` and `R` (Dukes DevTrace 2026-12-14).
 - All clear arrives about two seconds after the last alert frame. Inferred.
 
 Mute state, field 7:
@@ -302,8 +303,8 @@ Mute state, field 7:
 | `1` | Not muted | Verified |
 | `2` | Muted by a person (button, app, or display) | Verified |
 | `3` | Mute memory (saved lockout) | Verified on R9W, on K and MRCD |
-| `4` | Auto mute memory (learned lockout) | Inferred |
-| `5` | Seen on an R9W on a returning K signal while the screen said Mute Memory, no button pressed | Inferred |
+| `4` | Auto mute memory (learned lockout). An R9W with Auto Mute Memory on sent `1`, then `4` about 0.25 s later on a K signal, the same pattern as a returning manual lockout (`3`) | Inferred, the detector's screen wasn't recorded |
+| `5` | Likely K Block. On one R9W drive, three K signals at 24.139, 24.158, and 24.177 GHz each went from `1` to `5` about 2 s after they appeared, with no button pressed, while the driver saw K Block on the detector. Seen once before on a returning K signal while the screen said Mute Memory | Inferred |
 | `6` | Quiet Ride (low-speed mute) | Verified on R9W. Also seen on an R8W during MRCD |
 
 #### Telemetry (Verified)
@@ -444,7 +445,8 @@ BTdnSDSTR:1      R9W, after a speed unit change from a display
 
 The R9W has eight slots in two groups of four. One group per antenna (front and rear) is Inferred.
 
-- The same signal often appears in both groups, sometimes twice in one group, up to about 1 MHz apart. Inferred.
+- The same signal often appears in both groups, sometimes twice in one group, up to about 1 MHz apart. One Ka signal filled slots 0, 1, 4, and 5 at once, all at the same frequency. Verified on an R9W.
+- The copies can carry different mute values at the same moment, for example `6` (Quiet Ride) in slot 0 and `1` in slot 1 for one MRCD signal, or `5` in slot 0 and `1` in slots 1 and 4 for one K signal. A client that alerts on any unmuted copy will sound an alert the detector itself has muted. Verified on an R9W.
 - The R8W doesn't do this. Inferred.
 - Duplication isn't constant. A weak Ka appeared once as a single slot. Inferred.
 - Copies of one signal can carry different mute states at the same moment (`1` and `5`). Inferred.
