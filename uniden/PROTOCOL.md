@@ -29,7 +29,7 @@ Reference code: [`../clients/uniden/`](../clients/uniden/client.py). Test vector
 | R9W | `R9W@xx` | front, side, rear | 8, two groups of four | notifies |
 
 - The R4 can take up to about 90 seconds to accept a connection after the other side restarts.
-- The R9W often reports one signal in both slot groups. See R9W front and rear duplicates.
+- The R9W often reports one signal more than once, because it treats its front and rear antennas as separate detectors. See R9W front and rear duplicates.
 - Alerts notify on every model.
 
 ## Main flow
@@ -444,13 +444,17 @@ BTdnSDSTR:1      R9W, after a speed unit change from a display
 
 ## R9W front and rear duplicates
 
-The R9W has eight slots in two groups of four. One group per antenna (front and rear) is Inferred.
+Why it happens: per my hands-on use of the R9W, it treats its front and rear antennas as separate detectors. A close signal is picked up by both antennas, so it shows up as more than one alert record. At a distance only the antenna aimed at the source may pick it up, so it shows up once. Verified.
 
-- The same signal often appears in both groups, sometimes twice in one group, up to about 1 MHz apart. One Ka signal filled slots 0, 1, 4, and 5 at once, all at the same frequency. Verified on an R9W.
+The R9W has eight slots in two groups of four. One group per antenna (front and rear) is Inferred. Which group is which is still open (question 81).
+
+What the captures show, and how it fits:
+
+- The same signal often appears in both groups, sometimes twice in one group, up to about 1 MHz apart. One Ka signal filled slots 0, 1, 4, and 5 at once, all at the same frequency. Verified on an R9W. These copies are the separate front and rear records described above. Why one source can fill as many as four slots, and how the copies spread across them, is still open.
 - The copies can carry different mute values at the same moment, for example `6` (Quiet Ride) in slot 0 and `1` in slot 1 for one MRCD signal, or `5` in slot 0 and `1` in slots 1 and 4 for one K signal. A client that alerts on any unmuted copy will sound an alert the detector itself has muted. Verified on an R9W.
+- Copies of one signal can carry different mute states at the same moment (`1` and `5`). That fits each antenna keeping its own record, with its own mute value. Inferred.
+- Duplication isn't constant. A weak Ka appeared once as a single slot. That matches a distant source reaching only the antenna aimed at it. Inferred.
 - The R8W doesn't do this. Inferred.
-- Duplication isn't constant. A weak Ka appeared once as a single slot. Inferred.
-- Copies of one signal can carry different mute states at the same moment (`1` and `5`). Inferred.
 
 Our recommended merge rule (a recommendation, not a protocol fact):
 

@@ -107,6 +107,8 @@ alert_record:
         "-1": {meaning: receive only, status: verified}
   all_clear: {four_slot: "0&0&0&0", R9W: "0&0&0&0&0&0&0&0"}
   r9w_duplicates:
+    cause: "per my hands-on use, the R9W treats its front and rear antennas as separate detectors. A close signal reaches both and appears as more than one record. A distant one may reach only the antenna aimed at it and appear once"
+    cause_status: verified
     seen: "one signal in both groups, sometimes twice in one group, up to about 1 MHz apart, mute states can differ (1 and 5)"
     status: inferred
     merge_rule: "recommendation, not a protocol fact: different groups within 1 MHz in the same packet, or exact same frequency in one group. Muted only if every copy is muted"
