@@ -11,13 +11,13 @@ Corrections and new detectors are welcome. Disagreements stay visible: if your d
 
 - Detector model and firmware version.
 - What you did, step by step, and what the detector sent back.
-- How you know it, using an evidence type from the README (bench capture, HCI snoop, app behavior, published spec, published GPL code, public notes, or manual).
+- How you know it: your own detector, a log of the official app, the manual, or a published spec or notes.
 - A short excerpt of the relevant packets, cleaned as described below. Never a whole capture file.
 
 ## What we can't accept
 
 - Decompiled app code, class or method names, string tables, or anything learned only from a closed-source app's internals.
-- The one exception is code a maker publishes under an open source license (see published GPL code in the README). Label facts from it Inferred and cite it by public repo and file path only, not by class or method names.
+- The one exception is code a maker publishes under an open source license (see the evidence policy in the README). Label facts from it Inferred and cite it by public repo and file path only, not by class or method names.
 - Firmware dumps or anything taken from them.
 - Login keys, key tables, cipher constants, or challenge and response bytes from any detector.
 - Raw capture files (btsnoop logs, pcap files, full drive logs).
@@ -29,7 +29,7 @@ Check every excerpt for these and replace them:
 - **Bluetooth addresses.** Replace the whole address with `xx:xx:xx:xx:xx:xx`. Name suffixes that come from the address (the two hex digits after `@` in Uniden and DS1 names) become `@xx`.
 - **Serial numbers** from Device Information or a serial request. Write `<serial>`.
 - **Wi-Fi network names and passwords.** Some detectors report the saved network name. Write `<ssid>`.
-- **Account emails, passwords, and tokens.** Some official apps write the user's account login to the detector right after connecting. Leave those writes out entirely.
+- **Account emails, passwords, and tokens.** If any appear in a capture, leave those frames out entirely.
 - **GPS coordinates, drive traces, and camera database records.** Uniden's POI characteristic holds real locations. Never post its contents. Use a made-up record if you need an example.
 - **System ID** and similar per-unit values.
 - **Your name, phone model, or anything that ties the capture to you.**
@@ -40,7 +40,7 @@ A quick check before posting:
 grep -nEi '([0-9a-f]{2}:){5}[0-9a-f]{2}|ssid|serial|@[0-9a-f]{2}\b|password|token|email' your-excerpt.txt
 ```
 
-The grep is a backstop. It can't see account writes, Wi-Fi names, or login bytes unless those words appear, so read the excerpt yourself too.
+The grep is a backstop. It can't see account details, Wi-Fi names, or login bytes unless those words appear, so read the excerpt yourself too.
 
 ## How to capture safely
 
@@ -56,5 +56,6 @@ Step-by-step instructions for Android, nRF Connect, and iOS are in `CAPTURING.md
 
 - Plain English, American spelling, short sentences.
 - No semicolons and no em dashes.
-- Every fact gets a label (Verified, Inferred, Unknown) and an evidence type.
+- Every fact gets one tag: Verified (seen working on a real detector) or Inferred (from patterns or published sources). No evidence details after the tag.
+- Things nobody knows yet go in `OPEN-QUESTIONS.md`, with the test that would answer them.
 - Keep `PROTOCOL.md` and `opcodes.yaml` in step.

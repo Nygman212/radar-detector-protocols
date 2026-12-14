@@ -40,6 +40,8 @@ The bug report holds far more than Bluetooth, including accounts, app lists, and
 
 Escort-family detectors need a login before most commands work, and a Redline refused one client for over ten minutes after a session with no login. For those, prefer the snoop log of the official app.
 
+Pick a question from `OPEN-QUESTIONS.md` before you start, so your capture covers exactly what's missing.
+
 ## iOS: PacketLogger
 
 1. On a Mac, install Xcode's **Additional Tools**, which include PacketLogger.
@@ -56,7 +58,7 @@ Do every step, every time.
 1. **Cut, don't export.** Copy only the packets that show the behavior, a few seconds around each event. Never attach a full log, a pcap, or a bug report.
 2. **Bluetooth addresses.** Replace the whole address with `xx:xx:xx:xx:xx:xx`, including your phone's. A vendor prefix that the docs already discuss, such as `E0:00:01`, may stay. Name suffixes made from the address, such as the two hex digits after `@` in a DS1 or Uniden name, become `@xx`.
 3. **Login traffic.** Leave out every login challenge and answer, any key, and any frame you can't explain that follows connection setup. On Escort-family detectors that means `A1`, `A2`, `A3`, and `A4` frames with data.
-4. **Account writes.** Some official apps write the user's account email and a password or token to the detector right after connecting. Remove those writes entirely.
+4. **Account details.** Remove any frame that contains an email address, password, or token.
 5. **Serial numbers and per-unit values.** Replace serial numbers with `<serial>`. Remove System ID and similar values.
 6. **Wi-Fi names and passwords.** Replace with `<ssid>`.
 7. **Locations.** Remove GPS coordinates, drive traces, and camera database records. Uniden's POI characteristic holds real locations. Never post its contents.
@@ -67,7 +69,7 @@ Do every step, every time.
    grep -nEi '([0-9a-f]{2}:){5}[0-9a-f]{2}|ssid|serial|@[0-9a-f]{2}\b|password|token|email' your-excerpt.txt
    ```
 
-   The grep is a backstop, not a full check. It can't see account writes, Wi-Fi names, or login bytes unless those words appear. Read the excerpt yourself too.
+   The grep is a backstop, not a full check. It can't see account details, Wi-Fi names, or login bytes unless those words appear. Read the excerpt yourself too.
 
 ## What a good excerpt looks like
 

@@ -15,7 +15,7 @@ labels: capture
 
 **Gap or fact this addresses**
 
-<!-- Link the line in COVERAGE.md or PROTOCOL.md, or say what's new. -->
+<!-- Give the question number from OPEN-QUESTIONS.md, link the line in PROTOCOL.md, or say what's new. -->
 
 **How you captured it**
 
@@ -44,12 +44,12 @@ time  direction  handle or UUID  bytes or text
 
 - [ ] Verified: seen on my own detector
 - [ ] Inferred: my reasoning from what I saw
-- [ ] Unknown: unclear or conflicting
+- [ ] Not sure: unclear or conflicting
 
 **Privacy check**
 
 - [ ] Bluetooth addresses replaced with `xx:xx:xx:xx:xx:xx`, and name suffixes after `@` with `@xx`
-- [ ] No login challenge or answer bytes, keys, or account writes
+- [ ] No login challenge or answer bytes, keys, or account details
 - [ ] No serial numbers, Wi-Fi names, GPS, or camera database records
 - [ ] Nothing that identifies me or my phone
 - [ ] Nothing taken from decompiled apps or firmware

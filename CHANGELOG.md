@@ -2,9 +2,23 @@
 
 All notable changes to this repository. Dates are UTC.
 
-## Unreleased
+## 0.5.0 (2026-12-14)
 
-- `escort/`: Cobra unmute `F5 02 9E 00` verified, Cobra settings numbers (sensitivity, auto mute, display color, screen saver, Quiet Drive, cruise alert), band settings block, Cobra lockout `F5 01 80` and unlock `F5 01 81` (GPS stored, applies on the next encounter), settings dump `8A`, Multi Radar as one setting.
+First public version, written for forum readers and developers.
+
+- New `OPEN-QUESTIONS.md`: 73 open questions across every detector, each with the capture or test that would answer it.
+- New labeling: each fact is tagged Verified (seen working on a real detector) or Inferred (from patterns or published sources). Evidence details after the tags are gone. Unknowns moved to `OPEN-QUESTIONS.md`. The evidence policy is one short README section.
+- README rewritten as a short intro: what this is, which detectors, how facts are labeled, how to contribute a capture safely, and a coverage summary per detector.
+- `COVERAGE.md` is now one table per family that matches the pages. The tests moved to `OPEN-QUESTIONS.md`.
+- `opcodes.yaml` (all families): schema version 2. Status is `verified`, `inferred`, or `open`. Evidence fields removed.
+- `escort/`: Redline 360c full settings map (21 settings with values), K filter group (`D0`, `D1`, `D3`, replies `AC` and `AE`), marker bits (`93`, `97`, mask `9B`), and the six-byte band block. Redline mute `9E 01` works. Redline has no unmute: `9E 00` is echoed and ignored.
+- `escort/`: Cobra RAD 700i unmute `F5 02 9E 00`, settings `01`, `07`, `13`, `16`, `25`, `29`, the five-byte band block, Multi Radar as one setting, and lockout `F5 01 80` and unlock `F5 01 81` (stored by GPS, applies on the next encounter, the `84 6F` acknowledgment alone is not proof).
+- `escort/`: status byte bit 2 is mute (`03` normal, `07` muted) on the Redline and Cobra. Model differences table at the top of the page.
+- `escort/`: the Redline pre-login step is noted. Details are withheld for now while we follow up with the manufacturer.
+- Corrections: Cobra Quiet Drive is setting `29` (hex), not `1D`. Cobra sensitivity is `00` Auto, `07` Low, `08` Medium, `09` High, `0A` Extreme. MaxCam and Redline sensitivity `06` is AutoLoK. `97` is the marker bits report.
+- `uniden/`: model differences table, commands table, and the R9W front and rear duplicate section, rewritten in the new style.
+- `radenso-ds1/` and `valentine-one/`: rewritten in the new style. No new facts.
+- `CONTRIBUTING.md`, `CAPTURING.md`, and the templates follow the new labels and point to `OPEN-QUESTIONS.md`.
 
 ## 0.4.0 (2026-12-14)
 
