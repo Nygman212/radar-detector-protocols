@@ -1,5 +1,6 @@
 # Cobra (RAD 700i, RAD 490i), machine-readable. Read escort/opcodes.yaml first. This file lists Cobra status and differences.
 # Framing, login, and alert record layout are shared with Escort and live in escort/opcodes.yaml.
+# Real captured frames with expected decodes: test-vectors/cobra.yaml.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
 # Setting numbers are hex.
@@ -17,7 +18,7 @@ encryption:
 
 advertising:
   - {model: RAD 700i, name: "RAD 700i", status: verified}
-  - {model: RAD 700i, services: open, status: open}
+  - {model: RAD 700i, services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, status: verified}
   - {model: RAD 700i, note: "stops advertising while a phone holds its connection", status: inferred}
   - {model: RAD 490i, name: "RAD 490i", services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, status: verified}
   - {not_a_detector: Escort M2 dash cam, name: "M2", note: "also advertises 2a668fa4. No F5 protocol. Filter it out, see escort/opcodes.yaml not_a_detector", status: verified}
@@ -31,15 +32,20 @@ gatt:
       - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], descriptors: ["2901"], use: "client to detector F5 frames", status: verified}
       - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify], descriptors: ["2902", "2901"], use: "detector to client F5 frames", status: verified}
   - service: cobra detector service
-    uuid: "2a668fa4-2902-4468-8568-3ebe69a930a0 (inferred)"
+    uuid: 2a668fa4-2902-4468-8568-3ebe69a930a0
     models: [RAD 700i]
-    note: "one write and one notify characteristic, same pattern as Escort (verified). Same ids as the RAD 490i (inferred)"
+    status: verified
+    characteristics:
+      - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified}
+      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify], use: "detector to client F5 frames", status: verified}
 
 device_information:
   RAD 490i: {manufacturer: "Cobra Electronics", model: ESCD5, software_revision: "M0.1.1.10", pnp: {vendor: "0x22E3", product: "0x800E", version: "0x0100"}, regulatory_certification: present, status: verified}
 
 login_order:
   RAD 490i: {order: "A3, A2, A5, A1, A4, A3 00", note: "waits for A5 before sending A1, like the MaxCam", status: verified}
+  RAD 700i: {order: "A3, A2, A5, A1, A4, A3 00", note: "A1 came about 7 s after A5", status: verified}
+  a5_frame: {frame: "F5 02 A5 00", status: verified, note: "as sent by the official app to both models"}
 
 keepalive: {frame: "F5 01 94", interval: "about once a second", status: verified}
 
@@ -64,6 +70,7 @@ requests:
 replies:
   - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. The mute button toggles, so flip mute state on each. Followed by 8A, 8C, 97"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 00", models: [RAD 490i], status: verified, note: "no GPS (inferred)"}
+  - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", models: [RAD 700i], status: verified}
   - {cmd: "82", name: alert list short, record_len: 4, status: verified}
   - {cmd: "84", name: lockout acknowledged, example: "F5 02 84 6F", status: verified, note: "after a client 80 or a button lockout. Not proof of a lockout. 6F open"}
   - {cmd: "86", name: unlock acknowledged, example: "F5 02 86 6F", status: verified}
@@ -74,14 +81,19 @@ replies:
   - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00"], status: verified, note: "family byte doesn't mean Cobra"}
   - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline's 97 (inferred)"}
   - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
-  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. b4 06 matching its MultaRadar setting is inferred"}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i, RAD 700i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
   - cmd: "99"
     name: status
     status: verified
     bit2: {meaning: muted, status: verified, note: "03 to 07 and back. Once stayed clear after a working mute, so also use the 9E echo"}
     rad_490i: {seen: "03 to 07 about 1 s into each Ka alert and back, with auto mute on and no client mute", meaning: "detector's own auto mute (inferred)", status: verified}
-  - {cmd: "A6", name: open, example: "F5 02 A6 03", models: [RAD 490i], status: verified, note: "three times after the login, no A7. Escort models send A6 01. Meaning open"}
+  - {cmd: "A6", name: open, example: "F5 02 A6 03", models: [RAD 490i, RAD 700i], status: verified, note: "RAD 490i: three times after the login, no A7. RAD 700i: once, then A7. Escort models send A6 01. Meaning open"}
+  - {cmd: "A7", name: open, example: "F5 01 A7", models: [RAD 700i], status: verified, note: "about 1 s after A6 03"}
+  - {cmd: "85", name: open, examples: ["F5 02 85 08 (RAD 490i)", "F5 02 85 0A (RAD 700i)"], status: verified, note: "after the login. Which request it answers is open"}
+  - {cmd: "AB", name: open, example: "F5 02 AB 00", models: [RAD 490i, RAD 700i], status: verified, note: "after the login. Which request it answers is open"}
   - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 05", models: [RAD 490i], status: verified, note: "Escort models send 07"}
+  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", models: [RAD 700i], status: verified}
 
 alert_record:
   form: short_form

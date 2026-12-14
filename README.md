@@ -10,6 +10,8 @@ How Bluetooth LE radar detectors talk to apps and displays. Written for develope
 - **Model differences:** what works on one model and not another, and the quirks to watch for.
 - **Safety:** every command in `opcodes.yaml` is marked by risk, so you know which ones change stored data.
 
+New here? Read **[CONCEPTS.md](CONCEPTS.md)** first. It explains connection, pairing, framing, checksums, and the login once, with each brand's differences called out.
+
 This is a first version with known gaps. Everything we know is in the detector pages. Everything we don't know yet is in **[OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)**, with the capture or test that would answer each one. If you own one of these detectors, that's the best place to help.
 
 ## Detectors
@@ -30,6 +32,50 @@ This is a first version with known gaps. Everything we know is in the detector p
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
 
 Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).
+
+## Repository structure
+
+```text
+CONCEPTS.md                shared ideas: connection, pairing, framing, checksums, login
+<brand>/PROTOCOL.md        the detector page, for people
+<brand>/opcodes.yaml       the same facts, for code
+clients/<brand>/           reference client and decoder (Cobra so far)
+test-vectors/<brand>.yaml  real captured frames and their expected decodes (Cobra so far)
+tests/                     pytest runner for the test vectors
+mkdocs.yml                 docs site over these files
+COVERAGE.md                feature status per model
+OPEN-QUESTIONS.md          what nobody knows yet, and how to find out
+```
+
+The Cobra page is the first in the reference format: each message has its direction, a byte table, and a real captured hex example with a decode. The other brands follow.
+
+## Quick start
+
+Run the decoder against the test vectors. No detector needed.
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install pytest pyyaml
+pytest
+```
+
+Talk to a Cobra RAD 700i or RAD 490i you own, parked:
+
+```sh
+pip install bleak
+python clients/cobra/client.py --auth my_auth.py
+```
+
+The client connects, logs in, subscribes, and prints each alert. The login needs a module you write yourself, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py).
+
+Build the docs site:
+
+```sh
+pip install mkdocs-material mkdocs-same-dir
+mkdocs build --strict
+```
+
+## Files per detector
 
 Each folder has a `PROTOCOL.md` for people and an `opcodes.yaml` for code. The YAML gives every command a risk class: `read-only`, `reversible` (such as mute), `persistent` (stored in the detector, such as a lockout), or `risky` (can do harm with the wrong model or value).
 
@@ -72,7 +118,7 @@ Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort,
 ## License
 
 - Documentation: CC BY 4.0. See `LICENSE-docs`.
-- Code, including the YAML files: MIT. See `LICENSE`.
+- Code, including the YAML files, clients, tests, and test vectors: MIT. See `LICENSE`.
 - Third-party specs keep their own terms. Valentine's ESP specification isn't covered by our licenses.
 
 History is in [CHANGELOG.md](CHANGELOG.md).

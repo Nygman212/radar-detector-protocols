@@ -2,6 +2,19 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.8.0 (2026-12-14)
+
+Reference format pilot on the Cobra page, plus shared concepts, reference code, test vectors, and a docs site.
+
+- New `CONCEPTS.md`: connection, pairing and bonding, framing, checksums, and the login, explained once with brand differences called out.
+- `cobra/`: every message is now a reference entry with its direction, a byte table, and a real captured hex example with a decode. Existing notes sit below each table. A Mermaid diagram shows the main flow: connect, log in, subscribe, alert, and mute. Login bytes stay withheld.
+- `cobra/`: the RAD 700i advertises the Cobra service and uses the same service and characteristic ids as the RAD 490i, with a public address. Verified from a GATT capture. The RAD 700i also answers `97` with `81 01`, `AC` with `A8 07`, sends `8F 27 00 00 00 06` and `9B 0B 00` at login, and sends `A7` after `A6 03`. Both models send `85` and `AB` replies after the login, meaning open. The official app's `A5` is `F5 02 A5 00`.
+- New `clients/cobra/`: `decoder.py`, a small decoder with no Bluetooth code, and `client.py`, a minimal bleak client that connects, logs in through a module you supply, subscribes, and prints alerts.
+- New `test-vectors/cobra.yaml`: 41 captured frames, 2 notification streams, and 11 client frames with expected results. New `tests/test_vectors.py` runs every brand's vectors with pytest.
+- New `mkdocs.yml`: Material theme over the existing files, no files moved.
+- `README.md`: links to the concepts page, a repository structure section, and a quick start.
+- `COVERAGE.md` and `cobra/opcodes.yaml` updated. `OPEN-QUESTIONS.md`: question 39 answered (number kept), and a list of Cobra messages with no captured example yet.
+
 ## 0.7.1 (2026-12-14)
 
 RAD 490i settings map completed, and a MAX 360c MKII pairing note.

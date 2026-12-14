@@ -1,0 +1,264 @@
+# Cobra RAD 700i and RAD 490i test vectors.
+# Every frame below was captured from a real detector. None are made up.
+# source: where the bytes came from. Times are UTC on 2026-12-13.
+#   snoop = Android HCI log of the official app talking to the detector
+#   bench = third-party client bench log, kept in the maintainers' notes
+# Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
+# expect: fields the decoder in clients/cobra/decoder.py must return. Only the listed keys are checked.
+schema_version: 1
+brand: cobra
+decoder: clients/cobra/decoder.py
+
+frames:
+  # ---- alerts, 82
+  - name: Ka alert
+    model: RAD 490i
+    source: snoop 18:12:35.227
+    hex: "F5 05 82 76 0E 32 18"
+    expect: {type: alerts, alerts: [{band: Ka, mhz: 34678, strength: 24, suppressed: false}]}
+  - name: Ka alert, strength 30
+    model: RAD 490i
+    source: snoop 18:13:53.823
+    hex: "F5 05 82 79 0E 32 1E"
+    expect: {type: alerts, alerts: [{band: Ka, mhz: 34681, strength: 30, suppressed: false}]}
+  - name: K alert
+    model: RAD 490i
+    source: snoop 18:48:21.399
+    hex: "F5 05 82 59 3C 29 1E"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24153, strength: 30, suppressed: false}]}
+  - name: laser alert, 128 pps gun
+    model: RAD 490i
+    source: snoop 18:49:18.788
+    hex: "F5 05 82 00 01 38 06"
+    expect: {type: alerts, alerts: [{band: Laser, pps: 128, strength: 6, suppressed: false}]}
+  - name: Ka alert
+    model: RAD 700i
+    source: snoop 11:25:02.058
+    hex: "F5 05 82 73 0E 32 1E"
+    expect: {type: alerts, alerts: [{band: Ka, mhz: 34675, strength: 30, suppressed: false}]}
+  - name: K alert
+    model: RAD 700i
+    source: snoop 16:50:10.729
+    hex: "F5 05 82 59 3C 29 18"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24153, strength: 24, suppressed: false}]}
+  - name: K alert, locked out (band byte bit 5 clear)
+    model: RAD 700i
+    source: snoop 17:01:51.622
+    hex: "F5 05 82 57 3C 09 18"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24151, strength: 24, suppressed: true}]}
+  - name: laser alert, 130 pps gun
+    model: RAD 700i
+    source: snoop 16:51:01.283
+    hex: "F5 05 82 02 01 38 1E"
+    expect: {type: alerts, alerts: [{band: Laser, pps: 130, strength: 30, suppressed: false}]}
+  - name: laser alert under Quiet Drive, 125 pps gun
+    model: RAD 700i
+    source: snoop 11:26:26.149
+    hex: "F5 05 82 7D 00 18 1E"
+    expect: {type: alerts, alerts: [{band: Laser, pps: 125, strength: 30, suppressed: true}]}
+  - name: all clear
+    model: RAD 490i
+    source: snoop 18:09:59.016
+    hex: "F5 01 82"
+    expect: {type: alerts, alerts: []}
+
+  # ---- status, mute, buttons
+  - name: status, not muted
+    model: RAD 490i
+    source: snoop 18:09:59.912
+    hex: "F5 02 99 03"
+    expect: {type: status, status: 3, muted: false}
+  - name: status, mute bit set
+    model: RAD 490i
+    source: snoop 18:12:36.128
+    hex: "F5 02 99 07"
+    expect: {type: status, status: 7, muted: true}
+  - name: status, bit 3 and mute bit set
+    model: RAD 700i
+    source: snoop 11:17:21.197
+    hex: "F5 02 99 0F"
+    expect: {type: status, status: 15, muted: true}
+  - name: mute echo
+    model: RAD 490i
+    source: snoop 18:48:25.082
+    hex: "F5 02 9E 01"
+    expect: {type: mute_echo, muted: true}
+  - name: unmute echo
+    model: RAD 490i
+    source: snoop 18:48:35.584
+    hex: "F5 02 9E 00"
+    expect: {type: mute_echo, muted: false}
+  - name: front panel button press
+    model: RAD 700i
+    source: snoop 11:25:01.069
+    hex: "F5 02 80 01"
+    expect: {type: button, value: 1}
+  - name: lockout acknowledged
+    model: RAD 700i
+    source: snoop 16:50:10.937
+    hex: "F5 02 84 6F"
+    expect: {type: lockout_ack, value: 111}
+  - name: unlock acknowledged
+    model: RAD 700i
+    source: snoop 17:02:03.708
+    hex: "F5 02 86 6F"
+    expect: {type: unlock_ack, value: 111}
+
+  # ---- identity and capabilities
+  - name: model reply
+    model: RAD 700i
+    source: snoop 11:27:32.094
+    hex: "F5 0B 95 03 52 41 44 20 37 30 30 69 00"
+    expect: {type: model, family: 3, name: RAD 700i}
+  - name: model reply
+    model: RAD 490i
+    source: snoop 18:10:00.036
+    hex: "F5 0B 95 00 52 41 44 20 34 39 30 69 00"
+    expect: {type: model, family: 0, name: RAD 490i}
+  - name: version reply
+    model: RAD 700i
+    source: snoop 11:27:33.926
+    hex: "F5 0B 92 40 4D 31 2E 32 2E 34 2E 30 00"
+    expect: {type: version, version: M1.2.4.0}
+  - name: version reply
+    model: RAD 490i
+    source: snoop 18:10:01.356
+    hex: "F5 0C 92 40 4D 30 2E 31 2E 31 2E 31 30 00"
+    expect: {type: version, version: M0.1.1.10}
+  - name: GPS fitted
+    model: RAD 700i
+    source: snoop 11:27:32.725
+    hex: "F5 02 81 01"
+    expect: {type: gps_fitted, gps: true}
+  - name: no GPS
+    model: RAD 490i
+    source: snoop 18:10:01.235
+    hex: "F5 02 81 00"
+    expect: {type: gps_fitted, gps: false}
+  - name: display capabilities
+    model: RAD 490i
+    source: snoop 18:10:01.357
+    hex: "F5 02 A8 05"
+    expect: {type: display_caps, value: 5}
+  - name: display capabilities
+    model: RAD 700i
+    source: snoop 11:27:33.927
+    hex: "F5 02 A8 07"
+    expect: {type: display_caps, value: 7}
+  - name: login accepted
+    model: RAD 490i
+    source: snoop 18:09:56.983
+    hex: "F5 02 A3 00"
+    expect: {type: login_state, accepted: true}
+
+  # ---- settings, band block, markers
+  - name: all settings
+    model: RAD 490i
+    source: snoop 18:10:00.186
+    hex: "F5 1B 8A 01 08 02 03 07 01 0A 01 0E 00 13 19 14 00 15 00 24 01 25 00 29 00 2B 00 2C 00"
+    expect:
+      type: settings
+      settings: {"01": 8, "02": 3, "07": 1, "0A": 1, "0E": 0, "13": 25, "14": 0, "15": 0, "24": 1, "25": 0, "29": 0, "2B": 0, "2C": 0}
+  - name: all settings
+    model: RAD 700i
+    source: snoop 11:27:32.216
+    hex: "F5 23 8A 01 0A 02 03 07 00 0A 00 0E 00 10 01 13 00 14 00 15 00 16 07 24 01 25 00 26 00 28 00 29 00 2B 00 2C 00"
+    expect:
+      type: settings
+      settings: {"01": 10, "02": 3, "07": 0, "0A": 0, "0E": 0, "10": 1, "13": 0, "14": 0, "15": 0, "16": 7, "24": 1, "25": 0, "26": 0, "28": 0, "29": 0, "2B": 0, "2C": 0}
+  - name: one setting confirmed after a write (Quiet Drive on)
+    model: RAD 490i
+    source: snoop 18:50:18.573
+    hex: "F5 03 8A 29 01"
+    expect: {type: settings, settings: {"29": 1}}
+  - name: setting info, sensitivity
+    model: RAD 490i
+    source: snoop 18:10:01.744
+    hex: "F5 07 8B 01 00 07 08 09 0A"
+    expect: {type: setting_info, setting: "01", allowed: [0, 7, 8, 9, 10]}
+  - name: setting info, cruise alert (min, max, step)
+    model: RAD 490i
+    source: snoop 18:10:02.054
+    hex: "F5 05 8B 13 14 A0 05"
+    expect: {type: setting_info, setting: "13", allowed: [20, 160, 5]}
+  - name: setting info, display color
+    model: RAD 700i
+    source: snoop 11:27:33.417
+    hex: "F5 07 8B 16 07 02 03 01 06"
+    expect: {type: setting_info, setting: "16", allowed: [7, 2, 3, 1, 6]}
+  - name: band block
+    model: RAD 700i
+    source: snoop 11:27:34.253
+    hex: "F5 06 8C 26 00 00 00 06"
+    expect: {type: band_block, block: "26 00 00 00 06"}
+  - name: band block after an X band write
+    model: RAD 490i
+    source: snoop 18:50:48.873
+    hex: "F5 06 8C 27 00 00 00 00"
+    expect: {type: band_block, block: "27 00 00 00 00"}
+  - name: supported band mask
+    model: RAD 490i
+    source: snoop 18:10:01.532
+    hex: "F5 06 8F 27 00 00 00 00"
+    expect: {type: band_mask, block: "27 00 00 00 00"}
+  - name: marker bits
+    model: RAD 490i
+    source: snoop 18:10:01.715
+    hex: "F5 03 97 1B 00"
+    expect: {type: markers, m1: 27, m2: 0}
+  - name: marker bits after Red Light Camera off
+    model: RAD 490i
+    source: snoop 02:33:50.879 (2026-12-14)
+    hex: "F5 03 97 1A 00"
+    expect: {type: markers, m1: 26, m2: 0}
+  - name: supported marker mask
+    model: RAD 490i
+    source: snoop 18:10:01.623
+    hex: "F5 03 9B 0B 00"
+    expect: {type: marker_mask, m1: 11, m2: 0}
+
+  # ---- replies whose meaning is open
+  - name: A6 after the login
+    model: RAD 490i
+    source: snoop 18:09:57.004
+    hex: "F5 02 A6 03"
+    expect: {type: other, data: "03"}
+  - name: 8A after a button press with no alert
+    model: RAD 700i
+    source: bench, 2026-12-13
+    hex: "F5 03 8A F7 F4"
+    expect: {type: settings, settings: {"F7": 244}}
+
+# Notifications as they arrived, to test reassembly.
+streams:
+  - name: button press followed by its settings burst, one notification each
+    model: RAD 700i
+    source: snoop 11:25:01.069 to 11:25:01.075
+    notifications:
+      - "F5 02 80 01"
+      - "F5 23 8A 01 0A 02 03 07 00 0A 00 0E 00 10 01 13 00 14 00 15 00 16 07 24 01 25 00 26 00 28 00 29 00 2B 00 2C 00"
+      - "F5 06 8C 26 00 00 00 06"
+      - "F5 03 97 1B 00"
+    expect_cmds: ["80", "8A", "8C", "97"]
+  - name: the same burst split into 20-byte chunks
+    model: RAD 700i
+    source: snoop 11:25:01.069 to 11:25:01.075, joined and cut at 20 bytes to test buffering
+    notifications:
+      - "F5 02 80 01 F5 23 8A 01 0A 02 03 07 00 0A 00 0E 00 10 01 13"
+      - "00 14 00 15 00 16 07 24 01 25 00 26 00 28 00 29 00 2B 00 2C"
+      - "00 F5 06 8C 26 00 00 00 06 F5 03 97 1B 00"
+    expect_cmds: ["80", "8A", "8C", "97"]
+
+# Client frames as the official app sent them. Tests check that frame() builds the same bytes.
+client_frames:
+  - {name: status request, source: snoop 11:27:28.381, hex: "F5 01 94", cmd: "94", data: []}
+  - {name: model request, source: snoop 11:27:32.009, hex: "F5 01 91", cmd: "91", data: []}
+  - {name: read all settings, source: snoop 11:27:32.103, hex: "F5 02 84 00", cmd: "84", data: ["00"]}
+  - {name: login state, source: snoop 11:27:24.516, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: mute, source: snoop 18:48:25.002, hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
+  - {name: unmute, source: snoop 18:48:35.456, hex: "F5 02 9E 00", cmd: "9E", data: ["00"]}
+  - {name: lock out, source: snoop 16:50:10.854, hex: "F5 01 80", cmd: "80", data: []}
+  - {name: unlock, source: snoop 17:02:03.531, hex: "F5 01 81", cmd: "81", data: []}
+  - {name: Quiet Drive on, source: snoop 18:50:18.488, hex: "F5 03 83 29 01", cmd: "83", data: ["29", "01"]}
+  - {name: band block write, source: snoop 18:50:48.740, hex: "F5 06 85 27 00 00 00 00", cmd: "85", data: ["27", "00", "00", "00", "00"]}
+  - {name: marker write, source: snoop 02:33:50.803 (2026-12-14), hex: "F5 03 93 1A 00", cmd: "93", data: ["1A", "00"]}

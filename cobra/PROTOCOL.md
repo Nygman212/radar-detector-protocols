@@ -1,8 +1,12 @@
 # Cobra: RAD 700i, RAD 490i
 
-The Cobra RAD 700i and RAD 490i use the Escort `F5` framing and the Escort login, and work with the same official app. Read [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) first for the shared parts: framing, pairing, the login, the startup sequence, the status byte, and the alert record layout. This page covers what is Cobra-specific.
+The Cobra RAD 700i and RAD 490i use the Escort `F5` framing and the Escort login, and work with the same official app. [`../CONCEPTS.md`](../CONCEPTS.md) explains the framing and the login once. [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) has the shared details: pairing, the startup sequence, the frequency rule, and the band table. This page covers what is Cobra-specific, then gives every message the Cobra sends or accepts as a reference entry.
 
 Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published notes, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
+
+Every hex example on this page was captured from a real detector, from the official app's traffic or a third-party client's log. Login challenge and answer bytes are never shown.
+
+Reference code: [`../clients/cobra/`](../clients/cobra/client.py). Test vectors: [`../test-vectors/cobra.yaml`](../test-vectors/cobra.yaml).
 
 ## Models
 
@@ -22,30 +26,61 @@ Other Cobra models will go here as captures come in.
 | Mute `9E 01` | works | works | works | echoed, status `07` |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open |
 | Lockout `80` / unlock `81` | Inferred | Inferred | works, needs GPS fix | no GPS, open |
-| GPS `97` reply | `81 01` | `81 01` | GPS fitted | `81 00` |
+| GPS `97` reply | `81 01` | `81 01` | `81 01` | `81 00` |
 | Settings map | full map | Redline map assumed | partial map below | map below |
 | Display color setting | yes | yes | yes | no |
 | Laser frequency field | `00 00` | `00 00` | gun pulse rate | gun pulse rate |
 | Family byte in `95` | `00` | `00` | `03` | `00` |
 | Band block | 6 bytes | 5 bytes seen | 5 bytes, one MultaRadar setting | 5 bytes |
 
+## Main flow
+
+Connect, log in, subscribe, receive an alert, and mute it. Frames from a RAD 490i session with the official app. Login bytes are left out.
+
+```mermaid
+sequenceDiagram
+    participant P as Phone
+    participant D as RAD 490i
+    P->>D: Connect, discover the Cobra service
+    P->>D: Notify on b5e22deb (CCCD 01 00)
+    P->>D: F5 0B A3 + 10 bytes, your challenge
+    D-->>P: F5 0B A2 + 10 bytes, its answer
+    P->>D: F5 02 A5 00
+    D-->>P: F5 0B A1 + 10 bytes, its challenge
+    P->>D: F5 0B A4 + 10 bytes, your answer
+    D-->>P: F5 02 A3 00, login accepted
+    D-->>P: F5 02 A6 03
+    P->>D: F5 01 91, model
+    D-->>P: F5 0B 95 00 RAD 490i 00
+    loop About once a second
+        P->>D: F5 01 94, status
+        D-->>P: F5 02 99 03
+    end
+    D-->>P: F5 05 82 59 3C 29 1E, K 24.153 GHz
+    P->>D: F5 02 9E 01, mute
+    D-->>P: F5 02 9E 01, echo
+    D-->>P: F5 01 82, all clear
+```
+
+The RAD 700i needs a bonded, encrypted link first. Whether the RAD 490i does is open.
+
 ## Finding the detector
 
-- RAD 700i: name `RAD 700i`. Verified. Stops advertising while a phone holds its connection. Inferred.
+- RAD 700i: name `RAD 700i`. Advertises the Cobra service `2a668fa4-2902-4468-8568-3ebe69a930a0`. Public address. Verified. Stops advertising while a phone holds its connection. Inferred.
 - RAD 490i: name `RAD 490i`. Advertises the Cobra service `2a668fa4-2902-4468-8568-3ebe69a930a0`. Public address. Verified.
 - **Filter on the name or the Cobra service, not the family byte.** The Escort M2 dash cam also advertises the Cobra service id but is not a detector. Skip it. See "Not a detector: Escort M2 dash cam" on the Escort page.
 
-## Services and characteristics
+## Services and characteristics (Verified)
 
-### RAD 490i (Verified)
+The RAD 700i and RAD 490i use the same ids:
 
 - Cobra service `2a668fa4-2902-4468-8568-3ebe69a930a0`.
 - Inside it, the Escort characteristic ids:
   - `b5e22dea-31ee-42ab-be6a-9be0837aa344`. Write. Client to detector `F5` frames.
   - `b5e22deb-31ee-42ab-be6a-9be0837aa344`. Notify. Detector to client `F5` frames.
-- Each has a user description descriptor `2901`.
-- The official app connected and logged in with no pairing. Whether the link needs bonding is open.
-- A third-party client logs in the same way and stays linked. Verified.
+- On the RAD 490i each has a user description descriptor `2901`.
+- RAD 490i: the official app connected and logged in with no pairing. Whether the link needs bonding is open.
+- RAD 490i: a third-party client logs in the same way and stays linked.
 
 Device Information on the RAD 490i (Verified):
 
@@ -53,101 +88,823 @@ Device Information on the RAD 490i (Verified):
 - PnP ID: USB vendor source, vendor `0x22E3`, product `0x800E`, version `0x0100`.
 - Regulatory Certification `0x2A2A` and Serial Number present.
 
-### RAD 700i
+## Login order (Verified)
 
-- Writes go to one characteristic and frames come back on another, the same pattern as the Escort pair. Verified.
-- That it uses the same service and characteristic ids as the RAD 490i is Inferred.
-
-## Identity
-
-- RAD 700i `95` model reply: `F5 0B 95 03 "RAD 700i"`. Verified.
-- RAD 490i `95` model reply: `F5 0B 95 00 "RAD 490i" 00`. Verified.
-- **The family byte doesn't mean Cobra.** The RAD 700i sends `03`, the RAD 490i sends `00`, the same as the Escort models. Identify by name or service. Verified.
-- RAD 700i `92` version reply: `@M1.2.4.0`. Verified.
-- RAD 490i `92` version reply: `F5 0C 92 40 "M0.1.1.10" 00`, the same as its Device Information Software Revision. Verified.
-
-## Login order (RAD 490i) (Verified)
-
-The same order as the MaxCam: your `A3`, the detector's `A2`, your `A5`, the detector's challenge `A1`, your `A4`, then `F5 02 A3 00`. The RAD 490i waits for `A5` before it sends `A1`.
-
-## Other replies (RAD 490i) (Verified)
-
-- `97` GPS: `F5 02 81 00`. No GPS fitted is Inferred.
-- `AC` display capabilities: `F5 02 A8 05`. The Escort models send `07`.
-- `D1 00`: no reply.
-- After the login: `F5 02 A6 03` three times in the first 3 seconds, and no `A7`. The Escort models send `A6 01`. Meaning open.
+The same order as the MaxCam: your `A3`, the detector's `A2`, your `A5`, the detector's challenge `A1`, your `A4`, then `F5 02 A3 00`. The RAD 490i waits for `A5` before it sends `A1`. On the RAD 700i, `A1` also came after `A5`, about 7 seconds later. See [`../CONCEPTS.md`](../CONCEPTS.md#login-and-authentication).
 
 ## Keepalive
 
 - Follow the Escort startup sequence, then poll status `F5 01 94` about once a second. Verified.
 - The RAD 700i has GPS, but no speed appears in any frame. Verified.
 
-## Replies seen only on the RAD 700i (Verified)
+## Message reference
 
-- `80` front panel button press, `F5 02 80 01`. Every press, with or without an alert.
-- `84` lockout acknowledged, `F5 02 84 6F`. `86` unlock acknowledged, `F5 02 86 6F`. `6F` is open.
-- `97` `F5 03 97 1B 00` after each button press. That it is the same marker bits report as on the Redline is Inferred.
-- `9E` mute echo in 60 to 150 ms.
+Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with no checksum. See [Framing](../CONCEPTS.md#framing).
 
-## Settings dump `8A` and band block `8C` (Verified)
+| Cmd | Name | Direction | Captured example |
+|---|---|---|---|
+| `94` | Status request | phone to detector | `F5 01 94` |
+| `91` | Model request | phone to detector | `F5 01 91` |
+| `89` | Version request | phone to detector | `F5 01 89` |
+| `97` | GPS request | phone to detector | `F5 01 97` |
+| `AC` | Display capabilities request | phone to detector | `F5 01 AC` |
+| `A3` | Login challenge | phone to detector | withheld |
+| `A5` | Login state | phone to detector | `F5 02 A5 00` |
+| `A4` | Login answer | phone to detector | withheld |
+| `84` | Read all settings | phone to detector | `F5 02 84 00` |
+| `82` | Setting info request | phone to detector | `F5 02 82 01` |
+| `83` | Change setting | phone to detector | `F5 03 83 29 01` |
+| `86` | Read band block | phone to detector | `F5 01 86` |
+| `85` | Write band block | phone to detector | `F5 06 85 27 00 00 00 00` |
+| `93` | Write marker bits | phone to detector | `F5 03 93 1A 00` |
+| `9E` | Mute and unmute | phone to detector | `F5 02 9E 01` |
+| `80` | Lock out | phone to detector | `F5 01 80` |
+| `81` | Unlock | phone to detector | `F5 01 81` |
+| `A9`, `AA`, `AB` | Speed data | phone to detector | `F5 03 A9 00 00` |
+| `A2` | Login answer | detector to phone | withheld |
+| `A1` | Login challenge | detector to phone | withheld |
+| `A3` | Login accepted | detector to phone | `F5 02 A3 00` |
+| `A6`, `A7` | After the login | detector to phone | `F5 02 A6 03` |
+| `99` | Status | detector to phone | `F5 02 99 03` |
+| `95` | Model | detector to phone | `F5 0B 95 00 52 41 44 20 34 39 30 69 00` |
+| `92` | Version | detector to phone | `F5 0C 92 40 4D 30 2E 31 2E 31 2E 31 30 00` |
+| `81` | GPS fitted | detector to phone | `F5 02 81 00` |
+| `A8` | Display capabilities | detector to phone | `F5 02 A8 05` |
+| `8A` | Settings | detector to phone | `F5 03 8A 29 01` |
+| `8B` | Setting info | detector to phone | `F5 07 8B 01 00 07 08 09 0A` |
+| `8C` | Band block | detector to phone | `F5 06 8C 26 00 00 00 06` |
+| `8F` | Supported band mask | detector to phone | `F5 06 8F 27 00 00 00 00` |
+| `97` | Marker bits | detector to phone | `F5 03 97 1B 00` |
+| `9B` | Supported marker mask | detector to phone | `F5 03 9B 0B 00` |
+| `82` | Alert list | detector to phone | `F5 05 82 76 0E 32 18` |
+| `9E` | Mute echo | detector to phone | `F5 02 9E 01` |
+| `80` | Button pressed | detector to phone | `F5 02 80 01` |
+| `84` | Lockout acknowledged | detector to phone | `F5 02 84 6F` |
+| `86` | Unlock acknowledged | detector to phone | `F5 02 86 6F` |
 
-- Each button press sends `F5 02 80 01`, then a settings dump: `8A` (number and value pairs), `8C` (band block), and `97`.
-- Read all settings with `F5 02 84 00`, reply `8A`. Read the band block with `F5 01 86`, reply `8C`. Same formats as the Escort page.
-- A button press with no alert sent `F5 02 80 01`, then `F5 03 8A F7 F4`. `F7 F4` is open.
+Login bytes are withheld on purpose, not missing. The repo doesn't publish them.
 
-## Status byte
+### Phone to detector
 
-- Bit 2 (`0x04`) is mute: `03` normal, `07` muted, back to `03` on unmute. Verified.
+#### `94` Status request (Verified)
+
+Phone to detector. Reply: `99`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `94` |
+
+```text
+F5 01 94      status request. RAD 700i, official app
+```
+
+- Send it about once a second as a keepalive.
+
+#### `91` Model request (Verified)
+
+Phone to detector. Reply: `95`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `91` |
+
+```text
+F5 01 91      model request. RAD 700i, official app
+```
+
+#### `89` Version request (Verified)
+
+Phone to detector. Reply: `92`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `89` |
+
+```text
+F5 01 89      version request. RAD 490i, official app
+```
+
+#### `97` GPS request (Verified)
+
+Phone to detector. Reply: `81`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `97` |
+
+```text
+F5 01 97      GPS request. RAD 490i, official app
+```
+
+- The request is `97`, and so is the marker bits reply. Tell them apart by direction.
+
+#### `AC` Display capabilities request (Verified)
+
+Phone to detector. Reply: `A8`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `AC` |
+
+```text
+F5 01 AC      display capabilities request. RAD 490i, official app
+```
+
+#### `A3` Login challenge (Verified)
+
+Phone to detector. Reply: `A2`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A3` |
+| 3 | 10 | challenge | not documented |
+
+Example withheld. This repo doesn't publish login bytes or how they're computed.
+
+#### `A5` Login state (Verified)
+
+Phone to detector, after the detector's `A2`. The detector then sends its challenge `A1`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `A5` |
+| 3 | 1 | value | `00`, the only value seen |
+
+```text
+F5 02 A5 00
+         00   the only value seen. RAD 700i and RAD 490i, official app
+```
+
+- The RAD 490i waits for `A5` before it sends `A1`.
+
+#### `A4` Login answer (Verified)
+
+Phone to detector, answering the detector's `A1`. Reply: `F5 02 A3 00` on success.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A4` |
+| 3 | 10 | answer | not documented |
+
+Example withheld. This repo doesn't publish login bytes or how they're computed.
+
+#### `84` Read all settings (Verified)
+
+Phone to detector. Reply: one `8A` frame with every setting.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `84` |
+| 3 | 1 | selector | `00`, all settings |
+
+```text
+F5 02 84 00
+         00   all settings. RAD 490i, official app
+```
+
+- The same command byte comes back from the detector as the lockout acknowledgment. Tell them apart by direction.
+
+#### `82` Setting info request (Verified)
+
+Phone to detector. Reply: `8B` with the allowed values. The RAD 490i also sends `8A` with the current value.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `82` |
+| 3 | 1 | n | setting number. See Settings |
+
+```text
+F5 02 82 01
+         01   setting 01, sensitivity. RAD 700i, official app
+```
+
+- **On the RAD 490i `82 <n>` returns two frames:** `8B <n> <allowed values>` and then `8A <n> <v>` with the current value. Expect both. The Escort models send only `8B`.
+- The official app reads each setting this way at link-up.
+
+#### `83` Change setting (Verified)
+
+Phone to detector. Reply: `F5 03 8A <n> <v>`. Risk: risky. Ignored until the login finishes.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `83` |
+| 3 | 1 | n | setting number |
+| 4 | 1 | v | new value |
+
+```text
+F5 03 83 29 01
+         29      setting 29, Quiet Drive
+            01   On. RAD 490i, official app. Reply F5 03 8A 29 01
+```
+
+- **Numbers and values are not the Redline's.** Read `8B` before writing. See Settings.
+
+#### `86` Read band block (Verified)
+
+Phone to detector. Reply: `8C`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `86` |
+
+```text
+F5 01 86      read band block. RAD 490i, official app
+```
+
+- The same command byte comes back from the detector as the unlock acknowledgment. Tell them apart by direction.
+
+#### `85` Write band block (Verified)
+
+Phone to detector. Reply: `8C` with the same bytes. Risk: persistent.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `06` |
+| 2 | 1 | cmd | `85` |
+| 3 | 1 | b0 | band enable bits. See Band block |
+| 4 | 3 | b1 to b3 | only seen as `00` |
+| 7 | 1 | b4 | MultaRadar, RAD 700i. `06` on, `00` off |
+
+```text
+F5 06 85 27 00 00 00 00
+         27               b0: X, K, Ka Super Wide, and laser on
+            00 00 00      b1 to b3
+                     00   b4. RAD 490i, official app. Reply F5 06 8C 27 00 00 00 00
+```
+
+- Always write back every byte you read.
+
+#### `93` Write marker bits (Verified, RAD 490i)
+
+Phone to detector. Reply: `F5 03 97 <m1> <m2>`. Risk: persistent.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `93` |
+| 3 | 1 | m1 | bit 0 Red Light Camera, bit 1 Speed Camera, bit 3 Speed Trap, bit 4 keep as read |
+| 4 | 1 | m2 | `00` |
+
+```text
+F5 03 93 1A 00
+         1A      m1: 0001 1010. Red Light Camera off, Speed Camera and Speed Trap on, bit 4 kept
+            00   m2. RAD 490i, official app. Reply F5 03 97 1A 00
+```
+
+See Markers for the rest.
+
+#### `9E` Mute and unmute (Verified)
+
+Phone to detector. Reply: the same frame, echoed. Risk: reversible.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `9E` |
+| 3 | 1 | value | `01` mute, `00` unmute |
+
+```text
+F5 02 9E 01
+         01   mute. RAD 490i, official app, on K. Echoed 80 ms later
+```
+
+See Mute for how each model behaves.
+
+#### `80` Lock out (Verified, RAD 700i)
+
+Phone to detector. Reply: `F5 02 84 6F`. Risk: persistent.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `80` |
+
+```text
+F5 01 80      lock out the current alert. RAD 700i, official app, on K. Reply F5 02 84 6F
+```
+
+- The same command byte comes back from the detector as a button press. Tell them apart by direction.
+- The acknowledgment is not proof. See Lockout and unlock with GPS.
+
+#### `81` Unlock (Verified, RAD 700i)
+
+Phone to detector. Reply: `F5 02 86 6F`. Risk: persistent.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` |
+| 2 | 1 | cmd | `81` |
+
+```text
+F5 01 81      unlock. RAD 700i, official app. Reply F5 02 86 6F
+```
+
+#### `A9`, `AA`, `AB` Speed data (Verified as sent)
+
+Phone to detector. The official app sends `A9` and `AA` about once a second, and `AB` every few seconds to the RAD 700i. Meaning as on the Escort page: speed limit, actual speed, and over-speed data. Inferred.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` for `A9` and `AA`, `02` for `AB` |
+| 2 | 1 | cmd | `A9`, `AA`, or `AB` |
+| 3 | 1 or 2 | value | only `00` bytes seen |
+
+```text
+F5 03 A9 00 00      speed limit. RAD 700i and RAD 490i, official app
+F5 03 AA 00 00      actual speed
+F5 02 AB 00         over-speed data. RAD 700i
+```
+
+#### Sent by the official app, meaning open (Verified as sent)
+
+Don't send these from your own client.
+
+| Frame | When | Example |
+|---|---|---|
+| `AE` | 3 to 7 seconds after an alert ends | `F5 01 AE` |
+| `AD` | near the end of some alerts | `F5 06 AD 03 01 00 38 48` (RAD 700i) |
+| `AF` | after the login | `F5 01 AF` |
+| `D1` | after the login. The RAD 490i didn't answer | `F5 02 D1 00` |
+| `95`, `92`, `99`, `8C` | after the login, as requests | `F5 01 95` |
+
+### Detector to phone
+
+#### `A2` Login answer (Verified)
+
+Detector to phone, answering your `A3`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A2` |
+| 3 | 10 | answer | not documented |
+
+Example withheld.
+
+#### `A1` Login challenge (Verified)
+
+Detector to phone, after your `A5`. Answer it with `A4`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `A1` |
+| 3 | 10 | challenge | not documented |
+
+Example withheld.
+
+#### `A3` Login accepted (Verified)
+
+Detector to phone, after your `A4`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `A3` |
+| 3 | 1 | result | `00` accepted |
+
+```text
+F5 02 A3 00
+         00   accepted. RAD 490i, official app
+```
+
+#### `A6` and `A7` After the login (Verified)
+
+Detector to phone, right after `A3 00`. Meaning open.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` for `A6`, `01` for `A7` |
+| 2 | 1 | cmd | `A6` or `A7` |
+| 3 | 1 | value | `A6` only. `03` on both Cobra models. Escort models send `01` |
+
+```text
+F5 02 A6 03
+         03   RAD 490i and RAD 700i, official app
+F5 01 A7      RAD 700i only
+```
+
+- RAD 490i: `F5 02 A6 03` three times in the first 3 seconds, and no `A7`.
+- RAD 700i: `F5 02 A6 03`, then `F5 01 A7` about a second later.
+- On Escort models, `A6 01` and `A7` ask for speed data. Inferred. What `03` asks for is open.
+
+#### `99` Status (Verified)
+
+Detector to phone, after `94` and on its own.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `99` |
+| 3 | 1 | status | bit 2 (`0x04`) muted. Bit 3 (`0x08`) open. Bits 0 and 1 always set so far |
+
+```text
+F5 02 99 07
+         07   0000 0111. Bit 2 set: muted. RAD 490i, during a Ka alert
+```
+
+- `03` normal, `07` muted, back to `03` on unmute. Verified.
+- The RAD 700i also sends `0B` and `0F` (bit 3 set). Verified. Meaning open, the same as on Escort.
 - Once, a mute from a third-party client was echoed and worked, but status bit 2 stayed clear. Verified. Use the `9E` echo as well as the status byte.
 - RAD 490i with auto mute on: status went from `03` to `07` about 1 second into each Ka alert, with no mute from the client, and back to `03` after. Verified. That bit 2 here shows the detector's own auto mute is Inferred. On this model, bit 2 alone doesn't mean the user muted.
 
-## Alerts
+#### `95` Model (Verified)
 
-Short form `82`, four bytes per alert. Layout, frequency rule, and band table are on the Escort page.
+Detector to phone, after `91`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` |
+| 2 | 1 | cmd | `95` |
+| 3 | 1 | family | RAD 700i `03`, RAD 490i `00` |
+| 4 | len minus 2 | name | ASCII, ending in `00` |
 
 ```text
-F5 05 82  73 0E  32  xx      Ka
-F5 05 82  58 3C  29  xx      K
-F5 05 82  7D 00  38  xx      laser, 125 pps gun
+F5 0B 95 00 52 41 44 20 34 39 30 69 00
+         00                                family byte
+            52 41 44 20 34 39 30 69        "RAD 490i"
+                                    00     end of string. RAD 490i
+```
+
+- RAD 700i: `F5 0B 95 03 52 41 44 20 37 30 30 69 00`, family `03`, `RAD 700i`.
+- **The family byte doesn't mean Cobra.** The RAD 700i sends `03`, the RAD 490i sends `00`, the same as the Escort models. Identify by name or service. Verified.
+
+#### `92` Version (Verified)
+
+Detector to phone, after `89`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `0B` or `0C` |
+| 2 | 1 | cmd | `92` |
+| 3 | 1 | prefix | `40`, ASCII `@` |
+| 4 | len minus 2 | version | ASCII, ending in `00` |
+
+```text
+F5 0C 92 40 4D 30 2E 31 2E 31 2E 31 30 00
+         40                                   "@"
+            4D 30 2E 31 2E 31 2E 31 30        "M0.1.1.10"
+                                       00     end of string. RAD 490i
+```
+
+- RAD 700i: `F5 0B 92 40 4D 31 2E 32 2E 34 2E 30 00`, `@M1.2.4.0`.
+- The RAD 490i string matches its Device Information Software Revision.
+
+#### `81` GPS fitted (Verified)
+
+Detector to phone, after `97`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `81` |
+| 3 | 1 | gps | `01` GPS fitted, `00` none |
+
+```text
+F5 02 81 00
+         00   no GPS (Inferred). RAD 490i
+```
+
+- RAD 700i: `F5 02 81 01`. It has GPS.
+
+#### `A8` Display capabilities (Verified)
+
+Detector to phone, after `AC`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `A8` |
+| 3 | 1 | value | RAD 490i `05`, RAD 700i `07`. Meaning of the bits open |
+
+```text
+F5 02 A8 05
+         05   RAD 490i. The RAD 700i and Escort models send 07
+```
+
+#### `8A` Settings (Verified)
+
+Detector to phone, after `84 00`, `82`, `83`, and each button press.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | 1 plus 2 per pair |
+| 2 | 1 | cmd | `8A` |
+| 3 | 1 | n | setting number |
+| 4 | 1 | v | value |
+| 5 | ... | | more pairs |
+
+```text
+F5 03 8A 29 01
+         29      setting 29, Quiet Drive
+            01   On. RAD 490i, confirming a write
+```
+
+Full dump from a RAD 490i after `84 00`, 13 pairs:
+
+```text
+F5 1B 8A  01 08  02 03  07 01  0A 01  0E 00  13 19  14 00  15 00  24 01  25 00  29 00  2B 00  2C 00
+          |      |      |      |      |      |
+          |      |      |      |      |      13 19  Cruise alert 25 mph
+          |      |      |      |      0E 00  Units Imperial
+          |      |      |      0A 01  Voice On
+          |      |      07 01  Auto mute On
+          |      02 03  Brightness Maximum
+          01 08  Sensitivity Medium
+```
+
+- RAD 700i full dump, 16 pairs: `F5 23 8A 01 0A 02 03 07 00 0A 00 0E 00 10 01 13 00 14 00 15 00 16 07 24 01 25 00 26 00 28 00 29 00 2B 00 2C 00`.
+- Each button press sends `F5 02 80 01`, then a settings dump: `8A`, `8C`, and `97`. Verified.
+- A RAD 700i button press with no alert sent `F5 02 80 01`, then `F5 03 8A F7 F4`. `F7 F4` is open.
+
+#### `8B` Setting info (Verified)
+
+Detector to phone, after `82 <n>`.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | 2 plus the count of values |
+| 2 | 1 | cmd | `8B` |
+| 3 | 1 | n | setting number |
+| 4 | len minus 2 | allowed | allowed values, in menu order. For speeds: min, max, step |
+
+```text
+F5 07 8B 01 00 07 08 09 0A
+         01                   setting 01, sensitivity
+            00 07 08 09 0A    Auto, Low, Medium, High, Extreme. RAD 490i
+```
+
+```text
+F5 05 8B 13 14 A0 05
+         13                   setting 13, cruise alert
+            14 A0 05          min 20, max 160, step 5. RAD 490i
+```
+
+- The list is in the order the menu shows it, not numeric order. RAD 700i display color: `F5 07 8B 16 07 02 03 01 06`.
+
+#### `8C` Band block (Verified)
+
+Detector to phone, after `86`, after an `85` write, and after each button press.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `06` |
+| 2 | 1 | cmd | `8C` |
+| 3 | 1 | b0 | band enable bits. See Band block |
+| 4 | 3 | b1 to b3 | only seen as `00` |
+| 7 | 1 | b4 | MultaRadar, RAD 700i. `06` on, `00` off |
+
+```text
+F5 06 8C 26 00 00 00 06
+         26                  b0: 0010 0110. K, Ka Super Wide, and laser on. X off
+            00 00 00         b1 to b3
+                     06      b4: MultaRadar on. RAD 700i default
+```
+
+#### `8F` Supported band mask (Verified as sent, meaning Inferred)
+
+Detector to phone, at login.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `06` |
+| 2 | 1 | cmd | `8F` |
+| 3 | 5 | mask | same layout as the band block. Set bits are switches the detector offers |
+
+```text
+F5 06 8F 27 00 00 00 00
+         27                  X, K, Ka Super Wide, laser. The four switches in the app
+            00 00 00 00      RAD 490i
+```
+
+- RAD 700i: `F5 06 8F 27 00 00 00 06`. b4 `06` matches its MultaRadar setting. Inferred.
+
+#### `97` Marker bits (Verified)
+
+Detector to phone, at login, after a `93` write, and after each button press.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `97` |
+| 3 | 1 | m1 | bit 0 Red Light Camera, bit 1 Speed Camera, bit 3 Speed Trap, bit 4 open |
+| 4 | 1 | m2 | `00` |
+
+```text
+F5 03 97 1B 00
+         1B      m1: 0001 1011. Red Light Camera, Speed Camera, Speed Trap, and bit 4 set
+            00   m2. RAD 490i start state
+```
+
+- The RAD 700i sends the same `F5 03 97 1B 00`. That it is the same marker bits report as on the Redline is Inferred.
+
+#### `9B` Supported marker mask (Verified as sent, meaning Inferred)
+
+Detector to phone, at login.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `03` |
+| 2 | 1 | cmd | `9B` |
+| 3 | 1 | m1 mask | bits the app shows switches for |
+| 4 | 1 | m2 mask | `00` |
+
+```text
+F5 03 9B 0B 00
+         0B      0000 1011. Bits 0, 1, and 3: the three marker switches
+            00   RAD 490i and RAD 700i
+```
+
+#### `82` Alert list (Verified)
+
+Detector to phone, about once a second while alerting, and `F5 01 82` when clear. Short form, four bytes per alert. The frequency rule and band table are on the Escort page.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `01` all clear, `05` one record. Several per frame is Inferred |
+| 2 | 1 | cmd | `82` |
+| 3 | 1 | r0 | frequency low 7 bits. Laser: pulse rate low 7 bits |
+| 4 | 1 | r1 | frequency middle 7 bits. Laser: pulse rate high 7 bits |
+| 5 | 1 | r2 | band byte. `(r2 & 0x1F) >> 2` is the band. Bit 5 clear: suppressed. Bits 0 and 1: frequency top bits |
+| 6 | 1 | r3 | strength. `06`, `0C`, `12`, `18`, `1E` seen, steps of 6 |
+
+```text
+F5 05 82 76 0E 32 18
+         76 0E          frequency: ((0x32 & 3) << 14) | (0x0E << 7) | 0x76 = 34678 MHz
+               32       band: (0x32 & 0x1F) >> 2 = 4, Ka. Bit 5 set: not suppressed
+                  18    strength 24. RAD 490i
+```
+
+Laser, with the gun's pulse rate:
+
+```text
+F5 05 82 00 01 38 06
+         00 01          pulse rate: ((0x01 & 0x7F) << 7) | (0x00 & 0x7F) = 128 pps
+               38       band: (0x38 & 0x1F) >> 2 = 6, laser
+                  06    strength 6. RAD 490i
+```
+
+More captured records:
+
+```text
+F5 05 82  73 0E  32  1E      RAD 700i, Ka 34.675 GHz, strength 30
+F5 05 82  59 3C  29  18      RAD 700i, K 24.153 GHz, strength 24
+F5 05 82  57 3C  09  18      RAD 700i, K 24.151 GHz, locked out (bit 5 clear)
+F5 05 82  02 01  38  1E      RAD 700i, laser, 130 pps
+F5 05 82  7D 00  18  1E      RAD 700i, laser, 125 pps, under Quiet Drive (bit 5 clear)
+F5 05 82  70 0E  32  1E      RAD 490i, Ka 34.672 GHz, strength 30
+F5 05 82  79 0E  32  1E      RAD 490i, Ka 34.681 GHz, strength 30
+F5 05 82  59 3C  29  1E      RAD 490i, K 24.153 GHz, strength 30
 F5 01 82                     all clear
 ```
 
-RAD 490i, Ka (Verified):
-
-```text
-F5 05 82  76 0E  32  18      Ka 34.678 GHz, strength 24
-F5 05 82  70 0E  32  1E      Ka 34.672 GHz, strength 30
-F5 05 82  79 0E  32  1E      Ka 34.681 GHz, strength 30
-```
-
-RAD 490i, K and laser (Verified):
-
-```text
-F5 05 82  59 3C  29  1E      K 24.153 GHz, strength 30
-F5 05 82  00 01  38  06      laser, 128 pps
-```
-
-- Strength in steps of 6 (`06` to `1E`), like the RAD 700i. On laser it stayed `06` for the whole alert. Verified.
+- Strength in steps of 6 (`06` to `1E`) on both models. On laser the RAD 490i stayed at `06` for the whole alert. Verified.
 - The frequency reading moves a few MHz between frames for the same source.
 - During a long laser alert the RAD 490i sent short runs of `F5 01 82` (all clear) of up to 4 seconds. Verified. Hold a laser alert for a few seconds before you clear it.
-- X records haven't been captured.
+- No captured example yet: an X record, a photo radar record, or a frame with several records. See `../OPEN-QUESTIONS.md`.
 
-### Band byte bit 5 (`0x20`)
+##### Band byte bit 5 (`0x20`)
 
 - Clear means the detector is suppressing the alert. A locked-out K went from `0x29` to `0x09` and back on unlock. Verified.
 - Laser under Quiet Drive also showed `0x18`, so it covers more than lockouts. Inferred.
 - A user mute doesn't clear it. Verified.
 
-### Laser pulse rate
+##### Laser pulse rate
 
 - The Cobra sends the laser gun's pulse rate in the frequency field, read with the seven-bit rule: `((r1 & 0x7F) << 7) | (r0 & 0x7F)`. Verified.
 - `7D 00` is 125, `64 00` is 100, `00 01` is 128 (not 256), `39 01` is 185. Rates drift a few pps around the gun's setting.
 - Verified on the RAD 700i and RAD 490i.
 
-### Direction
+##### Direction
 
 - The RAD 700i and RAD 490i have no arrows. Inferred.
 - Treat direction as absent, not front. Draw no arrow.
+
+#### `9E` Mute echo (Verified)
+
+Detector to phone, after your `9E`. Same bytes as the request.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `9E` |
+| 3 | 1 | value | `01` mute, `00` unmute, as sent |
+
+```text
+F5 02 9E 00
+         00   unmute echoed. RAD 490i, 130 ms after the request
+```
+
+- Echoed in 60 to 150 ms on the RAD 700i, about 0.1 s on the RAD 490i.
+
+#### `80` Button pressed (Verified, RAD 700i)
+
+Detector to phone, on every front panel button press, with or without an alert.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `80` |
+| 3 | 1 | value | `01`, the only value seen |
+
+```text
+F5 02 80 01
+         01   button press. RAD 700i, during Ka. Followed within 6 ms by 8A, 8C, and 97
+```
+
+- The mute button toggles, so flip your mute state on each `80 01`. See Mute.
+
+#### `84` Lockout acknowledged (Verified, RAD 700i)
+
+Detector to phone, after your `80` or a lockout from the detector's buttons.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `84` |
+| 3 | 1 | value | `6F`, the only value seen. Meaning open |
+
+```text
+F5 02 84 6F
+         6F   RAD 700i, 80 ms after F5 01 80
+```
+
+- Not proof of a lockout. Check band byte bit 5.
+
+#### `86` Unlock acknowledged (Verified, RAD 700i)
+
+Detector to phone, after your `81` or an unlock from the detector's buttons.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `F5` |
+| 1 | 1 | len | `02` |
+| 2 | 1 | cmd | `86` |
+| 3 | 1 | value | `6F`, the only value seen. Meaning open |
+
+```text
+F5 02 86 6F
+         6F   RAD 700i, 180 ms after F5 01 81
+```
+
+#### Other replies, meaning open (Verified as sent)
+
+| Frame | Model | When |
+|---|---|---|
+| `F5 02 85 08` | RAD 490i | after the login, among the replies to the app's requests |
+| `F5 02 85 0A` | RAD 700i | same |
+| `F5 02 AB 00` | both | same |
+
+Which request each answers is open question 9. Not to be confused with your own `85` band block write or `AB` over-speed data.
 
 ## Mute
 
@@ -198,7 +955,6 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 ### RAD 490i (Verified unless marked)
 
 - `84 00` returns one `8A` frame with 13 pairs.
-- **`82 <n>` returns two frames:** `8B <n> <allowed values>` and then `8A <n> <v>` with the current value. Expect both. The Escort models send only `8B`.
 - Every named setting below was written from the official app and confirmed with the `8A` echo. Names are the official app's labels.
 - Compared with the RAD 700i, there is no `10`, `16` (display color), `26`, or `28`. A single color display is Inferred.
 
@@ -223,12 +979,6 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 - Voice Off writes `0A 00`. Verified.
 - Over Speed Alert and Cruise Alert were only tried On (`14` mph) and Off (`00`). Stepping the mph value is open.
 - Cruise alert step down: the official app sends `00`, which turns the alert off. See the Escort page. Verified.
-
-Example `84 00` reply from a RAD 490i:
-
-```text
-F5 1B 8A  01 08  02 03  07 01  0A 01  0E 00  13 19  14 00  15 00  24 01  25 00  29 00  2B 00  2C 00
-```
 
 ### Markers (RAD 490i) (Verified)
 

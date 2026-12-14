@@ -78,7 +78,7 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Feature | RAD 700i | RAD 490i |
 |---|---|---|
 | Connect and login | Verified | Verified, official app and third-party client |
-| Services and characteristics | Inferred (same as the RAD 490i) | Verified |
+| Services and characteristics | Verified (same as the RAD 490i) | Verified |
 | Alerts | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
 | Direction | n/a (Inferred) | n/a (Inferred) |
 | Photo radar | Open | Open |

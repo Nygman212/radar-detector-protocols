@@ -1,0 +1,52 @@
+# Docs site over the existing files. Nothing moves: the same-dir plugin lets the repo root be the docs dir.
+# Build: pip install mkdocs-material mkdocs-same-dir && mkdocs build --strict
+site_name: Radar detector protocols
+site_description: How Bluetooth LE radar detectors talk to apps and displays
+docs_dir: .
+site_dir: site
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+
+plugins:
+  - same-dir
+  - search
+
+exclude_docs: |
+  site/
+  .github/
+  LICENSE
+  LICENSE-docs
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: README.md
+  - Concepts: CONCEPTS.md
+  - Detectors:
+      - Cobra: cobra/PROTOCOL.md
+      - Escort: escort/PROTOCOL.md
+      - Escort M2 dash cam: escort/M2.md
+      - Uniden: uniden/PROTOCOL.md
+      - Radenso DS1: radenso-ds1/PROTOCOL.md
+      - Valentine One: valentine-one/PROTOCOL.md
+  - Coverage: COVERAGE.md
+  - Open questions: OPEN-QUESTIONS.md
+  - Capturing: CAPTURING.md
+  - Contributing: CONTRIBUTING.md
+  - Changelog: CHANGELOG.md

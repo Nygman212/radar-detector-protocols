@@ -59,7 +59,7 @@ Run every test parked, on your own detector. Note original settings before chang
 
 ## Cobra RAD 700i
 
-39. **Service and characteristic UUIDs.** The RAD 490i uses `2a668fa4-2902-4468-8568-3ebe69a930a0` with `b5e22dea` and `b5e22deb`. Is the RAD 700i the same? **How to answer:** a scan and GATT dump with every phone's Bluetooth off.
+39. **Answered in 0.8.0.** The RAD 700i uses the same service and characteristic ids as the RAD 490i. Number kept so the others don't shift.
 40. **Unmapped settings** `10`, `14`, `24`, `26`, `28`, `2B`, `2C`, and whether `02`, `0A`, `0E`, `15` match the RAD 490i. **How to answer:** change one menu item on the detector and log the `8A` dump before and after.
 41. **Does lockout need a GPS fix?** **How to answer:** send `80` with and without a fix, and check band byte bit 5 on the next pass.
 42. **What `6F` means in `84 6F` and `86 6F`.** **How to answer:** lock out and unlock on several bands and positions, and see if the byte ever changes.
@@ -81,6 +81,15 @@ Run every test parked, on your own detector. Note original settings before chang
 55. **An X record.** **How to answer:** an X source with X band on, logging `82`.
 56. **Why it refuses a client after a client-side drop, and what clears it.** **How to answer:** drop the link from a client, then try a fresh random address, a second central, and a detector power cycle, in that order, noting which one connects.
 57. **No write for a Voice off tap.** The official app once sent nothing when Voice was turned off. **How to answer:** toggle Voice in the app with a screen recording and log the `83` writes.
+
+### Cobra messages with no captured example yet
+
+The Cobra page gives a real hex example for every message except these. Login bytes are withheld on purpose and aren't listed.
+
+- **An X record in `82`.** Question 55.
+- **A photo radar record in `82`** (band byte bit 6). Question 45 and shared question 2.
+- **An `82` frame with several records.** Shared question 6.
+- **`80` lockout on the RAD 490i**, and its reply. Question 51.
 
 ## Escort M2 dash cam (not a detector)
 
