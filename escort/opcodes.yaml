@@ -16,9 +16,9 @@ transport: ble
 encryption: required (bonded)
 
 advertising:
-  - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified, evidence: bench capture}
-  - {model: MaxCam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified, evidence: bench capture}
-  - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified, evidence: bench capture}
+  - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified, evidence: bench capture (Mac scan)}
+  - {model: MaxCam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified, evidence: bench capture (Mac scan)}
+  - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified, evidence: bench capture (Mac scan)}
   - {model: RAD 700i, name: "RAD 700i", status: verified, evidence: "bench capture (our own phone's Bluetooth log)"}
   - {model: RAD 700i, services: unknown, status: unknown, note: "not yet logged from our own scan"}
 
@@ -28,14 +28,14 @@ gatt:
     models: [Redline 360c, MaxCam 360c]
     characteristics:
       - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified, evidence: bench capture}
-      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], use: "detector to client F5 frames", status: verified, evidence: bench capture}
-      - {name: unknown, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], status: unknown}
-      - {name: unknown, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], status: unknown}
-      - {name: unknown, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], status: unknown}
-      - {name: unknown, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], status: unknown}
-      - {name: unknown, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], status: unknown}
-      - {name: unknown, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], status: unknown}
-      - {name: unknown, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], status: unknown}
+      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], use: "detector to client F5 frames", status: verified, evidence: bench capture, note: "read seen on the MaxCam. The Redline Mac GATT dump lists notify only"}
+      - {name: unknown, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
+      - {name: unknown, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
+      - {name: unknown, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
+      - {name: unknown, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
+      - {name: unknown, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
+      - {name: unknown, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
+      - {name: unknown, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], present: verified, evidence: Mac GATT dump, purpose: unknown}
   - service: maxcam second service
     uuid: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
     models: [MaxCam 360c]
@@ -81,8 +81,8 @@ requests:
       Redline 360c: {seen: "unmute failed from two clients on a live alert", seen_status: verified, seen_evidence: app behavior, no_separate_unmute: inferred, mute_with_9E_01: unknown}
       RAD 700i: {mutes: "9E 01", echo: "same frame, 60 to 150 ms", status: verified, evidence: "HCI snoop plus listening, bench capture", second_9E_01: "does not unmute (verified, bench capture)", "9E 00": "sent by the official app and echoed. Effect unknown", unmute: unknown}
   - {cmd: "A0", name: model number, risk: read-only, status: inferred, evidence: public notes}
-  - {cmd: "A3", name: login challenge, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
-  - {cmd: "A4", name: login answer, data_len: 10, risk: read-only, status: verified, evidence: bench capture}
+  - {cmd: "A3", name: login challenge, data_len: 10, risk: risky, note: "a missing or failed login can make a Redline refuse the client for over ten minutes", status: verified, evidence: bench capture}
+  - {cmd: "A4", name: login answer, data_len: 10, risk: risky, status: verified, evidence: bench capture}
   - {cmd: "A5", name: login state, frame: "F5 01 A5", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A6", name: connection delay, frame: "F5 01 A6", risk: read-only, status: verified, evidence: bench capture}
   - {cmd: "A8", name: serial number, risk: read-only, status: inferred, evidence: public notes, note: "never publish the reply"}
@@ -90,11 +90,11 @@ requests:
   - {cmd: "AA", name: actual speed update, frame: "F5 03 AA 00 00", risk: reversible, status: verified, evidence: HCI snoop, models: [RAD 700i]}
   - {cmd: "AB", name: over-speed data, frame: "F5 02 AB 00", risk: reversible, status: verified, evidence: HCI snoop, models: [RAD 700i], note: "about every 5 seconds"}
   - {cmd: "AC", name: display capabilities, frame: "F5 01 AC", risk: read-only, status: verified, evidence: bench capture}
-  - {cmd: "C0", name: comm init, status: inferred, evidence: public notes}
-  - {cmd: "AE", name: end of alert, frame: "F5 01 AE", status: inferred, evidence: HCI snoop, note: "official app sends it about 7 s after an alert ends, to every connected detector. Not a mute"}
-  - {cmd: "AF", name: unknown, status: unknown, evidence: HCI snoop}
-  - {cmd: "D1", name: unknown, status: unknown, evidence: HCI snoop}
-  - {cmd: "D3", name: unknown, status: unknown, evidence: HCI snoop}
+  - {cmd: "C0", name: comm init, risk: risky, status: inferred, evidence: public notes, note: "not tried"}
+  - {cmd: "AE", name: end of alert, frame: "F5 01 AE", risk: risky, status: inferred, evidence: HCI snoop, note: "official app sends it about 7 s after an alert ends, to every connected detector. Not a mute"}
+  - {cmd: "AF", name: unknown, risk: risky, status: unknown, evidence: HCI snoop}
+  - {cmd: "D1", name: unknown, risk: risky, status: unknown, evidence: HCI snoop}
+  - {cmd: "D3", name: unknown, risk: risky, status: unknown, evidence: HCI snoop}
   - {cmd: "AD", name: unknown, frame: "F5 06 AD 03 01 00 <b> <x>", seen: ["38 48", "18 46", "00 4B"], risk: risky, status: unknown, evidence: HCI snoop, note: "official app sends it to every connected detector near the end of an alert. 38 and 18 are laser band bytes. Do not send"}
 
 replies:

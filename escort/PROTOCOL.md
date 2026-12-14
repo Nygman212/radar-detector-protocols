@@ -57,7 +57,7 @@ F5  len  cmd  data...
 Detector service `b5e22de9-31ee-42ab-be6a-9be0837aa344`. Characteristic UUIDs count up from the service and share the suffix `-31ee-42ab-be6a-9be0837aa344`.
 
 - `b5e22dea`. Write. Client to detector `F5` frames. Verified on the MaxCam, bench capture.
-- `b5e22deb`. Notify, read. Detector to client `F5` frames. A read returns the last frame sent. Verified on the MaxCam, bench capture.
+- `b5e22deb`. Detector to client `F5` frames. Notify and read on the MaxCam, where a read returns the last frame sent (Verified, bench capture). Notify only in the Redline's Mac GATT dump (Verified, Mac GATT dump).
 - `b5e22dec` to `b5e22df2`. Seven more characteristics on the Redline only (write, notify and read, write and read, in turn). Verified present, Mac GATT dump. Purpose Unknown, except that the official app writes the user's account login to two of them (Verified, HCI snoop). See Quirks.
 
 The MaxCam showed only `...dea` and `...deb`. Verified, bench capture.
@@ -143,9 +143,9 @@ Two forms. Which one a model uses is fixed per model as far as we've seen. Accep
 **Short form, `82`, four bytes per alert.** Verified on MaxCam (bench capture with a test app) and Cobra (HCI snoop).
 
 - r0, r1: frequency for radar. On the Cobra, laser pulse rate for laser. The MaxCam sends `00 00` for laser. Verified. See Frequency.
-- r2: band.
+- r2: band. Verified, see Band byte.
 - r3: strength. Only `06`, `0C`, `12`, `18`, and `1E` seen, steps of 6, on both the Cobra and the MaxCam. Verified, HCI snoop and bench capture. That this is a five-step meter scaled to 0 to 31 is Inferred.
-- No direction byte.
+- No direction byte. Verified.
 - Empty list `F5 01 82` is the all clear. Verified.
 - Only one alert per frame seen on the Cobra so far. Several records per frame is Inferred from the length rule.
 
@@ -226,7 +226,7 @@ Laser frequency field:
 - Write: `F5 03 83 <n> <v>`. Ignored before the login, accepted after. Verified, bench capture.
 - Sensitivity write `F5 03 83 01 05` read back `8A 01 05`. Restored with `F5 03 83 01 00`. Verified twice, bench capture.
 
-Setting numbers come from public notes. Value names come from the manuals matched to our MaxCam (Inferred unless marked).
+Setting numbers come from public notes. Value names come from the manuals matched to our MaxCam (Inferred unless marked). Allowed and current values listed below were read from our MaxCam (Verified, bench capture).
 
 - `01` Sensitivity. Allowed on our MaxCam: `00 01 06 05`. `00` Auto, `01` AutoNoX, `05` Highway, `06` AutoLoK (by elimination).
 - `02` Brightness. `00` to `04`: Dark, Min, Med, Max, Auto.

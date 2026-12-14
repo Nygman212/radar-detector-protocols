@@ -38,7 +38,7 @@ Labels: **Verified**, **Inferred**, **Unknown**, each with an evidence type. See
 4. Subscribe to V1out short, **then also write `01 00` to its CCCD (`0x2902`) with a write response.** Verified, bench capture. Without the explicit write, our ESP32 got no notifications.
 5. Send `reqVersion`, then `reqStartAlertData`.
 
-A healthy idle V1 sends display packets many times a second. Silence means a setup problem.
+A healthy idle V1 sends display packets many times a second. Verified, bench capture. Silence means a setup problem.
 
 ## GATT
 
@@ -90,11 +90,11 @@ Packet IDs our display uses. See the spec for the full set. Full list with risk 
 
 Eight payload bytes. Verified, bench capture:
 
-- Bytes 0 and 1: bogey counter, two 7-segment images. Bit 0 to 6 are segments a to g, bit 7 the decimal point. When the images differ, that part blinks. Draw segments as sent. The V1 uses this digit for letters too.
+- Bytes 0 and 1: bogey counter, two 7-segment images. Bit 0 to 6 are segments a to g, bit 7 the decimal point. Segment order Inferred, published spec, matches our unit. When the images differ, that part blinks. Draw segments as sent. The V1 uses this digit for letters too.
 - Byte 2: signal bar graph, one bit per LED.
 - Bytes 3 and 4: band and arrow images. Laser `01`, Ka `02`, K `04`, X `08`, front `20`, side `40`, rear `80`. **Bit 4 (`10`) is the MUTE LED in this byte.**
 - Byte 5 (aux0): bit 0 is soft mute (button or ESP request).
-- Byte 6 (aux1): bits 2 and 3 give sweep mode: 1 All Bogeys, 2 Logic, 3 Advanced Logic.
+- Byte 6 (aux1): bits 2 and 3 give sweep mode: 1 All Bogeys, 2 Logic, 3 Advanced Logic. Inferred, published spec, matches our unit.
 - Byte 7 (aux2): volumes on newer firmware. Inferred, published spec.
 
 Example, idle in Logic, our unit sent bogey image `0x98` (segments d, e, and the decimal point). Verified, bench capture.
