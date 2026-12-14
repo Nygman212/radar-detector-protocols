@@ -1,6 +1,14 @@
 # Radar detector protocols
 
-How Bluetooth LE radar detectors talk to apps and displays. Written for developers who want to build their own app or display for a detector they own: what to send, and what comes back.
+How Bluetooth LE radar detectors talk to apps and displays. Written for developers who want to build their own app, display, or integration for a detector they own. For each detector it covers:
+
+- **Connecting:** how to find it, which services to use, pairing, and any login it needs.
+- **Reading alerts:** band, frequency, signal strength, direction, laser details, and mute or lockout state.
+- **Controlling it:** mute, unmute, lockout and unlock, sensitivity modes, and quiet modes.
+- **Settings:** every setting number we know, its allowed values, and how to read and change it.
+- **Status:** model, firmware version, GPS, and other info replies.
+- **Model differences:** what works on one model and not another, and the quirks to watch for.
+- **Safety:** every command in `opcodes.yaml` is marked by risk, so you know which ones change stored data.
 
 This is a first version with known gaps. Everything we know is in the detector pages. Everything we don't know yet is in **[OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)**, with the capture or test that would answer each one. If you own one of these detectors, that's the best place to help.
 
@@ -15,9 +23,9 @@ This is a first version with known gaps. Everything we know is in the detector p
 | Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login, model and version, Ka alerts, the settings list with allowed values, and the band block are confirmed with the official app. Mute, lockout, and setting writes are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, and six settings are confirmed. |
 | Cobra RAD 490i | [`cobra/`](cobra/PROTOCOL.md) | Services, login, Ka alerts, the settings list with allowed values, and the band block are confirmed with the official app. No GPS. Sends family byte `00`, so identify it by name or service. Mute and setting writes are open. |
+| Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. Laser alerts, mute, and unmute confirmed. Poll alerts and telemetry. Radar alert text is open. |
 
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Clients should skip it. See the [Escort page](escort/PROTOCOL.md).
-| Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. Laser alerts, mute, and unmute confirmed. Poll alerts and telemetry. Radar alert text is open. |
 
 Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).
 
