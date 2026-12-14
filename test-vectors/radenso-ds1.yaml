@@ -1,0 +1,46 @@
+# Radenso DS1 test vectors.
+# Every value below was captured from a real DS1. None are made up.
+# source: log file and line, or file and time. Paths are relative to the maintainers' capture folder.
+#   overnight/drivelog.txt: a third-party display reading the DS1, 2026-12-10
+#   live-1213/ds1-att.txt: Settings 1 notifications from an Android HCI log, 2026-12-13
+# No DS1 alert, mute, or command reply is on disk yet. See OPEN-QUESTIONS.md.
+# char: the characteristic the value came from (alerts, telemetry, settings1).
+# expect: fields the decoder in clients/radenso-ds1/decoder.py must return. Only the listed keys are checked.
+schema_version: 1
+brand: radenso-ds1
+decoder: clients/radenso-ds1/decoder.py
+
+frames:
+  - name: telemetry, five fields, no GPS fix
+    model: DS1
+    source: overnight/drivelog.txt:36
+    char: telemetry
+    text: "00.0&0&0,0,0,D&0&12"
+    expect: {type: telemetry, fields: 5, voltage: 0.0, camera: null, gps: {fix: false, speed: null}, warning: "0", scan: 12}
+  - name: telemetry, polled
+    model: DS1
+    source: overnight/drivelog.txt:46
+    char: telemetry
+    text: "00.0&0&0,0,0,D&0&13"
+    expect: {type: telemetry, fields: 5, scan: 13}
+  - name: all clear
+    model: DS1
+    source: overnight/drivelog.txt:38
+    char: alerts
+    text: "0&0&0&0"
+    expect: {type: alerts, slots: 4, alerts: []}
+  - name: Settings 1, 81 bytes
+    model: DS1
+    source: live-1213/ds1-att.txt 01:18:41.520
+    char: settings1
+    hex: "01 00 01 28 00 01 01 00 01 00 00 00 05 01 01 02 01 00 01 00 01 01 01 00 01 00 00 01 01 01 00 01 00 05 07 06 04 03 04 02 04 03 01 01 00 01 00 00 01 01 01 00 37 00 00 00 04 01 00 00 00 01 02 04 00 02 00 03 00 00 01 00 28 01 00 00 0F 00 00 00 00"
+    expect:
+      type: settings1
+      length: 81
+      values: {mode: 1, voice: 0, frequency_display: 1, low_speed_mute: 40, display_color: 0, gps: 1, auto_mute: 1, volume: 2, k_notch: 3, mrcd_low_speed_mute: 40}
+  - name: Settings 1 again, volume 2 to 1
+    model: DS1
+    source: live-1213/ds1-att.txt 01:18:41.896
+    char: settings1
+    hex: "01 00 01 28 00 01 01 00 01 00 00 00 05 01 01 02 01 00 01 00 01 01 01 00 01 00 00 01 01 01 00 01 00 05 07 06 04 03 04 02 04 03 01 01 00 01 00 00 01 01 01 00 37 00 00 00 04 01 00 00 00 01 02 04 00 01 00 03 00 00 01 00 28 01 00 00 0F 00 00 00 00"
+    expect: {type: settings1, length: 81, values: {volume: 1, k_notch: 3}}

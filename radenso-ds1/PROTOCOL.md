@@ -4,6 +4,10 @@ The Radenso DS1 talks almost exactly like a Uniden R-series detector: same servi
 
 Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published code, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
+Every example on this page was captured from a real DS1. Where no DS1 capture exists yet, the entry says so.
+
+Reference code: [`../clients/radenso-ds1/`](../clients/radenso-ds1/client.py). Test vectors: [`../test-vectors/radenso-ds1.yaml`](../test-vectors/radenso-ds1.yaml).
+
 Most Inferred items here come from Radenso's own Android app, Radenso Nexus, which Radenso publishes under GPL-3.0 (https://github.com/nolimits-enterprises/RadensoNexus). The wire protocol sits in its compiled library `DS1Library-debug/DS1Library-debug.aar`.
 
 ## Safety first
@@ -76,59 +80,163 @@ Device Information:
 - Two revision strings, both starting `DS1/`, readable before bonding. Verified.
 - `0x2A28` holds the running versions and `0x2A26` the versions staged by the last update. Format `model/UI/DSP/GPS/sound database/GPS database date/interface 1/interface 2`, plus an optional Bluetooth version. Put a dot before the last two digits, so `121` is 1.21. Inferred.
 
-## Commands
+## Main flow
 
-| Send | Does | Tag |
-|---|---|---|
-| `BTreqMUTE:1` | Mute | Verified |
-| `BTreqMUTE:0` | Unmute | Verified |
-| `BTreqSETC:<n>=<v>` | Change a setting. `<n>` is the Settings 1 byte offset, decimal. `<v>` decimal, no terminator. **Risky**, see Safety first | Inferred |
-| `BTreqMMEM:1,<f>` / `:0,<f>` | Lockout, Uniden style | Not tried |
+Connect, subscribe, poll for alerts, and mute. No login. The first half comes from a third-party display's log on 2026-12-10 (`overnight/drivelog.txt` lines 28 to 46). No DS1 alert or mute is on disk yet, so the last three steps show the formats, not captured strings.
 
-- Radenso's app sends only `BTreqSETC`. It never sends `BTreqMUTE` or `BTreqMMEM`. Inferred. `BTreqMUTE` works anyway. Verified.
-- The library also defines `BTreqUMRK`, `BTreqRLCD`, `BTreqSPDD`, and `BTreqRNSD`, but never sends them. Don't send them. Inferred.
-
-## Telemetry
-
-Five `&` fields seen. Verified:
-
-```text
-00.0&0&0,0,0,D&0&14
+```mermaid
+sequenceDiagram
+    participant P as Phone or display
+    participant D as DS1
+    P->>D: Connect, pair (Just Works) in DS1 pairing mode
+    P->>D: Read the revision string, it starts DS1/
+    P->>D: Notify on Telemetry and Alerts
+    P->>D: Read Telemetry
+    D-->>P: 00.0&0&0,0,0,D&0&12
+    P->>D: Read Alerts
+    D-->>P: 0&0&0&0, all clear
+    Note over P,D: No notifications in 4 s, so poll
+    loop About once a second, one read at a time
+        P->>D: Read Telemetry
+        D-->>P: 00.0&0&0,0,0,D&0&13
+    end
+    Note over P,D: Not captured on a DS1 yet
+    D-->>P: Alerts: an active slot, field 7 = 1
+    P->>D: Command: BTreqMUTE:1
+    D-->>P: Alerts: the same slot, field 7 not 1
 ```
 
-- 0: voltage. `00.0` seen.
-- 1: camera warning. `0` seen.
-- 2: GPS group, `0,0,0,D` without a fix.
-- 3: `0` seen. Most likely the warning field (`OVERSPEED` or `LOWBATT`). Inferred.
-- 4: 0, or 12 to 14. Most likely a scan count. Inferred.
+## Message reference
 
-Radenso's code splits telemetry on `&` and `,` into ten tokens: voltage, POI type (`0`, `USERMARK`, `SPEEDCAM`, `REDLIGHT`), POI distance, POI limit, heading, speed, altitude, GPS status (`C` is a fix), warning, and scan count. Inferred.
+Same text formats as Uniden. The byte tables are on [`../uniden/PROTOCOL.md`](../uniden/PROTOCOL.md#message-reference). This section lists what's different on the DS1, with DS1 captures where they exist. Source lines are in [`../test-vectors/radenso-ds1.yaml`](../test-vectors/radenso-ds1.yaml). Reference code: [`../clients/radenso-ds1/`](../clients/radenso-ds1/client.py).
 
-Accept fewer fields than Uniden. Treat anything unreadable as unknown, not zero.
+| Message | Name | Direction | Captured example |
+|---|---|---|---|
+| `BTreqMUTE:1`, `:0` | Mute, unmute | phone to detector | No captured example yet on a DS1 |
+| `BTreqSETC:<n>=<v>` | Change a setting | phone to detector | No captured example yet |
+| `BTreqMMEM:1,<f>`, `:0,<f>` | Lock out, unlock | phone to detector | No captured example yet. Not tried |
+| Alerts value | Alert snapshot | detector to phone | `0&0&0&0` |
+| Telemetry value | Telemetry | detector to phone | `00.0&0&0,0,0,D&0&12` |
+| Settings 1 value | Settings table, 81 bytes | detector to phone | `01 00 01 28 00 01 01 00 ...` |
+| `RDrespACK`, `RDrespNAK` | Command accepted, refused | detector to phone | No captured example yet on a DS1 |
 
-## Alert records
+### Phone to detector
 
-Same slot format as Uniden. A laser alert (Verified):
+#### `BTreqMUTE` Mute and unmute (Verified)
+
+Phone to detector, on Command `2c86686a`. Same layout as Uniden.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `MUTE` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | arg | `1` mute, `0` unmute |
+
+No captured example yet on a DS1. The Uniden page has R-series examples.
+
+- Radenso's app never sends it. It works anyway. Verified.
+
+#### `BTreqSETC` Change a setting (Inferred)
+
+Phone to detector. **Risky**, see Safety first.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `SETC` |
+| 9 | 1 | separator | `:` |
+| 10 | n | n | Settings 1 byte offset, decimal. The DS1 table below, not Uniden's |
+| | 1 | separator | `=` |
+| | n | v | new value, decimal, no terminator |
+
+No captured example yet.
+
+#### Commands Radenso's app doesn't send (Inferred)
+
+- Radenso's app sends only `BTreqSETC`. It never sends `BTreqMUTE` or `BTreqMMEM`.
+- The library also defines `BTreqUMRK`, `BTreqRLCD`, `BTreqSPDD`, and `BTreqRNSD`, but never sends them. Don't send them.
+
+### Detector to phone
+
+#### Alert snapshot (Verified)
+
+Detector to phone, on Alerts `6eb675ab`. Read it about once a second, because notifications often don't come. Same slots as Uniden, four slots.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| field 0 | 1 | active | `1` |
+| field 1 | 2 | alert ID | `00` for laser too. Uniden sends `01`. Parsed as decimal by Radenso's code, Inferred |
+| field 2 | text | band | `LASER` seen. `X`, `K`, `KA`, `POP`, `MRCD`, `MRCT`, `GT3`, `GT4` Inferred. Compare case-insensitively |
+| field 3 | 1 | bars | strength |
+| field 4 | text | raw | finer signal |
+| field 5 | text | frequency | GHz. `00.0000` for laser, not a gun number |
+| field 6 | 1 | direction | `0` on laser. `F`, `S`, `R` Inferred |
+| field 7 | 1 | mute | `1` audible. **Every other value means muted** |
 
 ```text
-1,00,LASER,5,0,00.0000,0,1&0&0&0
+0&0&0&0
+0         slot 0 empty
+  0 0 0   slots 1 to 3 empty. DS1, all clear, read at connect
 ```
 
-Differences from Uniden (Verified):
+- Show an alert you can't parse as a generic alert rather than dropping it.
+- A laser alert was seen as `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Verified, but the log isn't on disk, so it isn't in the test vectors.
 
-- Alert ID is `00` for laser. Uniden sends `01`.
-- Field 5 is `00.0000` for laser instead of a gun number.
-- Direction is `0` on laser.
-- A mute pressed on the DS1 shows as mute state `2`, like Uniden.
+#### Telemetry (Verified)
 
-From Radenso's code (Inferred):
+Detector to phone, a read of Telemetry `6c290d2e`. Never notifies. Five `&` fields, not seven.
 
-- Field 7 is `1` when audible. **Every other value means muted.** Don't test for `2` only.
-- Field 1 is parsed as a decimal number.
-- Direction is `F`, `S`, or `R`. Show no arrow for `0`.
-- Band names: `X`, `K`, `KA`, `Laser`, `POP`, `MRCD`, `MRCT`, `GT3`, `GT4`. The DS1 sends `LASER` in capitals (Verified), so compare case-insensitively.
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| field 0 | text | voltage | `00.0` seen |
+| field 1 | text | camera warning | `0` seen. Radenso's code splits it on `,` into POI type, distance, and limit, Inferred |
+| field 2 | text | GPS | `heading,speed,altitude,status`. `0,0,0,D` without a fix |
+| field 3 | text | warning | `0` seen. `OVERSPEED` or `LOWBATT` Inferred |
+| field 4 | text | scan | 0, or 12 to 14. A scan count is Inferred |
 
-Show an alert you can't parse as a generic alert rather than dropping it.
+```text
+00.0&0&0,0,0,D&0&12
+00.0                   voltage, always 00.0 so far
+     0                 no camera warning
+       0,0,0,D         no GPS fix, placeholders
+               0       warning
+                 12    scan. DS1, read at connect
+```
+
+- Radenso's code splits telemetry on `&` and `,` into ten tokens: voltage, POI type (`0`, `USERMARK`, `SPEEDCAM`, `REDLIGHT`), POI distance, POI limit, heading, speed, altitude, GPS status (`C` is a fix), warning, and scan count. Inferred.
+- Accept fewer fields than Uniden. Treat anything unreadable as unknown, not zero.
+
+#### Settings 1 (Verified length, layout Inferred)
+
+Detector to phone, a read or notification of Settings 1 `2d86686a`. 81 bytes, one byte per setting. See Settings for every offset.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | mode | `0` Auto/City, `1` Custom |
+| 1 | 1 | voice | `0`, `1` |
+| 3 | 1 | low speed mute | `0` off, else a speed |
+| 30 | 1 | display color | `0` Red ... `7` Amber |
+| 65 | 1 | volume | 0 to 9 |
+| 67 | 1 | K notch | `3` Mute all |
+| 4 to 80 | | others | see Settings |
+
+```text
+01 00 01 28 00 01 01 00 01 00 00 00 05 01 01 02 01 00 01 00 01 01 01 00 01 00 00 01 01 01 00 01 00 05 07 06 04 03 04 02 04
+03 01 01 00 01 00 00 01 01 01 00 37 00 00 00 04 01 00 00 00 01 02 04 00 02 00 03 00 00 01 00 28 01 00 00 0F 00 00 00 00
+01                 byte 0: mode Custom
+   00              byte 1: voice off
+      01           byte 2: frequency display on
+         28        byte 3: low speed mute at 40
+byte 30: 00        display color Red in this map
+byte 61: 01        auto mute on
+byte 65: 02        volume 2
+byte 67: 03        K notch Mute all
+byte 72: 28        MRCD low speed mute at 40. DS1, Android HCI log
+```
+
+- A second Settings 1 value 0.4 s later differed only at byte 65: volume `02` to `01`. Verified. How the volume was changed isn't in the log. That the change came as a Settings 1 notification is Inferred from the 81-byte length on that handle.
+- This unit had low speed mute at 40, auto mute on, and K notch set to Mute all. That fits the DS1 changing its own mute state with no input, see Mute and lockout. Inferred.
 
 ## Mute and lockout
 
