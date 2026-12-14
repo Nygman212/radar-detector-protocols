@@ -1,0 +1,98 @@
+# Valentine One Gen2 test vectors.
+# Every frame below was captured from a real V1 Gen2 (firmware V4.1039). None are made up.
+# source: log file, line, and seconds since the display booted. The logs come from a
+#   third-party display that reads the V1 over Bluetooth LE and logs sampled raw frames.
+#   Paths are relative to the maintainers' capture folder. Every checksum was checked.
+# The examples in Valentine's ESP Specification are not used here.
+# expect: fields the decoder in clients/valentine-one/decoder.py must return. Only the listed keys are checked.
+schema_version: 1
+brand: valentine-one
+decoder: clients/valentine-one/decoder.py
+
+frames:
+  # ---- infDisplayData, 31
+  - name: display, idle in Logic
+    model: V1 Gen2
+    source: radarhud/test2/display-v1d.txt:9 (t=3.945)
+    hex: "AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB"
+    expect: {type: display, dest: 8, origin: 10, bogey: [152, 152], bar: 0, bands: [], arrows: [], mute_led: false, soft_mute: false, sweep: Logic}
+  - name: display, Ka from behind, muted
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:212 (t=160.047)
+    hex: "AA D8 EA 31 09 06 06 3F 92 92 AD E8 33 DD AB"
+    expect: {type: display, bogey: [6, 6], bar: 63, bands: [Ka], arrows: [rear], blink: false, mute_led: true, soft_mute: true}
+  - name: display, K from behind, muted
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:431 (t=215.047)
+    hex: "AA D8 EA 31 09 06 06 3F 94 94 AD CA 33 C3 AB"
+    expect: {type: display, bands: [K], arrows: [rear], mute_led: true, soft_mute: true, sweep: Logic}
+  - name: display, laser from the front
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:724 (t=290.097)
+    hex: "AA D8 EA 31 09 49 49 3F 21 21 AC C8 33 60 AB"
+    expect: {type: display, bands: [Laser], arrows: [front], mute_led: false, soft_mute: false}
+  - name: display, four bogeys, front arrow blinking
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:128 (t=150.047)
+    hex: "AA D8 EA 31 09 66 66 1F 62 42 AC C8 33 DC AB"
+    expect: {type: display, bogey: [102, 102], bar: 31, bands: [Ka], arrows: [front, side], blink: true}
+
+  # ---- respAlertData, 43
+  - name: alert row, all clear
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:11 (t=85.046)
+    hex: "AA D8 EA 43 08 00 00 00 00 00 00 00 B7 AB"
+    expect: {type: alert, index: 0, count: 0, alert: null}
+  - name: alert row, Ka 34.677 from the side, priority
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:176 (t=155.096)
+    hex: "AA D8 EA 43 08 11 87 75 A5 B1 42 80 DC AB"
+    expect: {type: alert, index: 1, count: 1, alert: {mhz: 34677, front: 165, rear: 177, bands: [Ka], arrows: [side], priority: true, junk: false, photo: 0}}
+  - name: alert row, K 24.151 from behind
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:429 (t=215.046)
+    hex: "AA D8 EA 43 08 11 5E 57 B6 B6 84 80 ED AB"
+    expect: {type: alert, index: 1, count: 1, alert: {mhz: 24151, bands: [K], arrows: [rear], priority: true}}
+  - name: alert row, laser, frequency field 3012
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:722 (t=290.096)
+    hex: "AA D8 EA 43 08 11 0B C4 B1 01 21 80 EA AB"
+    expect: {type: alert, alert: {mhz: 3012, front: 177, rear: 1, bands: [Laser], arrows: [front]}}
+  - name: alert row 1 of 4, not priority
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:126 (t=150.046)
+    hex: "AA D8 EA 43 08 14 87 74 A1 95 42 00 3E AB"
+    expect: {type: alert, index: 1, count: 4, alert: {mhz: 34676, bands: [Ka], arrows: [side], priority: false}}
+  - name: alert row 1 of 2, weak K
+    model: V1 Gen2
+    source: radarhud/test2/display-v1c.txt:474 (t=220.096)
+    hex: "AA D8 EA 43 08 12 5E 57 01 01 44 00 C4 AB"
+    expect: {type: alert, index: 1, count: 2, alert: {mhz: 24151, front: 1, rear: 1, bands: [K], arrows: [side]}}
+
+  # ---- version, and our own requests echoed back
+  - name: version reply
+    model: V1 Gen2
+    source: radarhud/test2/display-v1d.txt:19 (t=4.143)
+    hex: "AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB"
+    expect: {type: version, dest: 4, origin: 10, version: V4.1039}
+  - name: our reqVersion, echoed on V1out
+    model: V1 Gen2
+    source: radarhud/test2/display-v1d.txt:17 (t=4.143)
+    hex: "AA DA E4 01 01 6A AB"
+    expect: {type: other, id: "01", dest: 10, origin: 4, payload: ""}
+
+# Notifications as they arrived, one frame each.
+streams:
+  - name: echo, version, and display frames, one per notification
+    model: V1 Gen2
+    source: radarhud/test2/display-v1d.txt:17 to 21 (t=4.143 to 4.144)
+    notifications:
+      - "AA DA E4 01 01 6A AB"
+      - "AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB"
+      - "AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB"
+    expect_cmds: ["01", "02", "31"]
+
+# Client packets from ID 4 as the V1 echoed them back. Tests check that frame() builds the same bytes.
+client_frames:
+  - {name: reqVersion, model: V1 Gen2, source: radarhud/test2/display-v1d.txt:17 (t=4.143), hex: "AA DA E4 01 01 6A AB", cmd: "01", data: []}
+  - {name: reqStartAlertData, model: V1 Gen2, source: radarhud/test2/display-v1d.txt:28 (t=4.293), hex: "AA DA E4 41 01 AA AB", cmd: "41", data: []}

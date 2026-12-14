@@ -2,7 +2,7 @@
 
 Works in connection with Valentine's ESP Serial Protocol. Valentine One, V1 Gen2, and ESP are trademarks of Valentine Research, Inc. Not affiliated with or endorsed by Valentine Research.
 
-Valentine Research publishes the protocol. **Read the official documents first.** This page doesn't replace them. It explains how the pieces fit and what has been confirmed on a real V1 Gen2. It doesn't reproduce the spec's tables or diagrams.
+Valentine Research publishes the protocol. **Read the official documents first.** This page doesn't replace them. It explains how the pieces fit and what has been confirmed on a real V1 Gen2. It doesn't reproduce the spec's tables or diagrams. The byte tables here describe only what we saw on a real V1 Gen2, in our own words.
 
 - ESP Specification, revision 3.016: https://github.com/ValentineResearch/AndroidESPLibrary2/tree/master/Specification
 - ESP Bluetooth Addendum, revision 4: same folder.
@@ -12,6 +12,10 @@ The ESP documents carry Valentine's own license. You accept it when you use them
 
 Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec, not yet confirmed on a V1 Gen2). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
+Every hex example on this page was captured from a real V1 Gen2. The spec's own examples aren't used.
+
+Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py). Test vectors: [`../test-vectors/valentine-one.yaml`](../test-vectors/valentine-one.yaml).
+
 ## At a glance (Verified)
 
 - Firmware tested: V4.1039.
@@ -19,6 +23,30 @@ Each fact is tagged **Verified** (seen working on a real detector) or **Inferred
 - ESP binary frames with a checksum.
 - About 15 display packets a second when idle.
 - No GPS, no Wi-Fi, no stored lockouts. Apps do GPS lockouts with the phone's GPS.
+
+## Main flow
+
+Connect, subscribe, start alert data, receive an alert, and mute. Frames from a third-party display's logs: the connect from `display-v1d.txt` lines 9 to 30, the alert and mute from `display-v1c.txt` lines 176 to 259. The mute request's bytes weren't logged.
+
+```mermaid
+sequenceDiagram
+    participant P as Phone or display (ID 4)
+    participant V as V1 Gen2 (ID 0A)
+    P->>V: Connect, discover 92a0aff4. No pairing
+    P->>V: Write 01 00 to the V1out short CCCD, with response
+    V-->>P: AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB, display, idle
+    P->>V: AA DA E4 01 01 6A AB, reqVersion
+    V-->>P: AA DA E4 01 01 6A AB, your request echoed
+    V-->>P: AA D4 EA 02 08 V4.1039 F7 AB, respVersion
+    P->>V: AA DA E4 41 01 AA AB, reqStartAlertData
+    V-->>P: AA DA E4 41 01 AA AB, echoed
+    loop About 15 a second
+        V-->>P: AA D8 EA 31 09 ..., display data
+    end
+    V-->>P: AA D8 EA 43 08 11 87 75 A5 B1 42 80 DC AB, Ka 34.677, row 1 of 1
+    P->>V: reqMuteOn (34), bytes not logged
+    V-->>P: AA D8 EA 31 09 06 06 3F 92 92 AD E8 33 DD AB, MUTE LED and soft mute on
+```
 
 ## Finding the detector
 
@@ -63,68 +91,223 @@ AA  dest  origin  id  len  payload...  checksum  AB
 - Checksum: low 8 bits of the sum of every byte from `AA` through the last payload byte.
 - Payload bytes can be `AA`. Accept a frame only when length, checksum, and `AB` all agree, otherwise drop one byte and resync.
 - Device IDs: the V1 is `0x0A`, `0x08` is broadcast, 3, 4, and 5 are for third-party devices. Inferred. A client sending as ID 4 starts its frames `AA DA E4`. Verified.
-- Ignore frames whose origin is your own ID. Echoes are expected. Inferred.
+- Ignore frames whose origin is your own ID. The V1 echoed `reqVersion` and `reqStartAlertData` back on V1out short. Verified.
 
-## Packets
+## Message reference
 
-See the spec for the full set. Full list with risk classes in `opcodes.yaml`.
+See the spec for the full packet set. Full list with risk classes in `opcodes.yaml`. The entries below cover what has been seen on a real V1 Gen2, described in our own words. Offsets count from the `AA`. Every packet is `AA`, `dest`, `origin`, `id`, `len`, payload, checksum, `AB`. See Framing.
 
-Verified:
+Every hex example below comes from a third-party display's logs of a real V1 Gen2 on firmware V4.1039, with checksums checked. Source lines are in [`../test-vectors/valentine-one.yaml`](../test-vectors/valentine-one.yaml). Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py).
 
-- `0x01` reqVersion. From ID 4: `AA DA E4 01 01 6A AB`.
-- `0x02` respVersion. ASCII, such as `V4.1039`. The first letter says which device answered.
-- `0x31` infDisplayData. Streams continuously.
-- `0x34` reqMuteOn. `AA DA E4 34 01 9D AB`.
-- `0x35` reqMuteOff. `AA DA E4 35 01 9E AB`.
-- `0x36` reqChangeMode, payload 1, 2, or 3 (All Bogeys, Logic, Advanced Logic). Logic: `AA DA E4 36 02 02 A2 AB`.
-- `0x41` reqStartAlertData. `AA DA E4 41 01 AA AB`.
-- `0x43` respAlertData. One alert table row per packet.
+| Id | Name | Direction | Captured example |
+|---|---|---|---|
+| `01` | reqVersion | phone to V1 | `AA DA E4 01 01 6A AB` |
+| `41` | reqStartAlertData | phone to V1 | `AA DA E4 41 01 AA AB` |
+| `42` | reqStopAlertData | phone to V1 | No captured example yet |
+| `34`, `35` | reqMuteOn, reqMuteOff | phone to V1 | No captured example yet |
+| `36` | reqChangeMode | phone to V1 | No captured example yet |
+| `11`, `13` | reqUserBytes, reqWriteUserBytes | phone to V1 | No captured example yet |
+| `62` | reqBatteryVoltage | phone to V1 | No captured example yet |
+| `02` | respVersion | V1 to phone | `AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB` |
+| `31` | infDisplayData | V1 to phone | `AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB` |
+| `43` | respAlertData | V1 to phone | `AA D8 EA 43 08 11 87 75 A5 B1 42 80 DC AB` |
+| `12` | respUserBytes | V1 to phone | No captured example yet |
+| `63` | respBatteryVoltage | V1 to phone | No captured example yet |
+| `04` | respSerialNumber | V1 to phone | never published |
 
-Inferred, from the spec:
+### Phone to V1
 
-- `0x42` reqStopAlertData.
-- `0x11` reqUserBytes, `0x12` reply, `0x13` reqWriteUserBytes. User byte writes passed through from a phone app worked. Verified.
-- `0x62` reqBatteryVoltage, `0x63` reply.
-- `0x03` and `0x04`, serial number request and reply. Never publish yours.
-- `0x32` and `0x33`, main display off and on.
-- `0x37` to `0x3D`, volume.
+All requests go to ClientOut short `92a0b6d4`, write without response. From ID 4 they start `AA DA E4`.
 
-## Display data, 0x31 (Verified)
+#### `01` reqVersion (Verified)
 
-Eight payload bytes:
+Phone to V1. Reply: `02` respVersion. The V1 also echoes the request on V1out short.
 
-- Bytes 0 and 1: bogey counter, two 7-segment images. Bits 0 to 6 are segments a to g, bit 7 the decimal point. When the images differ, that part blinks. Draw segments as sent. The V1 uses this digit for letters too.
-- Byte 2: signal bar graph, one bit per LED.
-- Bytes 3 and 4: band and arrow images. Laser `01`, Ka `02`, K `04`, X `08`, front `20`, side `40`, rear `80`. **Bit 4 (`10`) is the MUTE LED in this byte.**
-- Byte 5 (aux0): bit 0 is soft mute (button or ESP request).
-- Byte 6 (aux1): bits 2 and 3 give sweep mode: 1 All Bogeys, 2 Logic, 3 Advanced Logic.
-- Byte 7 (aux2): volumes on newer firmware. Inferred.
-
-Example: idle in Logic, the bogey image is `0x98` (segments d, e, and the decimal point).
-
-## Alert records, 0x43 (Verified)
-
-Seven payload bytes per row:
-
-- Byte 0: high nibble is this row's number, low nibble is the total. Count 0 means no alerts.
-- Bytes 1 and 2: frequency in MHz, big-endian.
-- Byte 3: front signal, 0 to 255.
-- Byte 4: rear signal, 0 to 255.
-- Byte 5: band and direction bits, same values as the display image above (Ku is `10` here).
-- Byte 6: bit 7 priority, bit 6 junk (firmware 4.1032 and newer). Bits 0 to 3 are a photo radar type on 4.1037 and newer, 0 when not photo. Inferred for bits 0 to 3.
-
-Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). They show as K band in the band bits. Each must be turned on in the user bytes. Inferred.
-
-Synthetic example, one Ka alert at 34.700 GHz, front, priority:
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | start | `AA` |
+| 1 | 1 | dest | `DA`, the V1 (`D0` + `0A`) |
+| 2 | 1 | origin | `E4`, you as ID 4 (`E0` + `04`) |
+| 3 | 1 | id | `01` |
+| 4 | 1 | len | `01`, the checksum only |
+| 5 | 1 | checksum | low 8 bits of the sum of bytes 0 to 4 |
+| 6 | 1 | end | `AB` |
 
 ```text
-AA D8 EA 43 08  11  87 8C  B0  20  22  80  4D AB
+AA DA E4 01 01 6A AB
+   DA              to the V1
+      E4           from ID 4
+         01        reqVersion
+            01     len: no payload, one checksum byte
+               6A  AA + DA + E4 + 01 + 01 = 0x26A, low byte 6A. Echoed by the V1
+```
+
+#### `41` reqStartAlertData (Verified)
+
+Phone to V1. Starts the `43` alert rows. Same layout as `01`.
+
+```text
+AA DA E4 41 01 AA AB
+         41        reqStartAlertData
+               AA  checksum. A payload or checksum byte can be AA, so don't resync on it
+```
+
+#### `34` reqMuteOn, `35` reqMuteOff (Verified)
+
+Phone to V1. No payload. Same layout as `01`, with id `34` or `35`. The result shows in display data, see Mute.
+
+No captured example yet. The display that made these logs sent both many times but didn't log the bytes, and the V1 didn't echo them in the logs.
+
+#### `36` reqChangeMode (Verified)
+
+Phone to V1. Payload one byte: `1` All Bogeys, `2` Logic, `3` Advanced Logic.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 3 | 1 | id | `36` |
+| 4 | 1 | len | `02` |
+| 5 | 1 | mode | `01`, `02`, or `03` |
+
+No captured example yet.
+
+#### Other requests (Inferred, from the spec)
+
+`42` reqStopAlertData, `11` reqUserBytes, `13` reqWriteUserBytes, `62` reqBatteryVoltage, `03` serial number request, `32` and `33` main display off and on, `37` to `3D` volume. No captured example yet. User byte writes passed through from a phone app worked. Verified.
+
+### V1 to phone
+
+All on V1out short `92a0b2ce`, notify.
+
+#### Request echo (Verified)
+
+The V1 sends your own request back on V1out short, with your origin. Seen for `01` and `41`. Ignore frames whose origin is your own ID.
+
+```text
+AA DA E4 01 01 6A AB      your reqVersion, 0 ms before the respVersion
+```
+
+#### `02` respVersion (Verified)
+
+V1 to phone, after `01`, addressed to you.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 1 | 1 | dest | `D4`, ID 4 |
+| 2 | 1 | origin | `EA`, the V1 |
+| 3 | 1 | id | `02` |
+| 4 | 1 | len | `08` |
+| 5 | 7 | version | ASCII. The first letter says which device answered, `V` for the V1 |
+| 12 | 1 | checksum | |
+
+```text
+AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB
+   D4                                       to ID 4
+      EA                                    from the V1
+         02                                 respVersion
+            08                              7 payload bytes + checksum
+               56 34 2E 31 30 33 39         "V4.1039"
+                                    F7      checksum
+```
+
+#### `31` infDisplayData (Verified)
+
+V1 to phone, about 15 a second whether or not anyone asked, to broadcast (`D8`). Silence means a setup problem.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 1 | 1 | dest | `D8`, broadcast |
+| 3 | 1 | id | `31` |
+| 4 | 1 | len | `09` |
+| 5 | 1 | bogey image 1 | 7-segment image. Bits 0 to 6 are segments a to g, bit 7 the decimal point |
+| 6 | 1 | bogey image 2 | when it differs from image 1, that part blinks |
+| 7 | 1 | bar graph | one bit per LED |
+| 8 | 1 | band image 1 | laser `01`, Ka `02`, K `04`, X `08`, **MUTE LED `10`**, front `20`, side `40`, rear `80` |
+| 9 | 1 | band image 2 | blinking parts differ from image 1 |
+| 10 | 1 | aux0 | bit 0 soft mute (button or ESP request) |
+| 11 | 1 | aux1 | bits 2 and 3: `1` All Bogeys, `2` Logic, `3` Advanced Logic |
+| 12 | 1 | aux2 | volumes on newer firmware. Inferred |
+| 13 | 1 | checksum | |
+
+```text
+AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB
+               98 98                           bogey: segments d, e, and the decimal point, steady
+                     00                        no bars
+                        00 00                  no band, no arrow, MUTE LED off
+                              2C               aux0 bit 0 clear: not soft muted
+                                 C8            aux1 bits 2 and 3 = 2: Logic
+                                    33         aux2
+                                       FD      checksum. Idle
+```
+
+Alerting and muted:
+
+```text
+AA D8 EA 31 09 06 06 3F 92 92 AD E8 33 DD AB
+               06 06                           bogey: segments b and c, "1"
+                     3F                        six bars
+                        92 92                  Ka 02, MUTE LED 10, rear 80
+                              AD               aux0 bit 0 set: soft muted
+```
+
+More captured display packets:
+
+```text
+AA D8 EA 31 09 49 49 3F 21 21 AC C8 33 60 AB      laser 01, front 20, not muted
+AA D8 EA 31 09 06 06 3F 94 94 AD CA 33 C3 AB      K 04, MUTE LED, rear, soft muted
+AA D8 EA 31 09 66 66 1F 62 42 AC C8 33 DC AB      bogey "4". Front arrow blinking (62 then 42)
+```
+
+#### `43` respAlertData (Verified)
+
+V1 to phone, after `41`, one alert table row per packet.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 1 | 1 | dest | `D8`, broadcast |
+| 3 | 1 | id | `43` |
+| 4 | 1 | len | `08` |
+| 5 | 1 | index and count | high nibble this row's number, low nibble the total. Count 0: no alerts |
+| 6 | 2 | frequency | MHz, big-endian. Nonzero on laser too |
+| 8 | 1 | front | front signal, 0 to 255 |
+| 9 | 1 | rear | rear signal, 0 to 255 |
+| 10 | 1 | band and direction | as the display image, but `10` is Ku here |
+| 11 | 1 | flags | bit 7 priority, bit 6 junk (4.1032 and newer). Bits 0 to 3 photo radar type (4.1037 and newer), Inferred |
+| 12 | 1 | checksum | |
+
+```text
+AA D8 EA 43 08 11 87 75 A5 B1 42 80 DC AB
+               11                           row 1 of 1
+                  87 75                     0x8775 = 34677 MHz
+                        A5                  front 165
+                           B1               rear 177
+                              42            Ka 02, side 40
+                                 80         priority
+                                    DC      checksum
 ```
 
 All clear:
 
 ```text
-AA D8 EA 43 08  00 00 00 00 00 00 00  B7 AB
+AA D8 EA 43 08 00 00 00 00 00 00 00 B7 AB
+               00                           count 0: no alerts
+```
+
+More captured rows:
+
+```text
+AA D8 EA 43 08 11 5E 57 B6 B6 84 80 ED AB      K 24151 MHz, rear, priority
+AA D8 EA 43 08 11 0B C4 B1 01 21 80 EA AB      laser, front. Frequency field 0x0BC4 = 3012
+AA D8 EA 43 08 14 87 74 A1 95 42 00 3E AB      row 1 of 4, Ka 34676 MHz, side
+AA D8 EA 43 08 12 5E 57 01 01 44 00 C4 AB      row 1 of 2, weak K 24151 MHz, side
+```
+
+A four-row table as the display logged the payloads (`display-v1c.txt` lines 118 to 121). Only the payloads were logged, not whole packets:
+
+```text
+14 87 74 A7 9A 42 00      row 1 of 4, Ka 34676
+24 87 63 01 01 22 00      row 2 of 4, Ka 34659, weak, front
+34 87 72 A7 A3 42 00      row 3 of 4, Ka 34674
+44 87 75 AA 93 22 80      row 4 of 4, Ka 34677, front, priority
 ```
 
 Rules for a display (Verified):
@@ -133,6 +316,12 @@ Rules for a display (Verified):
 - Show the priority row first.
 - On laser, the row's frequency field is nonzero (3012 seen). Don't show it as a frequency.
 - Laser can light in the display image before a laser row appears. Show laser from either source.
+
+Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). They show as K band in the band bits. Each must be turned on in the user bytes. Inferred.
+
+#### Other replies (Inferred, from the spec)
+
+`12` respUserBytes, `63` respBatteryVoltage, `04` serial number reply. No captured example yet. The display sent `62` thousands of times and logged no `63`. Never publish a serial number.
 
 ## Mute
 
