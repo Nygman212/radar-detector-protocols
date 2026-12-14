@@ -2,6 +2,24 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.4.0 (2026-12-14)
+
+Applied two independent reviews. Corrections first.
+
+- Evidence policy: new evidence type **published GPL code**, for code a maker publishes under an open source license (so far Radenso's Nexus repo). Facts from it are always Inferred and cited by repo and file path only. The ban on closed-source app internals and firmware dumps stays. The legend now lists the sub-types the pages use.
+- `escort/`: the seven-bit pulse rate rule is now in `opcodes.yaml` and `COVERAGE.md` too. The `00 01` record (128, not 256) settles seven-bit over 16-bit. The `48 01` (200 pps) sample and the Dragon Eye attribution are dropped, since no capture on file backs them.
+- `escort/`: Cobra mute `9E 01` is Verified in every file. Unmute over BLE stays Unknown. Status `99` bit 2 is a hint, not proof: it didn't set after a mute from our display. Redline mute now states only what was observed.
+- `escort/`: Cobra band byte bit 5 is Verified for one K lockout and unlock only. It was also clear on laser while Quiet Drive was on, so a wider "detector is suppressing this alert" meaning is Inferred. Unknown on the Redline and MaxCam.
+- `uniden/`: the R9W duplicate merge rule was Verified at 3 MHz. It is now Inferred at 1 MHz and marked as our recommendation. Mute state `5` seen with Mute Memory on screen. Lockable bands other than K are from the manual.
+- `radenso-ds1/`: settings notifications are 81 bytes, not 130. The byte 53 frame color claim is retracted. New safety section: `BTreqSETC:53=1` is Amber on a Uniden but deletes all user marks on a DS1, 54 deletes all GPS lockouts. Never test them on a unit you care about.
+- Privacy process: `CAPTURING.md` now says name suffixes become `@xx` (the placeholder was empty). The `CONTRIBUTING.md` grep now includes `email`.
+
+Additions, each labeled:
+
+- `escort/`: one frequency formula using the band byte's low two bits (Inferred), a Ka cross-check within 1 MHz (Verified), Redline extra Ka records about 40 MHz either side (images, Inferred), detector replies `80`, `84`, `86`, Cobra settings `01` and `1D`, the official app write `AD` (Unknown), Cobra advertising stop after client power cuts (Verified), and Cobra hardware facts.
+- `radenso-ds1/`: the 81-byte settings layout, `BTreqSETC` format, mute rule, subscribe order, telemetry tokens, and Device Information meaning, all Inferred, published GPL code.
+- `uniden/`: band string candidates and telemetry field hints from the DS1 code (Inferred), R9W mixed mute states and single-slot case, `RDrptMUTE`, and a COVERAGE section for the R4.
+
 ## 0.3.4 (2026-12-13)
 
 - Escort family: band byte bit 5 clear means locked out (verified on the Cobra). Cobra lockout reports `84` and `86` verified. A second `9E 01` doesn't unmute.
