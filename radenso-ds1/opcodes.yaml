@@ -31,13 +31,24 @@ gatt:
     manufacturer: ATTOWAVE
     model_number: BTM10
     revision_prefix: "DS1/"
+    running_versions: {uuid: "0x2A28", status: inferred, evidence: published GPL code}
+    staged_versions: {uuid: "0x2A26", note: "versions staged by the last update", status: inferred, evidence: published GPL code}
+    version_format: {layout: "model/ui/dsp/gps/sound_db/gps_db/if1/if2[/bt]", dot_before_last_two_digits: true, status: inferred, evidence: published GPL code}
+  subscribe_order_of_radenso_app:
+    steps: ["MTU 256", "notify Response 5987b4ef", "notify and read Settings 1", "notify Alerts only on its alert screen", "never telemetry"]
+    one_gatt_operation_at_a_time: true
+    status: inferred
+    evidence: published GPL code
+    note: "whether this makes alert notifications reliable is unknown. Our display never subscribed to Response"
 
 commands:
-  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, evidence: bench capture, note: "the DS1 may change its own mute state (inferred, possibly GPS low-speed muting). Show what it reports, do not re-send to hold a mute"}
+  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, evidence: bench capture, note: "the DS1 may change its own mute state (inferred, likely low speed or auto mute, bytes 3, 61, 72, 79). Show what it reports, do not re-send to hold a mute. Radenso's app never sends it"}
   - {id: "BTreqMUTE:0", name: unmute, risk: reversible, status: verified, evidence: bench capture}
   - {id: "BTreqMMEM:1,<f>", name: lock out, risk: persistent, status: unknown}
   - {id: "BTreqMMEM:0,<f>", name: remove lockout, risk: persistent, status: unknown}
-  - {id: "BTreqSETC:<n>=<v>", name: change setting, risk: risky, status: unknown, note: "Uniden setting numbers do not match. Do not send them"}
+  - {id: "BTreqSETC:<n>=<v>", name: change setting, format: "<n> = Settings 1 byte offset, decimal. <v> decimal. No terminator", risk: risky, status: inferred, evidence: published GPL code, note: "not yet sent to our DS1. Never send Uniden numbers: Uniden 53 is display color, DS1 53 deletes all user marks"}
+  - {id: "BTreqUMRK, BTreqRLCD, BTreqSPDD, BTreqRNSD", name: defined but never sent by Radenso's app, risk: risky, status: unknown, evidence: published GPL code, note: "formats unknown. Do not send"}
+  - {id: "BTdn...", name: firmware update flow, risk: risky, status: inferred, evidence: published GPL code, note: "never send any BTdn string to a DS1. Out of scope"}
 
 telemetry:
   separator: "&"
@@ -47,8 +58,9 @@ telemetry:
     - {index: 0, name: voltage, status: verified, evidence: bench capture, note: "00.0 on bench"}
     - {index: 1, name: camera warning, status: verified, evidence: bench capture, note: "only 0 seen"}
     - {index: 2, name: gps, status: verified, evidence: bench capture, note: "only no-fix seen"}
-    - {index: 3, name: unknown, status: unknown}
-    - {index: 4, name: unknown, status: unknown}
+    - {index: 3, name: warning, note: "0 seen. OVERSPEED or LOWBATT in Radenso's code", status: inferred, evidence: "bench capture, published GPL code"}
+    - {index: 4, name: scan count, note: "0 or 12 to 14 seen", status: inferred, evidence: "bench capture, published GPL code"}
+  library_layout: {tokens: [voltage, poi_type, poi_distance, poi_limit, heading, speed, altitude, gps_status, warning, scan_count], split_on: "& and ,", status: inferred, evidence: published GPL code, note: "our idle DS1 sends 8 tokens, no POI distance or limit, decimal voltage"}
 
 alert_record:
   format_same_as: uniden
@@ -58,8 +70,80 @@ alert_record:
     - {field: 5, note: "00.0000 for laser, no gun number", status: verified, evidence: bench capture}
     - {field: 6, note: "0 on laser", status: verified, evidence: bench capture}
     - {field: 7, note: "2 when muted on the DS1", status: verified, evidence: bench capture}
-  radar: {status: unknown}
+  mute_rule: {audible: "1", muted: "any other value", status: inferred, evidence: published GPL code}
+  field_1: {parse: decimal, status: inferred, evidence: published GPL code}
+  types_known_to_radenso_app: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], compare: case-insensitive, status: inferred, evidence: published GPL code, note: "our DS1 sends LASER"}
+  radar: {seen: "Ka on our display, slot text not logged", status: unknown}
 
 settings1:
-  - {offset: 53, name: frame color, note: "matches Uniden. Blue read as Blue", status: verified, evidence: bench capture}
-  - {offset: 1, name: not sensitivity, note: "Uniden sensitivity byte does not match the DS1", status: verified, evidence: bench capture}
+  length: {value: 81, status: verified, evidence: HCI snoop}
+  write_index: {rule: "BTreqSETC n = byte offset", status: inferred, evidence: published GPL code}
+  layout_status: inferred
+  layout_evidence: published GPL code
+  layout_note: "none tested by write on our DS1. Actions are one-shot, read back 0, and cannot be undone"
+  retracted: {offset: 53, old_claim: "frame color, matches Uniden", reason: "53 is an action that reads 0, which is Blue in Uniden's map. Display color is byte 30. Our snoop has byte 30 = 0 (Red) while the unit looked Blue, conflict unknown"}
+  bytes:
+    - {offset: 0, name: mode, values: {"0": Auto/City, "1": Custom}}
+    - {offset: 1, name: voice, values: bool, note: "Uniden's sensitivity byte. Explains Custom reading as Highway"}
+    - {offset: 2, name: frequency display, values: bool}
+    - {offset: 3, name: low speed mute, values: "0 off, else speed in the unit's units"}
+    - {offset: 4, name: overspeed warning, values: "0 off, else speed"}
+    - {offset: 5, name: laser, values: bool}
+    - {offset: 6, name: Ka, values: bool}
+    - {offset: 7, name: MRCD, values: bool}
+    - {offset: 8, name: K, values: bool}
+    - {offset: 9, name: X, values: bool}
+    - {offset: 10, name: POP Ka, values: bool}
+    - {offset: 11, name: POP K, values: bool}
+    - {offset: 12, name: Ka sensitivity, values: integer}
+    - {offset: 13, name: K sensitivity, values: integer}
+    - {offset: 14, name: X sensitivity, values: integer}
+    - {offset: 15, name: Ka width, values: {"0": Wide, "1": Narrow, "2": Segment}}
+    - {offset: 16, name: K width, values: {"0": Wide, "1": Narrow, "2": Segment}}
+    - {offset: "17-25", name: Ka segments 1 to 9, values: bool each}
+    - {offset: 26, name: Ka filter, values: bool}
+    - {offset: 27, name: K filter, values: bool}
+    - {offset: 28, name: TSR filter, values: bool}
+    - {offset: 29, name: brightness, values: {"0": Auto, "1": Bright, "2": Dim, "3": Dimmer}}
+    - {offset: "30-35", name: "color: display, laser, Ka, MRCD, K, X", values: {"0": Red, "1": Blue, "2": White, "3": Gray, "4": Pink, "5": Purple, "6": Green, "7": Amber}}
+    - {offset: 36, name: idle display, values: {"0": Scan, "1": Time, "2": Smart, "3": Dark, "4": Speed}}
+    - {offset: 37, name: sub display, values: {"0": Off, "1": Speed, "2": Compass, "3": Speed and Compass, "4": Altitude}}
+    - {offset: "38-42", name: "tone: laser, Ka, MRCD, K, X", values: "tone number minus 1, tones 1 to 10"}
+    - {offset: 43, name: GPS, values: bool}
+    - {offset: 44, name: GPS signal announce, values: bool}
+    - {offset: 45, name: auto lockout, values: bool}
+    - {offset: 46, name: lockout limit, values: "value times 50, 0 no limit"}
+    - {offset: 47, name: set home, action: true, risk: risky}
+    - {offset: 48, name: red light camera, values: bool}
+    - {offset: 49, name: speed camera, values: bool}
+    - {offset: 50, name: red light and speed camera, values: bool}
+    - {offset: 51, name: alert distance, values: {"0": Auto, "1": Short, "2": Medium, "3": Long}}
+    - {offset: 52, name: red light camera auto mute, values: "0 to 200"}
+    - {offset: 53, name: delete all user marks, action: true, risk: risky, note: "Uniden 53 is display color. Never test on a unit you care about"}
+    - {offset: 54, name: delete all GPS lockouts, action: true, risk: risky, note: "never test on a unit you care about"}
+    - {offset: 55, name: region, values: {"0": US, "1": Canada, "2": Australia}}
+    - {offset: 56, name: GMT offset, values: "0 to 24"}
+    - {offset: 57, name: DST, values: bool}
+    - {offset: 58, name: 24-hour clock, values: bool}
+    - {offset: 59, name: units, values: {"0": mph, "1": km/h}}
+    - {offset: 60, name: auto power off, values: "value times 15 minutes"}
+    - {offset: 61, name: auto mute, values: bool}
+    - {offset: 62, name: auto mute start, values: "value plus 1, 1 to 3"}
+    - {offset: 63, name: auto mute volume, values: "value times 10, 0 to 50"}
+    - {offset: 64, name: unknown, status: unknown}
+    - {offset: 65, name: volume, values: "0 to 9", note: "the one byte that changed between two notifications in our snoop"}
+    - {offset: 66, name: unknown, status: unknown}
+    - {offset: 67, name: K notch, values: {"0": Off, "1": Block weak, "2": Block all, "3": Mute all}}
+    - {offset: 68, name: K notch display, values: bool}
+    - {offset: 69, name: lockout bands, values: {"0": K and X, "1": All}}
+    - {offset: 70, name: Ka frequency voice, values: bool}
+    - {offset: 71, name: alert priority by signal, values: bool}
+    - {offset: 72, name: MRCD low speed mute, values: "0 off, else speed"}
+    - {offset: 73, name: bogey tone, values: "0 to 3, or 255"}
+    - {offset: 74, name: Gatso, values: bool}
+    - {offset: 75, name: lockout window, values: {"0": 10 MHz, "1": 15 MHz, "2": 20 MHz}}
+    - {offset: 76, name: auto speed, values: speed}
+    - {offset: 77, name: red speed chime, values: bool}
+    - {offset: 78, name: auto learn or unlearn lockout, values: bool}
+    - {offset: 79, name: Ka low speed mute, values: "0 off, else speed"}
+    - {offset: 80, name: auto mute all bands, values: bool}

@@ -51,7 +51,7 @@ commands:
   - {id: "BTreqMUTE:3", direction: client_to_detector, name: jammers previous mode, replies: ["RDrespACK", "BTdnGDEND:3=1"], risk: reversible, status: verified, evidence: bench capture, models: [R4W]}
   - {id: "BTreqMMEM:1,<f>", direction: client_to_detector, name: lock out frequency, replies: ["RDrespACK", "BTdnSDEND:1=1,<f>"], risk: persistent, status: verified, evidence: bench capture, models: [R9W], note: "<f> = field 5 without the dot, last digit dropped"}
   - {id: "BTreqMMEM:0,<f>", direction: client_to_detector, name: remove lockout, replies: ["RDrespACK", "BTdnSDEND:0=1,<f>"], risk: persistent, status: verified, evidence: bench capture, models: [R9W]}
-  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "RDrptSETC"], risk: risky, status: verified, evidence: bench capture, note: "verified for n=1 and n=53 only. Never send Uniden numbers to a DS1"}
+  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "RDrptSETC"], risk: risky, status: verified, evidence: bench capture, note: "verified for n=1 and n=53 only. Never send Uniden numbers to a DS1: DS1 53 deletes all user marks, 54 deletes all GPS lockouts"}
   # BTreqGURL, BTreqGWURL and BTreqGWAP are listed as read-only queries a client may meet. Update and Wi-Fi setup flows are out of scope.
   - {id: "BTreqGURL", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, evidence: bench capture, models: [R8W]}
   - {id: "BTreqGWURL:", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, evidence: bench capture, models: [R8W]}

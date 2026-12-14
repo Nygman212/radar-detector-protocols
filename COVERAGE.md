@@ -194,11 +194,11 @@ Not tested. This is an installed system, so BLE may differ from the windshield R
 ## Radenso DS1
 
 - **Connect and login: Verified**, bench capture. Just Works bonding in pairing mode. No app login. Test: none needed.
-- **Alerts: Verified** for laser, bench capture. The DS1 often sends no notifications, so poll (Verified, bench capture). Radar record format Unknown. Test: K door opener and a Ka source, log the polled slot text.
+- **Alerts: Verified** for laser, bench capture. Ka alerts also reached our display, but their slot text wasn't logged, so the radar record format is Unknown. The DS1 often sends no notifications, so poll (Verified, bench capture). Radenso's app subscribes to Response first (Inferred, published GPL code). Test: subscribe to Response, then Settings 1, then Alerts, and log whether alerts notify. Then log one K and one Ka slot.
 - **Direction and arrows: Unknown.** Laser sent `0`. Front and rear arrows on the detector are Inferred. Test: one radar source in front, then behind.
 - **Photo radar: Unknown.** MRCD and Gatso are in the band menu (Inferred, published GPL code). Test: enable both, log alerts and telemetry at a known photo enforcement site.
-- **Mute: Verified**, bench capture. The DS1's own mute state also seems to change with no user input (Inferred, bench capture). GPS low-speed muting is a likely cause (Inferred). Test: turn low-speed muting off, hold a steady alert, and log field 7.
+- **Mute: Verified**, bench capture. Field 7 other than `1` means muted (Inferred, published GPL code). The DS1's own mute state also seems to change with no user input (Inferred, bench capture), even after our display stopped re-sending mutes. Low speed mute (bytes 3, 72, 79) and auto mute (byte 61) are the likely cause (Inferred, published GPL code). Test: write `0` to byte 3, hold a steady alert, and log field 7.
 - **Unmute: Verified**, bench capture. Test: none needed.
 - **Lockout: Unknown.** Test: send `BTreqMMEM:1,<f>` on a K alert, look for state `3` on the next pass, then remove it.
-- **Settings: Unknown** for most. Display color byte 53 read Verified. Uniden's byte 1 doesn't match. Test: read Settings 1, change one menu item on the DS1, read again, and diff. Never send Uniden setting numbers.
+- **Settings: Inferred**, published GPL code. Settings 1 is 81 bytes (Verified, HCI snoop) with a full layout in Radenso's code. The old byte 53 display color claim is retracted. Bytes 47, 53, and 54 are destructive actions. Never send Uniden setting numbers. Test: read Settings 1, change one menu item on the DS1, read again, and diff against the layout. Check byte 30 against the screen.
 - **Dash cam: Not applicable.**

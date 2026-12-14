@@ -28,7 +28,7 @@ How Bluetooth LE radar detectors talk to apps and displays, written for develope
 - **Valentine One Gen2** (`valentine-one/`). Well understood because Valentine Research publishes the ESP protocol. We document what we verified and link to the official spec for the rest.
 - **Escort Redline 360c and MaxCam 360c** (`escort/`). Binary `F5` frames behind a challenge and response login. The MaxCam works end to end, including Ka and laser alerts and mute. The Redline is verified from captures of the official app and live Ka, K, and laser alerts. Direction, lockout, unmute, and the MaxCam dash cam service are still open. Other Escort models, such as the Max 4, Max 360c, and Redline Ci 360c, are untested.
 - **Cobra RAD 700i** (`escort/`). Speaks the Escort `F5` protocol, verified from captures of the official app. Documented as an Escort-family device. Our own display connects to it. Its laser alerts carry the gun's pulse rate. `9E 01` mutes it. Unmute over BLE and the service UUID are still unknown.
-- **Radenso DS1** (`radenso-ds1/`). Same GATT and text format as Uniden, with differences. Laser alerts, telemetry, and mute verified. Alerts often aren't notified, so poll. Radar alerts and most settings unknown.
+- **Radenso DS1** (`radenso-ds1/`). Same GATT and text format as Uniden, with differences. Laser alerts, telemetry, and mute verified. Alerts often aren't notified, so poll. The settings layout is Inferred from Radenso's published GPL code and differs from Uniden's. Some DS1 setting numbers delete data, so never send Uniden numbers to it. Radar alert text is still unknown.
 
 ## Confidence legend
 

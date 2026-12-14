@@ -78,6 +78,7 @@ Device Information `0x180A`:
 - Model Number `0x2A24`: a Bluetooth module ID starting `WBM0`, not the detector model. Verified, bench capture.
 - Firmware Revision `0x2A26`: slash-separated, model first, such as `R8W/NA/NA/NA/NA/<date>/NA/NA`. Verified (first field), bench capture.
 - Software Revision `0x2A28`: model first, then versions and a date. Inferred, public notes.
+- On the DS1, which shares this layout, `0x2A28` is the running versions and `0x2A26` the versions staged by the last update. Uniden's `0x2A26` has the same mostly-`NA` shape, so it is probably the staged slot too. Inferred, published GPL code. For the running firmware, read `0x2A28`.
 - Readable before bonding. Verified, Mac GATT dump.
 
 Other GATT notes:
@@ -116,7 +117,7 @@ Full list with risk classes in `opcodes.yaml`.
 - `BTreqGWAP:`. Saved Wi-Fi network name. Reply `RDrptWIAP:<name>`. Verified on an R8W, bench capture. Personal data. Don't log it.
 - `BTreqUMRK:1` and `BTreqUMRK:0`. Add or delete a user mark here. Inferred, public notes. Not tested.
 - `BTdnGDEND:<cmd>=<1|0>`. Detector reply: command done (`1`) or refused (`0`). Also sent unprompted when jammer mode changes on the detector's buttons. Verified, bench capture.
-- `BTdnSDSTR:1`. Seen, meaning Unknown.
+- `BTdnSDSTR:1`. Seen, meaning Unknown. On the DS1 the same name is a firmware update marker (Inferred, published GPL code). Never send any `BTdn...` string.
 
 ## Telemetry
 
@@ -210,6 +211,8 @@ Mapped by one-change diffs:
 
 - Byte 1, sensitivity: `0` Highway, `1` City, `2` Auto, `3` Advanced. Verified on an R8W, all four written and read back.
 - Byte 53, display color: `0` Blue, `1` Amber, `5` Red. Verified on an R8W. Other values Unknown.
+
+**Never send these numbers to a Radenso DS1.** On a DS1, index 53 deletes all user marks and index 1 is voice. See `../radenso-ds1/PROTOCOL.md`.
 
 Not mapped yet (menu items exist, offsets Unknown): GPS, Laser Gun ID, Mute Memory option, per-band arrow and band text colors, display mode, scan icon, left display, speed unit, time zone and DST, Dim, R9W direction bars.
 
