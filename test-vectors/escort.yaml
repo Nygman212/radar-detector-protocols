@@ -280,12 +280,12 @@ frames:
     expect: {type: k_filter_range, id: "02", range: [0, 0, 1]}
 
   # ---- Redline Ci 360c, 2026-12-14
-  - name: laser, real TruSpeed S, r1 08
+  - name: laser, real LTI TruSpeed S, r1 08
     model: Redline Ci 360c
     source: ci-devtrace 09:29:01.528
     hex: "F5 06 A9 01 08 38 3F 00"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 1, laser_r1: 8, arrow: 1, front: 31, rear: 0, bit5: true}]}
-  - name: laser, first frame of the morning real TruSpeed S, r1 0A
+  - name: laser, first frame of the morning real LTI TruSpeed S, r1 0A
     model: Redline Ci 360c
     source: ci-devtrace 08:56:35.844
     hex: "F5 06 A9 01 0A 38 3F 00"

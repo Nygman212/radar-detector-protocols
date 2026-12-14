@@ -94,6 +94,6 @@ laser:
         - {gun: "1F", button: PL2/Laser Atlanta, front: "90 06 1F 35", rear: "90 07 1F 36", status: verified}
         - {gun: "12", button: Stalker/StalkerLR, front: "90 06 12 28", rear: "90 07 12 29", status: verified}
         - {gun: "01", button: LRB/100/200/Compact/Marksman, front: "90 06 01 17", rear: "90 07 01 18", status: verified}
-    real_vs_tester: "the real TruSpeed S (0E) and the tester TruSpeed/TruCam button (0A) differ"
+    real_vs_tester: "the real LTI TruSpeed S (0E) and the tester TruSpeed/TruCam button (0A) differ"
 
 not_seen_yet: [disarm or jam-to-kill command, jam state other than normal, park mode, settings read or write by name, battery or voltage, firmware version in plain text]

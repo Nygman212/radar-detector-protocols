@@ -9,8 +9,8 @@ decoder: clients/alp/decoder.py
 
 frames:
   # ---- laser, real gun
-  - {name: laser front, real TruSpeed S, model: ALP, source: devtrace 09:24:53.663, hex: "90 06 0E 24", expect: {type: laser, direction: front, gun: "0E", gun_source: real, gun_name: LTI TruSpeed S}}
-  - {name: laser rear, real TruSpeed S, model: ALP, source: devtrace 09:25:05.424, hex: "90 07 0E 25", expect: {type: laser, direction: rear, gun: "0E", gun_source: real}}
+  - {name: laser front, real LTI TruSpeed S, model: ALP, source: devtrace 09:24:53.663, hex: "90 06 0E 24", expect: {type: laser, direction: front, gun: "0E", gun_source: real, gun_name: LTI TruSpeed S}}
+  - {name: laser rear, real LTI TruSpeed S, model: ALP, source: devtrace 09:25:05.424, hex: "90 07 0E 25", expect: {type: laser, direction: rear, gun: "0E", gun_source: real}}
   # ---- laser, tester buttons
   - {name: laser front, tester TruSpeed/TruCam, model: ALP, source: devtrace 09:25:21.562, hex: "90 06 0A 20", expect: {type: laser, direction: front, gun: "0A", gun_source: tester}}
   - {name: laser front, tester PL3/PL4/ProLite+, model: ALP, source: devtrace 09:25:29.994, hex: "90 06 04 1A", expect: {type: laser, direction: front, gun: "04", gun_source: tester}}

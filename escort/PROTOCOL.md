@@ -1158,7 +1158,7 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 ```text
 F5 06 A9 01 08 38 3F 00
          01                r0, 01 on every laser record
-            08             r1, gun ID: the real TruSpeed S
+            08             r1, gun ID: the real LTI TruSpeed S
                38          laser, bit 5 set
                   3F       arrow 1 (front), strength 31
                      00    r4. Redline Ci 360c, 09:29:01.528
@@ -1174,8 +1174,8 @@ F5 06 A9 01 08 38 3F 00
 | `20` | LRB/100/200/Compact/Marksman button | tester | 3 | 09:31:36.056 |
 
 - **The source names are by shot order only.** They come from the order the shots were fired, not yet checked against the name the Ci showed on its screen. Inferred.
-- The real TruSpeed S and the tester's TruSpeed/TruCam button gave the same `08` on the Ci. Verified. The ALP laser jammer, shot in the same session, told them apart. See [the ALP page](../alp/PROTOCOL.md#gun-ids).
-- The first frame of the morning's real TruSpeed S shot had r1 `0A`, and the next 14 had `08` (08:56:35.844 and 08:56:36.653). Verified. Why is open.
+- The real LTI TruSpeed S and the tester's TruSpeed/TruCam button gave the same `08` on the Ci. Verified. The ALP laser jammer, shot in the same session, told them apart. See [the ALP page](../alp/PROTOCOL.md#gun-ids).
+- The first frame of the morning's real LTI TruSpeed S shot had r1 `0A`, and the next 14 had `08` (08:56:35.844 and 08:56:36.653). Verified. Why is open.
 - Read as `r0 | r1 << 7`, the values would be 1025 to 4097, which isn't a plausible pulse rate. Inferred.
 
 ### Direction

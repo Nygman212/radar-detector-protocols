@@ -15,10 +15,10 @@ BANDS = {0: "X", 1: "Ku", 2: "K", 4: "Ka", 5: "POP", 6: "Laser", 7: "Strelka"}
 PHOTO = {0: "MultaRadar CD", 1: "MultaRadar CT", 2: "Gatso", 3: "VG-2", 4: "Robot"}
 
 # Redline Ci 360c laser record r1, by the source shot at it on 2026-12-14. Tester entries are
-# named by shot order only, not yet checked against the Ci's own screen. Real TruSpeed S and the
+# named by shot order only, not yet checked against the Ci's own screen. Real LTI TruSpeed S and the
 # tester's TruSpeed/TruCam button both gave 08.
 CI_LASER_R1 = {
-    0x08: "TruSpeed S (real) or tester TruSpeed/TruCam",
+    0x08: "LTI TruSpeed S (real) or tester TruSpeed/TruCam",
     0x16: "tester PL3/PL4/ProLite+",
     0x18: "tester PL2/Laser Atlanta",
     0x1E: "tester Stalker/StalkerLR",

@@ -61,7 +61,7 @@ The Escort page gives a real hex example for every message except these. Login b
 Everything here comes from our own Ci through a third-party iPhone client on 2026-12-14. The official app with the Ci hasn't been captured yet. The [Redline Ci 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511) documents physical arrows ([page 23](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=23)) and GPS filtering ([page 30](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30)).
 
 122. **Gun names for laser r1.** `08`, `16`, `18`, `1E`, and `20` are named by shot order only. **How to answer:** shoot each tester button and a real gun twice, 30 s apart, and film the name the Ci shows, with a clock in frame.
-123. **Why one first frame had r1 `0A`.** The next 14 frames of the same real TruSpeed S shot had `08`. **How to answer:** several real TruSpeed S shots from a cold start, logging the first frame of each.
+123. **Why one first frame had r1 `0A`.** The next 14 frames of the same real LTI TruSpeed S shot had `08`. **How to answer:** several real LTI TruSpeed S shots from a cold start, logging the first frame of each.
 124. **Which b4 bit is MultaRadar CD and which is CT on the Ci.** Both were turned on together. **How to answer:** turn on one at a time on the keypad and log the `8C` push after each.
 125. **Does the Ci report jamming, the disarm pop-up, or Shift 4 s ending?** Two Shift-mode laser frames matched Receive mode byte for byte, and status stayed `0B`. The rest fell in link drops. **How to answer:** in Shift and then Shift 4 s, shoot 10 s with the phone next to the Ci, tap the disarm pop-up, and log every frame.
 126. **What `A6 01` asks for, and what `A9` does with Metric.** `01` as limit only is Inferred. **How to answer:** set Units `0E` to `01` on the keypad, send `A9 23 00`, and note whether the Ci shows 35 or 56. Turn setting `17` off and on and look for a new `A6` value.
@@ -228,7 +228,7 @@ Everything here comes from one parked capture of our own ALP on 2026-12-14, thro
 118. **What is in `9E 08`?** It was constant for the whole parked session. **How to answer:** capture it at two parked places and while driving, and diff. Don't publish raw bytes until location is ruled out.
 119. **Are `E0 01 00 61` and `04 05 09 12` needed?** **How to answer:** pause `E0 01` for 5, 10, and 30 s, and connect once without sending `04 05`.
 120. **Front and rear at once.** What does the ALP send when both see laser? **How to answer:** two tester shots at the same time, front and rear.
-121. **Real guns for the tester IDs.** Only the TruSpeed S has been checked with a real gun. Do real ProLaser, Laser Atlanta, Stalker, and Marksman guns send `04`, `1F`, `12`, and `01`? **How to answer:** shoot each real gun once front and once rear and log the `90` frames.
+121. **Real guns for the tester IDs.** Only the LTI TruSpeed S has been checked with a real gun. Do real ProLaser, Laser Atlanta, Stalker, and Marksman guns send `04`, `1F`, `12`, and `01`? **How to answer:** shoot each real gun once front and once rear and log the `90` frames.
 
 ### ALP messages with no captured example yet
 

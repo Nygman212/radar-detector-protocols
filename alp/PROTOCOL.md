@@ -437,8 +437,8 @@ Twelve shots on 2026-12-14, each front then rear. A real LTI TruSpeed S, then fi
 | `01` | LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` | 34, 34 | 09:25:53.032 | 09:26:37.464 |
 
 - The button to ID mapping comes from the order the buttons were pressed, the same order front and rear, with 0.6 to 2.6 s gaps between buttons. Verified for these buttons on this tester.
-- Whether a real gun of each family gives the same ID is Inferred, and only the TruSpeed S has been checked.
-- **The real TruSpeed S (`0E`) and the tester's TruSpeed/TruCam button (`0A`) gave different IDs.** Verified. A tester button isn't proof of what a real gun sends.
+- Whether a real gun of each family gives the same ID is Inferred, and only the LTI TruSpeed S has been checked.
+- **The real LTI TruSpeed S (`0E`) and the tester's TruSpeed/TruCam button (`0A`) gave different IDs.** Verified. A tester button isn't proof of what a real gun sends.
 - Each ID stayed the same for every frame of a shot and between the front and rear shots. Verified.
 
 ## Quirks

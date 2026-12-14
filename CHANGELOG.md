@@ -9,7 +9,7 @@ A new brand, the AntiLaser Priority (ALP) laser jammer, from one parked capture 
 - New `alp/` page and `alp/opcodes.yaml`: the advertised service `6570`, the GATT service `7fa87280` with its data, PIN, and accept characteristics, and the framing. Frames have no length byte, the header fixes the length, and the last byte is the sum of the earlier bytes AND `7F`. It held on all 730 ALP frames and 84 phone frames.
 - PIN: the ALP sends nothing until it gets a correct PIN. A wrong PIN was rejected in 81 ms, the link stayed up, and the right PIN 9.4 s later worked. PINs, the PIN encoding, and PIN reply bytes are not published.
 - Profiles: `E0 0D 00 6D` steps to the next profile, and the ALP answers `90 11 <p>` with `00` A, `01` B, `02` C.
-- Laser: `90 <dir> <gun> <ck>` about 5 times a second, `06` front and `07` rear, with no end frame. Gun IDs for a real LTI TruSpeed S (`0E`) and five tester buttons, listed apart. The real TruSpeed S and the tester's TruSpeed/TruCam button gave different IDs.
+- Laser: `90 <dir> <gun> <ck>` about 5 times a second, `06` front and `07` rear, with no end frame. Gun IDs for a real LTI TruSpeed S (`0E`) and five tester buttons, listed apart. The real LTI TruSpeed S and the tester's TruSpeed/TruCam button gave different IDs.
 - `clients/alp/`: decoder and a bleak client that takes a PIN module you supply. Test vectors in `test-vectors/alp.yaml` and checksum rules in `tests/test_alp.py`.
 - `9B 06`, `97 05`, and `9E 08` are withheld until we know they carry no serial or location.
 - `OPEN-QUESTIONS.md`: new questions 110 to 121 (disarm, jam states, park mode, settings, and more). `COVERAGE.md`, `README.md`, `CONCEPTS.md`, and the docs nav list the ALP.
@@ -17,7 +17,7 @@ A new brand, the AntiLaser Priority (ALP) laser jammer, from one parked capture 
 Escort Redline Ci 360c, from our own unit through a third-party iPhone client on 2026-12-14: two drives and a parked laser test.
 
 - `escort/`: the Ci is a tested model now, with its own column in the model table and a Redline Ci 360c section with a Mermaid flow. Name `REDLINE Ci 360c`, same `F5` login order, `A9` long-form alerts.
-- Laser: r0 is `01` and **r1 is a gun ID**. `08` for a real TruSpeed S and for the tester's TruSpeed/TruCam button, `16`, `18`, `1E`, and `20` for four more tester buttons. Names are by shot order until checked against the Ci's screen. One first frame had `0A`.
+- Laser: r0 is `01` and **r1 is a gun ID**. `08` for a real LTI TruSpeed S and for the tester's TruSpeed/TruCam button, `16`, `18`, `1E`, and `20` for four more tester buttons. Names are by shot order until checked against the Ci's screen. One first frame had `0A`.
 - Setting `09` laser shifter: `01` Receive, `02` Shift, and `03` Shift 4 s were written, echoed, and read back. Names Inferred from the Redline 360c and Max 4 maps.
 - Band block on the Ci: X is b0 bit 0 and Mesta Fusion is b5 bit 1. MultaRadar CD and CT are `02` and `04` in b4, but which is which is open. The Ci's `8F` mask lacks the b0 laser bit.
 - Band byte bit 5 is clear on locked-out records and set on live ones, on the Ci. Up to three locked-out records came in one `A9`.

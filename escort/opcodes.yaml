@@ -223,7 +223,7 @@ alert_record:
         - {r1: "18", source: PL2/Laser Atlanta, kind: tester button}
         - {r1: "1E", source: Stalker/StalkerLR, kind: tester button}
         - {r1: "20", source: LRB/100/200/Compact/Marksman, kind: tester button}
-      one_off: "the first frame of one real TruSpeed S shot had r1 0A, the next 14 had 08. Open"
+      one_off: "the first frame of one real LTI TruSpeed S shot had r1 0A, the next 14 had 08. Open"
       same_in_shift_mode: true
       client_rule: "show the laser alert whatever r0 is. Never decode as frequency"
     radar_and_laser_one_frame: {example: "F5 0B A9 02 00 38 5F 20 72 14 32 28 00", models: [Redline 360c], status: verified, client_rule: "read every record in the frame"}
