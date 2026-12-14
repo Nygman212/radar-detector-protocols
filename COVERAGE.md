@@ -41,23 +41,35 @@ What works on each detector model, feature by feature. Details live in each fami
 
 ## Escort
 
-| Feature | Redline 360c | MaxCam 360c | Max 4 |
-|---|---|---|---|
-| Connect and login | Verified with the official app. Third-party client open | Verified | Verified with the official app. Third-party client open |
-| Alerts | Verified (`A9`) | Verified (`82`) | Verified for Ka (`82`). K, X, laser open |
-| Direction | Open | Open | n/a (Inferred) |
-| Photo radar | Open | Open | Open |
-| Mute | Verified | Verified | Open |
-| Unmute | Verified none | Open | Open |
-| Lockout | Inferred | Inferred | Inferred |
-| Settings | Verified (full map) | Verified (read, sensitivity write) | Verified (read and allowed values). Names Inferred, writes open |
-| Band block | Verified | Inferred | Verified (read) |
-| Laser pulse rate | n/a | n/a | Open |
-| Dash cam | n/a | Open | n/a |
-
-Not a detector: the Escort M2 dash cam advertises the Cobra service id but doesn't use the `F5` protocol. Filter it out.
+| Feature | Redline 360c | MAX 360c MKII | MaxCam 360c | Max 4 |
+|---|---|---|---|---|
+| Connect and login | Verified with the official app. Third-party client open (pre-login step) | Verified with the official app. Third-party client open (pre-login step) | Verified | Verified |
+| Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), Ka, K | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
+| Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Open | n/a (Inferred) |
+| Photo radar | Open | Open | Open | Open |
+| Mute | Verified. Button state in `99` | Open | Verified | Open |
+| Unmute | Verified none | Open | Open | Open |
+| Lockout | Inferred | Inferred | Inferred | Inferred |
+| Settings | Verified (full map) | Verified (read, Redline map). Writes open | Verified (read, sensitivity write) | Verified (full map, writes) |
+| Band block | Verified, three labels Inferred | Verified (read) | Inferred | Verified (full map, writes) |
+| Laser pulse rate | n/a. r0 type field open | Open | n/a | n/a |
+| Dash cam | n/a | n/a | Open | n/a |
 
 Not tested: Max 360, Max 360c, Max 360 MKII, Redline Ci 360c. Whether they use the Escort protocol is open.
+
+## Escort M2 dash cam
+
+Not a detector. Clients that look for detectors must filter it out. Camera control is on `escort/M2.md`.
+
+| Feature | Status |
+|---|---|
+| Connect | Verified with the official app. Bonding open |
+| `AA 55` framing and checksum | Verified |
+| Settings read, allowed values, write | Verified (19 of 21 settings decoded, 3 of them Inferred) |
+| Wi-Fi access point switch | Verified |
+| Driver ID text | Verified |
+| SD card info, format, status | Verified. Some reply fields open |
+| Camera events over BLE | Verified none for the emergency button |
 
 ## Cobra
 
@@ -65,17 +77,17 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 
 | Feature | RAD 700i | RAD 490i |
 |---|---|---|
-| Connect and login | Verified | Verified with the official app. Third-party client open |
+| Connect and login | Verified | Verified, official app and third-party client |
 | Services and characteristics | Inferred (same as the RAD 490i) | Verified |
-| Alerts | Verified (`82`) | Verified for Ka (`82`). K, X, laser open |
+| Alerts | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
 | Direction | n/a (Inferred) | n/a (Inferred) |
 | Photo radar | Open | Open |
-| Mute | Verified | Open |
-| Unmute | Verified (`9E 00`) | Open |
+| Mute | Verified | Verified (echo and status) |
+| Unmute | Verified (`9E 00`) | Echoed. Effect open (auto mute) |
 | Lockout | Verified (needs GPS fix, Inferred) | Open (no GPS, Inferred) |
-| Settings | Verified (6 settings) | Verified (read and allowed values, 5 names). Writes open |
-| Band block | Verified | Verified (read) |
-| Laser pulse rate | Verified | Open |
+| Settings | Verified (6 settings) | Verified (9 of 13 named, writes) |
+| Band block | Verified | Verified (X, K, Ka Super Wide, laser bits) |
+| Laser pulse rate | Verified | Verified |
 | Dash cam | n/a | n/a |
 
 ## Radenso DS1

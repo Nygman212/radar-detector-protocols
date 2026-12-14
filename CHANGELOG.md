@@ -2,6 +2,22 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.7.0 (2026-12-14)
+
+One new detector, the Escort MAX 360c MKII, and a new page for the Escort M2 dash cam.
+
+- `escort/`: Max 4 full settings map with the official app's labels, every value written and echoed. Shifts `00` to `06`, meter mode `01` Expert, pilot names, audio tones, and `2A` K notch filter. Full band block map (X, K, Ka SuperWide, POP, laser, TSR, Ka Narrow 1 to 10, MultaRadar CD and CT, Mesta Fusion). Marker bits work as on the Redline. K and laser records, laser frequency field `00 00`. A third-party client logs in, and the Max 4 sends a new `A1` about every 7.5 seconds.
+- `escort/`: MAX 360c MKII. Advert, Device Information, model and version replies, the Redline GATT layout, settings and allowed values matching the Redline, the K filter group, band block, and `A9` alerts. It uses the same pre-login step as the Redline. Details are withheld for now while we follow up with the manufacturer.
+- `escort/`: long form r3 and r4 read as arrow, front strength, and rear strength (Inferred, from the MAX 360c MKII). Redline laser r0 is a type field with values `00`, `01`, `02`, `09`, `0A`, meaning open. Radar and laser records together in one `A9` frame. The Redline mute button sends `80 01` and status follows it.
+- `escort/`: Redline names for `04`, `08`, `09`, `10`, and `17`, and band labels, taken from the Max 4 (Inferred). Stale bond and pre-login connection behavior. MaxCam pairing retry.
+- `escort/`: new section on several detectors at once. The official app follows one detector at a time for pop-ups and mute (Inferred). Cruise alert and over speed step down: the official app sends `00` on the Redline, Max 4, and RAD 490i, and resets to 20 mph when turned back on.
+- New `escort/M2.md`: the M2 dash cam's `AA 55` frame format (header, length, command, checksum, trailer), read and write commands, 21 settings, the Wi-Fi access point switch, driver ID, and SD card commands. It still must not be treated as a detector.
+- `cobra/`: RAD 490i settings map with the official app's labels (brightness, voice, units, language, cruise alert, screen saver), mute echo and status, unmute echoed with the auto mute caveat, K and laser records with pulse rate, laser gaps, and a quirk where it refuses a client after a client-side drop.
+- Correction: Cobra band block b0 bit 1 is K band, not Ka. Bit 0 is X band.
+- `radenso-ds1/`: the DS1's short supervision timeout request and bounded reads.
+- `README.md`, `COVERAGE.md`, and both `opcodes.yaml` files cover the MAX 360c MKII and M2. `escort/opcodes.yaml` has an `m2_dash_cam` section.
+- `OPEN-QUESTIONS.md`: answered questions removed (Redline band bit 1, Redline setting names, Max 4 `2A`, meter mode, K and laser records, RAD 490i mute, K and laser, Cobra cruise `00`, M2 camera events). New questions on the multi-detector app behavior, Redline laser r0 and mute button, the MAX 360c MKII, the RAD 490i refusal, and M2 settings. Questions are renumbered.
+
 ## 0.6.0 (2026-12-14)
 
 Two new detectors: the Escort Max 4 and the Cobra RAD 490i.

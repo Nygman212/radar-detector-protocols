@@ -39,6 +39,8 @@ During a firmware update, raw image data is written to Settings 1. Never write r
 - Turn on Bluetooth pairing in the DS1 menu. It shows "Pairing DS1@XX". The window lasts 30 seconds. Inferred, from Radenso's instructions.
 - Without a bond, Device Information reads work. The first data read (Settings 1) fails with ATT `0x0F` (Insufficient Encryption) and the DS1 drops the link. Verified.
 - After that, the same central's connects can time out for a while even though the DS1 keeps advertising. Verified.
+- Soon after link-up the DS1 asks for a 10 to 20 ms connection interval, latency 0, and a 1.25 s supervision timeout. Verified. A client that accepts the 1.25 s timeout while it also scans or advertises lost the link a few seconds later in 2 of 5 link-ups. Verified. That the short timeout causes it is Inferred. Give the link more margin if your stack lets you.
+- Bound every read with a timeout. A telemetry poll that never got a reply was seen. Verified.
 
 The order Radenso's app uses (Inferred):
 

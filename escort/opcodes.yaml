@@ -1,4 +1,4 @@
-# Escort (Redline 360c, MaxCam 360c, Max 4), machine-readable.
+# Escort (Redline 360c, MAX 360c MKII, MaxCam 360c, Max 4), machine-readable. The M2 dash cam is at the end.
 # The Cobra RAD 700i and RAD 490i share the framing and login. Its entries are in cobra/opcodes.yaml.
 # The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
@@ -10,17 +10,22 @@ family: escort
 models:
   - {name: Redline 360c, family_byte: "00", alert_form: A9, unmute: false, status: verified}
   - {name: MaxCam 360c, family_byte: "00", alert_form: "82", unmute: open, status: verified}
-  - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "read with the official app. Mute, lockout, and setting writes not tested"}
+  - {name: MAX 360c MKII, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "read with the official app. Same settings and band layout as the Redline. No writes tested"}
+  - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "full settings and band map written from the official app. Mute and lockout not tested. Third-party client login verified"}
   - {name: "Max 360, Max 360c, Max 360 MKII, Redline Ci 360c", status: open, note: "not tested"}
 transport: ble
 encryption: required (bonded)
-redline_pre_login: "The official app performs an extra step before the login on the Redline 360c. Details are withheld for now while we follow up with the manufacturer."
+pre_login:
+  models: [Redline 360c, MAX 360c MKII]
+  note: "The official app performs an extra step before the login on the Redline 360c and the MAX 360c MKII. Details are withheld for now while we follow up with the manufacturer."
+  without_it: {seen: "a third-party client pairs and subscribes but gets no reply to A3 or 94", status: verified, step_required: inferred}
 
 advertising:
   - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified}
   - {model: MaxCam 360c, name: "ESCORT MAXcam 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified}
   - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified}
   - {model: Max 4, name: "MAX 4", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified}
+  - {model: MAX 360c MKII, name: "MAX 360c MKII", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, address_type: public, status: verified}
 
 not_a_detector:
   - model: Escort M2 dash cam
@@ -29,6 +34,7 @@ not_a_detector:
     f5_protocol: false
     status: verified
     note: "advertises the Cobra service id, but has no Cobra or b5e22de9 service and no b5e22dea and b5e22deb pair after connecting. Filter it out by name, by c46b558b without b5e22de9, or by the missing F5 pair"
+    control: "own AA 55 protocol on c46b558b, see m2_dash_cam below and escort/M2.md"
 
 gatt:
   - service: detector
@@ -38,12 +44,12 @@ gatt:
       - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified}
       - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], use: "detector to client F5 frames", status: verified}
       - {name: extra, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c, Max 4], purpose: open, note: "the official app doesn't use it on the Max 4"}
-      - {name: extra, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], purpose: open}
-      - {name: extra, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], purpose: open}
-      - {name: extra, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], purpose: open}
-      - {name: extra, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c], purpose: open}
-      - {name: extra, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c], purpose: open}
-      - {name: extra, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c], purpose: open}
+      - {name: extra, uuid: b5e22ded-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c, MAX 360c MKII], purpose: open}
+      - {name: extra, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c, MAX 360c MKII], purpose: open}
+      - {name: extra, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c, MAX 360c MKII], purpose: open}
+      - {name: extra, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c, MAX 360c MKII], purpose: open}
+      - {name: extra, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c, MAX 360c MKII], purpose: open}
+      - {name: extra, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c, MAX 360c MKII], purpose: open}
   - service: maxcam second service
     uuid: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
     models: [MaxCam 360c]
@@ -53,9 +59,17 @@ gatt:
 device_information:
   Redline 360c: {manufacturer: "ESCORT, Inc.", model: RL360CV2, pnp: {vendor: "0x22E3", product: "0x005C", version: "0x0100"}, status: verified}
   Max 4: {manufacturer: "ESCORT, Inc.", model: MAX4, software_revision: "1.0", pnp: {vendor: "0x22E3", product: "0x0061", version: "0x0100"}, status: verified}
+  MAX 360c MKII: {manufacturer: "ESCORT, Inc.", model: MAX360CM2, software_revision: "6.43", pnp: {vendor: "0x22E3", product: "0x0059", version: "0x0100"}, status: verified}
 
 pairing:
   Max 4: {before_pairing: "write to b5e22dea fails with ATT error 05", method: "Just Works, Secure Connections", status: verified}
+  MAX 360c MKII: {before_pairing: "writes fail with ATT error 05", method: "Just Works, Secure Connections, detector NoInputNoOutput", status: verified}
+  MaxCam 360c: {note: "the first pairing after a reconnect can fail, a retry 2 s later works", status: verified}
+  Redline 360c: {stale_bond: "encryption request gets no answer, link drops after about 5 s. Delete the bond and pair again", status: verified}
+
+login:
+  Max 4: {rechallenge: "sends a new A1 about every 7.5 s for the whole session. Answer each with A4", status: verified, official_app: open}
+  Redline 360c: {a1: "sent right after its first A2, before A5", status: verified}
 
 framing:
   layout: [F5, len, cmd, data]
@@ -74,11 +88,11 @@ requests:
   - {cmd: "82", name: setting info, frame: "F5 02 82 <n>", reply: "8B", risk: read-only, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "ignored before login. Numbers and values differ per model"}
   - {cmd: "84", name: all settings, frame: "F5 02 84 00", reply: "8A", risk: read-only, status: verified}
-  - {cmd: "85", name: write band block, frame: "F5 <len> 85 <block>", reply: "8C with the same bytes", risk: persistent, status: verified, models: [Redline 360c], note: "Redline 6 bytes. Write back every byte you read. Cobra in cobra/opcodes.yaml"}
+  - {cmd: "85", name: write band block, frame: "F5 <len> 85 <block>", reply: "8C with the same bytes", risk: persistent, status: verified, models: [Redline 360c, Max 4], note: "Redline 6 bytes. Write back every byte you read. Cobra in cobra/opcodes.yaml"}
   - {cmd: "86", name: read band block, frame: "F5 01 86", reply: "8C", risk: read-only, status: verified}
   - {cmd: "89", name: version, frame: "F5 01 89", reply: "92", risk: read-only, status: verified}
   - {cmd: "91", name: model info, frame: "F5 01 91", reply: "95", risk: read-only, status: verified}
-  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", risk: persistent, status: verified, models: [Redline 360c]}
+  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", risk: persistent, status: verified, models: [Redline 360c, Max 4]}
   - {cmd: "94", name: status, frame: "F5 01 94", reply: "99", risk: read-only, status: verified}
   - {cmd: "97", name: gps fitted, frame: "F5 01 97", reply: "F5 02 81 01", risk: read-only, status: verified}
   - {cmd: "9A", name: display message, risk: reversible, status: inferred}
@@ -91,6 +105,7 @@ requests:
       Redline 360c: {mute: "F5 02 9E 01 (verified)", unmute: "none. 9E 00 is echoed and ignored (verified)"}
       MaxCam 360c: {mute: "F5 02 9E 01 (verified)", unmute: "9E 00 is echoed, effect open"}
       Max 4: {mute: open, unmute: open}
+      MAX 360c MKII: {mute: open, unmute: open}
     echo: "same frame. Redline about 0.2 s, MaxCam 0.3 to 0.7 s"
   - {cmd: "A0", name: model number, risk: read-only, status: inferred}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: risky, status: verified, note: "always finish the login. A Redline refused a client for over ten minutes after a session with none"}
@@ -104,31 +119,33 @@ requests:
   - {cmd: "AC", name: display capabilities, frame: "F5 01 AC", reply: "F5 02 A8 07", risk: read-only, status: verified}
   - {cmd: "C0", name: comm init, risk: risky, status: inferred, note: "not tried"}
   - {cmd: "D0", name: write K filter setting, frame: "F5 03 D0 <id> <v>", reply: "F5 03 AC <id> <v>", risk: persistent, status: verified, models: [Redline 360c]}
-  - {cmd: "D1", name: read all K filter settings, frame: "F5 02 D1 00", reply: "AC <id> <v> pairs", risk: read-only, status: verified, models: [Redline 360c], note: "Max 4 replies F5 02 F0 D1, unsupported"}
-  - {cmd: "D3", name: read one K filter range, frame: "F5 02 D3 <id>", reply: "F5 05 AE <id> 00 00 01", risk: read-only, status: verified, models: [Redline 360c]}
-  - {cmd: "AE", name: sent after each alert ends, frame: "F5 01 AE", risk: risky, status: open, note: "official app sends it about 7 s after an alert ends and after lockout taps. Not a mute. Do not send"}
+  - {cmd: "D1", name: read all K filter settings, frame: "F5 02 D1 00", reply: "AC <id> <v> pairs", risk: read-only, status: verified, models: [Redline 360c, MAX 360c MKII], note: "Max 4 replies F5 02 F0 D1, unsupported"}
+  - {cmd: "D3", name: read one K filter range, frame: "F5 02 D3 <id>", reply: "F5 05 AE <id> 00 00 01", risk: read-only, status: verified, models: [Redline 360c, MAX 360c MKII]}
+  - {cmd: "AE", name: sent after each alert ends, frame: "F5 01 AE", risk: risky, status: open, note: "official app sends it 3 to 7 s after an alert ends and after lockout taps. Not a mute. With several detectors connected it goes to some of them, not always all. Do not send"}
   - {cmd: "AD", name: open, frame: "F5 06 AD 03 01 00 <b> <x>", seen: ["38 48", "18 46", "00 4B"], risk: risky, status: open, note: "official app sends it near the end of an alert. Do not send"}
   - {cmd: "AF", name: open, risk: risky, status: open}
 
 replies:
+  - {cmd: "80", name: front button event, example: "F5 02 80 01", models: [Redline 360c], status: verified, note: "mute button press. Take mute state from the next 99, not by counting 80 01. Bursts faster than a person can press were seen"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified}
   - {cmd: "82", name: alert list short, record_len: 4, status: verified, models: [MaxCam 360c, Max 4], note: "the Cobra uses it too"}
   - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, note: "full dump after 84 00 and after menu changes on the detector. Single pair after an 83 write"}
   - {cmd: "8B", name: setting info, format: "<n> <allowed values in menu order>, or <n> <min> <max> <step> for speed settings", status: verified}
   - {cmd: "8C", name: band block, status: verified}
   - {cmd: "8F", name: open, status: open}
-  - {cmd: "92", name: version, format: "flag byte, ASCII string, usually 00", examples: ["40 ESCORT MAXcam 360cR23 00", "40 10.050\\3.006 (Max 4, no 00)"], status: verified, note: "which part of the Max 4 string is detector firmware is open"}
-  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "00 REDLINE 360c", "00 MAX 4"], status: verified, note: "the family byte doesn't tell Escort from Cobra. RAD 700i sends 03, RAD 490i sends 00. Identify by name or service"}
-  - {cmd: "97", name: marker bits, format: "<m1> <m2>", status: verified, models: [Redline 360c], note: "MaxCam 97 1B 01 is the same report (inferred)"}
+  - {cmd: "92", name: version, format: "flag byte, ASCII string, usually 00", examples: ["40 ESCORT MAXcam 360cR23 00", "40 10.050\\3.006 (Max 4, no 00)", "40 1.066X4.1965 (MAX 360c MKII, no 00)", "40 4.068W3.2139 (Redline)"], status: verified, note: "which part of the Max 4 string is detector firmware is open"}
+  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "00 REDLINE 360c", "00 MAX 360c MKII", "00 MAX 4"], status: verified, note: "the family byte doesn't tell Escort from Cobra. RAD 700i sends 03, RAD 490i sends 00. Identify by name or service"}
+  - {cmd: "97", name: marker bits, format: "<m1> <m2>", status: verified, models: [Redline 360c, Max 4, MAX 360c MKII], note: "MaxCam 97 1B 01 is the same report (inferred)"}
   - cmd: "99"
     name: status
     values_seen: ["03", "07", "0B", "0F"]
     status: verified
     bit2: {meaning: muted, status: verified, note: "Redline 03 to 07 and back"}
     bit3: {status: open, note: "set in some sessions"}
-    combined_form: {layout: "99 <status> <alert list cmd> <records>", examples: ["F5 07 99 03 82 74 0E 32 1E", "F5 03 99 03 82", "F5 03 99 03 A9"], interval: "about every 80 s, alerting or not", models: [Max 4, Redline 360c], status: verified}
-    max_4: {note: "stayed 03 through Ka alerts with auto mute Med", status: verified}
-  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 21", status: verified, models: [Redline 360c], meaning_status: inferred}
+    combined_form: {layout: "99 <status> <alert list cmd> <records>", examples: ["F5 07 99 03 82 74 0E 32 1E", "F5 03 99 03 82", "F5 03 99 03 A9"], interval: "about every 80 s on the Max 4, every 55 s on the MAX 360c MKII, alerting or not", models: [Max 4, Redline 360c, MAX 360c MKII], status: verified, note: "on the Max 4 a 9-byte non-F5 notification follows each one. Drop it"}
+    max_4: {note: "stayed 03 through Ka, K, and laser alerts with auto mute Med", status: verified}
+    redline_360c: {note: "follows the physical mute button: 07 muted, 03 unmuted", status: verified}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 21", status: verified, models: [Redline 360c, MAX 360c MKII], meaning_status: inferred}
   - {cmd: "9E", name: mute echo, format: "same frame as received", status: verified}
   - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified}
   - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified}
@@ -137,7 +154,7 @@ replies:
   - {cmd: "A6", name: detector asks for speed limit, example: "F5 02 A6 01", status: verified, models: [MaxCam 360c, Max 4], note: "Max 4 stops once the client sends A9 and AB about once a second"}
   - {cmd: "A7", name: detector asks for over-speed data, example: "F5 01 A7", status: verified, models: [MaxCam 360c, Max 4]}
   - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", status: verified, models: [Redline 360c, MaxCam 360c, Max 4]}
-  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, models: [Redline 360c], note: "len 01 none, 06 one, 0B two, 10 three. About once a second while alerting"}
+  - {cmd: "A9", name: alert list long, record_len: 5, status: verified, models: [Redline 360c, MAX 360c MKII], note: "len 01 none, 06 one, 0B two, 10 three. About once a second while alerting"}
   - {cmd: "AC", name: K filter values, format: "<id> <v> pairs", status: verified, models: [Redline 360c]}
   - {cmd: "AE", name: K filter range, example: "F5 05 AE 02 00 00 01", status: verified, models: [Redline 360c]}
   - {cmd: "F0", name: unsupported command, example: "F5 02 F0 D1", format: "echoes the command byte", status: verified, models: [Max 4]}
@@ -156,26 +173,38 @@ alert_record:
       Max 4: {seen: "any value 00 to 1F", scale: "0 to 31 (inferred)", note: "record repeats at 00 for about 4 s after a fade, then F5 01 82"}
     laser_frequency_field:
       MaxCam 360c: {value: "00 00", status: verified}
-      Max 4: {status: open, note: "not captured"}
+      Max 4: {value: "00 00", status: verified}
     samples:
       - {bytes: "5A 0E 32 06", band: Ka, model: MaxCam 360c}
       - {bytes: "00 00 38 xx", band: laser, model: MaxCam 360c}
       - {bytes: "74 0E 32 1E", band: Ka, mhz: 34676, model: Max 4}
+      - {bytes: "57 3C 29 1F", band: K, mhz: 24151, model: Max 4}
+      - {bytes: "00 00 38 1F", band: laser, model: Max 4}
   long_form:
     cmd: "A9"
-    bytes: [freq_lo, freq_hi, band, r3, "strength 0-31 (inferred)"]
+    bytes: [freq_lo, freq_hi, band, r3, r4]
     status: verified
-    models: [Redline 360c]
+    models: [Redline 360c, MAX 360c MKII]
     samples:
-      - {bytes: "73 0E 32 5B 1F", band: Ka}
-      - {bytes: "57 3C 29 36 1F", band: K}
-      - {bytes: "00 00 38 5F 20", band: laser}
-    r3: {status: inferred, layout: "bits 0-4 strength, bits 5-6 direction (0 none, 1 front, 2 rear, 3 side)", note: "direction not confirmed"}
-    laser_frequency_field: {value: "00 00", status: verified}
+      - {bytes: "73 0E 32 5B 1F", band: Ka, model: Redline 360c}
+      - {bytes: "57 3C 29 36 1F", band: K, model: Redline 360c}
+      - {bytes: "00 00 38 5F 20", band: laser, model: Redline 360c}
+      - {bytes: "2C 08 32 23 00", band: Ka, arrow: front, model: MAX 360c MKII}
+      - {bytes: "67 07 32 40 17", band: Ka, arrow: rear, model: MAX 360c MKII}
+    r3: {status: inferred, layout: "bits 0-4 front antenna strength, bits 5-6 arrow (0 none, 1 front, 2 rear, 3 side)", note: "only 0, 1, 2 seen. Which way front points not confirmed"}
+    r4: {status: inferred, meaning: "rear antenna strength", note: "00 when r3 is 2x. Reached 2D on K, so not capped at 31 (verified). Redline laser always 20"}
+    laser_r0:
+      models: [Redline 360c]
+      r1: "00"
+      seen: ["00", "01", "02", "09", "0A"]
+      status: verified
+      meaning: "bit field, laser type or sensor (inferred). Open"
+      client_rule: "show the laser alert whatever r0 is. Never decode as frequency"
+    radar_and_laser_one_frame: {example: "F5 0B A9 02 00 38 5F 20 72 14 32 28 00", models: [Redline 360c], status: verified, client_rule: "read every record in the frame"}
     multiple_records_one_source: {seen: "up to 3 Ka records for one close Ka source, about 40 MHz apart", status: verified, cause: "receiver images (inferred)", client_rule: "drop Ka records about 40 MHz from a stronger Ka record in the same frame (inferred)"}
   direction:
     short_form: none
-    long_form: open
+    long_form: "r3 bits 5-6 (inferred)"
     rule: "treat direction as absent, not front, when the record has none or the model has no arrows"
   frequency:
     formula: "((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F), in MHz"
@@ -191,23 +220,22 @@ alert_record:
     bit5:
       Redline 360c: {status: open, note: "only seen set"}
       MaxCam 360c: {status: open, note: "only seen set"}
-      Max 4: {status: open, note: "only seen set"}
+      Max 4: {status: open, note: "only seen set. Stays set while muted"}
   all_clear: "F5 01 82 or F5 01 A9"
 
 band_block:
-  redline_360c:
-    write: "F5 07 85 b0 b1 b2 b3 b4 b5"
-    default: "20 02 3A 79 00 00"
-    status: verified
-    bits:
-      b0: {"0x01": Expand, "0x02": "band toggle, which band open", "0x04": Ka Super Wide, "0x08": POP, "0x20": laser}
-      b1: {"0x02": TSR}
-      b2: "bits 0-6 Ka segments 1-7"
-      b3: "bits 0-2 Ka segments 8-10, bits 3-6 K segments 1-4"
-      b4: {"0x02": MRCD, "0x04": MRCT}
-      b5: {"0x02": "MultaRadar toggle, Mesta Fusion (inferred)"}
+  write: "F5 07 85 b0 b1 b2 b3 b4 b5"
+  bits:
+    b0: {"0x01": X band, "0x02": K band, "0x04": Ka SuperWide, "0x08": POP, "0x20": laser}
+    b1: {"0x02": TSR}
+    b2: "bits 0-6 Ka Narrow 1-7"
+    b3: "bits 0-2 Ka Narrow 8-10, bits 3-6 K segments 1-4 (no switch on the Max 4)"
+    b4: {"0x02": MultaRadar CD, "0x04": MultaRadar CT}
+    b5: {"0x02": Mesta Fusion}
+  max_4: {default: "22 02 3A 79 00 00", status: verified, note: "every bit toggled from the official app with its label"}
+  redline_360c: {default: "20 02 3A 79 00 00", status: verified, inferred_from_max_4: ["b0 0x01 X band", "b0 0x02 K band", "b5 0x02 Mesta Fusion"]}
+  max_360c_mkii: {seen: "22 02 12 79 00 00", layout: "same as the Redline (inferred)"}
   maxcam_360c: {seen: "22 02 3A 39 00", layout: "same as the Redline's first five bytes (inferred)"}
-  max_4: {seen: "22 02 3A 79 00 00", status: verified, layout: "same as the Redline (inferred)", note: "differs from the Redline default only in b0 bit 1"}
 
 settings:
   read_all: "F5 02 84 00"
@@ -220,21 +248,21 @@ settings:
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
       - {n: "02", name: brightness, values: {"00": Dark, "01": Min, "02": Med, "03": Max, "04": Auto}}
-      - {n: "04", name: pilot, values: {"0A": "full word and scanning bar", "00": "scanning bar off"}, status: inferred}
+      - {n: "04", name: pilot, values: {"00": Full Word, "0A": Full Word Scanning Bar}, name_status: "inferred from the Max 4"}
       - {n: "06", name: meter mode, values: {"00": Standard, "04": Standard FR1, "05": Standard FR2, "02": Spec, "06": Spec FR1, "07": Spec FR2, "08": Expert, "03": Simple}}
       - {n: "07", name: auto mute, values: {"00": Off, "02": Low, "03": Med, "04": High}}
-      - {n: "08", name: tones, allowed: ["00", "02", "03"], name_status: inferred, values: open}
-      - {n: "09", name: laser shifter, values: {"00": Off, "01": Receive only, "02": Unlimited, "03": "4 s (inferred)", "04": 6 s, "05": 8 s, "06": 10 s}}
+      - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild, "03": Standard Plus}, name_status: "inferred from the Max 4"}
+      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": "Shift 4 s (inferred from the Max 4)", "04": Shift 6 s, "05": Shift 8 s, "06": Shift 10 s}}
       - {n: "0A", name: voice, values: {"00": Off, "01": On}}
       - {n: "0D", name: auto power off, values: {"00": Off, "02": 1 h, "03": 2 h, "04": 4 h, "05": 8 h}}
       - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
       - {n: "0F", name: gps filter, values: {"00": Off, "01": On}}
-      - {n: "10", name: autolearn, allowed: ["00", "01"], name_status: inferred}
+      - {n: "10", name: autolearn, values: {"00": Off, "01": On}, name_status: "inferred from the Max 4"}
       - {n: "13", name: cruise alert, values: "mph, 00 off, 20 to 160 step 5"}
       - {n: "14", name: over speed, values: "mph, 00 off, 20 to 160 step 5"}
       - {n: "15", name: language, values: {"00": English, "01": Spanish}}
       - {n: "16", name: display color, values: {"00": Amber, "01": Red, "02": Green, "03": Blue}}
-      - {n: "17", name: speed display, allowed: ["00", "01"], name_status: inferred}
+      - {n: "17", name: display actual speed, values: {"00": Off, "01": On}, name_status: "inferred from the Max 4"}
       - {n: "1A", name: user mode, values: {"00": Novice, "01": Advanced}}
       - {n: "1B", name: arrow mode, values: {"01": Single, "02": Multiple, "04": Band}}
       - {n: "1C", name: over speed limit, values: {"00": Off, "01": At limit, "02": "+5", "03": "+7", "04": "+10", "05": "+15", "06": "+20", "07": "+25"}}
@@ -251,30 +279,94 @@ settings:
     numbers: "same as Redline (inferred)"
     allowed_seen: {"01": ["00", "01", "06", "05"], "16": ["03", "02", "01", "00"], "1B": ["01", "02", "04"]}
     write_tested: {frame: "F5 03 83 01 05 then F5 03 83 01 00", status: verified}
-  max_4:
-    numbers: "names from the Redline map (inferred). Allowed values verified, in the order sent. No writes tested"
-    info_reply: "8B only"
+  cruise_and_over_speed:
+    step_down: {seen: "the official app sends 00 (off) when the user steps 13 or 14 down", models: [Redline 360c, Max 4], status: verified, cause: "app quirk (inferred)"}
+    re_enable: {seen: "after off then on, the official app sends 14 (20 mph), not the last value", models: [Max 4], status: verified}
+    client_rule: "write the mph value you want directly"
+  max_360c_mkii:
+    numbers: "same as the Redline. Every 82 allowed list matches the Redline byte for byte"
     status: verified
-    allowed:
-      "01": ["00", "01", "05", "06"]
-      "02": ["00", "01", "02", "03", "04"]
-      "04": ["00", "0A"]
-      "06": ["00", "02", "01", "03"]
-      "07": ["00", "02", "03", "04"]
-      "08": ["00", "02", "03"]
-      "09": ["00", "01", "02", "03", "04", "05", "06"]
-      "0A": ["00", "01"]
-      "0D": ["00", "02", "03", "04", "05"]
-      "0E": ["00", "01"]
-      "0F": ["00", "01"]
-      "10": ["00", "01"]
-      "13": {min: "14", max: "A0", step: "05"}
-      "14": {min: "14", max: "A0", step: "05"}
-      "15": ["00", "01"]
-      "16": ["00", "01", "02", "03"]
-      "17": ["00", "01"]
-      "1A": ["00", "01"]
-      "23": ["01", "02"]
-      "2A": ["00", "01"]
+    writes: "not tested"
+  max_4:
+    status: verified
+    names: "official app labels, each written and confirmed with the 8A echo"
+    info_reply: "8B only"
     not_present: ["1B", "1C"]
-    open: {"06": "meaning of 01", "2A": "name and values"}
+    list:
+      - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
+      - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum, "04": Auto}}
+      - {n: "04", name: pilot mode, values: {"00": Full Word, "0A": Full Word Scanning Bar}}
+      - {n: "06", name: meter mode, values: {"00": Standard Signal Meter, "01": "Expert Meter (Threat Display)", "02": "SpecDisplay (Tech Display)", "03": Simple}}
+      - {n: "07", name: automute, values: {"00": Off, "02": Low, "03": Medium, "04": High}}
+      - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild, "03": Standard Plus}}
+      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": Shift 4 s, "04": Shift 6 s, "05": Shift 8 s, "06": Shift 10 s}}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "0D", name: auto power, values: {"00": Off, "02": 1 h, "03": 2 h, "04": 4 h, "05": 8 h}}
+      - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
+      - {n: "0F", name: gps filter, values: {"00": Off, "01": On}}
+      - {n: "10", name: autolearn, values: {"00": Off, "01": On}}
+      - {n: "13", name: cruise alert, values: "mph 14 to A0 step 5, 00 off"}
+      - {n: "14", name: over speed alert, values: "mph 14 to A0 step 5, 00 off"}
+      - {n: "15", name: language, values: {"00": English, "01": Spanish}}
+      - {n: "16", name: display color, values: {"00": Amber, "01": Red, "02": Green, "03": Blue}}
+      - {n: "17", name: display actual speed, values: {"00": Off, "01": On}}
+      - {n: "1A", name: user mode, values: {"00": Novice, "01": Advanced}}
+      - {n: "23", name: interface mode, values: {"01": Mode 1, "02": Mode 2}}
+      - {n: "2A", name: K notch filter, values: {"00": Off, "01": On}}
+    marker_bits: {default: "1B 01", layout: "same as the Redline", status: verified}
+
+multiple_detectors:
+  official_app: "holds several links, but shows pop-ups, sends mute, and sends AE for one detector at a time. In one session it followed the detector connected first"
+  status: inferred
+  client_rule: "parse each link on its own and route mute to the detector that is alerting"
+
+m2_dash_cam:
+  doc: escort/M2.md
+  detector: false
+  service: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
+  write: {uuid: b5e22df7-31ee-42ab-be6a-9be0837aa344, properties: [write]}
+  notify: {uuid: b5e22df8-31ee-42ab-be6a-9be0837aa344, properties: [read, notify]}
+  other_service: {uuid: 8e6ed51a-eadb-4809-8b87-a972f8f58359, note: "b5e22ded to b5e22df6. Used by the official app at connect. Details withheld. Do not write"}
+  status: verified
+  framing:
+    layout: "AA 55 <len16 LE> <cmd> <data> <sum16 LE> BB 66"
+    len: "cmd + data bytes"
+    sum: "plain 16-bit sum of cmd and data bytes"
+    chunking: "replies over 20 bytes span notifications. Buffer until len + 8 bytes"
+    example: "AA 55 05 00 0A 0B 00 01 00 16 00 BB 66 (GPS on)"
+  commands:
+    - {cmd: "07", name: read all settings, send: "07 00 00", reply: "07 then 25 pairs of id16, value16", risk: read-only, status: verified}
+    - {cmd: "08", name: read allowed values, send: "08 <id16>", reply: "08 <id16> <type16> ...", types: {"0": list, "1": "step, min, max (inferred)", "2": bitmask}, risk: read-only, status: verified}
+    - {cmd: "0A", name: write setting, send: "0A <id16> <value16>", reply: none, risk: persistent, status: verified, note: "read 07 again to confirm"}
+    - {cmd: "19", name: driver ID text, send: "19 (read) or 19 <ASCII> (write)", reply: "19 <ASCII>", risk: persistent, status: verified, note: "no length byte, no terminator. User data, don't log it"}
+    - {cmd: "12", name: SD card info, reply: "12 <status> <u32> <byte> <u32>", risk: read-only, status: verified, meaning: "total and used KB (inferred)"}
+    - {cmd: "13", name: SD card format, reply: "13 00", risk: risky, status: verified, note: "erases every recording"}
+    - {cmd: "14", name: SD card status, reply: "14 <byte>", risk: read-only, status: verified, meaning: open}
+    - {cmd: "1F", name: firmware version, reply: "1F 01 \"1\" 00 \"14\" 00", risk: read-only, status: verified}
+    - {cmd: "06", name: open, reply: "06 01 02 04", risk: read-only, status: verified, meaning: open}
+    - {cmd: "15", name: "Wi-Fi access point network details (inferred)", risk: read-only, status: verified, note: "Wi-Fi out of scope"}
+    - {cmd: "16", name: "Wi-Fi access point network details (inferred)", risk: read-only, status: verified, note: "Wi-Fi out of scope"}
+    - {cmd: "17", name: "Wi-Fi access point network details (inferred)", risk: read-only, status: verified, note: "Wi-Fi out of scope"}
+  settings:
+    - {id: "0x02", name: speed units, values: {"0": mph, "1": km/h}, status: inferred}
+    - {id: "0x03", name: volume, values: "percent 25 to 100 step 25, 0 off", status: verified}
+    - {id: "0x05", name: automatic date and time, values: {"0": Off, "1": On}, status: verified}
+    - {id: "0x06", name: daylight saving time, values: {"0": Off, "1": On}, status: verified}
+    - {id: "0x09", name: display refresh rate, values: {"1": 50 Hz, "2": 60 Hz, "0": open}, status: verified}
+    - {id: "0x0B", name: gps, values: {"0": Off, "1": On}, status: inferred}
+    - {id: "0x0C", name: gps coordinate format, values: {"0": decimal degrees, "1": degrees minutes seconds}, status: inferred}
+    - {id: "0x0E", name: wi-fi access point, values: {"0": Off, "1": On}, status: verified}
+    - {id: "0x0F", name: audio recording, values: {"0": Off, "1": On}, status: verified}
+    - {id: "0x11", name: g-sensor, values: {"0": Off, "1": Level 1, "2": Level 2, "3": Level 3}, status: verified}
+    - {id: "0x12", name: motion detection, mask: "0x02", values: {"0": Off, "2": On}, status: verified}
+    - {id: "0x14", name: parking mode, values: {"0": Off, "1": On}, status: verified}
+    - {id: "0x16", name: clip length, values: {"1": 1 min, "2": 2 min, "3": 3 min, "0": open}, status: verified}
+    - {id: "0x17", name: watermarks, mask: "0x3F", bits: {"0x02": time stamp, "0x04": speed, "0x08": latitude and longitude, "0x10": driver ID, "0x20": logo, "0x01": open}, status: verified}
+    - {id: "0x18", name: resolution, values: {"1": 720p 30 fps, "2": 1080p 30 fps, "0": open}, status: verified}
+    - {id: "0x19", name: wdr, values: {"0": Off, "1": On}, status: verified}
+    - {id: "0x1A", name: exposure, values: "0 to 12, EV = (value - 6) / 3", status: verified}
+    - {id: "0x21", name: open, mask: "0x1B", status: open, note: "don't write"}
+    - {id: "0x22", name: open, allowed: ["0", "2", "3", "4"], status: open, note: "don't write"}
+    - {id: "0x24", name: time zone, values: "UTC offset in hours + 12", status: "verified for 4 to 7, inferred for the rest"}
+    - {id: "0x25", name: auto shut off, values: "0 off, 1 to 24 hours", status: verified}
+  events: {emergency_button: "nothing sent over BLE", status: verified}

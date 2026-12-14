@@ -1,6 +1,6 @@
 # Cobra: RAD 700i, RAD 490i
 
-The Cobra RAD 700i and RAD 490i use the Escort `F5` framing and the Escort login, and works with the same official app. Read [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) first for the shared parts: framing, pairing, the login, the startup sequence, the status byte, and the alert record layout. This page covers what is Cobra-specific.
+The Cobra RAD 700i and RAD 490i use the Escort `F5` framing and the Escort login, and work with the same official app. Read [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) first for the shared parts: framing, pairing, the login, the startup sequence, the status byte, and the alert record layout. This page covers what is Cobra-specific.
 
 Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from patterns or published notes, not yet confirmed). A heading tagged Verified covers everything under it. Things nobody knows yet are in `../OPEN-QUESTIONS.md`.
 
@@ -9,7 +9,7 @@ Each fact is tagged **Verified** (seen working on a real detector) or **Inferred
 | Model | Status |
 |---|---|
 | RAD 700i | Documented on this page |
-| RAD 490i | Documented on this page. Mute, lockout, and setting writes not tested |
+| RAD 490i | Documented on this page. Lockout not tested |
 
 Other Cobra models will go here as captures come in.
 
@@ -19,13 +19,13 @@ Other Cobra models will go here as captures come in.
 |---|---|---|---|---|
 | Alert frame | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records |
 | Direction in alerts | location in record open | none in `82` | none (no arrows) | none |
-| Mute `9E 01` | works | works | works | not tested |
-| Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | not tested |
+| Mute `9E 01` | works | works | works | echoed, status `07` |
+| Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open |
 | Lockout `80` / unlock `81` | Inferred | Inferred | works, needs GPS fix | no GPS, open |
 | GPS `97` reply | `81 01` | `81 01` | GPS fitted | `81 00` |
-| Settings map | full map | Redline map assumed | partial map below | partial map below |
+| Settings map | full map | Redline map assumed | partial map below | map below |
 | Display color setting | yes | yes | yes | no |
-| Laser frequency field | `00 00` | `00 00` | gun pulse rate | not captured |
+| Laser frequency field | `00 00` | `00 00` | gun pulse rate | gun pulse rate |
 | Family byte in `95` | `00` | `00` | `03` | `00` |
 | Band block | 6 bytes | 5 bytes seen | 5 bytes, one MultaRadar setting | 5 bytes |
 
@@ -45,6 +45,7 @@ Other Cobra models will go here as captures come in.
   - `b5e22deb-31ee-42ab-be6a-9be0837aa344`. Notify. Detector to client `F5` frames.
 - Each has a user description descriptor `2901`.
 - The official app connected and logged in with no pairing. Whether the link needs bonding is open.
+- A third-party client logs in the same way and stays linked. Verified.
 
 Device Information on the RAD 490i (Verified):
 
@@ -119,9 +120,17 @@ F5 05 82  70 0E  32  1E      Ka 34.672 GHz, strength 30
 F5 05 82  79 0E  32  1E      Ka 34.681 GHz, strength 30
 ```
 
-- Strength in steps of 6 (`06` to `1E`), like the RAD 700i.
+RAD 490i, K and laser (Verified):
+
+```text
+F5 05 82  59 3C  29  1E      K 24.153 GHz, strength 30
+F5 05 82  00 01  38  06      laser, 128 pps
+```
+
+- Strength in steps of 6 (`06` to `1E`), like the RAD 700i. On laser it stayed `06` for the whole alert. Verified.
 - The frequency reading moves a few MHz between frames for the same source.
-- K, X, and laser records haven't been captured.
+- During a long laser alert the RAD 490i sent short runs of `F5 01 82` (all clear) of up to 4 seconds. Verified. Hold a laser alert for a few seconds before you clear it.
+- X records haven't been captured.
 
 ### Band byte bit 5 (`0x20`)
 
@@ -133,15 +142,23 @@ F5 05 82  79 0E  32  1E      Ka 34.681 GHz, strength 30
 
 - The Cobra sends the laser gun's pulse rate in the frequency field, read with the seven-bit rule: `((r1 & 0x7F) << 7) | (r0 & 0x7F)`. Verified.
 - `7D 00` is 125, `64 00` is 100, `00 01` is 128 (not 256), `39 01` is 185. Rates drift a few pps around the gun's setting.
+- Verified on the RAD 700i and RAD 490i.
 
 ### Direction
 
 - The RAD 700i and RAD 490i have no arrows. Inferred.
 - Treat direction as absent, not front. Draw no arrow.
 
-## Mute (RAD 700i) (Verified)
+## Mute
 
-Not tested on the RAD 490i.
+### RAD 490i
+
+- `F5 02 9E 01` is the official app's mute, on K and laser. The detector echoes the frame in about 0.1 s. Verified. Status went to `07` within 1 s on K, and only about 9 s later on laser. Verified. Use the echo, not the status byte, to confirm.
+- `F5 02 9E 00` is echoed in about 0.1 s. Verified. Status bit 2 stayed set until the alert ended. Verified.
+- **Auto mute caveat.** With auto mute on (`07` = `01`), the RAD 490i sets status bit 2 by itself during alerts. So bit 2 can't show whether the unmute worked. Whether `9E 00` unmutes is open. Inferred: expect the RAD 700i behavior.
+- Band byte bit 5 stays set while muted, so mute isn't flagged per record. Verified.
+
+### RAD 700i (Verified)
 
 - `F5 02 9E 01` mutes during a live alert. The detector echoes the frame.
 - **`F5 02 9E 00` unmutes**, on radar and laser. Echoed in about 100 ms, status back to `03`.
@@ -168,38 +185,41 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 |---|---|---|
 | `01` | Sensitivity | `00` Auto, `07` Low, `08` Medium, `09` High, `0A` Extreme |
 | `07` | Auto mute | `00` Off, `01` On |
-| `13` | Cruise alert | mph value, 20 to 45 seen. `00` Off is Inferred |
+| `13` | Cruise alert | mph value, 20 to 45 seen. `00` Off, Verified on the RAD 490i |
 | `16` | Display color | `01` Red, `02` Green, `03` Blue, `06` Yellow, `07` White |
 | `25` | Screen saver | `00` Off, `01` 1 minute, `03` 3 minutes |
 | `29` | Quiet Drive | `00` Off, `01` On |
 
-- The official app also reads `02`, `0A`, `0E`, `10`, `14`, `15`, `24`, `26`, `28`, `2B`, `2C` at link-up. Their meaning is open.
+- The official app also reads `02`, `0A`, `0E`, `10`, `14`, `15`, `24`, `26`, `28`, `2B`, `2C` at link-up. On the RAD 490i `02` is brightness, `0A` voice, `0E` units, and `15` language. Inferred for the RAD 700i. The rest are open.
 - The sensitivity button cycles Extreme, High, Medium, Low, Auto. Verified.
 - With Quiet Drive on, laser goes quiet by itself after a few seconds, with no mute frame and no status change. Verified.
 - Volume is a physical dial. No volume control over BLE. Verified.
 
-### RAD 490i
+### RAD 490i (Verified unless marked)
 
-- `84 00` returns one `8A` frame with 13 pairs. Verified.
-- **`82 <n>` returns two frames:** `8B <n> <allowed values>` and then `8A <n> <v>` with the current value. Expect both. The Escort models send only `8B`. Verified.
-- Allowed values are Verified. Names come from the RAD 700i map and are Inferred unless marked open. No writes tested.
+- `84 00` returns one `8A` frame with 13 pairs.
+- **`82 <n>` returns two frames:** `8B <n> <allowed values>` and then `8A <n> <v>` with the current value. Expect both. The Escort models send only `8B`.
+- Every named setting below was written from the official app and confirmed with the `8A` echo. Names are the official app's labels.
 - Compared with the RAD 700i, there is no `10`, `16` (display color), `26`, or `28`. A single color display is Inferred.
 
-| No. | Setting | Allowed values |
+| No. | Setting | Values |
 |---|---|---|
-| `01` | Sensitivity | `00 07 08 09 0A` (Auto, Low, Medium, High, Extreme) |
-| `02` | Open | `00 01 02 03` |
-| `07` | Auto mute | `00 01` (Off, On) |
-| `0A` | Open | `00 01` |
-| `0E` | Open | `00 01` |
-| `13` | Cruise alert | `14 A0 05`, 20 to 160 mph, step 5 |
+| `01` | Sensitivity | `00` Auto, `07` Low, `08` Medium, `09` High, `0A` Extreme |
+| `02` | Brightness | `00` Full dark, `01` Minimum, `02` Medium, `03` Maximum. No auto |
+| `07` | Auto mute | `00` Off, `01` On. Allowed values only, not written |
+| `0A` | Voice | `00` Off, `01` On |
+| `0E` | Units | `00` Imperial, `01` Metric |
+| `13` | Cruise alert | mph value `14` to `A0` (20 to 160), step 5, `00` Off |
 | `14` | Open, a speed setting | `14 A0 05`, 20 to 160 mph, step 5 |
-| `15` | Open | `00 01` |
+| `15` | Language | `00` English, `01` Spanish |
 | `24` | Open | `00 01` |
-| `25` | Screen saver | `00 01 03` (Off, 1 minute, 3 minutes) |
-| `29` | Quiet Drive | `00 01` (Off, On) |
+| `25` | Screen saver | `00` Off, `01` 1 minute, `03` 3 minutes |
+| `29` | Quiet Drive | `00` Off, `01` On |
 | `2B` | Open | `00 01` |
 | `2C` | Open | `00 01` |
+
+- The official app writes each change and relies on the `8A` echo. It doesn't read the settings again. Verified.
+- Cruise alert step down: the official app sends `00`, which turns the alert off. See the Escort page. Verified.
 
 Example `84 00` reply from a RAD 490i:
 
@@ -211,12 +231,20 @@ F5 1B 8A  01 08  02 03  07 01  0A 01  0E 00  13 19  14 00  15 00  24 01  25 00  
 
 Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write back every byte you read.
 
-**Five bytes**, `F5 06 85 <b0> 00 00 00 <b4>`. RAD 700i default `26 .. .. .. 06`. Verified unless marked:
+**Five bytes**, `F5 06 85 <b0> <b1> <b2> <b3> <b4>`. b1 to b3 have only been seen as `00`.
 
-- b0 bit 1 Ka, bit 2 Ka Super Wide, bit 5 laser. Bit 0 Expand is Inferred.
-- b4 `06` MultaRadar on, `00` off.
+| Byte | Bit | Mask | Band | RAD 490i | RAD 700i |
+|---|---|---|---|---|---|
+| b0 | 0 | `01` | X band | Verified | Inferred |
+| b0 | 1 | `02` | K band | Verified | Inferred |
+| b0 | 2 | `04` | Ka Super Wide | Verified | Verified |
+| b0 | 5 | `20` | Laser | Verified | Verified |
+| b4 | 1, 2 | `06` | MultaRadar | not tested | Verified |
 
-**RAD 490i**, five bytes: `8C 26 00 00 00 00`. Verified. b0 `26` is Ka, Ka Super Wide, and laser, as on the RAD 700i. b4 `00` is MultaRadar off. Same layout as the RAD 700i is Inferred.
+- RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified.
+- **Correction:** b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
+- The RAD 490i accepts the X band bit (`27`) and echoes it. Verified. A RAD 700i write of `27` is also X band. Inferred.
+- The official app writes the band block with `F5 06 85` and gets `F5 06 8C` with the same bytes. Verified.
 
 ### MultaRadar as one setting
 
@@ -225,5 +253,7 @@ The Cobra's own menu has one MultaRadar switch, b4 `06` or `00`. Verified. The o
 ## Quirks
 
 - **The Cobra can stop advertising after a client loses power mid-session.** It happened about 1 time in 16. Only a power cycle of the Cobra brings it back. Verified.
+- **The RAD 490i can refuse a client after the client drops the link.** After a client-side disconnect, the RAD 490i kept advertising but didn't answer that client's connect requests for over 35 minutes, from both addresses it had used. Another central could still connect. Verified. That the detector blocks the address of a link that just ended is Inferred. Avoid dropping the link on purpose. If you must, reconnect from a fresh random address. A power cycle of the detector likely clears it. Inferred.
+- **Several detectors at once.** The official app follows one detector at a time for pop-ups and mute. See the Escort page. Inferred.
 
 Cobra, RAD 700i, and RAD 490i are trademarks of their owners. Not affiliated with or endorsed by Cobra or Cedar Electronics.

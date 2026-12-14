@@ -8,7 +8,7 @@ family: cobra
 based_on: escort
 models:
   - {name: RAD 700i, brand: Cobra, family_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, unmute: true, status: verified}
-  - {name: RAD 490i, brand: Cobra, family_byte: "00", firmware_string: "M0.1.1.10", alert_form: "82", gps: false, gps_status: inferred, display_color_setting: false, arrows: false, unmute: open, status: verified, note: "mute, lockout, and setting writes not tested"}
+  - {name: RAD 490i, brand: Cobra, family_byte: "00", firmware_string: "M0.1.1.10", alert_form: "82", gps: false, gps_status: inferred, display_color_setting: false, arrows: false, unmute: open, status: verified, note: "lockout not tested. Third-party client login verified"}
 identify_by: "name or the Cobra service. Not the family byte: RAD 700i sends 03, RAD 490i sends 00 (verified)"
 transport: ble
 encryption:
@@ -47,7 +47,7 @@ requests:
   - {cmd: "80", name: lock out current alert, frame: "F5 01 80", reply: "F5 02 84 6F", risk: persistent, status: verified, note: "stored by GPS, applies on the next encounter. Needs a GPS fix (inferred). The ack is not proof, check band byte bit 5"}
   - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline's"}
-  - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read"}
+  - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "F5 06 8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read. Verified on the RAD 700i and RAD 490i"}
   - cmd: "9E"
     name: mute and unmute
     risk: reversible
@@ -56,6 +56,9 @@ requests:
     unmute: "F5 02 9E 00"
     note: "a second 9E 01 does not unmute (verified)"
     echo: "same frame in 60 to 150 ms"
+    per_model:
+      RAD 700i: {mute: verified, unmute: verified}
+      RAD 490i: {mute: "echoed in about 0.1 s, status 07 within 1 s on K and about 9 s later on laser (verified)", unmute: "echoed (verified). Effect open: with auto mute on, status bit 2 stays set until the alert ends"}
 
 replies:
   - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. The mute button toggles, so flip mute state on each. Followed by 8A, 8C, 97"}
@@ -80,7 +83,8 @@ replies:
 alert_record:
   form: short_form
   layout: "see escort/opcodes.yaml alert_record.short_form"
-  laser_frequency_field: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "00 01": 128, "39 01": 185}, status: verified}
+  laser_frequency_field: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "00 01": 128, "39 01": 185}, models: [RAD 700i, RAD 490i], status: verified}
+  laser_gaps: {models: [RAD 490i], seen: "short runs of F5 01 82 up to 4 s inside one laser alert", status: verified, client_rule: "hold a laser alert a few seconds before clearing"}
   samples:
     - {bytes: "73 0E 32 xx", band: Ka, model: RAD 700i}
     - {bytes: "58 3C 29 xx", band: K, model: RAD 700i}
@@ -88,54 +92,61 @@ alert_record:
     - {bytes: "76 0E 32 18", band: Ka, mhz: 34678, model: RAD 490i}
     - {bytes: "70 0E 32 1E", band: Ka, mhz: 34672, model: RAD 490i}
     - {bytes: "79 0E 32 1E", band: Ka, mhz: 34681, model: RAD 490i}
+    - {bytes: "59 3C 29 1E", band: K, mhz: 24153, model: RAD 490i}
+    - {bytes: "00 01 38 06", band: laser, pps: 128, model: RAD 490i}
   strength: {seen: ["06", "0C", "12", "18", "1E"], note: "steps of 6 on both models"}
   band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
   direction: {arrows: false, models: [RAD 700i, RAD 490i], status: inferred, rule: "treat direction as absent, not front"}
 
 band_block:
-  rad_700i:
-    write: "F5 06 85 b0 00 00 00 b4"
-    default: "26 .. .. .. 06"
-    status: verified
-    bits:
-      b0: {"0x01": "Expand (inferred)", "0x02": Ka, "0x04": Ka Super Wide, "0x20": laser}
-      b4: {"06": MultaRadar on, "00": MultaRadar off, note: "one MultaRadar setting in the detector's menu. App sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
-  rad_490i:
-    seen: "26 00 00 00 00"
-    status: verified
-    layout: "same as the RAD 700i (inferred). b0 26 Ka, Ka Super Wide, laser. b4 00 MultaRadar off"
+  write: "F5 06 85 b0 b1 b2 b3 b4"
+  bits:
+    b0:
+      "0x01": {name: X band, RAD 490i: verified, RAD 700i: inferred}
+      "0x02": {name: K band, RAD 490i: verified, RAD 700i: inferred, note: "corrects the earlier Ka reading"}
+      "0x04": {name: Ka Super Wide, status: verified}
+      "0x20": {name: laser, status: verified}
+    b4: {"06": MultaRadar on, "00": MultaRadar off, models: [RAD 700i], status: verified, note: "one MultaRadar setting in the detector's menu. App sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
+  rad_700i: {default: "26 00 00 00 06", status: verified}
+  rad_490i: {default: "26 00 00 00 00", status: verified}
 
 settings:
   read_all: "F5 02 84 00"
   info: "F5 02 82 <n>"
   write: "F5 03 83 <n> <v>"
   confirm: "F5 03 8A <n> <v>"
+  cruise_step_down: {seen: "the official app sends 13 00 when the user steps cruise alert down", status: verified, client_rule: "write the mph value directly"}
   rad_700i:
     status: verified
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
       - {n: "07", name: auto mute, values: {"00": Off, "01": On}}
-      - {n: "13", name: cruise alert, values: "mph, 20 to 45 seen. 00 off (inferred)"}
+      - {n: "13", name: cruise alert, values: "mph, 20 to 45 seen. 00 off (verified on the RAD 490i)"}
       - {n: "16", name: display color, values: {"01": Red, "02": Green, "03": Blue, "06": Yellow, "07": White}}
       - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
       - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
-    read_but_unmapped: ["02", "0A", "0E", "10", "14", "15", "24", "26", "28", "2B", "2C"]
+    read_but_unmapped: ["10", "14", "24", "26", "28", "2B", "2C"]
+    from_rad_490i: {"02": brightness, "0A": voice, "0E": units, "15": language, status: inferred}
   rad_490i:
     status: verified
-    names: "from the RAD 700i map (inferred) unless open. Allowed values verified. No writes tested"
+    names: "official app labels, each confirmed with the 8A echo, unless open"
     info_reply: "8B <n> <values>, then 8A <n> <v>"
     not_present: ["10", "16", "26", "28"]
     list:
-      - {n: "01", name: sensitivity, allowed: ["00", "07", "08", "09", "0A"], values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
-      - {n: "02", name: open, allowed: ["00", "01", "02", "03"]}
-      - {n: "07", name: auto mute, allowed: ["00", "01"], values: {"00": Off, "01": On}}
-      - {n: "0A", name: open, allowed: ["00", "01"]}
-      - {n: "0E", name: open, allowed: ["00", "01"]}
-      - {n: "13", name: cruise alert, allowed: {min: "14", max: "A0", step: "05"}}
+      - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
+      - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum}}
+      - {n: "07", name: auto mute, allowed: ["00", "01"], values: {"00": Off, "01": On}, note: "not written"}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
+      - {n: "13", name: cruise alert, values: "mph 14 to A0 step 5, 00 off"}
       - {n: "14", name: "open, a speed setting", allowed: {min: "14", max: "A0", step: "05"}}
-      - {n: "15", name: open, allowed: ["00", "01"]}
+      - {n: "15", name: language, values: {"00": English, "01": Spanish}}
       - {n: "24", name: open, allowed: ["00", "01"]}
-      - {n: "25", name: screen saver, allowed: ["00", "01", "03"], values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
-      - {n: "29", name: quiet drive, allowed: ["00", "01"], values: {"00": Off, "01": On}}
+      - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
+      - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
       - {n: "2B", name: open, allowed: ["00", "01"]}
       - {n: "2C", name: open, allowed: ["00", "01"]}
+
+quirks:
+  - {models: [RAD 700i, RAD 490i], note: "can stop advertising after a client loses power mid-session", status: verified}
+  - {models: [RAD 490i], note: "after a client-side disconnect it refused that client's connects for over 35 min while still advertising. Address block inferred. Reconnect from a fresh random address", status: verified}
