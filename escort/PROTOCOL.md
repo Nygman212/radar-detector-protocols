@@ -323,7 +323,7 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 **Cobra, five bytes**, `F5 06 85 <b0> 00 00 00 <b4>`. Default `26 .. .. .. 06`. Verified unless marked:
 
 - b0 bit 1 Ka, bit 2 Ka Super Wide, bit 5 laser. Bit 0 Expand is Inferred.
-- b4 `06` Multi Radar on, `00` off. The Cobra's own menu has one Multi Radar switch. The official app shows separate MRCD and MRCT switches that send `02` and `04`. Whether the Cobra honors one without the other is open.
+- b4 `06` MultaRadar on, `00` off. The Cobra's own menu has one MultaRadar switch. The official app shows separate MRCD and MRCT switches that send `02` and `04`. Whether the Cobra honors one without the other is open.
 
 **MaxCam**, five bytes seen: `8C 22 02 3A 39 00`. Same layout as the Redline's first five bytes. Inferred.
 

@@ -49,7 +49,7 @@ Run every test parked, on your own detector. Note original settings before chang
 32. **Band byte bit 5 on laser with Quiet Drive off.** **How to answer:** a laser alert with Quiet Drive off, logging the band byte.
 33. **Band block b0 bit 0 (Expand), and separate MRCD and MRCT.** **How to answer:** toggle Expand and read back `8C`. Write b4 `02` and `04` and see what the detector's menu shows.
 34. **Cruise alert `00`.** Off is assumed. **How to answer:** turn cruise alert off in the menu and log `8A`.
-35. **Photo radar.** Does the RAD 700i alert on MultaRadar, and how does it look? **How to answer:** log records at a known photo radar site with Multi Radar on.
+35. **Photo radar.** Does the RAD 700i alert on MultaRadar, and how does it look? **How to answer:** log records at a known photo radar site with MultaRadar on.
 36. **Is the volume dial position reported?** **How to answer:** turn the dial and log `8A` and `99`.
 37. **What `8A F7 F4` means**, sent after a button press with no alert. **How to answer:** press each button with no alert and log what follows.
 38. **Why it sometimes stops advertising after a client loses power.** **How to answer:** cut a client's power mid-session and log the Cobra's adverts from a second scanner.

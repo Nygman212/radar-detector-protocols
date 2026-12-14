@@ -200,7 +200,7 @@ band_block:
     status: verified
     bits:
       b0: {"0x01": "Expand (inferred)", "0x02": Ka, "0x04": Ka Super Wide, "0x20": laser}
-      b4: {"06": Multi Radar on, "00": Multi Radar off, note: "app sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
+      b4: {"06": MultaRadar on, "00": MultaRadar off, note: "app sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
   maxcam_360c: {seen: "22 02 3A 39 00", layout: "same as the Redline's first five bytes (inferred)"}
 
 settings:
