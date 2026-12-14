@@ -178,7 +178,10 @@ alert_record:
     evidence: public notes
     verified_entries: {"0x32": "4 Ka", "0x29": "2 K", "0x38": "6 laser"}
     verified_evidence: "bench capture (Redline, MaxCam), HCI snoop (RAD 700i)"
-    bit5: {status: unknown, note: "set in every band byte seen"}
+    bit5:
+      RAD 700i: {clear_seen_on: ["0x09 (K locked out)", "0x18 (laser, Quiet Drive on)"], clear_means: "locked out (K, one cycle)", status: verified, evidence: bench capture, wider_meaning: "detector-side suppression, lockout or Quiet Drive (inferred)", user_mute_clears: "no (verified, HCI snoop)"}
+      Redline 360c: {status: unknown, note: "only seen set"}
+      MaxCam 360c: {status: unknown, note: "only seen set"}
   all_clear: "F5 01 82 or F5 01 A9"
 
 settings:

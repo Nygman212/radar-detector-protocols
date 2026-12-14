@@ -175,7 +175,7 @@ Not tested. This is an installed system, so BLE may differ from the windshield R
 - **Photo radar: Unknown.** The manual lists X, K, Ka, and laser only (Inferred). Camera alerts the app shows come from its database and are out of scope. Test: check the band menu for MultaRadar, then log records at a known photo radar site.
 - **Mute: Verified.** `F5 02 9E 01` mutes, echoed in 60 to 150 ms (HCI snoop plus listening, and from our own display, bench capture). The front button sends `80 01` on each press and toggles mute (Verified, bench capture). Test: none needed.
 - **Unmute: Unknown** over BLE. A second `9E 01` doesn't unmute (Verified, bench capture). The effect of `9E 00` is Unknown. One front button press unmutes (Verified, bench capture). Test: during a muted alert, send `9E 00` and listen.
-- **Lockout: Unknown** over BLE. The detector can lock out from its own buttons (Inferred, manual). Test: lock out on the detector during a snoop and look for any frame, then try `80` and `81` from our client.
+- **Lockout: Verified** as a report. A button lockout sends `F5 02 84 6F` and clears band byte bit 5 on the K record. Unlock sends `F5 02 86 6F` and sets it again. Bench capture, one cycle. Bit 5 was also clear on laser with Quiet Drive on, so its wider meaning is Inferred. Lockout writes from a client are Unknown. Test: try `80` and `81` from our client on a live K alert, then repeat the button lockout twice and a laser with Quiet Drive off.
 - **Settings: Verified** for `01` sensitivity (`0A` Extreme) and `1D` Quiet Drive, bench capture. The rest are Unknown. Test: `84`, then one-change diffs.
 - **Dash cam: Not applicable.**
 

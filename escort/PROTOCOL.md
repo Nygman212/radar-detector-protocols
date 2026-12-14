@@ -175,7 +175,7 @@ Records from our Redline. Verified, bench capture:
 
 **Several records for one source.** With one close Ka source, the Redline sent up to three Ka records in one frame, with frequency fields `74 0E`, `4B 0E`, and `1C 0F` or `1B 0F`. A Cobra beside it reported one record, `73 0E`. Verified, HCI snoop. That this is receiver overload from a strong, close source is Inferred. A client shouldn't assume each record is a separate source.
 
-**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our Redline, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MaxCam send the same values (Verified, HCI snoop and bench capture). Bit 5 (`0x20`) clear means the alert is locked out. On a Cobra RAD 700i, a K alert locked out with the detector's own buttons changed from `0x29` to `0x09`, and went back to `0x29` after an unlock. Verified, bench capture. Laser records with `0x18` (bit 5 clear) were also seen on the Cobra. Whether that means a laser lockout is Unknown. Bits 0 and 1 are Unknown.
+**Band byte r2.** `(r2 & 0x1F) >> 2` picks from: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. Layout Inferred, public notes. Three entries are Verified on our Redline, bench capture: `0x32` gives 4, Ka. `0x29` gives 2, K. `0x38` gives 6, laser. The Cobra and MaxCam send the same values (Verified, HCI snoop and bench capture). **Bit 5 (`0x20`) on the Cobra RAD 700i.** A K alert locked out with the detector's own buttons changed from `0x29` to `0x09`, and went back to `0x29` after an unlock. The mute press just before the lockout didn't change it. Verified, bench capture, one lock and unlock cycle. Bit 5 was also clear (`0x18`) on most laser records while Quiet Drive was quieting them, and laser can't be locked out. So the bit most likely means the detector itself is suppressing the alert (lockout or Quiet Drive), not lockout alone. Inferred. A user mute doesn't clear it: Ka records stayed `0x32` after app mutes. Verified, HCI snoop. On the Redline and MaxCam, bit 5 has only been seen set. Its meaning there is Unknown. Bits 0 and 1 are Unknown.
 
 **Photo radar, band byte bit 6.** When bit 6 (`0x40`) is set, the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. Inferred, public notes. Not seen on a real signal. Photo radar alerts are in scope. Camera database contents are not.
 
@@ -199,7 +199,7 @@ Records from our Redline. Verified, bench capture:
 - **Front panel mute button: `F5 02 80 01` from the detector.** Pressing the Cobra's mute button during a Ka alert sent `F5 02 80 01`, then a settings burst (`8A`, `8C`, `97`). Status turned muted two seconds later. Verified, HCI snoop.
 - With a Redline and a Cobra connected to the official app at the same time, the app sent mute only to the Cobra, never to the Redline. Verified, HCI snoop.
 - In an earlier session, mutes pressed on the Cobra itself produced no `9E` from the app. Verified, HCI snoop.
-- No per-alert mute or lockout flag found. Unknown.
+- No per-alert user mute flag found. Unknown. On the Cobra, band byte bit 5 clear marks an alert the detector is suppressing, such as a lockout (Verified for one K lockout, wider meaning Inferred). See Alert record format.
 - Lockout `80` and unlock `81`: Inferred, public notes. Not tried.
 - **Cobra buttons during K:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Each press sends `80 01`, followed by a full settings dump (`8A`). Verified, bench capture.
 - **Cobra lockout reports:** `F5 02 84 6F` when the Cobra locks out the current alert from its buttons, `F5 02 86 6F` when it's unlocked. Verified, bench capture, one cycle. `6F` is Unknown.
@@ -267,7 +267,7 @@ Ranked by value to a client developer:
 
 1. Whether `9E 01` mutes a live Redline alert, and whether any frame unmutes a Redline or a Cobra (`9E 00` on a muted Cobra hasn't been tested by ear).
 2. Lockout `80` and unlock `81` on a live alert.
-3. Direction in the `A9` record, and the meaning of r3 and of band byte bit 5.
+3. Direction in the `A9` record, the meaning of r3, and whether band byte bit 5 means lockout or any detector-side suppression (repeat with Quiet Drive off, and on a Redline and a MaxCam).
 4. The radar frequency rule against a known source, and whether the Redline's extra Ka records are overload.
 5. A photo radar alert (band byte bit 6) on any Escort-family model.
 6. Status byte bit 3, why bit 2 didn't follow a mute from our display, and what `AE` means.
