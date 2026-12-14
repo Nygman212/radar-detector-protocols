@@ -9,7 +9,7 @@ What works on each detector model, feature by feature. Details live in each fami
 
 ## Reference pages, code, and test vectors
 
-Every page uses the reference format: direction, byte table, and a captured example for each message. "No example yet" counts messages in the page's summary table with no capture on disk. Withheld means login bytes, user data, or the M2 format command, left out on purpose.
+Every page uses the reference format: direction, byte table, and a captured example for each message. "No example yet" counts messages in the page's summary table with no capture on disk. Withheld means login bytes, user data, the M2 format command, or ALP PIN bytes and frames whose content isn't known yet, left out on purpose.
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
@@ -19,6 +19,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 | Uniden | 19 | 15 | 3 | 1 | all five models | 42 values, 12 commands, 22 setting offsets |
 | Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
+| ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
 
 The gaps are listed under "Messages with no captured example yet" in `OPEN-QUESTIONS.md`.
 
@@ -120,3 +121,20 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Unmute | Verified |
 | Lockout | Open |
 | Settings | Read Verified (81 bytes). Layout Inferred, from Radenso's published code |
+
+## AntiLaser Priority (ALP)
+
+A laser jammer, not a radar detector. One control unit, parked, through a third-party client. Details in `alp/PROTOCOL.md`.
+
+| Feature | Status |
+|---|---|
+| Connect | Verified. Bonding open |
+| PIN | Verified: silent until a correct PIN, wrong PIN rejected in under 0.1 s, link stays up. Lockout after several wrong PINs open |
+| Framing and checksum | Verified (730 ALP frames, 84 phone frames) |
+| Laser, front and rear | Verified (`90 06`, `90 07`) |
+| Gun ID | Verified for a real LTI TruSpeed S and five tester buttons. Real guns for the tester IDs Inferred |
+| Profile A, B, C | Verified (step and report) |
+| Jam state, disarm, jam-to-kill | Open |
+| Park mode | Open |
+| Settings | Open. Per-profile frames seen, meaning open |
+| Firmware version | Open |

@@ -1,6 +1,6 @@
 # Radar detector protocols
 
-How Bluetooth LE radar detectors talk to apps and displays. Written for developers who want to build their own app, display, or integration for a detector they own. For each detector it covers:
+How Bluetooth LE radar detectors, and one laser jammer, talk to apps and displays. Written for developers who want to build their own app, display, or integration for a detector they own. For each detector it covers:
 
 - **Connecting:** how to find it, which services to use, pairing, and any login it needs.
 - **Reading alerts:** band, frequency, signal strength, direction, laser details, and mute or lockout state.
@@ -27,6 +27,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, and six settings are confirmed. |
 | Cobra RAD 490i | [`cobra/`](cobra/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts with pulse rate, mute, the settings map with writes, and the band bits are confirmed. No GPS. Sends family byte `00`, so identify it by name or service. Unmute and lockout are open. |
 | Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. Laser alerts, mute, and unmute confirmed. Poll alerts and telemetry. Radar alert text is open. |
+| AntiLaser Priority (ALP) | [`alp/`](alp/PROTOCOL.md) | A laser jammer, not a detector. Short binary frames with a 7-bit checksum behind a PIN. Laser front and rear with a gun ID, and profile A, B, C confirmed. PIN bytes withheld. Disarm, jam states, park mode, and settings are open. |
 | Escort M2 dash cam | [`escort/M2.md`](escort/M2.md) | Not a detector. Its own `AA 55` frames over BLE. Framing, 19 settings, the Wi-Fi access point switch, driver ID, and SD card commands confirmed. |
 
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
@@ -70,11 +71,12 @@ python clients/radenso-ds1/client.py        # DS1. Bond in pairing mode first. P
 python clients/valentine-one/client.py      # V1 Gen2. No pairing
 python clients/escort/client.py --auth my_auth.py   # MaxCam 360c, Max 4. Bond first
 python clients/cobra/client.py --auth my_auth.py    # RAD 700i, RAD 490i
+python clients/alp/client.py --pin my_pin.py        # ALP laser jammer. PIN module supplied by you
 ```
 
 Each client connects, does any login its detector needs, subscribes, and prints each alert. The Uniden, DS1, and Valentine One clients take `--mute` to mute the first alert once.
 
-- **Escort and Cobra need a login module you write yourself**, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py).
+- **Escort and Cobra need a login module you write yourself**, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py). The ALP needs a PIN module you write yourself, for the same reason. See the top of [`clients/alp/client.py`](clients/alp/client.py).
 - The Escort client skips the Redline 360c and Max 360c Mk II, which need a pre-login step whose details are withheld.
 - Each `clients/<brand>/decoder.py` has no Bluetooth code. Use it on your own logs, or in another app.
 
@@ -85,6 +87,7 @@ Each client connects, does any login its detector needs, subscribes, and prints 
 | Uniden | [`clients/uniden/client.py`](clients/uniden/client.py) | [`decoder.py`](clients/uniden/decoder.py) | [`uniden.yaml`](test-vectors/uniden.yaml) |
 | Radenso DS1 | [`clients/radenso-ds1/client.py`](clients/radenso-ds1/client.py) | [`decoder.py`](clients/radenso-ds1/decoder.py), reuses Uniden's | [`radenso-ds1.yaml`](test-vectors/radenso-ds1.yaml) |
 | Valentine One | [`clients/valentine-one/client.py`](clients/valentine-one/client.py) | [`decoder.py`](clients/valentine-one/decoder.py) | [`valentine-one.yaml`](test-vectors/valentine-one.yaml) |
+| ALP | [`clients/alp/client.py`](clients/alp/client.py) | [`decoder.py`](clients/alp/decoder.py) | [`alp.yaml`](test-vectors/alp.yaml) |
 
 Build the docs site:
 
@@ -132,7 +135,7 @@ Corrections are just as welcome as new captures. If your detector disagrees with
 
 ## Not affiliated
 
-Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort, Cobra, or Cedar Electronics. Product names are trademarks of their owners. The Valentine One folder works in connection with Valentine's ESP Serial Protocol, which belongs to Valentine Research, Inc.
+Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort, Cobra, Cedar Electronics, or AntiLaser Priority. Product names are trademarks of their owners. The Valentine One folder works in connection with Valentine's ESP Serial Protocol, which belongs to Valentine Research, Inc.
 
 ## License
 

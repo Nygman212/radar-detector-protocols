@@ -56,6 +56,7 @@ How a stream of bytes turns into messages.
 | Escort M2 dash cam | `AA 55` | 2 bytes, little-endian | 16-bit sum | `BB 66` |
 | Valentine One ESP | `AA` | 1 byte, counts payload and checksum | 8-bit sum | `AB` |
 | Uniden, Radenso DS1 | text | none | none | none |
+| ALP laser jammer | header byte, bit 7 set | none, fixed by the header | 7-bit sum | none |
 
 ### Escort and Cobra `F5` frames (Verified)
 
@@ -127,6 +128,7 @@ F5 02 9E 01
 - **Valentine One ESP:** low 8 bits of the sum of every byte from `AA` to the last payload byte. Drop one byte and resync when it doesn't match.
 - **Escort M2:** plain 16-bit sum of the command and data, little-endian.
 - **Uniden and Radenso DS1:** none. Every command gets `RDrespACK` or `RDrespNAK`.
+- **ALP:** the last byte is the sum of every earlier byte, AND `7F`. Every other byte after the header is below `80`. Verified. See [the ALP page](alp/PROTOCOL.md#framing-on-the-data-characteristic-verified).
 
 ## Login and authentication
 
@@ -138,6 +140,7 @@ Some detectors want proof that the client is an approved app before they'll take
 | Escort Redline 360c, Max 360c Mk II | plus a pre-login step | details withheld for now |
 | Uniden, Radenso DS1 | none | the bond is the only gate |
 | Valentine One | none | |
+| ALP laser jammer | a PIN | the ALP sends nothing until it gets one. PIN bytes withheld |
 
 ### Escort and Cobra login (Verified)
 
@@ -178,5 +181,6 @@ Don't trust a write until the detector answers.
 ## Where to go next
 
 - [Escort](escort/PROTOCOL.md), [Cobra](cobra/PROTOCOL.md), [Uniden](uniden/PROTOCOL.md), [Radenso DS1](radenso-ds1/PROTOCOL.md), [Valentine One](valentine-one/PROTOCOL.md).
+- Laser jammer: [AntiLaser Priority (ALP)](alp/PROTOCOL.md).
 - Reference code and test vectors: see the [README](README.md#quick-start).
 - What I don't know yet, including messages with no captured example yet: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).

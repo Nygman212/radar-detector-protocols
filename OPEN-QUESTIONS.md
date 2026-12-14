@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0 and 105 to 109 in 0.9.3. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, and 110 to 121 in 0.10.0. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -199,3 +199,26 @@ The page has real frames for `01`, `41`, `02`, `31`, and `43`, and the request e
 - **`42` reqStopAlertData.**
 - **`11` reqUserBytes, `12` respUserBytes, and `13` reqWriteUserBytes.** Question 96.
 - **`62` reqBatteryVoltage and `63` respBatteryVoltage.** A display sent `62` thousands of times and logged no `63`. The scale is documented, the capture is still wanted. Question 97.
+
+## AntiLaser Priority (ALP)
+
+Everything here comes from one parked capture of our own ALP on 2026-12-14, through a third-party iPhone client. The official ALP app hasn't been captured yet.
+
+110. **Disarm and jam-to-kill.** Is there a frame that tells the ALP to stop jamming, or to jam to kill, and does the ALP confirm it? None was sent or seen. **How to answer:** an Android HCI snoop log of the official ALP app while you use each jamming control, parked, with the time of every tap noted.
+111. **Jam states.** Only `dir` `06` (front) and `07` (rear) were seen, with the ALP in its normal state. Does laser seen while not jamming use another value? **How to answer:** turn jamming off in the official app, shoot once front and once rear, and log the `90` frames.
+112. **Park mode.** Does the ALP report park mode, and can a client turn it on? **How to answer:** switch park mode on and off in the official app, parked, and log every frame for 10 s around each change.
+113. **Settings.** What do `90 0D`, `92 0A 05`, `92 0A 16`, and `92 32` hold? `90 0D` and `92 0A 05` change between profiles A, B, and C. How does the official app read and write a setting? **How to answer:** change one profile setting at a time in the official app and diff the frames. A list of what differs between your A, B, and C profiles helps too.
+114. **What `90 02 00 12` means.** It came at start up and once after each profile change, and `90 03` came back about 0.8 s later. **How to answer:** log it next to the ALP's own lights or display.
+115. **Does the ALP need a bond?** No ATT security error was seen. **How to answer:** connect from a phone with no bond and log every security prompt.
+116. **Several wrong PINs.** One wrong PIN was rejected in 81 ms, the link stayed up, and the right PIN 9.4 s later worked. Is there a lockout after more? **How to answer:** three to five wrong PINs in a row, parked, then the right one, with times.
+117. **Version and identity frames.** What do `10 01 06`, `97 05`, and `9B 06` hold? **How to answer:** read the firmware version in the official app and compare. Don't publish the `9B 06` digits until we know they aren't a serial.
+118. **What is in `9E 08`?** It was constant for the whole parked session. **How to answer:** capture it at two parked places and while driving, and diff. Don't publish raw bytes until location is ruled out.
+119. **Are `E0 01 00 61` and `04 05 09 12` needed?** **How to answer:** pause `E0 01` for 5, 10, and 30 s, and connect once without sending `04 05`.
+120. **Front and rear at once.** What does the ALP send when both see laser? **How to answer:** two tester shots at the same time, front and rear.
+121. **Real guns for the tester IDs.** Only the TruSpeed S has been checked with a real gun. Do real ProLaser, Laser Atlanta, Stalker, and Marksman guns send `04`, `1F`, `12`, and `01`? **How to answer:** shoot each real gun once front and once rear and log the `90` frames.
+
+### ALP messages with no captured example yet
+
+- **PIN write and PIN reply.** Withheld on purpose, not missing.
+- **`9B 06`, `97 05`, and `9E 08`.** Captured, but withheld until questions 117 and 118 are answered.
+- **Any frame from the official ALP app.** **How to answer:** an Android HCI snoop log of the official app doing the same steps.

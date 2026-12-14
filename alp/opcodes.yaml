@@ -1,0 +1,99 @@
+# AntiLaser Priority (ALP), machine-readable. Same facts as alp/PROTOCOL.md.
+# Source: our own ALP on 2026-12-14, parked, from a third-party iPhone client's diagnostic log. The official ALP app is not captured yet.
+# The PIN step is named so parsers can recognize it. PINs, the PIN encoding, and PIN reply bytes are not published.
+# status: verified (seen working on a real ALP) | inferred (from patterns) | open (see OPEN-QUESTIONS.md)
+# risk: read-only | reversible | persistent | risky
+schema_version: 2
+family: alp
+models:
+  - {name: ALP control unit, status: verified, note: "firmware version not read yet"}
+transport: ble
+
+advertising:
+  name_pattern: "ALPriority <six digits>"
+  name_note: "treat the digits like a serial number"
+  service_16bit: "6570"
+  status: verified
+
+gatt:
+  - service: alp
+    uuid: 7fa87280-a560-45a1-ab47-d74b6517b8ee
+    only_service: true
+    device_information: none
+    characteristics:
+      - {name: data, uuid: 7fa87381-a560-45a1-ab47-d74b6517b8ee, properties: [write, write_without_response, notify], use: "every checksummed frame, both ways", status: verified}
+      - {name: pin, uuid: 7fa87482-a560-45a1-ab47-d74b6517b8ee, properties: [write, write_without_response, notify], use: "PIN write and 2-byte PIN reply", status: verified}
+      - {name: accept, uuid: 7fa88583-a560-45a1-ab47-d74b6517b8ee, properties: [write, write_without_response, notify], use: "one 3-byte frame, 10 01 06, at PIN accept", status: verified}
+    subscribe_order_seen: [pin, data, accept]
+    subscribe_order_required: open
+    writes: {seen: "all 86 phone writes used Write with response, all acknowledged", status: verified}
+
+pairing:
+  att_security_errors: none seen
+  bond_required: open
+  note: "the phone app went inactive for 1.4 s about 5 s after a connect, which fits a pairing prompt (inferred)"
+
+pin:
+  characteristic: pin
+  write_len: "2 bytes for the PIN used"
+  encoding: not documented here
+  reply: {len: 2, delay_ms: "81 wrong, 96 right", differs_for_wrong_and_right: true, bytes: withheld}
+  before_pin: {seen: "no frame on any characteristic for 165 s, 6 s, and 12.6 s with notify on", status: verified}
+  wrong_pin: {link: stays up, other_frames: none, lockout_after_one: none, status: verified, several_wrong: open}
+  on_accept: "10 01 06 on the accept characteristic, then 91 01 00 00 12 on data 0.25 s later"
+  risk: risky
+
+framing:
+  characteristic: data
+  layout: [hdr, type, data, ck]
+  hdr: "bit 7 set on every ALP frame. Phone frames start E0, or 04 once"
+  body: "every byte after hdr below 80"
+  checksum: "sum of every earlier byte AND 7F"
+  checksum_seen: {alp_frames: 730, phone_frames: 84, failures: 0}
+  length_byte: none
+  length_by_hdr: {"90": 4, "91": 5, "92": 6, "97": 11, "9B": 15, "9E": 18, "E0": 4, "04": 4}
+  notifications: "one frame per notification in the capture"
+  byte_order: open
+  status: verified
+
+requests:
+  - {frame: "E0 0D 00 6D", name: next profile, reply: "90 11 <p> twice, 0.47 to 0.53 s later", risk: persistent, status: verified, note: "no profile number. Steps C to A to B to C"}
+  - {frame: "E0 01 00 61", name: periodic frame, reply: none, interval_seen: "2.0 s", risk: read-only, status: verified, meaning: open, required: open}
+  - {frame: "04 05 09 12", name: start request, when: "once, 5 ms after 91 01", reply: "9B 06 58 ms later", risk: read-only, status: verified, meaning: open, required: open}
+
+replies:
+  - {frame: "10 01 06", characteristic: accept, name: accept frame, status: verified, meaning: open, note: "no checksum"}
+  - {frame: "91 01 00 00 12", name: ready, when: "once, 0.25 s after the PIN is accepted", status: verified}
+  - {hdr: "9B", type: "06", len: 15, name: identity, copies: 3, content: "seven ASCII digits plus five bytes. Withheld", status: verified, meaning: open}
+  - {hdr: "97", type: "05", len: 11, name: start up block, copies: 3, content: withheld, status: verified, meaning: open}
+  - {frame: "90 03 00 13", name: idle status, interval: "0.81 s median", status: verified, note: "stops during laser, back within 0.2 s after. Same in A, B, and C"}
+  - {frame: "90 02 00 12", name: short status, when: "start up, and once after each profile change", status: verified, meaning: open}
+  - {hdr: "90", type: "11", name: profile, values: {"00": A, "01": B, "02": C}, status: verified, note: "also sent once on its own at start up"}
+  - {hdr: "90", type: "0D", name: profile value, seen: {A: "7F", B: "02", C: "7F"}, status: verified, meaning: open}
+  - {hdr: "92", type: "0A", name: profile block, seen: {"16": {A: "01 00", B: "01 00", C: "01 00"}, "05": {A: "04 00", B: "04 00", C: "0A 00"}}, status: verified, meaning: "per-profile settings (inferred)"}
+  - {frame: "92 32 2D 50 01 42", name: start up block, copies: 4, status: verified, meaning: open}
+  - {hdr: "9E", type: "08", len: 18, name: once a second, interval: "1.02 s median", content: "constant while parked. Withheld until location is ruled out", status: verified, meaning: open}
+
+laser:
+  layout: "90 <dir> <gun> <ck>"
+  dir: {"06": front heads, "07": rear heads}
+  rate: "about every 0.21 s (4.8 per second) while laser is seen"
+  end: "no end frame. 90 03 00 13 comes back within 0.2 s"
+  fields_absent: [head number, zone, strength, duration]
+  other_dir_values: open
+  status: verified
+  guns:
+    real:
+      - {gun: "0E", source: LTI TruSpeed S, front: "90 06 0E 24", rear: "90 07 0E 25", status: verified}
+    tester_buttons:
+      tester: Laser Interceptor tester
+      note: "a button imitates a gun family. Mapping by press order. Whether a real gun of that family sends the same ID is inferred"
+      list:
+        - {gun: "0A", button: TruSpeed/TruCam, front: "90 06 0A 20", rear: "90 07 0A 21", status: verified}
+        - {gun: "04", button: PL3/PL4/ProLite+, front: "90 06 04 1A", rear: "90 07 04 1B", status: verified}
+        - {gun: "1F", button: PL2/Laser Atlanta, front: "90 06 1F 35", rear: "90 07 1F 36", status: verified}
+        - {gun: "12", button: Stalker/StalkerLR, front: "90 06 12 28", rear: "90 07 12 29", status: verified}
+        - {gun: "01", button: LRB/100/200/Compact/Marksman, front: "90 06 01 17", rear: "90 07 01 18", status: verified}
+    real_vs_tester: "the real TruSpeed S (0E) and the tester TruSpeed/TruCam button (0A) differ"
+
+not_seen_yet: [disarm or jam-to-kill command, jam state other than normal, park mode, settings read or write by name, battery or voltage, firmware version in plain text]

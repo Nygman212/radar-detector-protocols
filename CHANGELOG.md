@@ -2,6 +2,18 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.0 (2026-12-14)
+
+A new brand, the AntiLaser Priority (ALP) laser jammer, from one parked capture of our own ALP through a third-party iPhone client.
+
+- New `alp/` page and `alp/opcodes.yaml`: the advertised service `6570`, the GATT service `7fa87280` with its data, PIN, and accept characteristics, and the framing. Frames have no length byte, the header fixes the length, and the last byte is the sum of the earlier bytes AND `7F`. It held on all 730 ALP frames and 84 phone frames.
+- PIN: the ALP sends nothing until it gets a correct PIN. A wrong PIN was rejected in 81 ms, the link stayed up, and the right PIN 9.4 s later worked. PINs, the PIN encoding, and PIN reply bytes are not published.
+- Profiles: `E0 0D 00 6D` steps to the next profile, and the ALP answers `90 11 <p>` with `00` A, `01` B, `02` C.
+- Laser: `90 <dir> <gun> <ck>` about 5 times a second, `06` front and `07` rear, with no end frame. Gun IDs for a real LTI TruSpeed S (`0E`) and five tester buttons, listed apart. The real TruSpeed S and the tester's TruSpeed/TruCam button gave different IDs.
+- `clients/alp/`: decoder and a bleak client that takes a PIN module you supply. Test vectors in `test-vectors/alp.yaml` and checksum rules in `tests/test_alp.py`.
+- `9B 06`, `97 05`, and `9E 08` are withheld until we know they carry no serial or location.
+- `OPEN-QUESTIONS.md`: new questions 110 to 121 (disarm, jam states, park mode, settings, and more). `COVERAGE.md`, `README.md`, `CONCEPTS.md`, and the docs nav list the ALP.
+
 ## 0.9.3 (2026-12-14)
 
 Uniden R8W settings and laser jammer controls, from our own Android HCI snoop log of the official app talking to our R8W with laser jammers connected (UI firmware 144). Every write was matched to a timed note of the menu change.
