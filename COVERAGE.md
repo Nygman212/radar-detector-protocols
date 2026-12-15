@@ -16,7 +16,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 | Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 113 frames, 7 streams, 39 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
-| Uniden | 19 | 16 | 2 | 1 | all five models | 53 values, 17 commands, 32 setting offsets |
+| Uniden | 19 | 16 | 2 | 1 | all five models | 66 values, 20 commands, 39 setting offsets |
 | Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
 | ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
@@ -30,15 +30,17 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Connect | Verified | Verified | Verified | Verified | Verified |
 | Alerts | Verified | Verified | Verified | Verified | Verified |
 | Direction | n/a (Inferred) | n/a | Verified | Verified | Verified |
-| Telemetry | Verified, notifies | Verified | Verified, notified on UI 145, poll to be safe | Verified | Verified |
+| Telemetry | Verified, notifies | Verified | Verified, notifies on UI 145 (two sessions), poll if nothing arrives | Verified | Verified |
 | Photo radar | Open | Open | Open | Verified (`MRCD` band text) | Open |
 | Mute | Verified | Verified | Inferred | Verified | Verified |
 | Unmute | Verified | Inferred | Inferred | Inferred | Inferred |
 | Lockout | Refused with no GPS fix (Verified), open with a fix | Inferred | Inferred | Inferred | Verified |
-| Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified as a read, indices Inferred | Verified (85 settings, laser jammer settings included) | Inferred |
+| Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab. The app shows no laser jammer rows) | Verified (85 settings, laser jammer settings included) | Inferred |
 
 - Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4. Which other models exactly is Inferred.
 - The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified.
+- The R4 and R8 end each setting change with `RDrptSETC:1`, the R8W with `BTdnSDSTR:1`. Verified.
+- Ka Band Sensitivity, Rear K, Ka, and X Band Balance, and K Block1 to 3 Filter Direction: Verified on the R8 only.
 - Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W and the R4 with jammers. On the R4 they change Settings 1 byte 21.
 - Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, including TP5.
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.

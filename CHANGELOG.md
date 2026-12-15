@@ -2,6 +2,21 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.7 (2026-12-15)
+
+An official app settings sweep of our own Uniden R8 (UI firmware 145), from Android HCI snoop logs on 2026-12-15. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
+
+- Uniden R8: 329 `BTreqSETC` writes, 328 matched to timed notes within 1 s. The other one was index 0. Every index, byte, and value code the R4 or R8W already had is the same on the R8. No differences.
+- The R8 ends each setting change with `RDrptSETC:1`, like the R4: `RDrespACK`, then Settings 1, then `RDrptSETC:1`, 329 of 329. No `BTdnSDSTR`. Verified.
+- New on any Uniden: Ka Band Sensitivity is index 4, `0` 30% to `7` 100%. Rear K, Ka, and X Band Balance are indices 177, 178, and 179 (bytes 193 to 195) with the same codes. K Block1 to 3 Filter Direction are indices 142, 146, and 150 (bytes 142, 148, 154), `0` Front, `1` Rear, `2` Side. All Verified on the R8.
+- R8 side effects: City Mode City lowers six K filter modes further than on the R4 (K Block1 to Level 0.5, User K Block4 to 1.0), and leaving City puts them back. Speed Unit km/h and back turned Quiet Ride 40 into 35, as on the R4. GPS Off moves Left Display to Voltage.
+- R8 telemetry notified about once a second for the whole 2 h 4 min session (7,352 notifications). Field 6 was `D` only while Dim was Auto. Field 4 read `0` right after most settings writes.
+- The R8's module versions string read `.../999/000/113` where it read `.../116/124/113` the day before, on the same unit.
+- The official app shows no Laser rows on our R8, not even Laser TP.
+- New section, Settings on the R8, on the Uniden page. `opcodes.yaml` lists the R8 on every setting it verified.
+- 8 new values, 3 client frames, and 7 index rows in `test-vectors/uniden.yaml`, all from the R8.
+- `OPEN-QUESTIONS.md`: 132 answered. 82 answered for the R8. 131 and 135 narrowed. Leads on 67, 80, 105, 108, and 133. New: 140 (why the R8's module versions changed) and 141 (Rear K Mute Mode and mute state `2`).
+
 ## 0.10.6 (2026-12-15)
 
 A bench session on our R4 (UI firmware 143) with Uniden laser jammers and the official app, from an Android HCI snoop log on 2026-12-15.

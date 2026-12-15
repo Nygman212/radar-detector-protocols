@@ -2,8 +2,8 @@
 # Every string below was captured from a real detector. None are made up.
 # source: log file and line. The logs come from a third-party display that reads the
 #   detector over Bluetooth LE and logs every alert, telemetry, command, and reply string.
-#   Paths are relative to the maintainers' capture folder. Captured 2026-12-10 to 2026-12-14.
-#   Sources named "snoop-..." are Android HCI snoop logs of the official app on our own R8W.
+#   Paths are relative to the maintainers' capture folder. Captured 2026-12-10 to 2026-12-15.
+#   Sources named "snoop-..." are Android HCI snoop logs of the official app on our own R8W, R4, and R8.
 # Wi-Fi network names (RDrptWIAP) are left out on purpose.
 # char: the characteristic the text came from (alerts, telemetry, response, settings1, firmware).
 # expect: fields the decoder in clients/uniden/decoder.py must return. Only the listed keys are checked.
@@ -37,6 +37,18 @@ frames:
     char: alerts
     text: "1,00,MRCD,4,43,24.0820,R,1&0&0&0"
     expect: {type: alerts, alerts: [{band: MRCD, bars: 4, mhz: 24082, direction: rear, muted: false}]}
+  - name: rear K muted with no command, Rear K Mute Mode On
+    model: R8
+    source: snoop-1215b btsnoop, 07:59:39
+    char: alerts
+    text: "1,00,K,7,131,24.1510,R,2&0&0&0"
+    expect: {type: alerts, slots: 4, alerts: [{slot: 0, band: K, bars: 7, raw: 131, mhz: 24151, direction: rear, mute: 2, muted: true}]}
+  - name: K from the side, not muted
+    model: R8
+    source: snoop-1215b btsnoop, 08:33:49
+    char: alerts
+    text: "1,00,K,8,164,24.1520,S,1&0&0&0"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24152, direction: side, mute: 1, muted: false}]}
   - name: returning lockout, first frame says 1
     model: R9W
     source: drive-r9w/drive-log.txt:305
@@ -132,6 +144,18 @@ frames:
     char: telemetry
     text: "11.6&0&0,0,0,D&0&9&N&N"
     expect: {type: telemetry, voltage: 11.6, gps: {fix: false}, extra: [N, N]}
+  - name: no GPS fix, notified to the official app
+    model: R8
+    source: snoop-1215b btsnoop, 06:43:40
+    char: telemetry
+    text: "12.3&0&0,0,0,D&0&10&N&N"
+    expect: {type: telemetry, voltage: 12.3, gps: {fix: false}, scan: 10, extra: [N, N]}
+  - name: field 6 D on the R8
+    model: R8
+    source: snoop-1215b btsnoop, 08:45:18
+    char: telemetry
+    text: "12.2&0&0,0,0,D&0&10&N&D"
+    expect: {type: telemetry, voltage: 12.2, extra: [N, D]}
   - name: no GPS fix
     model: R4W
     source: overnight/drivelog.txt:2360
@@ -236,6 +260,22 @@ frames:
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 3, r8w: {sensitivity: Advanced, display_mode: Mode, left_display: Speed, alert_display_mode: "#1", dim: Bright, quiet_ride_mph: 40, red_light_camera_quiet_ride_mph: 60, volume: 3, auto_mute_alert_level: 4, laser_tp: "Off", laser_tp1: null}}
+
+  # ---- Settings 1 on the R8 (UI firmware 145), 2026-12-15. Source: Android HCI snoop of the
+  # official app sweeping our own R8 (snoop-1215b). Times are Pacific. The R8 uses the R4's map,
+  # so the r4 view applies.
+  - name: Settings 1 notify after BTreqSETC:1=1, City Mode City lowers six K filter modes on the R8
+    model: R8
+    source: snoop-1215b btsnoop, 06:55:56
+    char: settings1
+    hex: "01 01 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 04 02 5E 7E 5E 9B 04 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 04 02 5D FA 5E 19 04 02 5E 55 5E 5B 04 02 5E 5D 5E 62 05 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, sensitivity: 1, r4: {sensitivity: City}, filters: {k_block1: {mode: 4, mode_label: Level 0.5, direction: Side}, k_block2: {mode: 4, mode_label: Level 0.5}, k_block3: {mode: 1, mode_label: Weak}, user_k_block4: {mode: 5, mode_label: Level 1.0}}}
+  - name: Settings 1 notify after BTreqSETC:68=0, back to mph, Quiet Ride 40 came back as 35 on the R8 too
+    model: R8
+    source: snoop-1215b btsnoop, 06:57:30
+    char: settings1
+    hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r4: {speed_unit: mph, auto_city_mode_speed: 50, red_light_camera_quiet_ride_mph: 60, quiet_ride_mph: 35}}
 
   # ---- responses
   - name: command accepted
@@ -353,6 +393,12 @@ frames:
     char: response
     text: "RDrptSETC:1"
     expect: {type: done, of: setting, arg: "1", ok: true, via: RDrptSETC}
+  - name: RDrptSETC after BTreqSETC:101=4 (Volume 4), last of three replies on the R8 too
+    model: R8
+    source: snoop-1215b btsnoop, 07:53:14
+    char: response
+    text: "RDrptSETC:1"
+    expect: {type: done, of: setting, arg: "1", ok: true, via: RDrptSETC}
   - name: BTreqGWAP refused on the R4, which has no Wi-Fi
     model: R4
     source: snoop-1214q btsnoop, 20:17:54
@@ -381,6 +427,12 @@ frames:
     char: firmware
     text: "R8/145/113/126/107/20261110/116/124/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "116", laser_if: "124"}
+  - name: same R8 a day later, fields 6 and 7 changed
+    model: R8
+    source: snoop-1215b btsnoop, 06:43:37
+    char: firmware
+    text: "R8/145/113/126/107/20261110/999/000/113"
+    expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "000", bt_wifi: "113"}
 
 # Commands as the display wrote them. Tests check that frame() builds the same text.
 client_frames:
@@ -401,6 +453,9 @@ client_frames:
   - {name: K Block2 Filter Operate Mode Max, model: R4, source: snoop-1214q btsnoop 20:39:26, text: "BTreqSETC:145=2", code: SETC, args: "145=2"}
   - {name: Laser Gun ID Voice Off, model: R4, source: snoop-1214q btsnoop 22:15:10, text: "BTreqSETC:138=0", code: SETC, args: "138=0"}
   - {name: saved Wi-Fi name query, refused, model: R4, source: snoop-1214q btsnoop 20:17:54, text: "BTreqGWAP:", code: GWAP, args: ""}
+  - {name: Ka Band Sensitivity 30%, model: R8, source: snoop-1215b btsnoop 07:01:44, text: "BTreqSETC:4=0", code: SETC, args: "4=0"}
+  - {name: Rear K Band Balance 80%, model: R8, source: snoop-1215b btsnoop 07:05:18, text: "BTreqSETC:177=5", code: SETC, args: "177=5"}
+  - {name: K Block1 Filter Direction Front, model: R8, source: snoop-1215b btsnoop 07:16:55, text: "BTreqSETC:142=0", code: SETC, args: "142=0"}
 
 # BTreqSETC index -> the Settings 1 byte that changed in the notification after it.
 # Every row is a write the official app sent to our R8W (UI 144) and the byte we saw change.
@@ -439,3 +494,11 @@ setc_offsets:
   - {index: 149, offset: 153, source: "R4 20:43:16 K Block3 mode Max"}
   - {index: 169, offset: 183, source: "R4 20:59:50 User K Block5 mode Weak"}
   - {index: 212, offset: 234, source: "R4 21:04:39 Ka Block2 mode Weak"}
+  # R8, UI firmware 145, snoop-1215b, 2026-12-15. The first verified rows for these indices on any Uniden.
+  - {index: 4, offset: 4, source: "R8 07:01:44 Ka Band Sensitivity 30%"}
+  - {index: 142, offset: 142, source: "R8 07:16:55 K Block1 direction Front"}
+  - {index: 146, offset: 148, source: "R8 07:20:06 K Block2 direction Front"}
+  - {index: 150, offset: 154, source: "R8 07:21:21 K Block3 direction Front"}
+  - {index: 177, offset: 193, source: "R8 07:05:18 Rear K Band Balance 80%"}
+  - {index: 178, offset: 194, source: "R8 07:07:08 Rear Ka Band Balance 30%"}
+  - {index: 179, offset: 195, source: "R8 07:09:51 Rear X Band Balance 30%"}
