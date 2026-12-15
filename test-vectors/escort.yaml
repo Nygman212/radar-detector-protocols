@@ -663,3 +663,5 @@ client_frames:
   - {name: Ka Notch on, model: Redline 360c, source: snoop 18:30:10.801 (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
   - {name: K Notch Filter off, model: Max 4, source: snoop 16:48:14.904 (2026-12-14), hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
   - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop 17:05:55.387 (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
+  - {name: lock out the alert on screen, model: Redline 360c, source: snoop 15:12:26 (2026-12-15, phone local time), hex: "F5 01 80", cmd: "80", data: []}
+  - {name: unlock it, model: Redline 360c, source: snoop 15:12:52 (2026-12-15, phone local time), hex: "F5 01 81", cmd: "81", data: []}

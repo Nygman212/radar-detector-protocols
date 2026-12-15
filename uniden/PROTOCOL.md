@@ -582,6 +582,17 @@ BTdnSDEND:1=1,24200
 
 - Some R8W firmware reportedly answers with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead. Inferred. The R4 does, see below. Accept both.
 
+#### Lockouts on the R8 and R4W (Verified, 2026-12-15, outdoors)
+
+Official-style `BTreqMMEM` from a phone, with and without a GPS fix, plus lockouts made with the detector's own mute button.
+
+- **R8 (UI firmware 145), `BTreqMMEM:1,24201`:** refused four times in a row before the detector had a GPS fix (`RDrptMMEM:1=0,24201`, each with `RDrespACK`). After the fix it was accepted (`RDrptMMEM:1=1,24201`), and so were an unlock (`BTreqMMEM:0,24201`, `RDrptMMEM:0=1,24201`) and a second lock and unlock pair. A refused lockout is a missing GPS fix here, not an error. Verified, 1 session.
+- **R4W, `BTreqMMEM:1,24201`:** answered `RDrespACK` then `BTdnSDEND:1=1,24201` (like the R9W, not like the R4 and R8). Unlock `BTreqMMEM:0,24201` answered `BTdnSDEND:0=1,24201`. Two lock and unlock pairs, 4 of 4 accepted. Verified.
+- **Alert field 8 follows it.** On the R4W, the K alert read `1` before the lock out, `3` (mute memory) while locked, and `1` or `6` after the unlock. `6` is Quiet Ride, which was on for the second test. A copy of the signal 1 kHz away (24.202) carried the same value. Verified.
+- **Lockouts with the detector's own mute button (R4W, Quiet Ride on):** no `BTreq` was sent, and field 8 changed `6` to `3` to `6`, so the lock and the unlock show up only in the alert records. Verified, 3 of 3.
+- **`BTreqSETC:87=0` and `87=40`** were written by the R4W's own app between lockout rounds. Both got `RDrespACK` and `BTdnSDSTR:1`. I don't know what setting 87 is.
+- **Not yet captured:** the R8's own-button lockout and unlock. The log ended before it. Open question 149.
+
 #### `RDrptMUTE` and `RDrptMMEM` Mute and lockout done (Verified, R4, and `RDrptMUTE` on the R8)
 
 Detector to phone, on Response. The R4 on UI firmware 143 sends these, and the R8 on UI firmware 145 sends `RDrptMUTE`, where the R4W, R8W, and R9W send `BTdnGDEND`, and where the R9W sends `BTdnSDEND`. Both carry a `=<result>` after the argument, like the `BTdn` replies.

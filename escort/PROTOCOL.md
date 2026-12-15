@@ -26,7 +26,7 @@ Spelling: prose uses Redline 360c, Max 360c Mk II, MaxCam 360c, Redline Ci 360c,
 | Pre-login step | yes | open | yes | not needed by a third-party client. The official app does it | no |
 | Mute `9E 01` | works | not tested | not tested | works | not tested |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | not confirmed | not tested |
-| Lockout `80` / unlock `81` | Inferred | Inferred | Inferred | Inferred | Inferred |
+| Lockout `80` / unlock `81` | **Verified** (official app, 2026-12-15) | Inferred | Inferred | Inferred | Inferred |
 | Locked-out alerts | not seen | band byte bit 5 clear | not seen | not seen | not seen |
 | Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | after `A5` | with its first `A2`, then again every 7.5 s |
 | Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | Redline 360c numbers and allowed lists read from the unit, not swept | full map below |
@@ -203,7 +203,7 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `D1` | Read all K filters | phone to detector | `F5 02 D1 00` |
 | `D3` | Read one K filter's range | phone to detector | `F5 02 D3 02` |
 | `9E` | Mute and unmute | phone to detector | `F5 02 9E 01` |
-| `80`, `81` | Lock out, unlock | phone to detector | No captured example yet |
+| `80`, `81` | Lock out, unlock | phone to detector | `F5 01 80` |
 | `A9`, `AA`, `AB` | Speed data | phone to detector | `F5 03 A9 00 00` |
 | `A2` | Login answer | detector to phone | withheld |
 | `A1` | Login challenge | detector to phone | withheld |
@@ -535,9 +535,9 @@ F5 02 9E 01
 
 - The Redline 360c echoes `9E 00` but doesn't unmute.
 
-#### `80` Lock out, `81` Unlock (Inferred)
+#### `80` Lock out, `81` Unlock (Verified, Redline 360c)
 
-Phone to detector. Not tried on Escort models. They work on the Cobra RAD 700i, see the Cobra page.
+Phone to detector. The official Android app sent them on a Redline 360c on 2026-12-15, four times (two lock outs, two unlocks). They also work on the Cobra RAD 700i, see the Cobra page. Not tried on the other Escort models.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -545,7 +545,26 @@ Phone to detector. Not tried on Escort models. They work on the Cobra RAD 700i, 
 | 1 | 1 | len | `01` |
 | 2 | 1 | cmd | `80` lock out, `81` unlock |
 
-No captured example yet on an Escort model.
+```text
+F5 01 80
+      80   lock out the alert on screen. Redline 360c, official app
+F5 01 81
+      81   unlock it. Redline 360c, official app
+```
+
+- **No reply frame.** The detector sent no `80` or `81` answer in any of the four. The result shows up in the alert records, see below. Verified.
+- **The alert record flips in the same second.** The band byte (r2) loses bit 5 when the signal is locked out and gets it back when it's unlocked. Verified, 4 of 4.
+
+```text
+F5 06 A9 0A 3D 29 59 1E    before, band byte 29: not locked out
+F5 01 80                   lock out, phone to detector
+F5 06 A9 0A 3D 09 19 1E    same second, band byte 09: locked out
+```
+
+- **A lockout lasts.** After it, the signal faded to strength 0 and the alert cleared. When the same signal came back 24 s later, it arrived already locked out (`09`). The unlock sent 2 s later flipped it back to `29` in the next record. Verified, 1 of 1.
+- **It applies to one alert.** With two K signals showing, a lock out changed only one of them (`323D 29` became `323D 09`) and left the other (`623C 29`) alone. The locked one was the first record of the list. Verified, 1 of 1.
+- **No `80 01` button event came with these.** `80` from the detector to the phone is a different frame, see Button pressed.
+- **Not covered:** a lockout or unlock made with the detector's own button. That round happened too, but the log ends before it. Open question 148.
 
 #### `A9`, `AA`, `AB` Speed data (Verified as sent)
 

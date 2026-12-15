@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, and 147 in 0.10.11. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, and 148 and 149 in 0.10.12. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -182,6 +182,10 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 146. **Can an R4 or R8 laser record say which jammer head saw the laser?** With TP1 set to Front Rx and TP2 to Rear Rx, shots at each head gave identical field 6 and field 8 (`0`) on 2026-12-15, and Response `15005991` stayed `00 00`. R-Tach shows no direction either. Not in anything we captured. **How to answer:** the same two-head test on an R8, and a test with two heads hit at once.
 
 147. **Which jammer rows does the R8 app show?** On 2026-12-15, with the jammers reseated and Laser TP Mode Constant, the sweep helper listed Laser Gun ID, Laser Gun ID Voice, Laser TP, Laser TP Mode, Laser TP1 to TP6, and both button Rx Mode rows. It listed no Laser Pulse Mode On or Off Time Set and no Laser Rx Mode Tone, though bytes 139, 140, and 192 held values (`01`, `00`, `04`). The R4 app shows all three. **How to answer:** set Laser TP Mode to Pulse in the R8 app, screenshot the whole Laser section, and write each row that shows up once with the snoop log on.
+
+148. **What does the Redline 360c send when a lockout or unlock is made with its own mute button?** The official Android app's lock outs and unlocks on 2026-12-15 (`F5 01 80` and `F5 01 81`) got no reply frame and showed only in the alert records. A round with the detector's own button was done too, but the snoop log ended before it. I don't know yet whether the detector sends an `80 01` button event or a status change for it.
+
+149. **What does the R8 do when a lockout is made with its own mute button?** The R8 round on 2026-12-15 was done, but the snoop log ended before it, so I have no alert records for it. The R4W's own-button lockout showed only as field 8 changing `6` to `3` to `6`. I also don't know what `BTreqSETC:87` is (values 0 and 40, written between R4W rounds).
 
 ### Uniden messages with no captured example yet
 

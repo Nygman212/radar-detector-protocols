@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.12 (2026-12-15)
+
+Our Redline 360c, R8, and R4W on 2026-12-15, outdoors, with the Bench Logger app on an Android phone (Bluetooth log of the official apps).
+
+- Escort `80` lock out and `81` unlock are now Verified on the Redline 360c: four official-app frames, no reply frame, and the alert record's band byte loses or regains bit 5 in the same second. A lockout survives the signal going away. With two signals showing, a lock out changed one of them. Two test vectors added.
+- Uniden: new section, Lockouts on the R8 and R4W. The R8 refuses `BTreqMMEM` without a GPS fix (4 of 4) and accepts it with one. The R4W answers `BTdnSDEND`. Lockouts with the R4W's own button show only as alert field 8 changing `6` to `3` to `6`.
+- New questions 148 and 149: the Redline 360c's and the R8's own-button lockouts. The logs ended before those rounds.
+
 ## 0.10.11 (2026-12-15)
 
 Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser jammers were reseated. The official Android app with an HCI snoop log walked the Laser rows, then X and K Band Sensitivity. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
