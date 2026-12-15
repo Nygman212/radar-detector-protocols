@@ -34,7 +34,7 @@ gatt:
     uuid: 1842467c-7cbc-11e9-8f9e-2a86e4085a59
     characteristics:
       - {name: command, uuid: 2c86686a-53dc-25b3-0c4a-f0e10c8dee20, properties: [write-without-response], status: verified}
-      - {name: response, uuid: 5987b4ef-3bfa-76a8-e642-92933c31434f, properties: [read, notify], status: verified}
+      - {name: response, uuid: 5987b4ef-3bfa-76a8-e642-92933c31434f, properties: [read, notify], properties_hex: "0x12", status: verified, note: "every reply arrives only as a notification here. Enable notify before the first command or you see no replies"}
   - service: device information
     uuid: "0x180A"
     characteristics:
@@ -64,7 +64,7 @@ replies:
   - {id: "BTdnSDEND:<op>=<1|0>,<f>", meaning: lockout done or refused, status: verified, models: [R9W]}
   - {id: "RDrptSETC:1", meaning: "setting changed, last reply to BTreqSETC on the R4 and R8", status: verified, models: [R4, R8], note: "401 of 401 R4 writes, 0.20 to 0.36 s after the write. 329 of 329 R8 writes on UI 145, 0.23 to 0.30 s. Never sent by an R8W on UI 144 in 389 writes, which sends BTdnSDSTR:1 instead. The R8 sent none after its one write on 2026-12-14. Accept both, wait for neither"}
   - {id: "RDrptMMEM:<op>=<1|0>,<f>", meaning: lockout done (1) or refused (0), status: verified, models: [R4], examples: ["RDrptMMEM:1=0,24151"], note: "the R4 sends it where the R9W sends BTdnSDEND. Some R8W firmware reportedly too, inferred. Accept both"}
-  - {id: "RDrptMUTE:<arg>=<1|0>", meaning: "mute command done (1) or refused (0)", status: verified, models: [R4], examples: ["RDrptMUTE:1=1", "RDrptMUTE:0=1", "RDrptMUTE:4=1", "RDrptMUTE:3=1"], note: "the R4 sends it where other models send BTdnGDEND. Not sent after an app BTreqMUTE:4 or :3. Sent unprompted as :4=1 and :3=1 when the jammer mode changes on the R4 itself. Accept both"}
+  - {id: "RDrptMUTE:<arg>=<1|0>", meaning: "mute command done (1) or refused (0)", status: verified, models: [R4], examples: ["RDrptMUTE:1=1", "RDrptMUTE:0=1", "RDrptMUTE:4=1", "RDrptMUTE:3=1"], note: "the R4 sends it where other models send BTdnGDEND. Not sent after an app BTreqMUTE:4 or :3. Sent unprompted as :4=1 and :3=1 when the jammer mode changes on the R4 itself (verified, 2 of 2 and 3 of 3). Accept both", timing_r4: "RDrespACK +27 to +63 ms, RDrptMUTE +52 to +76 ms after the write"}
   - {id: "BTdnSDSTR:1", meaning: "setting change done, last reply to BTreqSETC", status: verified, models: [R8W, R9W], note: "stored is inferred from the name. A 0 value never seen"}
 
 telemetry:
@@ -85,11 +85,11 @@ alert_record:
   slots: {R4: 4, R4W: 4, R8: 4, R8W: 4, R9W: 8}
   fields:
     - {index: 0, name: active, values: {"1": active}, status: verified}
-    - {index: 1, name: alert id, values: {"00": radar, "01": laser, "02": "laser, jammers jamming"}, status: verified}
+    - {index: 1, name: alert id, values: {"00": radar, "01": "laser, jammers not jamming right now", "02": "laser, jammers jamming right now"}, status: verified, models_laser: [R4W, R4], note: "not a gun ID. 01 also comes with field 8 0 in Pulse mode's off phase. 02 with field 8 -1 lasts under 0.7 s after a switch to receive only"}
     - {index: 2, name: band, seen: [K, KA, LASER, MRCD], status: verified, note: "accept any text, compare case-insensitively", candidates: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], status: inferred, note: "from the DS1, same format"}}
-    - {index: 3, name: strength, range: "1-8", status: verified}
+    - {index: 3, name: strength, range: "1-8", status: verified, laser: {R4: "always 5 (942 records)", R8W: "8, seen once"}, note: "fixed on laser, so don't draw a laser meter"}
     - {index: 4, name: raw signal, range_seen: "0-159", status: verified, note: "units open"}
-    - {index: 5, name: frequency or laser gun number, format: "GHz with 4 decimals, or integer for laser", status: verified}
+    - {index: 5, name: frequency or laser gun number, format: "GHz with 4 decimals, or integer for laser", status: verified, note: "a number, never a gun name. 1 on every R4 laser record"}
     - {index: 6, name: direction, values: {F: front, S: side, R: rear, "0": none}, status: verified}
     - index: 7
       name: mute state

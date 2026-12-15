@@ -101,7 +101,9 @@ Data service `18424398-7cbc-11e9-8f9e-2a86e4085a59` (Verified):
 Command service `1842467c-7cbc-11e9-8f9e-2a86e4085a59` (Verified):
 
 - **Command** `2c86686a-53dc-25b3-0c4a-f0e10c8dee20`. Write without response. `BTreq...` strings.
-- **Response** `5987b4ef-3bfa-76a8-e642-92933c31434f`. Read, notify. `RDresp...`, `RDrpt...`, and `BTdn...` replies.
+- **Response** `5987b4ef-3bfa-76a8-e642-92933c31434f`. Read, notify (properties `0x12`). `RDresp...`, `RDrpt...`, and `BTdn...` replies.
+
+> **Turn on notify for Response `5987b4ef` before you send any command.** Every reply (`RDrespACK`, `RDrespNAK`, `RDrptMUTE`, `RDrptMMEM`, `RDrptSETC`, and the `BTdn...` lines) arrives only as a notification on it. If you don't subscribe, commands still work, but you never see a reply, and you also miss the R4's unprompted `RDrptMUTE:4=1` and `:3=1` jammer reports. Verified on the R4 on 2026-12-15 with an iPhone app: on one connection it subscribed to Alerts, Settings 1, and POI but not Response, sent `BTreqMUTE:1` and `:0`, and got no reply at all. On a later connection it subscribed to Response too and got `RDrespACK` 35 ms and `RDrptMUTE:1=1` 66 ms after `BTreqMUTE:1`. The official Android app writes `01 00` to the Response descriptor on every connect and never reads the characteristic. All seven R4 connections in the iPhone logs declared Response with properties `0x12` (read, notify) and Command with `0x04` (write without response).
 
 Device Information `0x180A`:
 
@@ -121,7 +123,7 @@ Other GATT notes:
 
 - Text, no line endings. Trim stray trailing NULs and spaces.
 - Commands: `BTreq` + four-letter code + `:` + arguments. No `\r\n`. Hex arguments uppercase.
-- Every command gets `RDrespACK` or `RDrespNAK` first, then often a `BTdn...` or `RDrpt...` report.
+- Every command gets `RDrespACK` or `RDrespNAK` first, then often a `BTdn...` or `RDrpt...` report, all as notifications on Response.
 - Old line-based commands such as `MUTE\r\n` get `RDrespNAK`. Inferred.
 
 ## Startup sequence
@@ -129,14 +131,14 @@ Other GATT notes:
 1. Connect and bond.
 2. Read `0x2A26`. The first field is the model.
 3. Read Settings 1 if you want to match the detector's colors and modes. Subscribe to it to see changes you make with `BTreqSETC`.
-4. Subscribe to Response before sending commands.
+4. Subscribe to Response `5987b4ef` before sending commands. Replies only arrive as notifications there. See GATT.
 5. Subscribe to alerts and telemetry. On an R8, poll telemetry about once a second if no notification arrives.
 
 ## Message reference
 
 Every message is UTF-8 text with no length, checksum, or line ending, so the tables give a character offset for fixed parts and a field number for `,` or `&` separated parts. Full list with risk classes in `opcodes.yaml`.
 
-Every example below was captured from a real detector, either by a third-party display that logs each string it reads and writes, or from Android HCI snoop logs of the official app talking to our own R8W with laser jammers (R8W UI firmware 144), R4 (UI firmware 143), and R8 (UI firmware 145) on 2026-12-14, and to the R4 and R8 again on 2026-12-15. Sources are in [`../test-vectors/uniden.yaml`](../test-vectors/uniden.yaml). Reference code: [`../clients/uniden/`](../clients/uniden/client.py).
+Every example below was captured from a real detector, either by a third-party display that logs each string it reads and writes, or from Android HCI snoop logs of the official app talking to our own R8W with laser jammers (R8W UI firmware 144), R4 (UI firmware 143), and R8 (UI firmware 145) on 2026-12-14, and to the R4 and R8 again on 2026-12-15, plus two iPhone app logs of the R4 on 2026-12-15 that record each raw detector string. Sources are in [`../test-vectors/uniden.yaml`](../test-vectors/uniden.yaml). Reference code: [`../clients/uniden/`](../clients/uniden/client.py).
 
 | Message | Name | Direction | Captured example |
 |---|---|---|---|
@@ -200,6 +202,7 @@ Our R4 (UI firmware 143) on 2026-12-15, a Ka alert muted and unmuted from the of
 - `1` and `0`: Verified on R4W, R8W, R9W, and the R4. Inferred on the R8.
 - `4` and `3`: Verified on an R4W with laser jammers, and on the R4 with Uniden laser jammers. On the R4, `4` sets Settings 1 byte 21 (Laser TP Mode) to `02` Receive and `3` puts back the mode it had before, Pulse each time we sent it. Both got `RDrespACK` and a Settings 1 notification, and no `RDrptMUTE`. Verified on the R4. See Jammer receive mode on the R4.
 - After each `BTreqMUTE:1` and `:0` on a K or Ka alert, the R4 sent no alert or telemetry notifications for about 2 s. Verified, 4 of 4. Don't take the gap for a dropped link.
+- R4 reply timing, measured from the write. On an iPhone: `BTreqMUTE:1` got `RDrespACK` at +35 ms and `RDrptMUTE:1=1` at +66 ms, and `BTreqMUTE:0` got `RDrespACK` at +63 ms and `RDrptMUTE:0=1` at +64 ms. In the Android snoop logs, nine app mutes and unmutes got `RDrespACK` at +27 to +63 ms and `RDrptMUTE` at +52 to +76 ms, and six `BTreqMUTE:4` and `:3` got `RDrespACK` at +30 to +65 ms. Verified on the R4, 2026-12-15. Every R4 reply came within 80 ms of the write.
 - Muting an already muted alert gets `RDrespNAK`. Verified.
 
 #### `BTreqMMEM` Lock out and unlock (Verified, R9W)
@@ -302,11 +305,11 @@ Fields in an active slot, separated by `,`:
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | field 0 | 1 | active | `1` |
-| field 1 | 2 | alert ID | hex. `00` radar, `01` laser, `02` laser while jammers are jamming. The R4 sent `01` and `02` for laser too, and what they mean there I don't know yet (question 138) |
+| field 1 | 2 | alert ID | hex. `00` radar, `01` laser with the jammers not jamming, `02` laser with the jammers jamming right now. Verified on the R4, see Laser on the R4. It's not a gun ID |
 | field 2 | text | band | `K`, `KA`, `LASER`, and `MRCD` seen. Compare case-insensitively and accept unknown text |
-| field 3 | 1 | bars | strength, 1 to 8 |
+| field 3 | 1 | bars | strength, 1 to 8. Fixed on laser: always `5` on the R4, `8` on the R8W. Don't draw a meter for laser |
 | field 4 | text | raw | finer signal, up to 202 seen on a strong K. Units open |
-| field 5 | text | frequency | GHz with four decimals. Laser: a gun number |
+| field 5 | text | frequency | GHz with four decimals. Laser: a gun number, not a name. `1` on every R4 laser record we have (question 70) |
 | field 6 | 1 | direction | `F`, `S`, `R`, or `0` for none |
 | field 7 | 1 | mute | `1` not muted. See Mute state |
 | field 8 | text | jammer | laser slots with jammers only: `0` armed, `-1` receive only. Can be empty. On the R4, laser records with Laser TP On carry it, and its K and Ka records had eight fields |
@@ -341,8 +344,9 @@ More captured slots:
 1,00,KA,5,122,34.6760,0,1&0&0&0           R4W, Ka with no direction
 1,02,LASER,5,0,16,0,1,0&0&0&0             R4W, jammers jamming gun 16, armed
 1,01,LASER,5,0,1,0,1,-1&0&0&0             R4W, laser gun 1, jammers in receive only
-1,02,LASER,5,0,1,0,1,0&0&0&0              R4, laser gun 1, Laser TP On, Constant, armed
-1,01,LASER,5,0,1,0,1,-1&0&0&0             R4, laser gun 1, jammers in receive only
+1,02,LASER,5,0,1,0,1,0&0&0&0              R4, gun number 1, armed and jamming
+1,01,LASER,5,0,1,0,1,0&0&0&0              R4, armed but not jamming, Pulse mode's off phase
+1,01,LASER,5,0,1,0,1,-1&0&0&0             R4, jammers in receive only, not jamming
 0&0&0&0                                   all clear, four slots
 0&0&0&0&0&0&0&0                           all clear, eight slots (R9W)
 ```
@@ -351,6 +355,40 @@ More captured slots:
 - `X` is Verified on an R9W: `1,00,X,1,...,10.5230,F,1,` (Dukes DevTrace 2026-12-14). `MRCD` is Verified on an R8W and an R9W. Likely other band strings: `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.
 - `S` (side) is Verified on an R9W during a passing Ka signal, between `F` and `R` (Dukes DevTrace 2026-12-14).
 - All clear arrives about two seconds after the last alert frame. Inferred.
+
+#### Laser on the R4 (Verified, R4)
+
+Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, in three sessions: the official Android app with an HCI snoop log, and two iPhone app logs that record every raw detector string. A third-party display's log of a fourth session agrees. 942 laser records in all.
+
+**Field 1 says whether the jammers are jamming at that moment.** `02` means jamming. `01` means the R4 sees laser and the jammers aren't jamming, for any reason. It isn't a gun ID, and `01` doesn't mean receive only. Read field 8 for armed (`0`) or receive only (`-1`). Verified across all three sessions.
+
+| Field 1 | Field 8 | Notifications (snoop, iPhone 1, iPhone 2) | When |
+|---|---|---|---|
+| `02` | `0` | 250, 24, 65 | jammers armed and jamming |
+| `01` | `-1` | 243, 36, 73 | jammers in receive only |
+| `01` | `0` | 175, 0, 18 | armed but not jamming: Pulse mode's off phase, or the first second after the jammers were put back |
+| `02` | `-1` | 8, 2, 6 | for 0.17 to 0.66 s right after a switch to receive only, before field 1 catches up. 4 times, the only exception |
+| `02` or `01` | none | 9 and 26, 0, 0 | Laser TP Off, eight fields. See below |
+
+- Pulse mode, on time 5 s (byte 139 `02`), off time 30 s (byte 140 `00`). Field 1 went `02` to `01` 5.04, 5.06, and 5.07 s after each jam started, in two sessions, with field 8 staying `0` and nothing on Response or Settings 1. A new shot inside the next 30 s started at `01`, four times out of four, and the next `02` came only after the 30 s were up, twice out of twice. So field 1 is how the R4 reports Pulse mode's automatic disarm (question 139). Verified.
+- Constant mode: field 1 stayed `02` for a whole 6.6 s shot, longer than the 5 s Pulse on time. Seen once.
+- Switch to receive only, from the app (`BTreqMUTE:4`) or the R4's mute button: Settings 1 byte 21 went to `02`, then field 8 went to `-1`, then field 1 went to `01`. With field 1 already `01` it just stayed. Verified.
+- Jammers put back (`BTreqMUTE:3`) during a shot: field 8 went to `0` in the next record and field 1 went back to `02` 0.8 to 1.0 s after that. Seen twice.
+- With Laser TP Off, one shot came in as `1,02,LASER,5,0,1,0,1` for 3 s and the next, about 17 s after the first started, as `1,01,LASER,5,0,1,0,1`, with no field 8. That matches the Pulse timing above, but whether the jammers really jam with Laser TP Off I don't know yet (question 142). Seen once.
+- **Strength is fixed on laser.** Field 3 was `5` and field 4 was `0` in all 942 R4 laser records. The one R8W laser test we have sent `8` (`1,01,LASER,8,0,1,0,1&0&0&0`), seen once. A client shouldn't draw a strength meter for a Uniden laser alert. Show the band, the jammer state, and the mute state instead.
+- **Where the gun comes from.** Field 5 was `1` in all 942 records. No string the R4 sent over Bluetooth carried a gun name. If the R4 shows or speaks a name such as LTI 20/20 with Laser Gun ID On, it doesn't send that name to the phone in anything we've captured. Field 5 is the only gun information. Mapping its numbers to guns is question 70.
+
+```text
+08:32:16.996  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Pulse mode, armed (field 8 0), jamming (field 1 02)
+08:32:22.065  alert  1,01,LASER,5,0,1,0,1,0&0&0&0      5.07 s later: on time over, still armed, not jamming
+08:32:25.995  alert  0&0&0&0                            all clear
+08:33:02.746  rx     Settings 1, byte 21 -> 00          Constant, no app write
+08:33:05.954  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Constant, jamming
+08:33:08.232  rx     RDrptMUTE:4=1                      unprompted, mute pressed on the R4
+08:33:08.267  rx     Settings 1, byte 21 -> 02          Receive
+08:33:08.355  alert  1,02,LASER,5,0,1,0,1,-1&0&0&0     field 8 first
+08:33:09.013  alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     then field 1
+```
 
 Mute state, field 7:
 
@@ -522,9 +560,12 @@ RDrptMUTE:4=1   unprompted. R4, its mute button pressed during a laser alert wit
 RDrptMUTE:3=1   unprompted. R4, jammer mode put back on the R4 itself
 ```
 
-- `RDrptMUTE:1=1` and `:0=1` came after every app mute and unmute, 6 of 6: two on Ka, two on K, and two on laser. Verified on the R4, 2026-12-15.
+- `RDrptMUTE:1=1` and `:0=1` came after every app mute and unmute, 11 of 11 across an Android and an iPhone session: two on Ka, six on K, and three on laser. Verified on the R4, 2026-12-15. Timing is under `BTreqMUTE`.
 - `RDrptMMEM:1=0,24151` came after each of three `BTreqMMEM:1,24151`. Verified on the R4.
-- The R4 sent no `RDrptMUTE` after an app `BTreqMUTE:4` or `:3`, only `RDrespACK` and a Settings 1 notification. It did send `RDrptMUTE:4=1` and `:3=1` unprompted when the mode changed on the R4 itself. Verified for the app writes. See Jammer receive mode on the R4.
+- The R4 sent no `RDrptMUTE` after an app `BTreqMUTE:4` or `:3`, only `RDrespACK` and a Settings 1 notification. Verified, 6 of 6.
+- The R4 sends `RDrptMUTE:4=1` unprompted when its own mute button puts armed jammers into receive only during a laser alert, followed 21 to 35 ms later by a Settings 1 notification with byte 21 `02`. Verified, 2 of 2, once with the Android app and once with an iPhone app. A third press, on a connection that hadn't subscribed to Response, showed the same Settings 1 change and alert records with no reply to see.
+- The R4 sends `RDrptMUTE:3=1` unprompted when the jammers are put back on the R4 itself. Verified, 3 of 3 in two sessions. A Settings 1 notification with a new byte 21 came about 2 s later once, about 10 s later once, and not at all once, so read Settings 1 again if you need the mode.
+- Only a client subscribed to Response sees any of these. See GATT.
 - Neither was seen from the R8. Whether the R8 sends these or the `BTdn` replies I don't know yet (question 80).
 
 #### `RDrptDURL` Firmware update URL (Verified)
@@ -653,7 +694,7 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 ## Mute and lockout
 
 - Pressing mute on the detector sends no command reply. Field 7 changes in the next alert packet. Verified, on the R4 too (K, 2026-12-15, mute and unmute on its front panel while the gun kept firing).
-- The exception is a laser alert with the jammers armed. On the R4, pressing its mute button then switched the jammers to receive only, and the R4 sent `RDrptMUTE:4=1` unprompted, then a Settings 1 notification with byte 21 going to `02` Receive. Seen once, 2026-12-15. See Jammer receive mode on the R4.
+- The exception is a laser alert with the jammers armed. On the R4, pressing its mute button then switched the jammers to receive only, and the R4 sent `RDrptMUTE:4=1` unprompted, then a Settings 1 notification with byte 21 going to `02` Receive. Verified, 2 of 2, 2026-12-15. See Jammer receive mode on the R4.
 - Unmuting doesn't end an alert. On the R4 a K alert went from `2` back to `1` after `BTreqMUTE:0` and stayed up until the gun stopped. Seen once, 2026-12-15.
 - A mute can carry over to the next alert on the same frequency. On the R4 a Ka at 34.6760 cleared after an app mute, and the next Ka at 34.6760, about 10 s later, came in at `1` and went to `2` within 0.2 s with no command. Seen once, 2026-12-15.
 - Muting an already-muted alert gets `RDrespNAK`. Verified.
@@ -959,10 +1000,10 @@ Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, the official a
 
 - `BTreqMUTE:4` sets Settings 1 byte 21 to `02` Receive, and the next laser record has field 8 `-1`. `BTreqMUTE:3` puts byte 21 back to the mode before, Pulse each time we sent it, and field 8 goes back to `0`. Each got `RDrespACK` and a Settings 1 notification, and no `RDrptMUTE`. Six app writes, four `4` and two `3`, the same every time. Verified.
 - App mute and unmute during a laser alert work as on radar: `RDrespACK`, `RDrptMUTE:1=1` or `:0=1`, and field 7 goes to `2` or back to `1`. Field 8 stayed `0`, so a mute doesn't disarm the jammers. Verified once each.
-- The R4's own mute button during a laser alert with the jammers armed did disarm them. The R4 sent `RDrptMUTE:4=1` unprompted, then a Settings 1 notification with byte 21 `00` to `02`. Seen once.
-- Putting the mode back on the R4 itself sent `RDrptMUTE:3=1` unprompted, twice. Once a Settings 1 notification with byte 21 `01` followed, and once none did. Seen twice.
+- The R4's own mute button during a laser alert with the jammers armed did disarm them. The R4 sent `RDrptMUTE:4=1` unprompted, then a Settings 1 notification with byte 21 to `02`. Verified, 2 of 2 (from Constant both times), plus a third press seen without the reply.
+- Putting the mode back on the R4 itself sent `RDrptMUTE:3=1` unprompted. Verified, 3 of 3. A Settings 1 notification with byte 21 back to the old mode didn't always follow.
 - Setting Pulse on the R4's menu with no app write sent a Settings 1 notification, byte 21 `02` to `01`. Seen once.
-- In Pulse mode (5 s on time) the gun fired long enough that the jammers stopped jamming by ear. Every alert record kept field 8 at `0`, byte 21 stayed `01`, and the R4 sent nothing. Whether the R4 ever reports Pulse mode's automatic disarm I don't know yet (question 139).
+- In Pulse mode (5 s on time) the gun fired long enough that the jammers stopped jamming by ear. Field 8 stayed `0`, byte 21 stayed `01`, and nothing came on Response, but field 1 went from `02` to `01` at the 5 s mark. That's the R4's only report of Pulse mode's automatic disarm. Verified, see Laser on the R4.
 
 ```text
 06:10:20.481  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      laser gun 1, Constant, field 8 = 0 armed

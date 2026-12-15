@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.8 (2026-12-15)
+
+Our R4 (UI firmware 143) with Uniden laser jammers, checked across three sessions on 2026-12-15: the official Android app with an HCI snoop log, and two iPhone app logs that record every raw detector string. A third-party display's log agrees. 942 R4 laser records in all.
+
+- Uniden R4 laser alert field 1: `02` means the jammers are jamming right now, `01` means they aren't. It isn't a gun ID, and `01` doesn't mean receive only (193 records had `01` with field 8 `0`, armed). Verified. The one exception is `02` with field 8 `-1` for under 0.7 s right after a switch to receive only, 4 times. New section, Laser on the R4, with counts per session.
+- Field 1 is the R4's only report of Pulse mode's automatic disarm: `02` to `01` 5.04 to 5.07 s after each jam started with a 5 s on time, 3 of 3. A new shot inside the 30 s off time starts at `01`. Verified.
+- Laser strength is fixed: field 3 was `5` and field 4 `0` in all 942 R4 laser records. Our one R8W laser test sent `8`. The page now says not to draw a meter for Uniden laser.
+- Field 5 was `1` in every R4 laser record and no string carried a gun name. The page says plainly that the phone gets a gun number, never a name.
+- Response `5987b4ef` (properties `0x12`, read and notify): every reply arrives only as a notification there. An iPhone app that didn't subscribe to it got no replies to `BTreqMUTE:1` and `:0`. After subscribing it got `RDrespACK` at +35 ms and `RDrptMUTE:1=1` at +66 ms. Verified on the R4. Now called out in the GATT section, the startup sequence, `CONCEPTS.md`, and the README.
+- New vs 0.10.6: R4 reply timing on iOS (`RDrespACK` +35 and +63 ms, `RDrptMUTE` +66 and +64 ms) and on Android (+27 to +63 ms and +52 to +76 ms). Front-panel mute during an armed laser alert sends `RDrptMUTE:4=1` and a Settings 1 notification 21 to 35 ms later, now 2 of 2 (was seen once). Putting the jammers back on the R4 sends `RDrptMUTE:3=1`, now 3 of 3. App `RDrptMUTE:1=1` and `:0=1`, now 11 of 11.
+- `opcodes.yaml`: alert field 1, field 3, field 5, Response, and `RDrptMUTE` updated.
+- 6 new R4 laser values in `test-vectors/uniden.yaml`, exact strings from the captures.
+- `OPEN-QUESTIONS.md`: 138 and 139 answered. Lead on 70. New: 142 (do the R4's jammers jam with Laser TP Off).
+
 ## 0.10.7 (2026-12-15)
 
 An official app settings sweep of our own Uniden R8 (UI firmware 145), from Android HCI snoop logs on 2026-12-15. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.

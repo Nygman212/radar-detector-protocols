@@ -118,6 +118,43 @@ frames:
     char: alerts
     text: "1,02,LASER,5,0,16,0,1,0&0&0&0"
     expect: {type: alerts, alerts: [{id: "02", gun: "16", jammer: 0}]}
+  # R4, UI firmware 143, with Uniden jammers, 2026-12-15. Field 1 02 = jamming now, 01 = not jamming now. Field 3 is always 5 on R4 laser.
+  - name: R4 laser, armed and jamming, Pulse mode
+    model: R4
+    source: iPhone app log 2026-12-15 08:32:16.996
+    char: alerts
+    text: "1,02,LASER,5,0,1,0,1,0&0&0&0"
+    expect: {type: alerts, alerts: [{id: "02", band: LASER, bars: 5, raw: 0, gun: "1", direction: null, mute: 1, jammer: 0}]}
+  - name: R4 laser, armed but not jamming, Pulse on time over
+    model: R4
+    source: iPhone app log 2026-12-15 08:32:22.065
+    char: alerts
+    text: "1,01,LASER,5,0,1,0,1,0&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", bars: 5, gun: "1", jammer: 0}]}
+  - name: R4 laser, receive only, field 8 changed before field 1
+    model: R4
+    source: iPhone app log 2026-12-15 08:33:08.355, after RDrptMUTE:4=1
+    char: alerts
+    text: "1,02,LASER,5,0,1,0,1,-1&0&0&0"
+    expect: {type: alerts, alerts: [{id: "02", jammer: -1}]}
+  - name: R4 laser, receive only, not jamming
+    model: R4
+    source: iPhone app log 2026-12-15 08:33:09.013
+    char: alerts
+    text: "1,01,LASER,5,0,1,0,1,-1&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", bars: 5, jammer: -1, muted: false}]}
+  - name: R4 laser, receive only, muted from the app
+    model: R4
+    source: s22-snoop-1215a 06:13:27.481
+    char: alerts
+    text: "1,01,LASER,5,0,1,0,2,-1&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", mute: 2, muted: true, jammer: -1}]}
+  - name: R4 laser, Laser TP Off, eight fields
+    model: R4
+    source: s22-snoop-1215a 06:08:51.475
+    char: alerts
+    text: "1,02,LASER,5,0,1,0,1&0&0&0"
+    expect: {type: alerts, slots: 4, alerts: [{id: "02", bars: 5, gun: "1", mute: 1}]}
 
   # ---- telemetry
   - name: GPS fix, idle

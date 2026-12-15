@@ -16,7 +16,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 | Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 113 frames, 7 streams, 39 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
-| Uniden | 19 | 16 | 2 | 1 | all five models | 66 values, 20 commands, 39 setting offsets |
+| Uniden | 19 | 16 | 2 | 1 | all five models | 72 values, 20 commands, 39 setting offsets |
 | Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
 | ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
@@ -42,6 +42,9 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 - The R4 and R8 end each setting change with `RDrptSETC:1`, the R8W with `BTdnSDSTR:1`. Verified.
 - Ka Band Sensitivity, Rear K, Ka, and X Band Balance, and K Block1 to 3 Filter Direction: Verified on the R8 only.
 - Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W and the R4 with jammers. On the R4 they change Settings 1 byte 21.
+- Replies come only as notifications on Response `5987b4ef`. A client that doesn't subscribe to it sees no replies. Verified on the R4.
+- R4 laser alert field 1: `02` jamming right now, `01` not jamming. It isn't a gun ID. Field 1 is the only report of Pulse mode's automatic disarm. Verified on the R4 across three sessions. Laser strength is fixed (`5` on the R4), so a laser meter means nothing.
+- R4 front-panel mute during an armed laser alert sends `RDrptMUTE:4=1`, and putting the jammers back sends `RDrptMUTE:3=1`, both unprompted. Verified.
 - Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, including TP5.
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.
 - The original R9 (non-W) hasn't been tested.

@@ -167,7 +167,7 @@ Brand differences:
 Don't trust a write until the detector answers.
 
 - **Echo.** Escort and Cobra echo mute frames (`9E`) and answer setting writes with the new value (`8A`). The Valentine One echoes your own requests back with your origin, so ignore frames from your own ID.
-- **Done reply.** Uniden and the DS1 answer `RDrespACK` or `RDrespNAK`, then `BTdnGDEND` or `BTdnSDEND` with `1` done or `0` refused.
+- **Done reply.** Uniden and the DS1 answer `RDrespACK` or `RDrespNAK`, then `BTdnGDEND` or `BTdnSDEND` with `1` done or `0` refused. The Uniden R4 sends `RDrptMUTE` and `RDrptMMEM` instead, and the R4 and R8 end a setting change with `RDrptSETC:1`. **All of these arrive only as notifications on the Response characteristic `5987b4ef`, so turn on notify for it before the first command.** Without it the commands still work and you never see a reply. Verified on the R4.
 - **State.** The status byte or alert record shows the result, for example the Cobra band byte showing a lockout, Uniden alert field 7, or the Valentine One's soft mute and MUTE LED bits.
 - **No reply at all.** The M2 dash cam doesn't confirm a setting write beyond the ATT Write Response. Read the value back.
 - **The detector's own buttons win.** Wait for the echo or the status before you show a change.

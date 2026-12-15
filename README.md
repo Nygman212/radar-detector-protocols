@@ -77,6 +77,8 @@ python clients/alp/client.py --pin my_pin.py        # ALP laser jammer. PIN modu
 
 Each client connects, does any login its detector needs, subscribes, and prints each alert. The Uniden, DS1, and Valentine One clients take `--mute` to mute the first alert once.
 
+- **Uniden: subscribe to Response `5987b4ef` before you send a command.** Every reply (`RDrespACK`, `RDrptMUTE`, `RDrptSETC`, `BTdn...`) arrives only as a notification there. Skip it and the detector still obeys, but you never see a reply. The Uniden client does this already. See the [Uniden GATT section](uniden/PROTOCOL.md#gatt).
+
 - **Escort and Cobra need a login module you write yourself**, because this repo doesn't publish how the answers are computed. See the top of [`clients/cobra/client.py`](clients/cobra/client.py). The ALP needs a PIN module you write yourself, for the same reason. See the top of [`clients/alp/client.py`](clients/alp/client.py).
 - The Escort client skips the Redline 360c and Max 360c Mk II, which need a pre-login step whose details are withheld.
 - Each `clients/<brand>/decoder.py` has no Bluetooth code. Use it on your own logs, or in another app.
