@@ -9,6 +9,7 @@ A bench session on our R4 (UI firmware 143) with Uniden laser jammers and the of
 - Uniden R4 mute and unmute: `BTreqMUTE:1` and `:0` get `RDrespACK`, then `RDrptMUTE:1=1` or `RDrptMUTE:0=1`, never `BTdnGDEND`. Verified, 6 of 6 on Ka, K, and laser.
 - Uniden R4 lockout: `BTreqMMEM:1,24151` with no GPS fix got `RDrespACK` and `RDrptMMEM:1=0,24151`, refused, three times out of three. Verified. That the missing fix is why is my reading from using the R4.
 - `RDrptMUTE` and `RDrptMMEM` moved from Inferred with no captured example to Verified on the R4, with the exact strings and the `=<result>` part the old note left out. New section on the Uniden page.
+- `clients/uniden/decoder.py` parses `RDrptMUTE:<arg>=<r>` (and the bare `RDrptMUTE:<arg>`) and `RDrptMMEM:<arg>=<r>,<f>` into command, arg, result, accepted, and freq. Five R4 test vectors added.
 - Uniden R4 jammer control: `BTreqMUTE:4` sets Settings 1 byte 21 to `02` Receive and `:3` puts back the mode before. Both get `RDrespACK` and a Settings 1 notification, no `RDrptMUTE`. Verified. New section, Jammer receive mode on the R4, with an annotated log.
 - After each app mute or unmute on a K or Ka alert, the R4 sent no alert or telemetry notifications for about 2 s. Verified, 4 of 4.
 - Front-panel mute on the R4 during a radar alert sends no reply, as on the other models. Verified. During a laser alert with the jammers armed it disarmed them and sent `RDrptMUTE:4=1` unprompted plus a Settings 1 notification with byte 21 to `02`. Seen once.

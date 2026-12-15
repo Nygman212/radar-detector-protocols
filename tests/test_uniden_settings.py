@@ -28,3 +28,17 @@ def test_mapped_offsets_have_a_setc_row_or_low_index():
     for off in mod.SETTINGS1_R8W:
         if off > 140:
             assert off in captured, off
+
+
+def test_rdrpt_bare_and_freq():
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parent.parent / "clients/uniden/decoder.py"
+    spec = importlib.util.spec_from_file_location("uniden_dec_rdrpt", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    bare = mod.decode_response("RDrptMUTE:1")
+    assert bare["command"] == "RDrptMUTE" and bare["arg"] == "1"
+    assert bare["result"] is None and bare["accepted"] is None
+    r = mod.decode_response("RDrptMMEM:1=0,24151")
+    assert (r["arg"], r["result"], r["accepted"], r["freq"]) == ("1", "0", False, 24151)

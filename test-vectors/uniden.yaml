@@ -292,6 +292,36 @@ frames:
     char: response
     text: "BTdnSDEND:0=1,24200"
     expect: {type: done, of: lockout, arg: "0", ok: true, freq: 24200}
+  - name: R4 mute done
+    model: R4
+    source: our R4, UI 143, 2026-12-15
+    char: response
+    text: "RDrptMUTE:1=1"
+    expect: {type: done, of: mute, command: RDrptMUTE, arg: "1", result: "1", accepted: true, ok: true}
+  - name: R4 unmute done
+    model: R4
+    source: our R4, UI 143, 2026-12-15
+    char: response
+    text: "RDrptMUTE:0=1"
+    expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
+  - name: R4 jammers to receive only, unprompted
+    model: R4
+    source: our R4, UI 143, 2026-12-15
+    char: response
+    text: "RDrptMUTE:4=1"
+    expect: {type: done, of: mute, command: RDrptMUTE, arg: "4", result: "1", accepted: true}
+  - name: R4 jammers back, unprompted
+    model: R4
+    source: our R4, UI 143, 2026-12-15
+    char: response
+    text: "RDrptMUTE:3=1"
+    expect: {type: done, of: mute, command: RDrptMUTE, arg: "3", result: "1", accepted: true}
+  - name: R4 lockout refused, no GPS fix
+    model: R4
+    source: our R4, UI 143, 2026-12-15
+    char: response
+    text: "RDrptMMEM:1=0,24151"
+    expect: {type: done, of: lockout, command: RDrptMMEM, arg: "1", result: "0", accepted: false, freq: 24151}
   - name: firmware update URL
     model: R4W
     source: jammer-capture-r4w.log:150

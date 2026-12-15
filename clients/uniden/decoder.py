@@ -85,6 +85,16 @@ def decode_response(text):
         if arg:
             out["freq"] = int(arg)
         return out
+    if head in ("RDrptMUTE", "RDrptMMEM"):  # R4, UI 143: sent where other models send BTdnGDEND, BTdnSDEND
+        left, _, f = rest.partition(",")
+        arg, eq, result = left.partition("=")
+        out = {"type": "done", "of": "mute" if head == "RDrptMUTE" else "lockout", "command": head, "arg": arg,
+               "result": result if eq else None,
+               "accepted": result == "1" if eq else None,  # bare form carries no result
+               "ok": result == "1" if eq else None}
+        if f:
+            out["freq"] = int(f)
+        return out
     if head == "RDrptDURL":
         return {"type": "update_url", "url": rest}
     if head == "BTdnSDSTR":
