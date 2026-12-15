@@ -762,6 +762,7 @@ An R8W with Uniden laser jammers connected. The official app shows the jammer co
 
 | Index | Settings 1 byte | Setting | Values |
 |---|---|---|---|
+| 19 | 19 | Laser Gun ID | `0` Off, `1` On. R4, not hidden by Laser TP Off |
 | 20 | 20 | Laser TP | `0` Off, `1` On |
 | 21 | 21 | Laser TP Mode | `0` Constant Mode, `1` Pulse Mode, `2` Receive Mode |
 | 22 to 27 | 22 to 27 | Laser TP1 to TP6 Setting | `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off |
@@ -805,7 +806,7 @@ Our R4 (UI firmware 143) on 2026-12-14. Laser TP was Off at the start, so the ap
 - Same indices, bytes, and value codes as the R8W for Laser TP (20), Laser TP Mode (21, all three modes), Laser TP1 to TP4 and TP6 Setting (22 to 25 and 27, all five values each), Laser Pulse Mode On Time Set (139, 3 to 10 sec), Off Time Set (140, 30 to 60 sec), Power Button Rx Mode (174, byte 190, all six), Any Button Rx Mode (175, byte 191), and Laser Rx Mode Tone (176, byte 192, all twelve). Verified.
 - **Laser Gun ID Voice** is index 138, byte 138, `0` Off and `1` On. New. It read `01` while Laser TP was Off, so it isn't one of the bytes that Laser TP hides. Verified.
 - **Laser TP5 Setting** is index 26, byte 26, with the same five values as the R8W: `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off. Verified on 2026-12-15: the R4 app showed a Laser TP5 row with Laser TP On, and each value was written once and read back in the next Settings 1 notification, changing byte 26 only. The 2026-12-14 sweep didn't reach this row, so the earlier note that the app has no TP5 row was wrong.
-- **Laser Gun ID** (the on and off switch) was not written, so its index I don't know yet (question 134).
+- **Laser Gun ID** (the on and off switch) is index 19, byte 19, `0` Off and `1` On. Verified on 2026-12-15: `BTreqSETC:19=0` changed byte 19 from `01` to `00` and nothing else, and `19=1` put it back. The app shows this row with Laser TP Off too, and Laser TP Off doesn't hide byte 19.
 
 TP5 walk on our R4, 2026-12-15, one write per value, then Laser TP Off:
 
@@ -816,6 +817,8 @@ BTreqSETC:26=2     byte 26  01 -> 02   Rear Rx
 BTreqSETC:26=4     byte 26  02 -> 04   Off
 BTreqSETC:26=3     byte 26  04 -> 03   Rear Tx
 BTreqSETC:20=0     byte 20  01 -> 00, bytes 21 to 27, 139, 140, 190 to 192 -> ff
+BTreqSETC:19=0     byte 19  01 -> 00   Laser Gun ID Off
+BTreqSETC:19=1     byte 19  00 -> 01   Laser Gun ID On
 ```
 
 Each write got `RDrespACK`, then Settings 1, then `RDrptSETC:1`.

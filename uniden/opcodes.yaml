@@ -135,6 +135,7 @@ settings1:
   - {index: 12, offset: 12, name: POI Passchime, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4]}
   - {index: 13, offset: 13, name: Voice, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4]}
   - {index: 14, offset: 14, name: Ka Frequency Voice, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4]}
+  - {index: 19, offset: 19, name: Laser Gun ID, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R4], note: "not hidden by Laser TP Off"}
   - {index: 20, offset: 20, name: Laser TP, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4], note: "Off sets bytes 21-27, 139, 140, 190-192 to ff. On restores them"}
   - {index: 21, offset: 21, name: Laser TP Mode, group: laser jammer, values: {"0": Constant, "1": Pulse, "2": Receive}, status: verified, models: [R8W, R4]}
   - {index: "22-27", offset: "22-27", name: Laser TP1 to TP6 Setting, group: laser jammer, values: {"0": Front Rx, "1": Front Tx, "2": Rear Rx, "3": Rear Tx, "4": "Off"}, status: verified, models: [R8W, R4], note_r4: "All six verified on the R4, TP5 (byte 26) on 2026-12-15"}
