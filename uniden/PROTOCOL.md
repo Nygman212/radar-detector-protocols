@@ -158,7 +158,8 @@ Every example below was captured from a real detector, either by a third-party d
 | `RDrptDURL:<url>` | Firmware update URL | detector to phone | `RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin` |
 | `RDrptWIAP:<name>` | Saved Wi-Fi network name | detector to phone | withheld, user data |
 | `BTdnSDSTR:1` | Setting change done | detector to phone | `BTdnSDSTR:1` |
-| `RDrptMMEM`, `RDrptMUTE` | Older lockout and mute replies | detector to phone | No captured example yet |
+| `RDrptMUTE:<arg>=<r>` | Mute command done, R4 | detector to phone | `RDrptMUTE:1=1` |
+| `RDrptMMEM:<op>=<r>,<f>` | Lockout done or refused, R4 | detector to phone | `RDrptMMEM:1=0,24151` |
 
 ### Phone to detector
 
@@ -166,7 +167,7 @@ All commands go to the Command characteristic `2c86686a`, write without response
 
 #### `BTreqMUTE` Mute and jammer control (Verified)
 
-Phone to detector. Replies: `RDrespACK` or `RDrespNAK`, then `BTdnGDEND:<arg>=<1|0>`.
+Phone to detector. Replies: `RDrespACK` or `RDrespNAK`, then `BTdnGDEND:<arg>=<1|0>`. The R4 (UI firmware 143) sends `RDrptMUTE:<arg>=<1|0>` in place of `BTdnGDEND` for `1` and `0`, and no report at all for `4` and `3`, just a Settings 1 notification.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -180,8 +181,25 @@ BTreqMUTE:1
           1   mute. R4W during K 24.201, then RDrespACK and BTdnGDEND:1=1. Next alert shows mute 2
 ```
 
-- `1` and `0`: Verified on R4W, R8W, and R9W. Inferred on the R4 and R8.
-- `4` and `3`: Verified on an R4W with laser jammers.
+Our R4 (UI firmware 143) on 2026-12-15, a Ka alert muted and unmuted from the official app, Laser TP Off. Times are UTC:
+
+```text
+06:04:50.288  alert  1,00,KA,5,126,34.6760,0,1&0&0&0     Ka, field 7 = 1, not muted
+06:04:51.498  tx     BTreqMUTE:1                          mute
+06:04:51.561  rx     RDrespACK
+06:04:51.562  rx     RDrptMUTE:1=1                        mute done. No BTdnGDEND
+                     (no alert or telemetry notifications for about 2 s)
+06:04:53.568  alert  0&0&0&0                              all clear
+06:05:03.965  alert  1,00,KA,5,125,34.6760,0,1&0&0&0     next Ka, field 7 = 1
+06:05:04.144  alert  1,00,KA,5,126,34.6760,0,2&0&0&0     field 7 = 2 with no command. The R4 kept the mute
+06:05:06.221  tx     BTreqMUTE:0                          unmute
+06:05:06.265  rx     RDrespACK
+06:05:06.284  rx     RDrptMUTE:0=1                        unmute done
+```
+
+- `1` and `0`: Verified on R4W, R8W, R9W, and the R4. Inferred on the R8.
+- `4` and `3`: Verified on an R4W with laser jammers, and on the R4 with Uniden laser jammers. On the R4, `4` sets Settings 1 byte 21 (Laser TP Mode) to `02` Receive and `3` puts back the mode it had before, Pulse each time we sent it. Both got `RDrespACK` and a Settings 1 notification, and no `RDrptMUTE`. Verified on the R4. See Jammer receive mode on the R4.
+- After each `BTreqMUTE:1` and `:0` on a K or Ka alert, the R4 sent no alert or telemetry notifications for about 2 s. Verified, 4 of 4. Don't take the gap for a dropped link.
 - Muting an already muted alert gets `RDrespNAK`. Verified.
 
 #### `BTreqMMEM` Lock out and unlock (Verified, R9W)
@@ -203,7 +221,8 @@ BTreqMMEM:1,24200
             24200   from alert field 5 "24.2000". R9W, during Quiet Ride. Reply BTdnSDEND:1=1,24200
 ```
 
-- Inferred on the other models.
+- The R4 (UI firmware 143) answers with `RDrptMMEM:<op>=<1|0>,<f>` instead of `BTdnSDEND`. On 2026-12-15 it got `BTreqMMEM:1,24151` three times and answered `RDrespACK` and `RDrptMMEM:1=0,24151` each time, so it refused the lockout. Verified. The R4 had no GPS fix. From my own use of the R4, lockouts don't work without one, so I read that as the reason. The reply doesn't say why. A lockout on the R4 with a fix is still open (question 80).
+- Inferred on the R4W, R8W, and R8.
 
 #### `BTreqSETC` Change a setting (Verified, R8W, R4, R8)
 
@@ -282,14 +301,14 @@ Fields in an active slot, separated by `,`:
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | field 0 | 1 | active | `1` |
-| field 1 | 2 | alert ID | hex. `00` radar, `01` laser, `02` laser while jammers are jamming |
+| field 1 | 2 | alert ID | hex. `00` radar, `01` laser, `02` laser while jammers are jamming. The R4 sent `01` and `02` for laser too, and what they mean there I don't know yet (question 138) |
 | field 2 | text | band | `K`, `KA`, `LASER`, and `MRCD` seen. Compare case-insensitively and accept unknown text |
 | field 3 | 1 | bars | strength, 1 to 8 |
 | field 4 | text | raw | finer signal, up to 202 seen on a strong K. Units open |
 | field 5 | text | frequency | GHz with four decimals. Laser: a gun number |
 | field 6 | 1 | direction | `F`, `S`, `R`, or `0` for none |
 | field 7 | 1 | mute | `1` not muted. See Mute state |
-| field 8 | text | jammer | laser slots with jammers only: `0` armed, `-1` receive only. Can be empty |
+| field 8 | text | jammer | laser slots with jammers only: `0` armed, `-1` receive only. Can be empty. On the R4, laser records with Laser TP On carry it, and its K and Ka records had eight fields |
 
 ```text
 1,00,KA,8,160,34.6760,R,1&0&0&0
@@ -321,6 +340,8 @@ More captured slots:
 1,00,KA,5,122,34.6760,0,1&0&0&0           R4W, Ka with no direction
 1,02,LASER,5,0,16,0,1,0&0&0&0             R4W, jammers jamming gun 16, armed
 1,01,LASER,5,0,1,0,1,-1&0&0&0             R4W, laser gun 1, jammers in receive only
+1,02,LASER,5,0,1,0,1,0&0&0&0              R4, laser gun 1, Laser TP On, Constant, armed
+1,01,LASER,5,0,1,0,1,-1&0&0&0             R4, laser gun 1, jammers in receive only
 0&0&0&0                                   all clear, four slots
 0&0&0&0&0&0&0&0                           all clear, eight slots (R9W)
 ```
@@ -432,7 +453,7 @@ RDrespNAK      R8W, followed by BTdnGDEND:0=0
 
 #### `BTdnGDEND` Mute command done (Verified)
 
-Detector to phone, on Response, after `RDrespACK`. Also sent unprompted when jammer mode changes on the detector's buttons.
+Detector to phone, on Response, after `RDrespACK`. Also sent unprompted when jammer mode changes on the detector's buttons. The R4 sends `RDrptMUTE` instead (see below).
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -469,7 +490,39 @@ BTdnSDEND:1=1,24200
               24200   R9W, 1 s after the request
 ```
 
-- Some R8W firmware reportedly answers with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead. Inferred. Accept both. No captured example yet.
+- Some R8W firmware reportedly answers with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead. Inferred. The R4 does, see below. Accept both.
+
+#### `RDrptMUTE` and `RDrptMMEM` Mute and lockout done (Verified, R4)
+
+Detector to phone, on Response. The R4 on UI firmware 143 sends these where the R4W, R8W, and R9W send `BTdnGDEND`, and where the R9W sends `BTdnSDEND`. Both carry a `=<result>` after the argument, like the `BTdn` replies.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 9 | prefix | `RDrptMUTE` or `RDrptMMEM` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | arg | the `BTreqMUTE` argument, or the `BTreqMMEM` op |
+| 11 | 1 | separator | `=` |
+| 12 | 1 | result | `1` done, `0` refused |
+| 13 | 1 | separator | `,`, `RDrptMMEM` only |
+| 14 | 5 | f | `RDrptMMEM` only, the frequency you sent |
+
+```text
+RDrptMUTE:1=1
+          1     mute
+            1   done. R4, after RDrespACK, 0.06 s after BTreqMUTE:1
+RDrptMUTE:0=1   unmute done. R4
+RDrptMMEM:1=0,24151
+          1             lock out
+            0           refused. R4 with no GPS fix
+              24151     the frequency sent
+RDrptMUTE:4=1   unprompted. R4, its mute button pressed during a laser alert with the jammers armed
+RDrptMUTE:3=1   unprompted. R4, jammer mode put back on the R4 itself
+```
+
+- `RDrptMUTE:1=1` and `:0=1` came after every app mute and unmute, 6 of 6: two on Ka, two on K, and two on laser. Verified on the R4, 2026-12-15.
+- `RDrptMMEM:1=0,24151` came after each of three `BTreqMMEM:1,24151`. Verified on the R4.
+- The R4 sent no `RDrptMUTE` after an app `BTreqMUTE:4` or `:3`, only `RDrespACK` and a Settings 1 notification. It did send `RDrptMUTE:4=1` and `:3=1` unprompted when the mode changed on the R4 itself. Verified for the app writes. See Jammer receive mode on the R4.
+- Neither was seen from the R8. Whether the R8 sends these or the `BTdn` replies I don't know yet (question 80).
 
 #### `RDrptDURL` Firmware update URL (Verified)
 
@@ -594,7 +647,10 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 
 ## Mute and lockout
 
-- Pressing mute on the detector sends no command reply. Field 7 changes in the next alert packet. Verified.
+- Pressing mute on the detector sends no command reply. Field 7 changes in the next alert packet. Verified, on the R4 too (K, 2026-12-15, mute and unmute on its front panel while the gun kept firing).
+- The exception is a laser alert with the jammers armed. On the R4, pressing its mute button then switched the jammers to receive only, and the R4 sent `RDrptMUTE:4=1` unprompted, then a Settings 1 notification with byte 21 going to `02` Receive. Seen once, 2026-12-15. See Jammer receive mode on the R4.
+- Unmuting doesn't end an alert. On the R4 a K alert went from `2` back to `1` after `BTreqMUTE:0` and stayed up until the gun stopped. Seen once, 2026-12-15.
+- A mute can carry over to the next alert on the same frequency. On the R4 a Ka at 34.6760 cleared after an app mute, and the next Ka at 34.6760, about 10 s later, came in at `1` and went to `2` within 0.2 s with no command. Seen once, 2026-12-15.
 - Muting an already-muted alert gets `RDrespNAK`. Verified.
 - Muting a Quiet Ride alert (state 6) is refused with `BTdnGDEND:1=0`. Verified on R9W.
 - Quiet Ride can unmute a hand-muted alert when speed rises. Verified on R9W.
@@ -602,14 +658,15 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 - Lockout frequency `<f>`: take field 5, remove the dot, drop the last digit. `24.1500` becomes `24150`. Verified on R9W.
 - Lockouts live in the detector. The detector and every client agree after a lockout with nothing stored on the phone. Verified.
 - K lockout is Verified. MRCD lockout is Verified on an R9W: a rear MRCD alert at 24.0790 went from Quiet Ride (`6`) to mute memory (`3`) when locked out by hand, `0&0&0&0&1,00,MRCD,4,28,24.0790,R,3,&0&0&0` (Dukes DevTrace 2026-12-14). X always lockable, Ka and MRCD lockable only with Mute Memory set to X, K, and Ka and GPS on, and no lockout for laser and Gatso are Inferred from the manual and menu.
-- Some R8W firmware reportedly answers lockouts with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead of `BTdnSDEND` and `BTdnGDEND`. Inferred. Accept both.
+- The R4 on UI firmware 143 answers mutes with `RDrptMUTE:<arg>=<r>` and lockouts with `RDrptMMEM:<op>=<r>,<f>` instead of `BTdnGDEND` and `BTdnSDEND`. Verified. Some R8W firmware reportedly does the same. Inferred. Accept both.
+- The R4 refused a lockout with no GPS fix: `RDrptMMEM:1=0,24151`, three times out of three. Verified. That the missing fix is the reason is my reading from using the R4.
 
 ## Settings
 
 - Settings 1 is a 240-byte table. `ff` means the model lacks that setting, or the detector hides it right now (see Laser jammer settings). Verified.
 - `BTreqSETC:<n>=<v>` writes one setting. The detector answers `RDrespACK`, notifies the new Settings 1 table if the value changed, then sends `BTdnSDSTR:1` (R8W) or `RDrptSETC:1` (R4). Verified on the R8W and R4.
 - The R4 and R8 use the same indices and bytes as the R8W wherever we have both. Verified for the R4 by writes, and for the R8 by one read that matched every value on the app's Basic tab. See Settings on the R4 and R8.
-- The detector doesn't notify menu changes made on its buttons. Re-read Settings 1. Verified.
+- The detector doesn't notify menu changes made on its buttons. Re-read Settings 1. Verified. One exception seen on the R4: Laser TP Mode changed on its own menu or buttons sent a Settings 1 notification three times on 2026-12-15, and once it didn't. See Jammer receive mode on the R4.
 - The official app reads Settings 1 once on connect and keeps its own copy after that. Verified.
 
 **Never send these numbers to a Radenso DS1.** On a DS1, index 53 deletes all user marks and index 1 is voice. See `../radenso-ds1/PROTOCOL.md`.
@@ -776,7 +833,7 @@ An R8W with Uniden laser jammers connected. The official app shows the jammer co
 - TP1 to TP6 as six jammer head positions, and Rx and Tx as receive and transmit, is Inferred from the labels.
 - Turning Laser TP Off set bytes 21 to 27, 139, 140, and 190 to 192 to `ff` in the next notification. Turning it On brought the old values back. A client should treat `ff` in these bytes as "hidden", not as a value. Verified.
 - In a 2026-12-10 read of the same R8W, bytes 21 to 27, 139, 140, and 190 to 192 were already `ff` while byte 20 read `01`. Whether that is how the R8W reports no jammers connected I don't know yet (question 108).
-- Laser TP Mode Receive is the stored mode. `BTreqMUTE:4` and `:3` switch the jammers to receive only and back without a settings write (see `BTreqMUTE`). Whether either one changes byte 21 I don't know yet (question 109).
+- Laser TP Mode Receive is the stored mode. `BTreqMUTE:4` and `:3` switch the jammers to receive only and back without a settings write (see `BTreqMUTE`). On the R4 they do change byte 21: `4` sets it to `02` and `3` puts back the mode before. Verified on the R4 (see Jammer receive mode on the R4). The R8W I don't know yet.
 - The jammer firmware version is field 7 of the firmware string, `124` here. See Firmware and module versions.
 
 ```text
@@ -836,6 +893,39 @@ then:
     bytes 139-140 FF FF -> 02 00                   pulse on 5 sec, off 30 sec
     bytes 190-192 FF FF FF -> 00 01 04             Toggle, Any Button On, Laser Rx Mode Tone 5
   +0.22 s  RDrptSETC:1
+```
+
+### Jammer receive mode on the R4 (Verified, R4)
+
+Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, the official app on Android with the snoop log on. Laser TP was turned On (`BTreqSETC:20=1`) and Laser TP Mode set to Constant (`BTreqSETC:21=0`) first.
+
+- `BTreqMUTE:4` sets Settings 1 byte 21 to `02` Receive, and the next laser record has field 8 `-1`. `BTreqMUTE:3` puts byte 21 back to the mode before, Pulse each time we sent it, and field 8 goes back to `0`. Each got `RDrespACK` and a Settings 1 notification, and no `RDrptMUTE`. Six app writes, four `4` and two `3`, the same every time. Verified.
+- App mute and unmute during a laser alert work as on radar: `RDrespACK`, `RDrptMUTE:1=1` or `:0=1`, and field 7 goes to `2` or back to `1`. Field 8 stayed `0`, so a mute doesn't disarm the jammers. Verified once each.
+- The R4's own mute button during a laser alert with the jammers armed did disarm them. The R4 sent `RDrptMUTE:4=1` unprompted, then a Settings 1 notification with byte 21 `00` to `02`. Seen once.
+- Putting the mode back on the R4 itself sent `RDrptMUTE:3=1` unprompted, twice. Once a Settings 1 notification with byte 21 `01` followed, and once none did. Seen twice.
+- Setting Pulse on the R4's menu with no app write sent a Settings 1 notification, byte 21 `02` to `01`. Seen once.
+- In Pulse mode (5 s on time) the gun fired long enough that the jammers stopped jamming by ear. Every alert record kept field 8 at `0`, byte 21 stayed `01`, and the R4 sent nothing. Whether the R4 ever reports Pulse mode's automatic disarm I don't know yet (question 139).
+
+```text
+06:10:20.481  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      laser gun 1, Constant, field 8 = 0 armed
+06:10:22.318  rx     RDrptMUTE:4=1                        unprompted, mute pressed on the R4
+06:10:22.339  rx     Settings 1, byte 21  00 -> 02        Receive
+06:10:34.335  alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     field 8 = -1 receive only
+06:11:26.975  rx     RDrptMUTE:3=1                        unprompted, mode put back on the R4. No Settings 1 this time
+06:11:36.498  tx     BTreqMUTE:1                          app mute during laser
+                     RDrespACK, RDrptMUTE:1=1             field 7 -> 2, field 8 stays 0
+06:11:43.781  tx     BTreqMUTE:0                          app unmute
+                     RDrespACK, RDrptMUTE:0=1             field 7 -> 1
+06:12:09.944  rx     Settings 1, byte 21  02 -> 01        Pulse set on the R4's menu, no app write
+06:12:44.270  tx     BTreqMUTE:4                          jammers to receive only
+                     RDrespACK                            no RDrptMUTE
+                     Settings 1, byte 21  01 -> 02        next laser record field 8 = -1
+06:13:28.062  tx     BTreqMUTE:3                          jammers back
+                     RDrespACK                            no RDrptMUTE
+                     Settings 1, byte 21  02 -> 01        Pulse again, field 8 -> 0
+06:13:32      tx     BTreqMUTE:4                          byte 21 -> 02
+06:13:36      tx     BTreqMUTE:3                          byte 21 -> 01
+06:13:39      tx     BTreqMUTE:4                          byte 21 -> 02
 ```
 
 On the R8 the Laser TP byte read `00` and the jammer bytes `ff`, the same as the R4 with Laser TP Off. The R8 session reached only the Basic tab, which has no Laser section, so the R8's jammer enable and jammer indices are Inferred from the R4 and R8W (question 135).

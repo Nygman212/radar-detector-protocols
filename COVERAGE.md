@@ -32,13 +32,14 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Direction | n/a (Inferred) | n/a | Verified | Verified | Verified |
 | Telemetry | Verified, notifies | Verified | Verified, notified on UI 145, poll to be safe | Verified | Verified |
 | Photo radar | Open | Open | Open | Verified (`MRCD` band text) | Open |
-| Mute | Inferred | Verified | Inferred | Verified | Verified |
-| Unmute | Inferred | Inferred | Inferred | Inferred | Inferred |
-| Lockout | Inferred | Inferred | Inferred | Inferred | Verified |
+| Mute | Verified | Verified | Inferred | Verified | Verified |
+| Unmute | Verified | Inferred | Inferred | Inferred | Inferred |
+| Lockout | Refused with no GPS fix (Verified), open with a fix | Inferred | Inferred | Inferred | Verified |
 | Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified as a read, indices Inferred | Verified (85 settings, laser jammer settings included) | Inferred |
 
-- Unmute (`BTreqMUTE:0`) works on the R-series. Which models exactly is Inferred.
-- Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W with jammers.
+- Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4. Which other models exactly is Inferred.
+- The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified.
+- Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W and the R4 with jammers. On the R4 they change Settings 1 byte 21.
 - Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, including TP5.
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.
 - The original R9 (non-W) hasn't been tested.
