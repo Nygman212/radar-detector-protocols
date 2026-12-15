@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, and 131 to 135 in 0.10.3. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, and 136 and 137 in 0.10.4. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -33,7 +33,7 @@ The Escort page gives a real hex example for every message except these. Login b
 - **`AA` actual speed** and **`AD`** from the official app to an Escort model. Both are on the Cobra page. **How to answer:** a capture of the official app with a GPS fix, moving.
 - **`F3` and `F4`** unknown setting replies. **How to answer:** send `F5 02 82 <n>` for a setting number the model lacks.
 - **`9A`, `9B`, `A0`, `A8`, and `C0` requests** from public notes. Not tried.
-- **Any MaxCam 360c frame.** The MaxCam 360c samples on the page come from captures that aren't on disk, so none are in the test vectors. **How to answer:** any official app capture with a MaxCam 360c.
+- **Any MaxCam 360c frame.** **Answered in 0.10.4.** A 2026-12-14 capture of the official app connecting to our MaxCam 360c is on disk, and 12 of its frames are in the test vectors. Alerts and writes from that capture: none yet.
 
 ## Escort Redline 360c
 
@@ -74,10 +74,12 @@ Everything here comes from our own Ci through a third-party iPhone client on 202
 26. **Does `9E 00` unmute?** **How to answer:** mute a live alert with `F5 02 9E 01`, send `F5 02 9E 00`, and listen.
 27. **Direction.** The `82` form has no direction byte. Does the MaxCam 360c ever switch to `A9`? **Lead:** the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9) documents arrows and front and rear meters, so the detector knows direction. **How to answer:** rear and side sources, logging every alert frame.
 28. **Lockout `80` and unlock `81`.** **Lead:** the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) documents a native TrueLock GPS filter with lockout and unlock from the mute button. Whether a client can reach it over BLE is a separate question. **How to answer:** as for the Redline 360c.
-29. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** On the M2 it carries the `AA 55` camera channel. How to reach it on the MaxCam 360c is open. **How to answer:** a full service dump after connecting, and a capture of the official app while changing a camera setting.
+29. **Dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`.** **Mostly answered in 0.10.4:** the official app's full discovery found it with `b5e22df7` and `b5e22df8`, and it carries the M2's `AA 55` channel (`06`, `1F`, `07` replies seen). What is left: the camera setting names, and the `1F` reply. **How to answer:** a capture of the official app while changing each camera setting.
 30. **Do speed updates stop the link drops?** **How to answer:** send `A9`, `AA`, and `AB` like the official app does and time the session.
-31. **Are the setting numbers the same as the Redline 360c's?** **How to answer:** `82` reads for every number, then one-change diffs.
+31. **Are the setting numbers the same as the Redline 360c's?** **Mostly answered in 0.10.4:** the same 21 numbers, and the `8B` lists match the Max 360c Mk II's except Meter Mode `06` (no `05` or `07`) and Interface Mode `23` (`00 01`, not `01 02`). What is left: names from the official app. **How to answer:** a Drive Smarter settings sweep of the MaxCam 360c.
 32. **A K and an X alert record.** **How to answer:** a door opener or a K and X source, logging `82`.
+136. **Does the MaxCam 360c need encryption at all?** The official app logged in and read everything on an unencrypted link after the pairing was refused (2026-12-14). Whether a third-party client can skip pairing too, and whether alerts and writes work unencrypted, I don't know yet. **How to answer:** connect without pairing from a test client, log in, write one setting, and wait for an alert.
+137. **MaxCam 360c Interface Mode `23`.** Its `8B` list is `00 01`, where the Max 360c Mk II allows `01 02`. What `00` and `01` are called on the MaxCam 360c I don't know yet. **How to answer:** toggle Interface Mode in the official app with the snoop log on.
 
 ## Escort Max 4
 

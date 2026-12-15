@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.4 (2026-12-15)
+
+The first capture of our own MaxCam 360c with the official app, from an Android HCI snoop log on 2026-12-14. The app connected and read the detector for 2 minutes 19 seconds. No setting was written, so this is a read-only map, not a sweep.
+
+- MaxCam 360c settings: `84 00` returns the same 21 numbers as the Redline 360c and Max 360c Mk II. Every `8B` allowed list was read. Two differ from the Max 360c Mk II: Meter Mode `06` has no `05` or `07`, and Interface Mode `23` allows `00 01`, not `01 02`. Names stay Inferred from the Max 360c Mk II.
+- MaxCam 360c band block: five bytes, `22 02 3A 39 00`, now from our capture. Its supported mask `27 02 7F 7F 06` has no POP bit and no b5 (Mesta Fusion on the other models).
+- MaxCam 360c markers `97 1B 01` with mask `9B 1B 21`, and the K filter group `D1` and `D3` with the same ids and replies as the Max 360c Mk II. Read only.
+- MaxCam 360c link: it sends an SMP Security Request right after connecting. The pairing was refused, and the official app still logged in and read everything on the unencrypted link. The official app also ran the withheld pre-login step on it.
+- MaxCam 360c GATT: the official app's full discovery found the `8e6ed51a` service and the dash cam service `c46b558b` with `b5e22df7` and `b5e22df8`. That service carries the M2's `AA 55` channel, same framing and checksum. Commands `06`, `15`, `16`, `17`, `1F`, and `07` seen. The settings ids differ from the M2's. Wi-Fi details are not reproduced.
+- MaxCam 360c Device Information: Model `MXC360C`, Software Revision `1.15`, PnP product `0x0053`.
+- 12 MaxCam 360c frames and 3 client frames in the Escort test vectors, the first from a MaxCam 360c.
+- `OPEN-QUESTIONS.md`: "Any MaxCam 360c frame" answered. 29 and 31 mostly answered. New 136 (encryption) and 137 (Interface Mode names).
+- Not covered: no new Max 4, Redline 360c, or Uniden R8 traffic. The planned MaxCam 360c and R8 sweeps did not run (the phone was locked).
+
 ## 0.10.3 (2026-12-15)
 
 An official app settings sweep of our own Uniden R4 and a short R8 session, from Android HCI snoop logs on 2026-12-14. Every narrated R4 change was matched to its write and the byte that changed in the Settings 1 notification.

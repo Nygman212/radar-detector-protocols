@@ -23,15 +23,15 @@ Spelling: prose uses Redline 360c, Max 360c Mk II, MaxCam 360c, Redline Ci 360c,
 | Alert frame | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records |
 | Direction in alerts | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | none in `82` | none in `82`, no arrows |
 | Strength in alerts | 0 to 31 | 0 to 31 | see Long form | steps of 6 | 0 to 31 |
-| Pre-login step | yes | open | yes | no | no |
+| Pre-login step | yes | open | yes | not needed by a third-party client. The official app does it | no |
 | Mute `9E 01` | works | not tested | not tested | works | not tested |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | not confirmed | not tested |
 | Lockout `80` / unlock `81` | Inferred | Inferred | Inferred | Inferred | Inferred |
 | Locked-out alerts | not seen | band byte bit 5 clear | not seen | not seen | not seen |
 | Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | after `A5` | with its first `A2`, then again every 7.5 s |
-| Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | Redline 360c map assumed | full map below |
-| K filter group `D1` | yes | yes | yes | not tested | no (`F0`). K Notch is setting `2A` |
-| Band block | 6 bytes, map below, labels from the official app | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 5 bytes seen | 6 bytes, full map below |
+| Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | Redline 360c numbers and allowed lists read from the unit, not swept | full map below |
+| K filter group `D1` | yes | yes | yes | yes, read only | no (`F0`). K Notch is setting `2A` |
+| Band block | 6 bytes, map below, labels from the official app | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 5 bytes. Mask has no POP bit and no b5 | 6 bytes, full map below |
 | Laser frequency field | `00 00`. r0 not always `00`, see Laser | r0 `01`, r1 gun ID, see Laser | not captured | `00 00` | `00 00` |
 | Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | not captured | `99 03 82` every 80 s |
 | Family byte in `95` | `00` | `00` | `00` | `00` | `00` |
@@ -108,13 +108,15 @@ F5  len  cmd  data...
 
 ## Pairing and connecting
 
-- Every characteristic in the detector service needs an encrypted, bonded link. Device Information reads don't. Verified.
+- Every characteristic in the detector service needs an encrypted, bonded link. Device Information reads don't. Verified on the Redline 360c, Max 360c Mk II, and Max 4. **Not on the MaxCam 360c:** see below.
 - "Just Works" bonding with Secure Connections works on the Redline 360c, Max 360c Mk II, MaxCam 360c, and Max 4 with no button press, in 1 to 3 seconds. The detector reports NoInputNoOutput. Verified.
 - Max 4 and Max 360c Mk II: a write before pairing fails with ATT error `05` (Insufficient Authentication). Pair, then write again. Verified.
 - **MaxCam 360c: delete your bond before each connect.** Reconnecting with saved keys hangs. A fresh pairing works every time. It also often fails 1 to 3 connection attempts before one succeeds. Verified. The first pairing after a reconnect can fail and then work on a retry 2 seconds later. Verified. Don't show that as a refusal.
+- **MaxCam 360c works unencrypted.** On 2026-12-14 the MaxCam 360c sent an SMP Security Request (bond, Secure Connections, no MITM) 33 ms after the link came up. The phone answered 8 s later with Pairing Failed, reason `09`, and never sent a Pairing Request or Start Encryption. The official app still logged in, read every setting, the band block, markers, and K filters, and used the dash cam channel on that link for 2 minutes 19 seconds. Verified. So the MaxCam 360c doesn't require encryption for `F5` traffic. Whether a bonded link behaves any differently I don't know yet.
 - **Stale bond on the Redline 360c.** If the detector no longer has your bond, the link comes up, your encryption request gets no answer, and the link drops after about 5 seconds. Verified. Delete your bond and pair again. Another central pairing with the detector may replace your bond. Inferred.
 - **Always finish the login.** After a session that paired and sent a status request with no login, a Redline 360c refused the same client for over ten minutes while other centrals could still connect. Verified. That only a power cycle clears it is Inferred.
 - **Pre-login step on the Redline 360c and Max 360c Mk II.** The official app performs an extra step before the login on the Redline 360c and the Max 360c Mk II. Details are withheld for now while we follow up with the manufacturer. A third-party client that skips it pairs and subscribes, but gets no reply at all to `A3` or `94`. Verified. That the step is required for the login is Inferred. Back off and show a clear status instead of re-pairing in a loop.
+- The official app performed the same withheld step on the MaxCam 360c on 2026-12-14, before its `A3`. Verified. A third-party client logged in to the MaxCam 360c without it earlier, so it isn't needed there. Verified.
 - **Max 360c Mk II needs an encrypted, bonded link before the account characteristic write.** It uses numeric comparison pairing. Without the bond the write fails with ATT error `05`, and the detector does not answer until the link is bonded and encrypted. Verified.
 - The Redline 360c drops an idle link after 30 to 60 seconds. Verified.
 - **Redline Ci 360c link drops.** In every Ci session so far the link dropped with iOS CBError 6 (connection timed out), typically within 15 to 60 s of coming up and often sooner, parked too. See Link drops under Redline Ci 360c. This is an observation. The cause is open.
@@ -127,8 +129,7 @@ Detector service `b5e22de9-31ee-42ab-be6a-9be0837aa344`. Characteristic UUIDs co
 - `b5e22deb`. Notify. Detector to client `F5` frames. On the MaxCam 360c a read returns the last frame sent. Verified.
 - `b5e22dec` to `b5e22df2`. Seven more characteristics on the Redline 360c and Max 360c Mk II (write, notify and read, write and read, in turn). Verified present. Purpose open. Don't write to them.
 - The Max 4 has `...dea`, `...deb`, and `...dec` (write) only. The official app doesn't use `...dec`. Verified.
-- The MaxCam 360c has only `...dea` and `...deb`. Verified.
-- MaxCam 360c second service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`: advertised, but not found after connecting. Dash cam control is Inferred. See Dash cam.
+- MaxCam 360c: the detector service holds only `...dea` (write) and `...deb` (notify). Verified. A full discovery by the official app on 2026-12-14 also found the service `8e6ed51a-eadb-4809-8b87-a972f8f58359` with `b5e22ded` to `b5e22df6`, as on the Redline 360c, and the dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60` with `b5e22df7` (write) and `b5e22df8` (notify). Verified. An earlier third-party session found only the detector service. See Dash cam.
 
 Device Information on the Redline 360c (Verified):
 
@@ -149,6 +150,12 @@ Device Information on the Max 360c Mk II (Verified):
 - PnP ID: USB vendor source, vendor `0x22E3`, product `0x0059`, version `0x0100`.
 - Serial Number: present.
 
+Device Information on the MaxCam 360c (Verified, 2026-12-14):
+
+- Manufacturer Name `ESCORT, Inc.`, Model Number `MXC360C`, Software Revision `0x2A28` `1.15`.
+- PnP ID: USB vendor source, vendor `0x22E3`, product `0x0053`, version `0x0100`.
+- Serial Number: present.
+- `b5e22df4` in the `8e6ed51a` service reads back a string made of the model and the serial number. Never publish yours.
 
 ## Startup sequence
 
@@ -223,7 +230,7 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `F0` | Unsupported command | detector to phone | `F5 02 F0 D1` |
 | `F3`, `F4` | Unknown setting | detector to phone | No captured example yet |
 
-Login bytes are withheld on purpose, not missing. The repo doesn't publish them. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or Max 360c Mk II on 2026-12-13 or 2026-12-14. No MaxCam 360c capture is on disk yet, so MaxCam 360c samples below are listed as text only.
+Login bytes are withheld on purpose, not missing. The repo doesn't publish them. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or Max 360c Mk II on 2026-12-13 or 2026-12-14. The first MaxCam 360c capture is from 2026-12-14 (the official app connecting and reading, no setting writes). MaxCam 360c samples marked with that date come from it. Older MaxCam 360c samples are listed as text only.
 
 ### Phone to detector
 
@@ -1315,9 +1322,38 @@ Sensitivity is confirmed with two identical `8A` frames on the Redline 360c and 
 
 ### MaxCam 360c
 
-- Same setting numbers as the Redline 360c, from the same menu. Inferred.
-- Allowed values read from the unit: `01` `00 01 06 05`, `16` `03 02 01 00`, `1B` `01 02 04`. Verified.
-- Sensitivity write `F5 03 83 01 05` read back `8A 01 05`, restored with `01 00`. Verified.
+- `84 00` returns 21 pairs in one `F5 2B 8A` frame, with the same 21 setting numbers as the Redline 360c and Max 360c Mk II. Verified (official app, 2026-12-14).
+- The official app then asked `82 <n>` for each of the 21. Every allowed list below is the MaxCam 360c's own `8B` reply. Verified.
+- The MaxCam 360c settings were not swept. No setting was written from the official app, so the names are the Max 360c Mk II's labels. Inferred for the MaxCam 360c.
+- Sensitivity write `F5 03 83 01 05` read back `8A 01 05`, restored with `01 00`. Verified (third-party client, earlier).
+
+| No. | Setting (Max 360c Mk II label) | Read | `8B` allowed list | Same as the Max 360c Mk II? |
+|---|---|---|---|---|
+| `01` | Sensitivity | `00` | `00 01 06 05` | same values, other order |
+| `02` | Brightness | `04` | `00 01 02 03 04` | same |
+| `04` | Pilot Mode | `00` | `00 0A` | same |
+| `06` | Meter Mode | `06` | `00 04 02 06 08 03` | **no `05` and no `07`**, the two "Front/Rear 2 Signals" modes |
+| `07` | AutoMute | `03` | `00 02 03 04` | same |
+| `08` | Audio Tones | `03` | `00 03 02` | same values, other order |
+| `09` | Shifts | `04` | `00 01 02 03 04 05 06` | same |
+| `0A` | Voice | `00` | `00 01` | same |
+| `0D` | Auto Power | `00` | `00 02 03 04 05` | same |
+| `0E` | Units | `00` | `00 01` | same |
+| `0F` | GPS Filter | `01` | `00 01` | same |
+| `10` | AutoLearn | `01` | `00 01` | same |
+| `13` | Cruise Alert | `00` | `14 A0 05` (20 to 160, step 5) | same |
+| `14` | Over Speed Alert | `00` | `14 A0 05` | same |
+| `15` | Language | `00` | `00 01` | same |
+| `16` | Display Color | `03` | `03 02 01 00` | same values, reversed |
+| `17` | Display Actual Speed | `01` | `00 01` | same |
+| `1A` | User Mode | `01` | `01 00` | same values, reversed |
+| `1B` | Arrow Mode | `01` | `01 02 04` | same |
+| `1C` | Over Speed Limit Alert | `00` | `00 01 02 03 04 05 06 07` | same |
+| `23` | Interface Mode | `00` | `00 01` | **different**. The Max 360c Mk II allows `01 02` |
+
+- What `23` `00` and `01` are called on the MaxCam 360c I don't know yet. Don't write `02` to it.
+- Other replies at connect (Verified): GPS `81 01`, capabilities `A8 07`, markers `97 1B 01`, marker mask `9B 1B 21`, K filters `AC 02 01 03 01 05 01 06 00`, and `AE <id> 00 00 01` for each of `D3 02`, `03`, `05`, `06`. The same K filter ids and marker bits as the Max 360c Mk II. Not written on the MaxCam 360c.
+- The login ran in the documented MaxCam 360c order: `A3`, the detector's `A2`, `A5`, then the detector's `A1` 4.3 s after `A5`, `A4`, and `F5 02 A3 00`. Verified.
 
 ### Max 4 (Verified)
 
@@ -1461,7 +1497,10 @@ F5 07 85 22 02 12 79 00 02      Mesta Fusion on. Max 360c Mk II, official app
 - The app shows six Ka Narrow switches. b2 bit 6 and b3 bits 0 to 6 have no switch on its page and stayed as read. The `8F` mask `2F 02 7F 7F 06 02` still lists them. What they do on this model I don't know yet.
 - **SuperWide hides the Narrow rows, the detector keeps the bits.** With SuperWide on, the app hides Ka-Band Narrow 1 to 6. The SuperWide write kept b2 at `12`, so the Narrow choices are still stored. Verified. The hiding is the app's page, not the detector.
 
-**MaxCam 360c**, five bytes seen: `8C 22 02 3A 39 00`. Same layout as the Redline 360c's first five bytes. Inferred.
+**MaxCam 360c, five bytes.** Read with `F5 01 86` on 2026-12-14: `F5 06 8C 22 02 3A 39 00`. Its supported mask is `F5 06 8F 27 02 7F 7F 06`, also five bytes. Verified.
+
+- Compared with the `2F 02 7F 7F 06 02` mask of the Redline 360c, Max 4, and Max 360c Mk II, the MaxCam 360c mask has no b0 bit 3 (POP on the other models) and no b5 (Mesta Fusion on the other models). Verified as read.
+- The layout of b0 to b4 is the Redline 360c's. Inferred. No band switch was toggled on the MaxCam 360c, so no bit has a MaxCam 360c label yet.
 
 ## Redline Ci 360c
 
@@ -1519,8 +1558,14 @@ F5 06 8B 01 00 01 05 06      08:44:10.597, the same reply again. Redline Ci 360c
 Dash cam control over BLE is in scope. Video transfer over Wi-Fi is not.
 
 - The `MAXcam360` advert carries a second service, `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`. Verified.
-- It wasn't found after connecting to the detector. How to reach it is open.
-- On the Escort M2 dash cam the same service is real and carries the camera command channel. See [`M2.md`](M2.md). That the MaxCam 360c uses it the same way is Inferred.
+- An earlier third-party session didn't find it after connecting. The official app's full discovery on 2026-12-14 did: `b5e22df7` (write) and `b5e22df8` (notify), the same characteristics as on the Escort M2. Verified.
+- **It carries the M2's `AA 55` camera channel.** The official app turned on notifications on `df8` and wrote `AA 55` frames to `df7`. Each reply came back on `df8` in the M2 framing: header `AA 55`, 16-bit little-endian length of `cmd` plus data, `cmd`, data, a 16-bit little-endian byte sum of `cmd` plus data, and `BB 66`. All six replies checked. See [`M2.md`](M2.md). Verified.
+- Commands the official app sent at connect, all with no data: `06`, `15`, `17`, `16`, `1F`. Then `07` (read all settings) about 1 minute 40 s later. Verified.
+- `06` reply: `AA 55 05 00 06 01 02 04 05 12 00 BB 66`. The M2 sent `01 02 04` with a length of 4. Meaning open on both.
+- `15`, `16`, `17` replies: Wi-Fi details, out of scope as on the M2. Not reproduced.
+- `1F` reply: 26 bytes of data, not the M2's ASCII version string. What it holds I don't know yet.
+- `07` reply: 21 pairs of 16-bit id and 16-bit value, 85 bytes of body over five notifications, the same layout as the M2. Ids `01 02 03 05 06 0B 0D 0E 0F 11 12 14 15 16 17 18 1A 1D 21 24 26`. Verified. Compared with the M2's settings table, `01`, `0D`, `15`, `1D`, and `26` are new, and the M2's `09`, `0C`, `19`, `22`, and `25` are missing. Names for the MaxCam 360c camera settings I don't know yet. The M2 names are a lead only.
+- No camera setting was written. Don't write one from a client until a capture shows the official app doing it.
 - Camera controls such as emergency clip and microphone are Inferred from the manual.
 
 ## Quirks

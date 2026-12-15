@@ -6,7 +6,7 @@
 #   Its times are local (UTC-8) as written in the log.
 # Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
 # Non-F5 notifications from the Max 4 are left out too. Their meaning is open.
-# No MaxCam 360c frames: none of its captures are on disk yet.
+# MaxCam 360c frames: from the official app connecting and reading on 2026-12-14 (no setting writes).
 # expect: fields the decoder in clients/escort/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
 brand: escort
@@ -517,6 +517,68 @@ frames:
     hex: "F5 03 8A 06 01"
     expect: {type: settings, settings: {"06": 1}}
 
+  # ---- MaxCam 360c, official app connect and reads, 2026-12-14 (local time, UTC-8). Not swept
+  - name: model reply
+    model: MaxCam 360c
+    source: snoop 23:00:28.203 (2026-12-14)
+    hex: "F5 15 95 00 45 53 43 4F 52 54 20 4D 41 58 63 61 6D 20 33 36 30 63 00"
+    expect: {type: model, family: 0, name: ESCORT MAXcam 360c}
+  - name: version reply
+    model: MaxCam 360c
+    source: snoop 23:00:30.825 (2026-12-14)
+    hex: "F5 18 92 40 45 53 43 4F 52 54 20 4D 41 58 63 61 6D 20 33 36 30 63 52 32 33 00"
+    expect: {type: version, version: ESCORT MAXcam 360cR23}
+  - name: all settings, 21 pairs
+    model: MaxCam 360c
+    source: snoop 23:00:28.411 (2026-12-14)
+    hex: "F5 2B 8A 01 00 02 04 04 00 06 06 07 03 08 03 09 04 0A 00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 03 17 01 1A 01 1B 01 1C 00 23 00"
+    expect: {type: settings, settings: {"01": 0, "02": 4, "06": 6, "16": 3, "1C": 0, "23": 0}}
+  - name: meter mode allowed values, no 05 or 07
+    model: MaxCam 360c
+    source: snoop 23:00:30.548 (2026-12-14)
+    hex: "F5 08 8B 06 00 04 02 06 08 03"
+    expect: {type: setting_info, setting: "06", allowed: [0, 4, 2, 6, 8, 3]}
+  - name: interface mode allowed values
+    model: MaxCam 360c
+    source: snoop 23:00:32.197 (2026-12-14)
+    hex: "F5 04 8B 23 00 01"
+    expect: {type: setting_info, setting: "23", allowed: [0, 1]}
+  - name: cruise alert range
+    model: MaxCam 360c
+    source: snoop 23:00:31.537 (2026-12-14)
+    hex: "F5 05 8B 13 14 A0 05"
+    expect: {type: setting_info, setting: "13", allowed: [20, 160, 5]}
+  - name: band block, five bytes
+    model: MaxCam 360c
+    source: snoop 23:00:32.465 (2026-12-14)
+    hex: "F5 06 8C 22 02 3A 39 00"
+    expect: {type: band_block, block: "22 02 3A 39 00"}
+  - name: supported band mask, five bytes
+    model: MaxCam 360c
+    source: snoop 23:00:32.346 (2026-12-14)
+    hex: "F5 06 8F 27 02 7F 7F 06"
+    expect: {type: band_mask, block: "27 02 7F 7F 06"}
+  - name: marker bits
+    model: MaxCam 360c
+    source: snoop 23:00:32.525 (2026-12-14)
+    hex: "F5 03 97 1B 01"
+    expect: {type: markers, m1: 27, m2: 1}
+  - name: supported marker mask
+    model: MaxCam 360c
+    source: snoop 23:00:32.404 (2026-12-14)
+    hex: "F5 03 9B 1B 21"
+    expect: {type: marker_mask, m1: 27, m2: 33}
+  - name: K filter values
+    model: MaxCam 360c
+    source: snoop 23:00:36.125 (2026-12-14)
+    hex: "F5 09 AC 02 01 03 01 05 01 06 00"
+    expect: {type: k_filters, values: {"02": 1, "03": 1, "05": 1, "06": 0}}
+  - name: K filter range, Ka Notch
+    model: MaxCam 360c
+    source: snoop 23:00:36.485 (2026-12-14)
+    hex: "F5 05 AE 06 00 00 01"
+    expect: {type: k_filter_range, id: "06", range: [0, 0, 1]}
+
 streams:
   - name: login accepted and four more frames in one notification
     model: Redline 360c
@@ -570,6 +632,9 @@ client_frames:
   - {name: login state, model: Redline 360c, source: snoop 17:09:01.951, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
   - {name: login state, model: Max 4, source: snoop 18:11:02.097, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
   - {name: login state, model: Max 360c Mk II, source: snoop 19:00:29.141, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: login state, model: MaxCam 360c, source: snoop 23:00:23.650 (2026-12-14), hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: read all K filters, model: MaxCam 360c, source: snoop 23:00:36.030 (2026-12-14), hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
+  - {name: read one K filter range, model: MaxCam 360c, source: snoop 23:00:36.405 (2026-12-14), hex: "F5 02 D3 06", cmd: "D3", data: ["06"]}
   - {name: read all settings, model: Redline 360c, source: snoop 17:09:05.619, hex: "F5 02 84 00", cmd: "84", data: ["00"]}
   - {name: setting info request, model: Redline 360c, source: snoop 17:09:06.363, hex: "F5 02 82 01", cmd: "82", data: ["01"]}
   - {name: display color Green, model: Redline 360c, source: snoop 17:12:07.736, hex: "F5 03 83 16 02", cmd: "83", data: ["16", "02"]}
