@@ -13,9 +13,9 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 74 frames, 7 streams, 26 client frames |
+| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 85 frames, 7 streams, 31 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
-| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 41 frames, 2 streams, 11 client frames |
+| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
 | Uniden | 19 | 15 | 3 | 1 | all five models | 42 values, 12 commands, 22 setting offsets |
 | Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
@@ -67,8 +67,8 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Mute | Verified. Button state in `99` | Open | Open | Verified | Open |
 | Unmute | Verified none | Open | Open | Open | Open |
 | Lockout | Inferred | Locked-out alerts Verified (band bit 5 clear). `80` and `81` Inferred | Inferred | Inferred | Inferred |
-| Settings | Verified (full map) | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (read, Redline 360c map). Writes open | Verified (read, sensitivity write) | Verified (full map, writes) |
-| Band block | Verified, three labels Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (read) | Inferred | Verified (full map, writes) |
+| Settings | Verified (full map) | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (read, sensitivity write) | Verified (full map, writes) |
+| Band block | Verified, three labels Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Inferred | Verified (full map, writes) |
 | Speed limit `A9` | Verified as sent (`00 00` only) | Verified in mph | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) |
 | Laser gun ID | n/a. r0 type field open | Verified (r1). Names by shot order, Inferred | Open | n/a | n/a |
 | Jam state over BLE | n/a | Open (not seen in two Shift-mode frames) | n/a | n/a | n/a |
@@ -104,9 +104,9 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Mute | Verified | Verified (echo and status) |
 | Unmute | Verified (`9E 00`) | Echoed. Effect open (auto mute) |
 | Lockout | Verified (needs GPS fix, Inferred) | Open (no GPS, Inferred) |
-| Settings | Verified (6 settings) | Verified (all 13 named, writes. Cruise and over speed stepping open) |
-| Band block | Verified | Verified (X, K, Ka Super Wide, laser bits) |
-| Markers (`93`, `97`, `9B`) | Open (`97` seen) | Verified (red light camera, speed camera, speed trap) |
+| Settings | Verified (all 17, writes) | Verified (all 13 named, writes. Cruise and over speed stepping open) |
+| Band block | Verified (X, K, Ka Super Wide, laser, MultaRadar) | Verified (X, K, Ka Super Wide, laser bits) |
+| Markers (`93`, `97`, `9B`) | Verified (red light camera, speed camera, speed trap) | Verified (red light camera, speed camera, speed trap) |
 | Laser pulse rate | Verified | Verified |
 | Dash cam | n/a | n/a |
 

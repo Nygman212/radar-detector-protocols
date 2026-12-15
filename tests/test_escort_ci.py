@@ -48,4 +48,4 @@ def test_ci_band_block_change_is_x_multaradar_mesta():
     before = mod.band_block_bits(bytes.fromhex("0202 3A79 0000"))
     after = mod.band_block_bits(bytes.fromhex("0302 3A79 0602"))
     changed = {k for k in before if before[k] != after[k]}
-    assert changed == {"x", "multaradar", "mesta_fusion"}
+    assert changed == {"x", "multaradar", "multaradar_cd", "multaradar_ct", "mesta_fusion"}

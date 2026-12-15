@@ -29,9 +29,9 @@ Spelling: prose uses Redline 360c, Max 360c Mk II, MaxCam 360c, Redline Ci 360c,
 | Lockout `80` / unlock `81` | Inferred | Inferred | Inferred | Inferred | Inferred |
 | Locked-out alerts | not seen | band byte bit 5 clear | not seen | not seen | not seen |
 | Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | after `A5` | with its first `A2`, then again every 7.5 s |
-| Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | Redline 360c map | Redline 360c map assumed | full map below |
+| Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | Redline 360c map assumed | full map below |
 | K filter group `D1` | yes | yes | yes | not tested | no (`F0`). K Notch is setting `2A` |
-| Band block | 6 bytes | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes | 5 bytes seen | 6 bytes, full map below |
+| Band block | 6 bytes | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 5 bytes seen | 6 bytes, full map below |
 | Laser frequency field | `00 00`. r0 not always `00`, see Laser | r0 `01`, r1 gun ID, see Laser | not captured | `00 00` | `00 00` |
 | Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | not captured | `99 03 82` every 80 s |
 | Family byte in `95` | `00` | `00` | `00` | `00` | `00` |
@@ -443,7 +443,7 @@ F5 07 85 00 02 3A 79 00 00
             02 3A 79 00 00   b1 to b5 unchanged. Redline 360c, official app, X toggled from the default 20
 ```
 
-#### `93` Write marker bits (Verified, Redline 360c and Max 4)
+#### `93` Write marker bits (Verified, Redline 360c, Max 4, and Max 360c Mk II)
 
 Phone to detector. Reply: `F5 03 97 <m1> <m2>`.
 
@@ -461,16 +461,16 @@ F5 03 93 1B 21
             21   red light and speed camera, air patrol on. Redline 360c, official app
 ```
 
-#### `D0` Write one K filter (Verified, Redline 360c)
+#### `D0` Write one K filter (Verified, Redline 360c and Max 360c Mk II)
 
-Phone to detector. Reply: `F5 03 AC <id> <v>`. The Max 360c Mk II answers the same way.
+Phone to detector. Reply: `F5 03 AC <id> <v>`.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `03` |
 | 2 | 1 | cmd | `D0` |
-| 3 | 1 | id | `02` K filter, `03` K notch, `05` K notch 2, `06` second K notch (name Inferred) |
+| 3 | 1 | id | `02` K Filter, `03` K Notch, `05` K Notch 2, `06` Ka Notch (name Verified on the Max 360c Mk II) |
 | 4 | 1 | value | `00` off, `01` on |
 
 ```text
@@ -896,7 +896,7 @@ F5 09 AC 02 01 03 01 05 01 06 00
          02 01                      K filter on
                03 01                K notch on
                      05 01          K notch 2 on
-                           06 00    second K notch off. Redline 360c, official app
+                           06 00    Ka Notch off (name Verified on the Max 360c Mk II). Redline 360c, official app
 ```
 
 #### `AE` K filter range (Verified, Redline 360c and Max 360c Mk II)
@@ -1244,27 +1244,57 @@ F5 06 A9 01 08 38 3F 00
 
 Sensitivity is confirmed with two identical `8A` frames on the Redline 360c and Max 4. Verified.
 
-**Cruise alert and over speed.** When the user steps either one down, the official app sends `00`, which turns the alert off. Seen on the Redline 360c, Max 4, and Cobra RAD 490i. Verified. Stepping up sends the right mph value. Verified. When the alert is turned off and on again, the official app sends `14` (20 mph), not the last value. Verified on the Max 4. These look like app quirks, not detector behavior. Inferred. Write the mph value you want directly.
+**Cruise alert and over speed.** When the user steps either one down, the official app sends `00`, which turns the alert off. Seen on the Redline 360c, Max 4, Max 360c Mk II, Cobra RAD 490i, and Cobra RAD 700i. Verified. Stepping up sends the right mph value. Verified. When the alert is turned off and on again, the official app sends `14` (20 mph). Verified on the Max 4 and Max 360c Mk II. On the Max 360c Mk II the cruise speed was 40 before the steps. Stepping 55, 50, 45, 40 wrote `13 00` three times, so the detector was already off at the first step down. Off wrote `00` again and On wrote `13 14`. So the speed shown after On came from the app, not from a value the detector kept. These look like app quirks, not detector behavior. Inferred. Write the mph value you want directly.
 
-**K filter group, Redline 360c and Max 360c Mk II.** Written with `F5 03 D0 <id> <v>`, confirmed with `AC <id> <v>`. Each is `00` off or `01` on. Verified on the Redline 360c. The Max 360c Mk II answers `D1` and `D3` the same way. Verified.
+**K filter group, Redline 360c and Max 360c Mk II.** Written with `F5 03 D0 <id> <v>`, confirmed with `AC <id> <v>`. Each is `00` off or `01` on. Verified on both. On the Max 360c Mk II each id was toggled from the official app under its label.
 
-- `02` K filter.
-- `03` K notch.
-- `05` K notch 2.
-- `06` a second K notch control, off by default. Name Inferred. Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists four controls on the Redline 360c, Max 360c Mk II, and Max 360 Mk II: K Notch, K Notch 2, Ka Notch, and K Filter. Documented by the manufacturer. That makes Ka Notch the candidate name for `06`. The name alone can't confirm the id, question 19.
+- `02` K Filter.
+- `03` K Notch.
+- `05` K Notch 2.
+- `06` Ka Notch, off by default. Verified on the Max 360c Mk II, where the app's Ka Notch switch wrote `D0 06 01` and `D0 06 00`. Inferred for the Redline 360c. Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists four controls on the Redline 360c, Max 360c Mk II, and Max 360 Mk II: K Notch, K Notch 2, Ka Notch, and K Filter. Documented by the manufacturer. That makes Ka Notch the candidate name for `06`. The name alone can't confirm the id, question 19.
 
-**Marker bits, Redline 360c and Max 4.** Written with `F5 03 93 <m1> <m2>`, confirmed with `97`. A set bit shows that marker type. Verified on both.
+**Marker bits, Redline 360c, Max 4, and Max 360c Mk II.** Written with `F5 03 93 <m1> <m2>`, confirmed with `97`. A set bit shows that marker type. Verified on all three. On the Max 360c Mk II each of the six switches was toggled from the official app under its label: Red Light Camera, Speed Camera, Speed Trap, Other, Red Light & Speed Camera, and Air Patrol.
 
 - m1 bit 0 (`0x01`) red light camera, bit 1 (`0x02`) speed camera, bit 3 (`0x08`) speed trap, bit 4 (`0x10`) other.
 - m2 bit 0 (`0x01`) red light and speed camera, bit 5 (`0x20`) air patrol.
 - Other bits never used. The `9B 1B 21` mask at connect matches the used bits. Inferred.
 
-### Max 360c Mk II
+### Max 360c Mk II (Verified)
 
-- Same setting numbers as the Redline 360c. Every `82` allowed list is byte for byte the Redline 360c's, including meter mode and arrow mode `1B` and over speed limit `1C`. Verified. Use the Redline 360c map.
-- `84 00` returns all 43 bytes in one `8A` frame. Verified.
-- Other replies at connect: GPS `81 01`, capabilities `A8 07`, markers `97 1B 01`, marker mask `9B 1B 21`. Verified.
-- No writes tested.
+- Same setting numbers as the Redline 360c. Every `82` allowed list is byte for byte the Redline 360c's, including meter mode and arrow mode `1B` and over speed limit `1C`.
+- `84 00` returns all 43 bytes in one `8A` frame.
+- Other replies at connect: GPS `81 01`, capabilities `A8 07`, markers `97 1B 01`, marker mask `9B 1B 21`.
+- Every setting below was written from the official app and confirmed with the `8A` echo. Names are the official app's labels. Firmware `1.066X4.1965`.
+
+| No. | Setting | Values |
+|---|---|---|
+| `01` | Sensitivity | `00` Auto, `01` AutoNoX, `05` Highway, `06` AutoLoK |
+| `02` | Brightness | `00` Full dark, `01` Minimum, `02` Medium, `03` Maximum, `04` Auto |
+| `04` | Pilot Mode | `00` Full Word, `0A` Full Word Scanning Bar |
+| `06` | Meter Mode | `00` Standard Signal Meter, `04` Standard Front/Rear 1 Signal, `05` Standard Front/Rear 2 Signals, `02` SpecDisplay / Tech Display, `06` SpecDisplay/ Tech Display Front/Rear 1 Signal, `07` SpecDisplay/ Tech Display Front/Rear 2 Signals, `08` Expert Meter / Threat Display Front/Rear, `03` Simple |
+| `07` | AutoMute | `00` Off, `02` Low, `03` Medium, `04` High |
+| `08` | Audio Tones | `00` Standard, `02` Mild, `03` Standard Plus |
+| `09` | Shifts | `00` Off, `01` Receive Only, `02` Shift, `03` Shift 4 Seconds, `04` Shift 6 Seconds, `05` Shift 8 Seconds, `06` Shift 10 Seconds |
+| `0A` | Voice | `00` Off, `01` On |
+| `0D` | Auto Power | `00` Off, `02` 1 Hour, `03` 2 Hours, `04` 4 Hours, `05` 8 Hours |
+| `0E` | Units | `00` Imperial, `01` Metric |
+| `0F` | GPS Filter | `00` Off, `01` On |
+| `10` | AutoLearn | `00` Off, `01` On |
+| `13` | Cruise Alert | mph value, `00` Off. `14` (20) to `37` (55) written |
+| `14` | Over Speed Alert | mph value, `00` Off. `14` (20) to `23` (35) written |
+| `15` | Language | `00` English, `01` Spanish |
+| `16` | Display Color | `00` Amber, `01` Red, `02` Green, `03` Blue |
+| `17` | Display Actual Speed | `00` Off, `01` On |
+| `1A` | User Mode | `00` Novice, `01` Advanced |
+| `1B` | Arrow Mode | `01` Single, `02` Multiple, `04` Band |
+| `1C` | Over Speed Limit Alert | `00` Off, `01` At Limit, `02` 5 Over, `03` 7 Over, `04` 10 Over, `05` 15 Over, `06` 20 Over, `07` 25 Over |
+| `23` | Interface Mode | `01` Mode 1, `02` Mode 2 |
+
+- The meter mode names are the official app's strings as shown, spacing included.
+- These labels confirm, for the Max 360c Mk II, the names marked Inferred in the Redline 360c table: pilot, audio tones, Shift 4 s, AutoLearn, and display actual speed.
+- K filter group: all four ids written with their labels, see K filter group above.
+- Marker bits: all six switches written with their labels, see Marker bits above.
+- The official app sends `00` when stepping cruise or over speed down, and `14` when the alert is turned back on. See Cruise alert and over speed above.
 
 ### Redline Ci 360c
 
@@ -1357,7 +1387,32 @@ F5 07 8C 03 02 3A 79 06 02      after, 08:50:03.200. Redline Ci 360c
 - MultaRadar CD and CT are `02` and `04` in b4. Verified as a pair. **Which bit is CD and which is CT is open on the Ci**, because both were turned on together. The Max 4 labels say `02` CD and `04` CT.
 - The Ci's supported mask is `8F 0F 02 7F 7F 06 02`. b0 bit 5 (laser), which the other models offer, isn't in it, and stayed clear all session. Verified.
 
-**Max 360c Mk II, six bytes.** Seen `8C 22 02 12 79 00 00`. Same layout as the Redline 360c. Inferred.
+**Max 360c Mk II, six bytes.** Same layout as the Max 4. Default `22 02 12 79 00 00`. Each switch on the official app's Band Settings page was toggled under its label, and the detector echoed each write. Verified:
+
+| Byte | Bit | Mask | Band |
+|---|---|---|---|
+| b0 | 0 | `01` | X-Band |
+| b0 | 1 | `02` | K-Band |
+| b0 | 2 | `04` | Ka-Band SuperWide |
+| b0 | 3 | `08` | POP |
+| b0 | 5 | `20` | Laser |
+| b1 | 1 | `02` | TSR |
+| b2 | 0 to 5 | `01` to `20` | Ka-Band Narrow 1 to 6 |
+| b4 | 1 | `02` | MultaRadar CD |
+| b4 | 2 | `04` | MultaRadar CT |
+| b5 | 1 | `02` | Mesta Fusion |
+
+```text
+F5 07 85 22 02 12 79 00 00      default
+F5 07 85 26 02 12 79 00 00      Ka-Band SuperWide on. b2 keeps 12 (Narrow 2 and 5)
+F5 07 85 22 02 12 79 02 00      MultaRadar CD on
+F5 07 85 22 02 12 79 04 00      MultaRadar CT on
+F5 07 85 22 02 12 79 00 02      Mesta Fusion on. Max 360c Mk II, official app
+```
+
+- On the Max 360c Mk II, MultaRadar CD is b4 `02` and CT is b4 `04`, each echoed on its own. Verified.
+- The app shows six Ka Narrow switches. b2 bit 6 and b3 bits 0 to 6 have no switch on its page and stayed as read. The `8F` mask `2F 02 7F 7F 06 02` still lists them. What they do on this model I don't know yet.
+- **SuperWide hides the Narrow rows, the detector keeps the bits.** With SuperWide on, the app hides Ka-Band Narrow 1 to 6. The SuperWide write kept b2 at `12`, so the Narrow choices are still stored. Verified. The hiding is the app's page, not the detector.
 
 **MaxCam 360c**, five bytes seen: `8C 22 02 3A 39 00`. Same layout as the Redline 360c's first five bytes. Inferred.
 

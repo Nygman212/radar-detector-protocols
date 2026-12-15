@@ -27,7 +27,7 @@ Other Cobra models will go here as captures come in.
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open |
 | Lockout `80` / unlock `81` | Inferred | Inferred | works, needs GPS fix | no GPS, open |
 | GPS `97` reply | `81 01` | `81 01` | `81 01` | `81 00` |
-| Settings map | full map | Redline 360c map assumed | partial map below | map below |
+| Settings map | full map | Redline 360c map assumed | full map below | map below |
 | Display color setting | yes | yes | yes | no |
 | Laser frequency field | `00 00` | `00 00` | gun pulse rate | gun pulse rate |
 | Family byte in `95` | `00` | `00` | `03` | `00` |
@@ -348,7 +348,7 @@ Phone to detector. Reply: `8C` with the same bytes. Risk: persistent.
 | 2 | 1 | cmd | `85` |
 | 3 | 1 | b0 | band enable bits. See Band block |
 | 4 | 3 | b1 to b3 | only seen as `00` |
-| 7 | 1 | b4 | MultaRadar, RAD 700i. `06` on, `00` off |
+| 7 | 1 | b4 | MultaRadar, RAD 700i. `06` on, `00` off. See MultaRadar as one setting |
 
 ```text
 F5 06 85 27 00 00 00 00
@@ -359,7 +359,7 @@ F5 06 85 27 00 00 00 00
 
 - Always write back every byte you read.
 
-#### `93` Write marker bits (Verified, RAD 490i)
+#### `93` Write marker bits (Verified, RAD 490i and RAD 700i)
 
 Phone to detector. Reply: `F5 03 97 <m1> <m2>`. Risk: persistent.
 
@@ -694,7 +694,7 @@ Detector to phone, after `86`, after an `85` write, and after each button press.
 | 2 | 1 | cmd | `8C` |
 | 3 | 1 | b0 | band enable bits. See Band block |
 | 4 | 3 | b1 to b3 | only seen as `00` |
-| 7 | 1 | b4 | MultaRadar, RAD 700i. `06` on, `00` off |
+| 7 | 1 | b4 | MultaRadar, RAD 700i. `06` on, `00` off. See MultaRadar as one setting |
 
 ```text
 F5 06 8C 26 00 00 00 06
@@ -939,19 +939,35 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 
 ### RAD 700i (Verified unless marked)
 
+- `84 00` returns one `8A` frame with 17 pairs. `82 <n>` returns `8B` and then `8A <n> <v>`, as on the RAD 490i.
+- Every setting below was written from the official app and confirmed with the `8A` echo, unless marked. Names are the official app's labels. Detector firmware `M1.2.4.0`.
+
 | No. | Setting | Values |
 |---|---|---|
 | `01` | Sensitivity | `00` Auto, `07` Low, `08` Medium, `09` High, `0A` Extreme |
+| `02` | Brightness | `00` Full dark, `01` Minimum, `02` Medium, `03` Maximum |
 | `07` | Auto mute | `00` Off, `01` On |
+| `0A` | Voice | `00` Off, `01` On |
+| `0E` | Units | `00` Imperial, `01` Metric |
+| `10` | AutoLearn | `00` Off, `01` On |
 | `13` | Cruise alert | mph value, 20 to 45 seen. `00` Off, Verified on the RAD 490i |
+| `14` | Over Speed Alert | mph value `14` to `A0` (20 to 160), step 5, `00` Off. Every step from 20 to 160 was written and echoed |
+| `15` | Language | `00` English, `01` Spanish |
 | `16` | Display color | `01` Red, `02` Green, `03` Blue, `06` Yellow, `07` White |
+| `24` | Detail | `00` Less, `01` More |
 | `25` | Screen saver | `00` Off, `01` 1 minute, `03` 3 minutes |
+| `26` | Smart Power | `00` Off, `01` On |
+| `28` | Low Voltage Alert | `00` Off, `01` On |
 | `29` | Quiet Drive | `00` Off, `01` On |
+| `2B` | K Low Band Enable | `00` Off, `01` On |
+| `2C` | Caution Area | `00` Off, `01` On |
 
-- The official app also reads `02`, `0A`, `0E`, `10`, `14`, `15`, `24`, `26`, `28`, `2B`, `2C` at link-up. On the RAD 490i `02` is brightness, `0A` voice, `0E` units, and `15` language. Inferred for the RAD 700i. The rest are open.
+- Every number the official app reads at link-up now has a name.
 - The sensitivity button cycles Extreme, High, Medium, Low, Auto. Verified.
 - With Quiet Drive on, laser goes quiet by itself after a few seconds, with no mute frame and no status change. Verified.
 - Volume is a physical dial. No volume control over BLE. Verified.
+- **Over Speed Alert step down.** Stepping the speed down in the official app writes `14 00`, which turns the alert off, not the lower mph value. All 29 step-down taps from 160 to 20 wrote `00`, and the detector echoed `00` each time. Every step up wrote the right value. Verified. Same as Cruise alert on the RAD 490i and the Escort models. Write the mph value you want directly.
+- **Taps that send nothing.** Three K Low Band Enable taps, made while the app's settings list showed a spinner, sent no write at all. The link stayed up and polling went on. A later tap wrote `2B 00`. Verified. Don't assume the official app's screen matches the detector. Read `8A` when it matters.
 
 ### RAD 490i (Verified unless marked)
 
@@ -978,15 +994,15 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 - The official app writes each change and relies on the `8A` echo. It doesn't read the settings again. Verified.
 - The official app re-sends a value even when it is already selected. Tapping English while English is set writes `15 00` again. Don't expect it to skip no-op writes. Verified.
 - Voice Off writes `0A 00`, and the `8A` echo confirms it. Verified. In one other session a Voice Off tap sent no write at all. Why is open, question 57.
-- Over Speed Alert and Cruise Alert were only tried On (`14` mph) and Off (`00`). Stepping the mph value is open.
+- Over Speed Alert and Cruise Alert were only tried On (`14` mph) and Off (`00`) on the RAD 490i. On the RAD 700i Over Speed Alert was stepped through every value from 20 to 160. Verified there.
 - Cruise alert step down: the official app sends `00`, which turns the alert off. See the Escort page. Verified.
 
-### Markers (RAD 490i) (Verified)
+### Markers (RAD 490i and RAD 700i) (Verified)
 
 - `F5 03 93 <m1> <m2>` writes the marker bits. The detector echoes `F5 03 97 <m1> <m2>` with the new state. Same command as the Redline 360c and Max 4.
-- m1 bit 0 is Red Light Camera, bit 1 is Speed Camera, bit 3 is Speed Trap. m2 stayed `00`.
+- m1 bit 0 is Red Light Camera, bit 1 is Speed Camera, bit 3 is Speed Trap. m2 stayed `00`. On the RAD 700i each switch was toggled twice from the official app, with the same writes and echoes as the RAD 490i.
 - Start state `1B 00`. Turning one switch off clears only its bit, for example Red Light Camera off writes `1A 00`.
-- At login the detector sends `F5 03 9B 0B 00` and the current bits `F5 03 97 1B 00`. `9B` is the supported mask: bits 0, 1, and 3 are the three switches the app shows. `97` is the current state. Inferred.
+- At login both models send `F5 03 9B 0B 00` and the current bits `F5 03 97 1B 00`. `9B` is the supported mask: bits 0, 1, and 3 are the three switches the app shows. `97` is the current state. Inferred.
 - m1 bit 4 is set in the current state but is not in the mask. The app keeps it set in every write. Send back every bit you read. Verified.
 - The app doesn't read markers when its marker page opens. It relies on the login reply and the echo.
 
@@ -998,22 +1014,34 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 
 | Byte | Bit | Mask | Band | RAD 490i | RAD 700i |
 |---|---|---|---|---|---|
-| b0 | 0 | `01` | X band | Verified | Inferred |
-| b0 | 1 | `02` | K band | Verified | Inferred |
+| b0 | 0 | `01` | X band | Verified | Verified |
+| b0 | 1 | `02` | K band | Verified | Verified |
 | b0 | 2 | `04` | Ka Super Wide | Verified | Verified |
 | b0 | 5 | `20` | Laser | Verified | Verified |
 | b4 | 1, 2 | `06` | MultaRadar | not tested | Verified |
 
 - At login the RAD 490i sends `F5 06 8F 27 00 00 00 00`. That is the supported band mask: X, K, Ka Super Wide, and laser, matching the four switches in the app. Inferred.
-- The 700i's `Ka` label for b0 bit 1 was wrong. The 700i offers the same four band switches. Inferred.
-- RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified.
+- The 700i's earlier `Ka` label for b0 bit 1 was wrong. K-Band off on the RAD 700i writes `24`. Verified.
+- RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified. Our RAD 700i read `26 00 00 00 00` after MultaRadar was turned off in its menu.
 - **Correction:** b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
-- The RAD 490i accepts the X band bit (`27`) and echoes it. Verified. A RAD 700i write of `27` is also X band. Inferred.
+- Both models accept the X band bit (`27`) and echo it. Verified.
 - The official app writes the band block with `F5 06 85` and gets `F5 06 8C` with the same bytes. Verified.
 
 ### MultaRadar as one setting
 
-The Cobra's own menu has one MultaRadar switch, b4 `06` or `00`. Verified. The official app shows separate MRCD and MRCT switches that send `02` and `04`. Whether the Cobra honors one without the other is open.
+The Cobra's own menu has one MultaRadar switch, b4 `06` or `00`. Verified. The official app shows separate MultaRadar CD and MultaRadar CT switches. On the RAD 700i the detector rewrites b4 from bit 1 (`02`). Verified from these writes and echoes:
+
+```text
+F5 06 85 26 00 00 00 02      MultaRadar CD on
+F5 06 8C 26 00 00 00 06      echo: both bits set, MultaRadar on
+F5 06 85 26 00 00 00 04      MultaRadar CD off, CT bit left set
+F5 06 8C 26 00 00 00 00      echo: MultaRadar off
+F5 06 85 26 00 00 00 04      MultaRadar CT on
+F5 06 8C 26 00 00 00 00      echo: still off. RAD 700i, official app
+```
+
+- `02` turns MultaRadar on and the detector stores `06`. `04` alone is stored as `00`. Verified on the RAD 700i.
+- So the app's MultaRadar CT switch can't turn MultaRadar on by itself. Write `06` or `00`.
 
 ## Quirks
 

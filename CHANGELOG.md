@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.1 (2026-12-14)
+
+Official app settings sweeps of our own Cobra RAD 700i and Escort Max 360c Mk II, from one Android HCI snoop log on 2026-12-14. Every narrated change was matched to its write and the detector's echo.
+
+- Cobra RAD 700i: all 17 settings the official app reads are now named and written: Brightness `02`, Voice `0A`, Units `0E`, AutoLearn `10`, Over Speed Alert `14`, Language `15`, Detail `24`, Smart Power `26`, Low Voltage Alert `28`, K Low Band Enable `2B`, and Caution Area `2C` are new. Over Speed Alert was stepped through every value from 20 to 160 in steps of 5.
+- Cobra RAD 700i: markers `93` work as on the RAD 490i. Band block X and K bits confirmed. The detector stores a MultaRadar CD write of b4 `02` as `06` and a CT write of `04` as `00`.
+- Max 360c Mk II: every setting written under its official app label, with the same numbers and values as the Redline 360c. Meter mode strings are quoted as the app shows them.
+- Max 360c Mk II: full band block map, each switch toggled on its own, including MultaRadar CD `02` and CT `04` in b4 and Mesta Fusion in b5. With Ka-Band SuperWide on, the app hides the Narrow switches but the detector keeps the Narrow bits.
+- Max 360c Mk II: K filter id `06` is Ka Notch (the app's label). All six marker switches written.
+- Step down in the official app writes `00` (off) for Over Speed Alert on the RAD 700i (29 of 29 taps) and for Cruise and Over Speed Alert on the Max 360c Mk II. Turning cruise back on writes `14` (20 mph).
+- Three RAD 700i K Low Band Enable taps during an app spinner sent no write.
+- `clients/escort/decoder.py` band block bits add `ka_narrow`, `multaradar_cd`, and `multaradar_ct`. `clients/cobra/decoder.py` returns band block `bits`. 20 new frames and 9 client frames in the Escort and Cobra test vectors.
+- `OPEN-QUESTIONS.md`: 40 answered. 19 answered for the Max 360c Mk II. 44 and 53 narrowed. Lead added to 18.
+
 ## 0.10.0 (2026-12-14)
 
 A new brand, the AntiLaser Priority (ALP) laser jammer, from one parked capture of our own ALP through a third-party iPhone client.

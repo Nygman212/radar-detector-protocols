@@ -15,6 +15,18 @@ BANDS = {0: "X", 1: "Ku", 2: "K", 4: "Ka", 5: "POP", 6: "Laser", 7: "Strelka"}
 PHOTO = {0: "MultaRadar CD", 1: "MultaRadar CT", 2: "Gatso", 3: "VG-2", 4: "Robot"}
 
 
+def band_block_bits(block):
+    """Cobra band block b0 to b4 as switches. X, K, Ka Super Wide, and laser are Verified on the RAD 700i and RAD 490i.
+
+    b4 is one MultaRadar setting on the RAD 700i: 06 on, 00 off.
+    """
+    b = bytes(block)
+    out = {"x": bool(b[0] & 0x01), "k": bool(b[0] & 0x02), "ka_superwide": bool(b[0] & 0x04), "laser": bool(b[0] & 0x20)}
+    if len(b) >= 5:
+        out["multaradar"] = b[4] != 0
+    return out
+
+
 def frame(cmd, *data):
     """Build a client frame: F5, len, cmd, data."""
     return bytes([0xF5, 1 + len(data), cmd, *data])
@@ -109,7 +121,7 @@ def decode(fr):
     elif cmd == 0x8B:
         out.update(type="setting_info", setting="%02X" % d[0], allowed=list(d[1:]))
     elif cmd == 0x8C:
-        out.update(type="band_block", block=d.hex(" ").upper())
+        out.update(type="band_block", block=d.hex(" ").upper(), bits=band_block_bits(d))
     elif cmd == 0x8F:
         out.update(type="band_mask", block=d.hex(" ").upper())
     elif cmd == 0x97:

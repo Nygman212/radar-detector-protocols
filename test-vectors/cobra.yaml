@@ -217,6 +217,53 @@ frames:
     hex: "F5 03 9B 0B 00"
     expect: {type: marker_mask, m1: 11, m2: 0}
 
+  # ---- RAD 700i settings sweep in the official app, 2026-12-14
+  - name: over speed alert 160 mph confirmed
+    model: RAD 700i
+    source: snoop 15:06:31.691 (2026-12-14)
+    hex: "F5 03 8A 14 A0"
+    expect: {type: settings, settings: {"14": 160}}
+  - name: setting info, over speed alert (min, max, step)
+    model: RAD 700i
+    source: snoop 14:54:05.230 (2026-12-14)
+    hex: "F5 05 8B 14 14 A0 05"
+    expect: {type: setting_info, setting: "14", allowed: [20, 160, 5]}
+  - name: Low Voltage Alert on confirmed
+    model: RAD 700i
+    source: snoop 15:00:41.445 (2026-12-14)
+    hex: "F5 03 8A 28 01"
+    expect: {type: settings, settings: {"28": 1}}
+  - name: Smart Power on confirmed
+    model: RAD 700i
+    source: snoop 15:01:09.220 (2026-12-14)
+    hex: "F5 03 8A 26 01"
+    expect: {type: settings, settings: {"26": 1}}
+  - name: AutoLearn off confirmed
+    model: RAD 700i
+    source: snoop 15:14:41.593 (2026-12-14)
+    hex: "F5 03 8A 10 00"
+    expect: {type: settings, settings: {"10": 0}}
+  - name: band block after K-Band off
+    model: RAD 700i
+    source: snoop 15:18:17.444 (2026-12-14)
+    hex: "F5 06 8C 24 00 00 00 00"
+    expect: {type: band_block, block: "24 00 00 00 00", bits: {x: false, k: false, ka_superwide: true, laser: true, multaradar: false}}
+  - name: band block after a MultaRadar CD write of 02 (the detector stores 06)
+    model: RAD 700i
+    source: snoop 15:18:31.064 (2026-12-14)
+    hex: "F5 06 8C 26 00 00 00 06"
+    expect: {type: band_block, block: "26 00 00 00 06", bits: {k: true, multaradar: true}}
+  - name: supported band mask
+    model: RAD 700i
+    source: snoop 14:54:05.324 (2026-12-14)
+    hex: "F5 06 8F 27 00 00 00 06"
+    expect: {type: band_mask, block: "27 00 00 00 06"}
+  - name: marker bits after Speed Camera off
+    model: RAD 700i
+    source: snoop 15:15:41.865 (2026-12-14)
+    hex: "F5 03 97 19 00"
+    expect: {type: markers, m1: 25, m2: 0}
+
   # ---- replies whose meaning is open
   - name: A6 after the login
     model: RAD 490i
@@ -262,3 +309,7 @@ client_frames:
   - {name: Quiet Drive on, source: snoop 18:50:18.488, hex: "F5 03 83 29 01", cmd: "83", data: ["29", "01"]}
   - {name: band block write, source: snoop 18:50:48.740, hex: "F5 06 85 27 00 00 00 00", cmd: "85", data: ["27", "00", "00", "00", "00"]}
   - {name: marker write, source: snoop 02:33:50.803 (2026-12-14), hex: "F5 03 93 1A 00", cmd: "93", data: ["1A", "00"]}
+  - {name: over speed alert 160 mph, model: RAD 700i, source: snoop 15:06:31.617 (2026-12-14), hex: "F5 03 83 14 A0", cmd: "83", data: ["14", "A0"]}
+  - {name: over speed alert step down as the official app sends it (turns it off), model: RAD 700i, source: snoop 15:06:40.430 (2026-12-14), hex: "F5 03 83 14 00", cmd: "83", data: ["14", "00"]}
+  - {name: Smart Power on, model: RAD 700i, source: snoop 15:01:09.104 (2026-12-14), hex: "F5 03 83 26 01", cmd: "83", data: ["26", "01"]}
+  - {name: MultaRadar CD on as the official app sends it, model: RAD 700i, source: snoop 15:18:30.955 (2026-12-14), hex: "F5 06 85 26 00 00 00 02", cmd: "85", data: ["26", "00", "00", "00", "02"]}

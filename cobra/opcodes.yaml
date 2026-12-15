@@ -53,7 +53,7 @@ requests:
   - {cmd: "80", name: lock out current alert, frame: "F5 01 80", reply: "F5 02 84 6F", risk: persistent, status: verified, note: "stored by GPS, applies on the next encounter. Needs a GPS fix (inferred). The ack is not proof, check band byte bit 5"}
   - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline 360c's"}
-  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", models: [RAD 490i], risk: persistent, status: verified, note: "m1 bit 0 red light camera, bit 1 speed camera, bit 3 speed trap. m2 00. Write back every bit you read, including bit 4"}
+  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", models: [RAD 490i, RAD 700i], risk: persistent, status: verified, note: "m1 bit 0 red light camera, bit 1 speed camera, bit 3 speed trap. m2 00. Write back every bit you read, including bit 4"}
   - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "F5 06 8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read. Verified on the RAD 700i and RAD 490i"}
   - cmd: "9E"
     name: mute and unmute
@@ -81,7 +81,7 @@ replies:
   - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00"], status: verified, note: "family byte doesn't mean Cobra"}
   - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline 360c's 97 (inferred)"}
   - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
-  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. b4 06 matching its MultaRadar setting is inferred"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. X, K, Ka Super Wide, laser, and MultaRadar are the switches the app shows. That the mask means supported is inferred"}
   - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i, RAD 700i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
   - cmd: "99"
     name: status
@@ -117,11 +117,11 @@ band_block:
   write: "F5 06 85 b0 b1 b2 b3 b4"
   bits:
     b0:
-      "0x01": {name: X band, RAD 490i: verified, RAD 700i: inferred}
-      "0x02": {name: K band, RAD 490i: verified, RAD 700i: inferred, note: "corrects the earlier Ka reading"}
+      "0x01": {name: X band, status: verified}
+      "0x02": {name: K band, status: verified, note: "corrects the earlier Ka reading"}
       "0x04": {name: Ka Super Wide, status: verified}
       "0x20": {name: laser, status: verified}
-    b4: {"06": MultaRadar on, "00": MultaRadar off, models: [RAD 700i], status: verified, note: "one MultaRadar setting in the detector's menu. App sends 02 and 04 for separate MRCD and MRCT switches, effect open"}
+    b4: {"06": MultaRadar on, "00": MultaRadar off, models: [RAD 700i], status: verified, note: "one MultaRadar setting in the detector's menu. The app sends 02 and 04 for separate MRCD and MRCT switches. The RAD 700i stores 02 as 06 and 04 as 00 (verified). Write 06 or 00"}
   rad_700i: {default: "26 00 00 00 06", status: verified}
   rad_490i: {default: "26 00 00 00 00", status: verified}
 
@@ -130,18 +130,31 @@ settings:
   info: "F5 02 82 <n>"
   write: "F5 03 83 <n> <v>"
   confirm: "F5 03 8A <n> <v>"
-  cruise_step_down: {seen: "the official app sends 13 00 when the user steps cruise alert down", status: verified, client_rule: "write the mph value directly"}
+  cruise_step_down: {seen: "the official app sends 00 when the user steps cruise alert or over speed alert down", models: [RAD 490i, RAD 700i], note: "cruise on the RAD 490i, over speed on the RAD 700i (29 of 29 step-down taps)", status: verified, client_rule: "write the mph value directly"}
+  silent_taps: {seen: "three RAD 700i K Low Band Enable taps during an app spinner sent no write. The link and polling stayed up", status: verified}
   rad_700i:
     status: verified
+    names: "official app labels, each confirmed with the 8A echo, unless open (2026-12-13 and 14)"
+    info_reply: "8B <n> <values>, then 8A <n> <v>"
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
+      - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum}}
       - {n: "07", name: auto mute, values: {"00": Off, "01": On}}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
+      - {n: "10", name: autolearn, values: {"00": Off, "01": On}}
       - {n: "13", name: cruise alert, values: "mph, 20 to 45 seen. 00 off (verified on the RAD 490i)"}
+      - {n: "14", name: over speed alert, values: "mph 14 to A0 step 5, 00 off", note: "every step 20 to 160 written and echoed. Step down from the app writes 00"}
+      - {n: "15", name: language, values: {"00": English, "01": Spanish}}
       - {n: "16", name: display color, values: {"01": Red, "02": Green, "03": Blue, "06": Yellow, "07": White}}
+      - {n: "24", name: detail, values: {"00": Less, "01": More}}
       - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
+      - {n: "26", name: smart power, values: {"00": Off, "01": On}}
+      - {n: "28", name: low voltage alert, values: {"00": Off, "01": On}}
       - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
-    read_but_unmapped: ["10", "14", "24", "26", "28", "2B", "2C"]
-    from_rad_490i: {"02": brightness, "0A": voice, "0E": units, "15": language, status: inferred}
+      - {n: "2B", name: k low band enable, values: {"00": Off, "01": On}}
+      - {n: "2C", name: caution area, values: {"00": Off, "01": On}}
+    marker_bits: {default: "1B 00", layout: "same as the RAD 490i", status: verified}
   rad_490i:
     status: verified
     names: "official app labels, each confirmed with the 8A echo, unless open"

@@ -10,7 +10,7 @@ family: escort
 models:
   - {name: Redline 360c, family_byte: "00", alert_form: A9, unmute: false, status: verified}
   - {name: MaxCam 360c, family_byte: "00", alert_form: "82", unmute: open, status: verified}
-  - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "read with the official app. Same settings and band layout as the Redline 360c. No writes tested"}
+  - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "every setting, band switch, marker switch, and K filter written from the official app under its label (2026-12-14). Same settings numbers and band layout as the Redline 360c"}
   - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "full settings and band map written from the official app. Mute and lockout not tested. Third-party client login verified"}
   - {name: Redline Ci 360c, family_byte: "00", model_string: "REDLINE Ci 360c", alert_form: A9, status: verified, source: "our own unit through a third-party iPhone client, 2026-12-14. Official app not captured", note: "same login order and settings numbers as the Redline 360c. Laser r1 is a gun ID. Locked-out records clear band bit 5"}
   - {name: "Max 360, Max 360c, Max 360 Mk II", status: open, note: "not tested"}
@@ -99,11 +99,11 @@ requests:
   - {cmd: "82", name: setting info, frame: "F5 02 82 <n>", reply: "8B", risk: read-only, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "ignored before login. Numbers and values differ per model", example_redline_ci_360c: "F5 03 83 09 02, reply F5 03 8A 09 02 in 167 ms"}
   - {cmd: "84", name: all settings, frame: "F5 02 84 00", reply: "8A", risk: read-only, status: verified}
-  - {cmd: "85", name: write band block, frame: "F5 <len> 85 <block>", reply: "8C with the same bytes", risk: persistent, status: verified, models: [Redline 360c, Max 4], note: "Redline 360c 6 bytes. Write back every byte you read. Cobra in cobra/opcodes.yaml"}
+  - {cmd: "85", name: write band block, frame: "F5 <len> 85 <block>", reply: "8C with the same bytes", risk: persistent, status: verified, models: [Redline 360c, Max 4, Max 360c Mk II], note: "Redline 360c 6 bytes. Write back every byte you read. Cobra in cobra/opcodes.yaml"}
   - {cmd: "86", name: read band block, frame: "F5 01 86", reply: "8C", risk: read-only, status: verified}
   - {cmd: "89", name: version, frame: "F5 01 89", reply: "92", risk: read-only, status: verified}
   - {cmd: "91", name: model info, frame: "F5 01 91", reply: "95", risk: read-only, status: verified}
-  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", risk: persistent, status: verified, models: [Redline 360c, Max 4]}
+  - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", risk: persistent, status: verified, models: [Redline 360c, Max 4, Max 360c Mk II]}
   - {cmd: "94", name: status, frame: "F5 01 94", reply: "99", risk: read-only, status: verified}
   - {cmd: "97", name: gps fitted, frame: "F5 01 97", reply: "F5 02 81 01", risk: read-only, status: verified}
   - {cmd: "9A", name: display message, risk: reversible, status: inferred}
@@ -129,7 +129,7 @@ requests:
   - {cmd: "AB", name: over-speed data, frame: "F5 02 AB 00", risk: reversible, status: verified, note: "every 4 to 5 seconds"}
   - {cmd: "AC", name: display capabilities, frame: "F5 01 AC", reply: "F5 02 A8 07", risk: read-only, status: verified}
   - {cmd: "C0", name: comm init, risk: risky, status: inferred, note: "not tried"}
-  - {cmd: "D0", name: write K filter setting, frame: "F5 03 D0 <id> <v>", reply: "F5 03 AC <id> <v>", risk: persistent, status: verified, models: [Redline 360c]}
+  - {cmd: "D0", name: write K filter setting, frame: "F5 03 D0 <id> <v>", reply: "F5 03 AC <id> <v>", risk: persistent, status: verified, models: [Redline 360c, Max 360c Mk II]}
   - {cmd: "D1", name: read all K filter settings, frame: "F5 02 D1 00", reply: "AC <id> <v> pairs", risk: read-only, status: verified, models: [Redline 360c, Max 360c Mk II], note: "Max 4 replies F5 02 F0 D1, unsupported"}
   - {cmd: "D3", name: read one K filter range, frame: "F5 02 D3 <id>", reply: "F5 05 AE <id> 00 00 01", risk: read-only, status: verified, models: [Redline 360c, Max 360c Mk II]}
   - {cmd: "AE", name: sent after each alert ends, frame: "F5 01 AE", risk: risky, status: open, note: "official app sends it 3 to 7 s after an alert ends and after lockout taps. Not a mute. With several detectors connected it goes to some of them, not always all. Do not send"}
@@ -268,7 +268,12 @@ band_block:
     open: "which b4 bit is CD and which is CT on the Ci"
     shifter_not_in_block: "b1 stayed 02 with setting 09 at 01 and 03"
     status: verified
-  max_360c_mkii: {seen: "22 02 12 79 00 00", layout: "same as the Redline 360c (inferred)"}
+  max_360c_mkii:
+    default: "22 02 12 79 00 00"
+    status: verified
+    verified: ["b0 0x01 X-Band", "b0 0x02 K-Band", "b0 0x04 Ka-Band SuperWide", "b0 0x08 POP", "b0 0x20 Laser", "b1 0x02 TSR", "b2 0x01 to 0x20 Ka-Band Narrow 1 to 6", "b4 0x02 MultaRadar CD", "b4 0x04 MultaRadar CT", "b5 0x02 Mesta Fusion"]
+    no_switch_in_app: "b2 bit 6 and b3. Kept as read"
+    superwide: "the app hides the Narrow switches while SuperWide is on. The detector keeps the b2 Narrow bits (verified)"
   maxcam_360c: {seen: "22 02 3A 39 00", layout: "same as the Redline 360c's first five bytes (inferred)"}
 
 settings:
@@ -305,7 +310,7 @@ settings:
       - {id: "02", name: K filter, values: {"00": Off, "01": On}}
       - {id: "03", name: K notch, values: {"00": Off, "01": On}}
       - {id: "05", name: K notch 2, values: {"00": Off, "01": On}}
-      - {id: "06", name: "second K notch control (name inferred)", values: {"00": Off, "01": On}, note: "Ka Notch is the candidate name: Escort documents it for the Redline 360c, Max 360c Mk II, and Max 360 Mk II. Open, question 19"}
+      - {id: "06", name: Ka notch, values: {"00": Off, "01": On}, name_status: "verified on the Max 360c Mk II (app label Ka Notch). Inferred for the Redline 360c"}
     marker_bits:
       m1: {"0x01": red light camera, "0x02": speed camera, "0x08": speed trap, "0x10": other}
       m2: {"0x01": red light and speed camera, "0x20": air patrol}
@@ -314,8 +319,8 @@ settings:
     allowed_seen: {"01": ["00", "01", "06", "05"], "16": ["03", "02", "01", "00"], "1B": ["01", "02", "04"]}
     write_tested: {frame: "F5 03 83 01 05 then F5 03 83 01 00", status: verified}
   cruise_and_over_speed:
-    step_down: {seen: "the official app sends 00 (off) when the user steps 13 or 14 down", models: [Redline 360c, Max 4], status: verified, cause: "app quirk (inferred)"}
-    re_enable: {seen: "after off then on, the official app sends 14 (20 mph), not the last value", models: [Max 4], status: verified}
+    step_down: {seen: "the official app sends 00 (off) when the user steps 13 or 14 down", models: [Redline 360c, Max 4, Max 360c Mk II], status: verified, cause: "app quirk (inferred)"}
+    re_enable: {seen: "after off then on, the official app sends 14 (20 mph)", models: [Max 4, Max 360c Mk II], status: verified, note: "on the Max 360c Mk II the detector already held 00 from the first step down, so no speed was kept to restore"}
     client_rule: "write the mph value you want directly"
   redline_ci_360c:
     numbers: "same 21 numbers as the Redline 360c in one F5 2B 8A dump"
@@ -336,7 +341,31 @@ settings:
   max_360c_mkii:
     numbers: "same as the Redline 360c. Every 82 allowed list matches the Redline 360c byte for byte"
     status: verified
-    writes: "not tested"
+    names: "official app labels, each written and confirmed with the 8A echo (2026-12-14)"
+    list:
+      - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
+      - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum, "04": Auto}}
+      - {n: "04", name: pilot mode, values: {"00": Full Word, "0A": Full Word Scanning Bar}}
+      - {n: "06", name: meter mode, values: {"00": Standard Signal Meter, "04": "Standard Front/Rear 1 Signal", "05": "Standard Front/Rear 2 Signals", "02": "SpecDisplay / Tech Display", "06": "SpecDisplay/ Tech Display Front/Rear 1 Signal", "07": "SpecDisplay/ Tech Display Front/Rear 2 Signals", "08": "Expert Meter / Threat Display Front/Rear", "03": Simple}}
+      - {n: "07", name: automute, values: {"00": Off, "02": Low, "03": Medium, "04": High}}
+      - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild, "03": Standard Plus}}
+      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": Shift 4 Seconds, "04": Shift 6 Seconds, "05": Shift 8 Seconds, "06": Shift 10 Seconds}}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "0D", name: auto power, values: {"00": Off, "02": 1 Hour, "03": 2 Hours, "04": 4 Hours, "05": 8 Hours}}
+      - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
+      - {n: "0F", name: gps filter, values: {"00": Off, "01": On}}
+      - {n: "10", name: autolearn, values: {"00": Off, "01": On}}
+      - {n: "13", name: cruise alert, values: "mph, 00 off", written: "14 to 37 (20 to 55)"}
+      - {n: "14", name: over speed alert, values: "mph, 00 off", written: "14 to 23 (20 to 35)"}
+      - {n: "15", name: language, values: {"00": English, "01": Spanish}}
+      - {n: "16", name: display color, values: {"00": Amber, "01": Red, "02": Green, "03": Blue}}
+      - {n: "17", name: display actual speed, values: {"00": Off, "01": On}}
+      - {n: "1A", name: user mode, values: {"00": Novice, "01": Advanced}}
+      - {n: "1B", name: arrow mode, values: {"01": Single, "02": Multiple, "04": Band}}
+      - {n: "1C", name: over speed limit alert, values: {"00": Off, "01": At Limit, "02": 5 Over, "03": 7 Over, "04": 10 Over, "05": 15 Over, "06": 20 Over, "07": 25 Over}}
+      - {n: "23", name: interface mode, values: {"01": Mode 1, "02": Mode 2}}
+    k_filter_group: {"02": K Filter, "03": K Notch, "05": K Notch 2, "06": Ka Notch, status: verified, note: "each toggled from the official app under its label, D0 write, AC echo"}
+    marker_bits: {default: "1B 01", layout: "same as the Redline 360c", status: verified, note: "all six switches toggled under their labels"}
   max_4:
     status: verified
     names: "official app labels, each written and confirmed with the 8A echo"

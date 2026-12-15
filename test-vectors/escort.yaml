@@ -379,6 +379,63 @@ frames:
     expect: {type: other, data: "00"}
 
 # Notifications as they arrived, to test reassembly.
+  # ---- Max 360c Mk II settings sweep in the official app, 2026-12-14 (local time, UTC-8)
+  - name: over speed limit alert 25 Over confirmed
+    model: Max 360c Mk II
+    source: snoop 15:37:53.719 (2026-12-14)
+    hex: "F5 03 8A 1C 07"
+    expect: {type: settings, settings: {"1C": 7}}
+  - name: meter mode Expert Meter / Threat Display Front/Rear confirmed
+    model: Max 360c Mk II
+    source: snoop 15:33:33.950 (2026-12-14)
+    hex: "F5 03 8A 06 08"
+    expect: {type: settings, settings: {"06": 8}}
+  - name: marker bits after Air Patrol on
+    model: Max 360c Mk II
+    source: snoop 15:38:46.044 (2026-12-14)
+    hex: "F5 03 97 1B 21"
+    expect: {type: markers, m1: 27, m2: 33}
+  - name: marker bits after Other off
+    model: Max 360c Mk II
+    source: snoop 15:38:59.723 (2026-12-14)
+    hex: "F5 03 97 0B 01"
+    expect: {type: markers, m1: 11, m2: 1}
+  - name: Ka Notch on confirmed
+    model: Max 360c Mk II
+    source: snoop 15:57:27.539 (2026-12-14)
+    hex: "F5 03 AC 06 01"
+    expect: {type: k_filters, values: {"06": 1}}
+  - name: band block, Ka-Band SuperWide on, Narrow bits kept
+    model: Max 360c Mk II
+    source: snoop 16:07:38.539 (2026-12-14)
+    hex: "F5 07 8C 26 02 12 79 00 00"
+    expect: {type: band_block, block: "26 02 12 79 00 00", bits: {ka_superwide: true, k: true, laser: true, ka_narrow: [2, 5, 8]}}
+  - name: band block, TSR off
+    model: Max 360c Mk II
+    source: snoop 16:07:25.069 (2026-12-14)
+    hex: "F5 07 8C 22 00 12 79 00 00"
+    expect: {type: band_block, block: "22 00 12 79 00 00", bits: {tsr: false, ka_superwide: false}}
+  - name: band block, Ka-Band Narrow 6 on
+    model: Max 360c Mk II
+    source: snoop 16:13:21.290 (2026-12-14)
+    hex: "F5 07 8C 22 02 32 79 00 00"
+    expect: {type: band_block, block: "22 02 32 79 00 00", bits: {ka_narrow: [2, 5, 6, 8]}}
+  - name: band block, MultaRadar CD on
+    model: Max 360c Mk II
+    source: snoop 16:13:58.614 (2026-12-14)
+    hex: "F5 07 8C 22 02 12 79 02 00"
+    expect: {type: band_block, block: "22 02 12 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
+  - name: band block, MultaRadar CT on
+    model: Max 360c Mk II
+    source: snoop 16:14:15.235 (2026-12-14)
+    hex: "F5 07 8C 22 02 12 79 04 00"
+    expect: {type: band_block, block: "22 02 12 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
+  - name: band block, Mesta Fusion on
+    model: Max 360c Mk II
+    source: snoop 16:14:31.973 (2026-12-14)
+    hex: "F5 07 8C 22 02 12 79 00 02"
+    expect: {type: band_block, block: "22 02 12 79 00 02", bits: {mesta_fusion: true}}
+
 streams:
   - name: login accepted and four more frames in one notification
     model: Redline 360c
@@ -450,3 +507,8 @@ client_frames:
   - {name: speed limit 35 mph, model: Redline Ci 360c, source: ci-devtrace 08:46:25.152, hex: "F5 03 A9 23 00", cmd: "A9", data: ["23", "00"]}
   - {name: speed limit 30 mph, model: Redline Ci 360c, source: ci-devtrace 09:42:23.951, hex: "F5 03 A9 1E 00", cmd: "A9", data: ["1E", "00"]}
   - {name: no speed limit, model: Redline Ci 360c, source: ci-devtrace 09:36:18.613, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
+  - {name: cruise alert on as the official app sends it (20 mph), model: Max 360c Mk II, source: snoop 15:44:39.934 (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
+  - {name: cruise alert step down as the official app sends it (turns it off), model: Max 360c Mk II, source: snoop 15:44:10.925 (2026-12-14), hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
+  - {name: Ka Notch on, model: Max 360c Mk II, source: snoop 15:57:27.286 (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
+  - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop 15:38:45.906 (2026-12-14), hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
+  - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop 16:07:38.383 (2026-12-14), hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
