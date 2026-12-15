@@ -2,6 +2,23 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.9 (2026-12-15)
+
+Our R8 (UI firmware 145), parked, on 2026-12-15: the official Android app with an HCI snoop log from 10:16 Pacific, then an iPhone app log that records every raw detector string, 10:23 to 10:24. Laser TP was tried On with no working jammer link, then the R8 was power cycled with the jammers unplugged.
+
+- Uniden R8 mute and unmute: `BTreqMUTE:1` and `:0` get `RDrespACK`, then `RDrptMUTE:1=1` or `:0=1`, as notifications on Response `5987b4ef`. Never `BTdnGDEND`. Verified, 11 of 11 (8 in the snoop log, 3 in the iPhone log) on K, Ka, and laser. `RDrespACK` +30 to +54 ms, `RDrptMUTE` +37 to +69 ms after the write. Then no alert notifications for 2.03 to 2.10 s, as on the R4. This was the lead in question 80.
+- The R8's own mute button sends nothing on Response. Verified, 6 of 6 presses on K, Ka, and laser. Field 7 changes in the alert records, after a 2.39 to 2.68 s pause in notifications.
+- New section, Laser on the R8. 105 R8 laser records with no jammers: field 1 `01`, field 3 `8` (the R4 sends `5`), field 4 `0`, field 6 `0` (no direction for laser), eight fields. All 105 of 105. Verified.
+- Field 5 is a gun number: `1` while an LTI 20/20 fired and `2` while a Stalker fired. Verified that it changes with the gun. The two names are Seen once, from my notes. First gun names on the page.
+- New section, Mute on the R8. After both laser app mutes, the R8 sent `0&0&0&0` at the end of the 2 s pause and then the same gun still muted (`2`), 2 ms and 57 ms later. Seen twice. The page now tells clients to take mute from field 7 of every record and not to reset it on an all clear. The R4's separate carry-over into a new Ka 10 s later stays Seen once.
+- New section, Laser TP on the R8 with no jammers. Laser TP On and Off on the R8's own menu sent Settings 1 notifications and moved the same bytes as on the R4 and R8W. With Laser TP On the R8's screen said "laser interface disconnected" and no laser record came over Bluetooth. Nothing we captured carries the jammer link state. Seen once.
+- After the power cycle with the jammers unplugged, the module versions string read `R8/145/113/126/107/20261110/999/999/113` (field 7 `999`), byte 20 read `ff`, and byte 18 read `01`. Seen once.
+- The R8 notified Settings 1 for Volume changed on its own buttons, 2 of 2. Seen in one session.
+- Rear K frames stayed `1`, 12 of 12, after Rear K Mute Mode was turned Off. Lead on question 141.
+- `opcodes.yaml`: `BTreqMUTE:1` and `:0`, `RDrptMUTE`, alert fields 1, 3, and 5, and the module versions examples updated for the R8.
+- 8 new R8 values and 2 client frames in `test-vectors/uniden.yaml`, exact strings from the captures.
+- `OPEN-QUESTIONS.md`: 80 partly answered for the R8. Leads on 70, 108, 135, 140, and 141. New: 143 (does the R8 report its jammer link) and 144 (R8 Settings 1 byte 18, and byte 20 reading `ff`).
+
 ## 0.10.8 (2026-12-15)
 
 Our R4 (UI firmware 143) with Uniden laser jammers, checked across three sessions on 2026-12-15: the official Android app with an HCI snoop log, and two iPhone app logs that record every raw detector string. A third-party display's log agrees. 942 R4 laser records in all.

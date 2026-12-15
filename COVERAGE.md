@@ -32,18 +32,20 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Direction | n/a (Inferred) | n/a | Verified | Verified | Verified |
 | Telemetry | Verified, notifies | Verified | Verified, notifies on UI 145 (two sessions), poll if nothing arrives | Verified | Verified |
 | Photo radar | Open | Open | Open | Verified (`MRCD` band text) | Open |
-| Mute | Verified | Verified | Inferred | Verified | Verified |
-| Unmute | Verified | Inferred | Inferred | Inferred | Inferred |
+| Mute | Verified | Verified | Verified | Verified | Verified |
+| Unmute | Verified | Inferred | Verified | Inferred | Inferred |
 | Lockout | Refused with no GPS fix (Verified), open with a fix | Inferred | Inferred | Inferred | Verified |
 | Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab. The app shows no laser jammer rows) | Verified (85 settings, laser jammer settings included) | Inferred |
 
-- Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4. Which other models exactly is Inferred.
-- The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified.
+- Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4 and R8. Which other models exactly is Inferred.
+- The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 answers mute and unmute with `RDrptMUTE` too, 11 of 11, and its own mute button sends nothing on Response, 6 of 6. Verified. R8 lockout is open.
 - The R4 and R8 end each setting change with `RDrptSETC:1`, the R8W with `BTdnSDSTR:1`. Verified.
 - Ka Band Sensitivity, Rear K, Ka, and X Band Balance, and K Block1 to 3 Filter Direction: Verified on the R8 only.
 - Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W and the R4 with jammers. On the R4 they change Settings 1 byte 21.
-- Replies come only as notifications on Response `5987b4ef`. A client that doesn't subscribe to it sees no replies. Verified on the R4.
-- R4 laser alert field 1: `02` jamming right now, `01` not jamming. It isn't a gun ID. Field 1 is the only report of Pulse mode's automatic disarm. Verified on the R4 across three sessions. Laser strength is fixed (`5` on the R4), so a laser meter means nothing.
+- Replies come only as notifications on Response `5987b4ef`. A client that doesn't subscribe to it sees no replies. Verified on the R4. On the R8 every reply arrived there too, within 70 ms of the write. Verified.
+- R4 laser alert field 1: `02` jamming right now, `01` not jamming. It isn't a gun ID. Field 1 is the only report of Pulse mode's automatic disarm. Verified on the R4 across three sessions. Laser strength is fixed (`5` on the R4, `8` on the R8 in 105 of 105), so a laser meter means nothing.
+- R8 laser alerts with no jammers: field 1 `01`, field 6 `0` (no direction), and field 5 a gun number, `1` and `2` for two different guns. Verified. The gun names are Seen once.
+- The R8 kept a laser mute across a `0&0&0&0` right after an app mute, 2 of 2. Seen twice. Read field 7 on every record.
 - R4 front-panel mute during an armed laser alert sends `RDrptMUTE:4=1`, and putting the jammers back sends `RDrptMUTE:3=1`, both unprompted. Verified.
 - Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, including TP5.
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.

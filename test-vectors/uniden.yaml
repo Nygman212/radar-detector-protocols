@@ -155,6 +155,38 @@ frames:
     char: alerts
     text: "1,02,LASER,5,0,1,0,1&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{id: "02", bars: 5, gun: "1", mute: 1}]}
+  # R8, UI firmware 145, jammers unplugged, 2026-12-15. Field 3 is always 8 on R8 laser, field 6 always 0.
+  # Gun names are from the tester's notes, seen once. Times are Pacific.
+  - name: R8 laser, gun number 1 (LTI 20/20), no jammers
+    model: R8
+    source: snoop-1215c btsnoop, 10:22:12.973
+    char: alerts
+    text: "1,01,LASER,8,0,1,0,1&0&0&0"
+    expect: {type: alerts, slots: 4, alerts: [{id: "01", band: LASER, bars: 8, raw: 0, gun: "1", direction: null, mute: 1, muted: false}]}
+  - name: R8 laser, gun number 2 (Stalker)
+    model: R8
+    source: iPhone app log 2026-12-15 10:24:12.643
+    char: alerts
+    text: "1,01,LASER,8,0,2,0,1&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", bars: 8, gun: "2", direction: null, mute: 1}]}
+  - name: R8 laser, still muted right after an all clear
+    model: R8
+    source: iPhone app log 2026-12-15 10:24:18.553, 57 ms after 0&0&0&0, BTreqMUTE:1 at 10:24:16.399
+    char: alerts
+    text: "1,01,LASER,8,0,2,0,2&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", gun: "2", mute: 2, muted: true}]}
+  - name: R8 laser, muted on the R8's own button
+    model: R8
+    source: snoop-1215c btsnoop, 10:22:46.929
+    char: alerts
+    text: "1,01,LASER,8,0,1,0,2&0&0&0"
+    expect: {type: alerts, alerts: [{id: "01", bars: 8, gun: "1", mute: 2, muted: true}]}
+  - name: R8 Ka from behind, muted from the app
+    model: R8
+    source: snoop-1215c btsnoop, 10:20:01.928
+    char: alerts
+    text: "1,00,KA,8,183,34.6750,R,2&0&0&0"
+    expect: {type: alerts, alerts: [{band: KA, bars: 8, raw: 183, mhz: 34675, direction: rear, mute: 2, muted: true}]}
 
   # ---- telemetry
   - name: GPS fix, idle
@@ -381,6 +413,18 @@ frames:
     char: response
     text: "RDrptMUTE:0=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
+  - name: R8 mute done
+    model: R8
+    source: snoop-1215c btsnoop, 10:18:44.395, 57 ms after BTreqMUTE:1
+    char: response
+    text: "RDrptMUTE:1=1"
+    expect: {type: done, of: mute, command: RDrptMUTE, arg: "1", result: "1", accepted: true, ok: true}
+  - name: R8 unmute done
+    model: R8
+    source: snoop-1215c btsnoop, 10:18:48.616, 68 ms after BTreqMUTE:0
+    char: response
+    text: "RDrptMUTE:0=1"
+    expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
   - name: R4 jammers to receive only, unprompted
     model: R4
     source: our R4, UI 143, 2026-12-15
@@ -470,11 +514,19 @@ frames:
     char: firmware
     text: "R8/145/113/126/107/20261110/999/000/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "000", bt_wifi: "113"}
+  - name: same R8 after a power cycle with the jammers unplugged, field 7 999
+    model: R8
+    source: snoop-1215c btsnoop, 10:22:08.880
+    char: firmware
+    text: "R8/145/113/126/107/20261110/999/999/113"
+    expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "999", bt_wifi: "113"}
 
 # Commands as the display wrote them. Tests check that frame() builds the same text.
 client_frames:
   - {name: mute, model: R9W, source: drive-r9w/drive-log.txt:376, text: "BTreqMUTE:1", code: MUTE, args: "1"}
   - {name: unmute, model: R9W, source: drive-r9w/drive-log.txt:837, text: "BTreqMUTE:0", code: MUTE, args: "0"}
+  - {name: mute, model: R8, source: "snoop-1215c btsnoop, 10:22:28.756, laser", text: "BTreqMUTE:1", code: MUTE, args: "1"}
+  - {name: unmute, model: R8, source: "snoop-1215c btsnoop, 10:22:32.134, laser", text: "BTreqMUTE:0", code: MUTE, args: "0"}
   - {name: lock out 24.200, model: R9W, source: drive-r9w/drive-log.txt:346, text: "BTreqMMEM:1,24200", code: MMEM, args: "1,24200"}
   - {name: remove the lockout, model: R9W, source: drive-r9w/drive-log.txt:353, text: "BTreqMMEM:0,24200", code: MMEM, args: "0,24200"}
   - {name: jammers to receive only, model: R4W, source: jammer-capture-r4w.log:189, text: "BTreqMUTE:4", code: MUTE, args: "4"}
