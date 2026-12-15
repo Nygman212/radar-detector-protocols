@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, and 143 and 144 in 0.10.9. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, and 145 and 146 in 0.10.10. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -177,6 +177,9 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 
 143. **Does the R8 report its jammer link?** On 2026-12-15, with Laser TP On on the R8's own menu and no working jammer link, a laser shot put "laser interface disconnected" on the R8's screen and gave no laser alert. Over Bluetooth there was no laser record, nothing on Response, and no telemetry change, just two `0&0&0&0` notifications with no alert before them, which fit the shots in time. Seen once. **How to answer:** with the snoop log on, fire one shot at a timed moment with Laser TP On and the jammers unplugged, then again with them plugged in and working, and compare Alerts, Response, telemetry, and Settings 1.
 144. **R8 Settings 1 byte 18, and byte 20 reading `ff`.** After a power cycle with the jammers unplugged on 2026-12-15, our R8's byte 18 went from `ff` to `01` and byte 20 (Laser TP) from `00` to `ff`. Byte 18 is `ff` on the R8W and isn't in the map. Seen once. **How to answer:** read Settings 1 after power cycles with the jammers plugged in and unplugged, and see whether bytes 18 and 20 follow the jammers.
+
+145. **When does the R4 put `-1` in field 8 for a shot in receive mode?** On 2026-12-15 the tester meant shot 2 to be in Receive mode. It came in as `1,01,LASER,5,0,1,0,1,0`, field 8 `0`, and the R4 reported the switch (`RDrptMUTE:4=1`, Settings 1 byte 21 `02`) 5 s after the shot started. Earlier traces show `-1` after a switch. Whether shot 2 simply came before the switch took effect, I don't know yet. **How to answer:** switch to Receive, wait for `RDrptMUTE:4=1` and the Settings 1 notification, then fire and read field 8.
+146. **Can an R4 or R8 laser record say which jammer head saw the laser?** With TP1 set to Front Rx and TP2 to Rear Rx, shots at each head gave identical field 6 and field 8 (`0`) on 2026-12-15, and Response `15005991` stayed `00 00`. R-Tach shows no direction either. Not in anything we captured. **How to answer:** the same two-head test on an R8, and a test with two heads hit at once.
 
 ### Uniden messages with no captured example yet
 

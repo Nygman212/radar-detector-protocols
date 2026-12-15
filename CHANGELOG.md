@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.10 (2026-12-15)
+
+Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, two iPhone app logs that record every raw detector string, 10:55 to 11:06 Pacific. Settings 1 changed for TP1 Front Rx and TP2 Rear Rx between the sessions.
+
+- New section under Laser on the R4, Which jammer head saw the laser. With TP1 set to Front Rx and TP2 to Rear Rx, shots at the front head and at the rear head gave the same field 6 and field 8 (`0`), and an earlier single head set up as rear did too. No laser record says which head saw it. Verified for three shots, and consistent with the earlier session. Clients should not draw a front or rear arrow for Uniden laser from field 6 `0`. R-Tach shows no direction either. Seen once.
+- Response `15005991` sent only `00 00`, 535 notifications, through every laser shot and head change. No jammer link or head data there. Verified across two logs.
+- Settings 1 bytes 22 and 23 held `00` and `02` for TP1 Front Rx and TP2 Rear Rx, as the page already says for bytes 22 to 27. Byte 21 went to `02` and back to `01` with `RDrptMUTE:4=1` and `:3=1`. Verified.
+- `OPEN-QUESTIONS.md`: new 145 (when field 8 reads `-1` for a shot in Receive mode) and 146 (can any laser record say which head saw it). Leads for 143 stay as they were.
+
 ## 0.10.9 (2026-12-15)
 
 Our R8 (UI firmware 145), parked, on 2026-12-15: the official Android app with an HCI snoop log from 10:16 Pacific, then an iPhone app log that records every raw detector string, 10:23 to 10:24. Laser TP was tried On with no working jammer link, then the R8 was power cycled with the jammers unplugged.

@@ -393,6 +393,21 @@ Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, in three sessi
 08:33:09.013  alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     then field 1
 ```
 
+##### Which jammer head saw the laser (Verified, R4)
+
+Our R4 (UI firmware 143) on 2026-12-15, iPhone app log that records every raw detector string, 11:05 to 11:06 Pacific. Laser TP On, Pulse mode, TP1 set to Front Rx (Settings 1 byte 22 `00`) and TP2 set to Rear Rx (byte 23 `02`), TP3 to TP6 Off (`04`). One jammer head was connected at a time, and we fired at one head per shot.
+
+| Shot | Head fired at | Record |
+|---|---|---|
+| 1, 11:05:31 | TP1, front | `1,02,LASER,5,0,1,0,1,0&0&0&0` |
+| 2, 11:05:55 | TP2, rear | `1,01,LASER,5,0,1,0,1,0&0&0&0` |
+| 3, 11:06:20 | TP2, rear | `1,02,LASER,5,0,1,0,1,0&0&0&0` |
+
+- **No field says which head saw the laser.** Fields 6 (direction) and 8 (jammer state) were `0` in all three shots, whether the front head or the rear head was hit. Fields 1 and 2 differ only because of Pulse timing (see above): shot 2 started 24 s after shot 1, inside the 30 s off time, so it started at `01`. A client can read the head setup from Settings 1 bytes 22 to 27 but not which head fired. Seen once for three shots. It matches an earlier session, where a single head set up as rear still gave field 6 `0` and field 8 `0` (10:59 Pacific).
+- **Response `15005991`** sent `00 00` about once a second during all of this, 535 notifications across the 10:55 and 11:05 logs, and never anything else, including during laser shots and the front, rear, and mode changes. It carries no jammer link or head information that we can see.
+- **R-Tach shows a plain laser alert with no direction** with the same setup, per the tester's report of the app screen. Seen once.
+- Settings 1 byte 21 went to `02` (Receive) at 11:06:00 with `RDrptMUTE:4=1` and back to `01` with `RDrptMUTE:3=1` at 11:06:14, both unprompted. The tester meant shot 2 to be in receive mode, but the R4 reported the switch 5 s after that shot began, and shot 2's field 8 was `0`, not `-1`. So we don't know whether the shot was fired before the mode switch took effect or whether receive mode only shows up in field 8 under other conditions (question 145).
+
 #### Laser on the R8 (Verified, R8)
 
 Our R8 (UI firmware 145) on 2026-12-15, Laser TP Off and the laser jammers unplugged, after a power cycle. Two sources: the official Android app with an HCI snoop log (64 laser records, 10:22:12 to 10:22:50 Pacific) and an iPhone app log that records each raw detector string (41 records, 10:23:58 to 10:24:19). 105 R8 laser records in all.
