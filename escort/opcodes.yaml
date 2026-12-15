@@ -256,11 +256,22 @@ band_block:
     b0: {"0x01": X band, "0x02": K band, "0x04": Ka SuperWide, "0x08": POP, "0x20": laser}
     b1: {"0x02": TSR}
     b2: "bits 0-6 Ka Narrow 1-7"
-    b3: "bits 0-2 Ka Narrow 8-10, bits 3-6 K segments 1-4 (no switch on the Max 4)"
+    b3: "bits 0-2 Ka Narrow 8-10, bits 3-6 K-Band Narrow 1-4 (Redline 360c app labels, no switch on the Max 4)"
     b4: {"0x02": MultaRadar CD, "0x04": MultaRadar CT}
     b5: {"0x02": Mesta Fusion}
-  max_4: {default: "22 02 3A 79 00 00", status: verified, note: "every bit toggled from the official app with its label"}
-  redline_360c: {default: "20 02 3A 79 00 00", status: verified, inferred_from_max_4: ["b0 0x01 X band", "b0 0x02 K band", "b5 0x02 Mesta Fusion"]}
+  max_4:
+    default: "22 02 3A 79 00 00"
+    status: verified
+    note: "every bit toggled from the official app with its label (2026-12-13). Swept again 2026-12-14 with the same bytes, except Ka Narrow 7 to 10, which the 2026-12-14 sweep notes did not show on the page (cause open)"
+    multaradar: "CD b4 02 and CT b4 04, each written on its own and echoed as written (verified)"
+    superwide: "SuperWide On kept b2 at 3A in the write, the echo, and a later read (verified)"
+  redline_360c:
+    default: "20 02 3A 79 00 00"
+    status: verified
+    verified_labels_2026_12_14: ["b0 0x02 K-Band", "b4 0x02 MultaRadar CD", "b4 0x04 MultaRadar CT", "b5 0x02 Mesta Fusion"]
+    page_rows: "Laser, POP, X-Band, TSR, Ka-Band SuperWide, Ka-Band Narrow 1 to 10, K-Band, K-Band Narrow 1 to 4, MultaRadar CD, MultaRadar CT, Mesta Fusion. No Expand row. Every switch matched the block read at the time (verified)"
+    inferred: ["b0 0x01 X-Band, by elimination. Written 2026-12-13, not toggled under its label yet"]
+    app_quirk: "a K-Band On tap was written and echoed while the app kept showing Off for over 3 minutes (verified)"
   redline_ci_360c:
     before: "02 02 3A 79 00 00"
     after: "03 02 3A 79 06 02"
@@ -287,30 +298,30 @@ settings:
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
       - {n: "02", name: brightness, values: {"00": Dark, "01": Min, "02": Med, "03": Max, "04": Auto}}
-      - {n: "04", name: pilot, values: {"00": Full Word, "0A": Full Word Scanning Bar}, name_status: "inferred from the Max 4"}
+      - {n: "04", name: pilot, values: {"00": Full Word, "0A": Full Word Scanning Bar}, name_status: "inferred from the Max 4. App page showed Full Word with 04 = 00"}
       - {n: "06", name: meter mode, values: {"00": Standard, "04": Standard FR1, "05": Standard FR2, "02": Spec, "06": Spec FR1, "07": Spec FR2, "08": Expert, "03": Simple}}
       - {n: "07", name: auto mute, values: {"00": Off, "02": Low, "03": Med, "04": High}}
-      - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild, "03": Standard Plus}, name_status: "inferred from the Max 4"}
-      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": "Shift 4 s (inferred from the Max 4)", "04": Shift 6 s, "05": Shift 8 s, "06": Shift 10 s}}
+      - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild, "03": Standard Plus}, name_status: "inferred from the Max 4. App page showed Standard Plus with 08 = 03"}
+      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": Shift 4 Seconds, "04": Shift 6 Seconds, "05": Shift 8 Seconds, "06": Shift 10 Seconds}, name_status: "all seven written under the app labels (2026-12-14)"}
       - {n: "0A", name: voice, values: {"00": Off, "01": On}}
       - {n: "0D", name: auto power off, values: {"00": Off, "02": 1 h, "03": 2 h, "04": 4 h, "05": 8 h}}
       - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
       - {n: "0F", name: gps filter, values: {"00": Off, "01": On}}
-      - {n: "10", name: autolearn, values: {"00": Off, "01": On}, name_status: "inferred from the Max 4"}
+      - {n: "10", name: autolearn, values: {"00": Off, "01": On}, name_status: "inferred from the Max 4. App page showed On with 10 = 01"}
       - {n: "13", name: cruise alert, values: "mph, 00 off, 20 to 160 step 5"}
       - {n: "14", name: over speed, values: "mph, 00 off, 20 to 160 step 5"}
       - {n: "15", name: language, values: {"00": English, "01": Spanish}}
       - {n: "16", name: display color, values: {"00": Amber, "01": Red, "02": Green, "03": Blue}}
-      - {n: "17", name: display actual speed, values: {"00": Off, "01": On}, name_status: "inferred from the Max 4"}
+      - {n: "17", name: display actual speed, values: {"00": Off, "01": On}, name_status: "written under the app label Display Actual Speed (2026-12-14)"}
       - {n: "1A", name: user mode, values: {"00": Novice, "01": Advanced}}
       - {n: "1B", name: arrow mode, values: {"01": Single, "02": Multiple, "04": Band}}
-      - {n: "1C", name: over speed limit, values: {"00": Off, "01": At limit, "02": "+5", "03": "+7", "04": "+10", "05": "+15", "06": "+20", "07": "+25"}}
+      - {n: "1C", name: over speed limit alert, values: {"00": Off, "01": At Limit, "02": 5 Over, "03": 7 Over, "04": 10 Over, "05": 15 Over, "06": 20 Over, "07": 25 Over}, name_status: "all eight written under the app labels (2026-12-14)"}
       - {n: "23", name: interface mode, values: {"01": Mode 1, "02": Mode 2}}
     k_filter_group:
       - {id: "02", name: K filter, values: {"00": Off, "01": On}}
       - {id: "03", name: K notch, values: {"00": Off, "01": On}}
       - {id: "05", name: K notch 2, values: {"00": Off, "01": On}}
-      - {id: "06", name: Ka notch, values: {"00": Off, "01": On}, name_status: "verified on the Max 360c Mk II (app label Ka Notch). Inferred for the Redline 360c"}
+      - {id: "06", name: Ka notch, values: {"00": Off, "01": On}, name_status: "verified on the Max 360c Mk II and the Redline 360c (app label Ka Notch, 2026-12-14)"}
     marker_bits:
       m1: {"0x01": red light camera, "0x02": speed camera, "0x08": speed trap, "0x10": other}
       m2: {"0x01": red light and speed camera, "0x20": air patrol}
@@ -320,7 +331,7 @@ settings:
     write_tested: {frame: "F5 03 83 01 05 then F5 03 83 01 00", status: verified}
   cruise_and_over_speed:
     step_down: {seen: "the official app sends 00 (off) when the user steps 13 or 14 down", models: [Redline 360c, Max 4, Max 360c Mk II], status: verified, cause: "app quirk (inferred)"}
-    re_enable: {seen: "after off then on, the official app sends 14 (20 mph)", models: [Max 4, Max 360c Mk II], status: verified, note: "on the Max 360c Mk II the detector already held 00 from the first step down, so no speed was kept to restore"}
+    re_enable: {seen: "after off then on, the official app sends 14 (20 mph). Seen again on the Max 4 on 2026-12-14", models: [Max 4, Max 360c Mk II], status: verified, note: "on the Max 360c Mk II the detector already held 00 from the first step down, so no speed was kept to restore"}
     client_rule: "write the mph value you want directly"
   redline_ci_360c:
     numbers: "same 21 numbers as the Redline 360c in one F5 2B 8A dump"
@@ -369,16 +380,17 @@ settings:
   max_4:
     status: verified
     names: "official app labels, each written and confirmed with the 8A echo"
+    sweeps: "2026-12-13 and 2026-12-14. The second had 109 narrated changes and 109 writes, all echoed, same values"
     info_reply: "8B only"
     not_present: ["1B", "1C"]
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
       - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum, "04": Auto}}
       - {n: "04", name: pilot mode, values: {"00": Full Word, "0A": Full Word Scanning Bar}}
-      - {n: "06", name: meter mode, values: {"00": Standard Signal Meter, "01": "Expert Meter (Threat Display)", "02": "SpecDisplay (Tech Display)", "03": Simple}}
+      - {n: "06", name: meter mode, values: {"00": Standard Signal Meter, "01": "Expert Meter / Threat Display", "02": "SpecDisplay / Tech Display", "03": Simple}}
       - {n: "07", name: automute, values: {"00": Off, "02": Low, "03": Medium, "04": High}}
       - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild, "03": Standard Plus}}
-      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": Shift 4 s, "04": Shift 6 s, "05": Shift 8 s, "06": Shift 10 s}}
+      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift, "03": Shift 4 Seconds, "04": Shift 6 Seconds, "05": Shift 8 Seconds, "06": Shift 10 Seconds}}
       - {n: "0A", name: voice, values: {"00": Off, "01": On}}
       - {n: "0D", name: auto power, values: {"00": Off, "02": 1 h, "03": 2 h, "04": 4 h, "05": 8 h}}
       - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
@@ -392,7 +404,8 @@ settings:
       - {n: "1A", name: user mode, values: {"00": Novice, "01": Advanced}}
       - {n: "23", name: interface mode, values: {"01": Mode 1, "02": Mode 2}}
       - {n: "2A", name: K notch filter, values: {"00": Off, "01": On}}
-    marker_bits: {default: "1B 01", layout: "same as the Redline 360c", status: verified}
+    marker_bits: {default: "1B 01", layout: "same as the Redline 360c", status: verified, note: "all six switches toggled under their labels, the same twelve writes as on the Redline 360c and Max 360c Mk II"}
+    compared_with_max_360c_mkii_and_redline_360c: {missing: ["1B arrow mode", "1C over speed limit alert", "D0 K filter group"], extra: ["2A K Notch Filter"], meter_mode: "4 values, Expert is 01 (08 on the others)", other_settings: same, status: verified}
 
 multiple_detectors:
   official_app: "holds several links, but shows pop-ups, sends mute, and sends AE for one detector at a time. In one session it followed the detector connected first"

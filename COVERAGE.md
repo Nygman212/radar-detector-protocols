@@ -13,7 +13,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 85 frames, 7 streams, 31 client frames |
+| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 101 frames, 7 streams, 36 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
 | Uniden | 19 | 15 | 3 | 1 | all five models | 42 values, 12 commands, 22 setting offsets |
@@ -67,8 +67,8 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Mute | Verified. Button state in `99` | Open | Open | Verified | Open |
 | Unmute | Verified none | Open | Open | Open | Open |
 | Lockout | Inferred | Locked-out alerts Verified (band bit 5 clear). `80` and `81` Inferred | Inferred | Inferred | Inferred |
-| Settings | Verified (full map) | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (read, sensitivity write) | Verified (full map, writes) |
-| Band block | Verified, three labels Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Inferred | Verified (full map, writes) |
+| Settings | Verified (full map). Names of `04`, `08`, `10` Inferred | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (read, sensitivity write) | Verified (full map, writes, swept twice) |
+| Band block | Verified, labels from the official app. X-Band by elimination, Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Inferred | Verified (full map, writes) |
 | Speed limit `A9` | Verified as sent (`00 00` only) | Verified in mph | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) |
 | Laser gun ID | n/a. r0 type field open | Verified (r1). Names by shot order, Inferred | Open | n/a | n/a |
 | Jam state over BLE | n/a | Open (not seen in two Shift-mode frames) | n/a | n/a | n/a |

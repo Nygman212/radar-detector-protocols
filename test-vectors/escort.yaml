@@ -435,6 +435,87 @@ frames:
     source: snoop 16:14:31.973 (2026-12-14)
     hex: "F5 07 8C 22 02 12 79 00 02"
     expect: {type: band_block, block: "22 02 12 79 00 02", bits: {mesta_fusion: true}}
+  # ---- Redline 360c recheck and Max 4 second sweep in the official app, 2026-12-14 (local time, UTC-8)
+  - name: band block, K-Band off (as read before the recheck)
+    model: Redline 360c
+    source: snoop 18:09:40.596 (2026-12-14)
+    hex: "F5 07 8C 20 02 3A 79 00 00"
+    expect: {type: band_block, block: "20 02 3A 79 00 00", bits: {k: false, x: false, laser: true, tsr: true, ka_narrow: [2, 4, 5, 6, 8], k_narrow: [1, 2, 3, 4]}}
+  - name: band block, K-Band on
+    model: Redline 360c
+    source: snoop 18:31:15.125 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 00 00"
+    expect: {type: band_block, block: "22 02 3A 79 00 00", bits: {k: true}}
+  - name: band block, MultaRadar CD on
+    model: Redline 360c
+    source: snoop 18:32:52.325 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 02 00"
+    expect: {type: band_block, block: "22 02 3A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
+  - name: band block, MultaRadar CT on
+    model: Redline 360c
+    source: snoop 18:33:44.765 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 04 00"
+    expect: {type: band_block, block: "22 02 3A 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
+  - name: band block, Mesta Fusion on
+    model: Redline 360c
+    source: snoop 18:32:03.063 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 00 02"
+    expect: {type: band_block, block: "22 02 3A 79 00 02", bits: {mesta_fusion: true}}
+  - name: Ka Notch on confirmed
+    model: Redline 360c
+    source: snoop 18:30:11.018 (2026-12-14)
+    hex: "F5 03 AC 06 01"
+    expect: {type: k_filters, values: {"06": 1}}
+  - name: Display Actual Speed off confirmed
+    model: Redline 360c
+    source: snoop 18:23:44.766 (2026-12-14)
+    hex: "F5 03 8A 17 00"
+    expect: {type: settings, settings: {"17": 0}}
+  - name: Shifts Shift 4 Seconds confirmed
+    model: Redline 360c
+    source: snoop 18:27:02.376 (2026-12-14)
+    hex: "F5 03 8A 09 03"
+    expect: {type: settings, settings: {"09": 3}}
+  - name: Over Speed Limit Alert 25 Over confirmed
+    model: Redline 360c
+    source: snoop 18:22:31.866 (2026-12-14)
+    hex: "F5 03 8A 1C 07"
+    expect: {type: settings, settings: {"1C": 7}}
+  - name: band block, Ka-Band SuperWide on, Narrow bits kept
+    model: Max 4
+    source: snoop 16:54:38.905 (2026-12-14)
+    hex: "F5 07 8C 26 02 3A 79 00 00"
+    expect: {type: band_block, block: "26 02 3A 79 00 00", bits: {ka_superwide: true, ka_narrow: [2, 4, 5, 6, 8]}}
+  - name: band block, Ka-Band Narrow 1 on
+    model: Max 4
+    source: snoop 16:59:02.490 (2026-12-14)
+    hex: "F5 07 8C 22 02 3B 79 00 00"
+    expect: {type: band_block, block: "22 02 3B 79 00 00", bits: {ka_narrow: [1, 2, 4, 5, 6, 8]}}
+  - name: band block, MultaRadar CD on
+    model: Max 4
+    source: snoop 17:01:25.017 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 02 00"
+    expect: {type: band_block, block: "22 02 3A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
+  - name: band block, MultaRadar CT on
+    model: Max 4
+    source: snoop 17:01:41.244 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 04 00"
+    expect: {type: band_block, block: "22 02 3A 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
+  - name: band block, Mesta Fusion on
+    model: Max 4
+    source: snoop 17:01:59.278 (2026-12-14)
+    hex: "F5 07 8C 22 02 3A 79 00 02"
+    expect: {type: band_block, block: "22 02 3A 79 00 02", bits: {mesta_fusion: true}}
+  - name: K Notch Filter off confirmed
+    model: Max 4
+    source: snoop 16:48:15.026 (2026-12-14)
+    hex: "F5 03 8A 2A 00"
+    expect: {type: settings, settings: {"2A": 0}}
+  - name: Meter Mode Expert Meter / Threat Display confirmed
+    model: Max 4
+    source: snoop 16:40:17.365 (2026-12-14)
+    hex: "F5 03 8A 06 01"
+    expect: {type: settings, settings: {"06": 1}}
 
 streams:
   - name: login accepted and four more frames in one notification
@@ -512,3 +593,8 @@ client_frames:
   - {name: Ka Notch on, model: Max 360c Mk II, source: snoop 15:57:27.286 (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
   - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop 15:38:45.906 (2026-12-14), hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
   - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop 16:07:38.383 (2026-12-14), hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
+  - {name: "K-Band on, the tap the app did not show", model: Redline 360c, source: snoop 18:14:13.575 (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 00", cmd: "85", data: ["22", "02", "3A", "79", "00", "00"]}
+  - {name: Mesta Fusion on, model: Redline 360c, source: snoop 18:32:02.900 (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 02", cmd: "85", data: ["22", "02", "3A", "79", "00", "02"]}
+  - {name: Ka Notch on, model: Redline 360c, source: snoop 18:30:10.801 (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
+  - {name: K Notch Filter off, model: Max 4, source: snoop 16:48:14.904 (2026-12-14), hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
+  - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop 17:05:55.387 (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}

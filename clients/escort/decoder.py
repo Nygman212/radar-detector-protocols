@@ -32,12 +32,14 @@ def band_block_bits(block):
     multaradar is the b4 mask (02 and 04). multaradar_cd is b4 02 and multaradar_ct is b4 04,
     Verified one at a time on the Max 360c Mk II. Which is which on the Ci is open.
     ka_narrow lists the Ka Narrow segments that are on: b2 bits 0 to 6 are 1 to 7, b3 bits 0 to 2 are 8 to 10.
+    k_narrow lists the K-Band Narrow segments that are on: b3 bits 3 to 6 are 1 to 4 (Redline 360c labels).
     """
     b = bytes(block)
     out = {"x": bool(b[0] & 0x01), "k": bool(b[0] & 0x02), "ka_superwide": bool(b[0] & 0x04),
            "pop": bool(b[0] & 0x08), "laser": bool(b[0] & 0x20), "tsr": bool(b[1] & 0x02)}
     if len(b) >= 4:
         out["ka_narrow"] = [i + 1 for i in range(7) if b[2] & (1 << i)] + [i + 8 for i in range(3) if b[3] & (1 << i)]
+        out["k_narrow"] = [i + 1 for i in range(4) if b[3] & (0x08 << i)]
     if len(b) >= 6:
         out.update(multaradar=b[4] & 0x06, multaradar_cd=bool(b[4] & 0x02), multaradar_ct=bool(b[4] & 0x04),
                    mesta_fusion=bool(b[5] & 0x02))

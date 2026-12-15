@@ -41,11 +41,11 @@ The Escort page gives a real hex example for every message except these. Login b
 12. **Are the extra Ka records receiver images?** **How to answer:** log one Ka source at several distances and count the records and their spacing.
 13. **Lockout `80` and unlock `81`.** **How to answer:** send `F5 01 80` during a live K alert with a GPS fix, check the next pass, then `F5 01 81`.
 14. **Band byte bit 5.** Only seen set so far on the Redline 360c. **Lead:** on the Redline Ci 360c it was clear on natively locked-out K records and set on live ones. **How to answer:** log records on a returning locked-out K alert.
-15. **Band block labels on the Redline 360c.** b0 bit 0 (X band or Expand), b0 bit 1 (K band), and b5 bit 1 (Mesta Fusion) are taken from the Max 4. **Lead:** on the Redline Ci 360c, X turned on b0 bit 0 and Mesta Fusion turned on b5 bit 1. **How to answer:** a screenshot of the Redline 360c band settings page, then toggle each switch once and log the `85` write.
+15. **Band block labels on the Redline 360c.** Mostly answered in 0.10.2: from the official app, K-Band is b0 bit 1, Mesta Fusion is b5 bit 1, and MultaRadar CD and CT are b4 `02` and `04`, each toggled on its own. The page has no Expand row. What is left: b0 bit 0 is X-Band by elimination only. **How to answer:** toggle X-Band on the Redline 360c in the official app and log the `85` write.
 16. **What laser r0 means.** Values `00`, `01`, `02`, `09`, and `0A` seen, changing within one alert. **Lead:** on the Redline Ci 360c r0 was always `01` and r1 carried a gun ID, with values like `08` and `0A`. The Redline 360c's r0 values `09` and `0A` look like those. **How to answer:** fire known guns one at a time and log r0 for each. Then cover both laser lenses with opaque tape for 2 minutes and see whether the records stop.
 17. **Does each mute button press send exactly one `80 01`?** **How to answer:** press the button once every 5 seconds for a minute, count the `80 01` frames, and note the screen.
 18. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Seen on the Redline 360c, Max 4, Max 360c Mk II, RAD 490i, and RAD 700i. Does the Redline 360c accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
-19. **Name of K filter id `06` on the Redline 360c.** Answered for the Max 360c Mk II in 0.10.1: the official app's Ka Notch switch writes `D0 06`. **Lead:** Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists the same four controls on the Redline 360c. **How to answer:** toggle Ka Notch on the Redline 360c in the official app and log the `D0` write.
+19. **Answered in 0.10.2.** K filter id `06` is Ka Notch on the Redline 360c too. The official app's Ka Notch switch wrote `D0 06 01` and `D0 06 00`. Number kept so the others don't shift.
 20. **A full session from a third-party client.** It needs the withheld pre-login step. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline 360c or Max 360c Mk II.
 21. **Which Device Information string is the detector firmware**, `2.1` or `8.43`. **How to answer:** compare with the version shown at power-on with MRK and MUTE held.
 
@@ -87,6 +87,7 @@ Everything here comes from our own Ci through a third-party iPhone client on 202
 36. **An X record.** **How to answer:** an X source, logging `82`.
 37. **Mute, unmute, and lockout.** The official app never sent `9E` to the Max 4. **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
 38. **Does the official app see the 7.5 second re-challenge?** **How to answer:** a capture of the official app with the Max 4 alone for 5 minutes, counting `A1` frames.
+130. **Does the official app show Ka Narrow 7 to 10 for the Max 4?** On 2026-12-13 those four switches were toggled under their labels and wrote b2 bit 6 and b3 bits 0 to 2. On 2026-12-14 the sweep notes say the Band Settings page showed Narrow 1 to 6 only, and nothing wrote b3. Whether the rows were really gone or just not scrolled to I don't know yet. **How to answer:** a screenshot of the whole Max 4 Band Settings page, scrolled to the end, with SuperWide off.
 
 ## Cobra RAD 700i
 

@@ -2,6 +2,19 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.2 (2026-12-15)
+
+A Redline 360c recheck and a second Max 4 sweep in the official app, from our own Android HCI snoop logs on 2026-12-14. Every narrated change was matched to its write and the detector's echo.
+
+- Redline 360c: the band switches are named from the app's Band Settings page. K-Band is b0 bit 1, Mesta Fusion is b5 bit 1, MultaRadar CD is b4 `02` and CT is b4 `04`, each toggled on its own and echoed as written. The b3 K segments are the app's K-Band Narrow 1 to 4. b0 bit 0 is X-Band by elimination.
+- Redline 360c: Display Actual Speed `17`, all seven Shifts values (`03` is Shift 4 Seconds), all eight Over Speed Limit Alert values, Interface Mode, the six marker switches, and the four K filters were written under their labels. K filter id `06` is Ka Notch. Every value on the app's settings pages matched the `8A` dump. `08` and `10` were not written, so their names stay Inferred.
+- Redline 360c app quirk: one K-Band On tap was written and echoed while the app kept showing Off for more than 3 minutes. K band stayed on until it was turned off about 20 minutes later.
+- Max 4: second full sweep, 109 narrated changes and 109 writes, all echoed, same values as 2026-12-13. Labels now quoted as the app shows them. New comparison table with the Max 360c Mk II and Redline 360c. With Ka-Band SuperWide on, the Max 4 keeps the Narrow bits, as the Max 360c Mk II does. MultaRadar CD and CT echo as written.
+- Max 4: step down again wrote `00` for 3 of 3 over speed and 3 of 3 cruise taps. Cruise On wrote `13 14` (20 mph).
+- `clients/escort/decoder.py` band block bits add `k_narrow` (b3 bits 3 to 6). 16 new frames and 5 client frames in the Escort test vectors.
+- `OPEN-QUESTIONS.md`: 19 answered for the Redline 360c. 15 mostly answered. New 130 (Max 4 Ka Narrow 7 to 10 rows).
+- Not covered: the MaxCam 360c was missing from the app's device list, and the Uniden R8 needed a new pairing in R-Tach, so neither was swept.
+
 ## 0.10.1 (2026-12-14)
 
 Official app settings sweeps of our own Cobra RAD 700i and Escort Max 360c Mk II, from one Android HCI snoop log on 2026-12-14. Every narrated change was matched to its write and the detector's echo.
