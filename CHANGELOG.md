@@ -2,6 +2,21 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.3 (2026-12-15)
+
+An official app settings sweep of our own Uniden R4 and a short R8 session, from Android HCI snoop logs on 2026-12-14. Every narrated R4 change was matched to its write and the byte that changed in the Settings 1 notification.
+
+- Uniden R4 (UI firmware 143): 401 `BTreqSETC` writes, 397 matched to timed notes. Same indices, bytes, and values as the R8W wherever both have the setting. New with indices: City Mode values written, Auto City Mode Speed `5`, X, K, and Ka Band `15` to `17`, K POP, MRCD, Gatso, Ka POP `28` to `31`, K and Ka Band Filter and TSF `32` to `34`, Auto Mute Memory `50`, Speed Unit `68`, Auto Dim Mode `81`, Bright and Dim Brightness Set `83` and `85`, Backlight `86`, Limit Speed `90`, GMT `91`, DST, Low Battery Voltage Warning, Vehicle Battery Saver, and Self Test `92` to `95`, Laser Gun ID Voice `138`, and K Block1 to 3 mode (`141`, `145`, `149` at bytes 141, 147, 153).
+- Filter mode codes: K `2` is Max (was Inferred), K Levels up to 5.0 written. Ka codes differ: `2` Mute, then Level 0.5 to 3.5 as `2 + 2 × level`.
+- The R4 ends each setting change with `RDrptSETC:1` (401 of 401), where the R8W sends `BTdnSDSTR:1`. `RDrptSETC` is Verified now. The R8 sent neither after its one write.
+- Detector side effects: City Mode City lowers six K filter modes and Advanced restores them. Speed Unit converts the stored speeds, and a mph, km/h, mph round trip turned Quiet Ride 40 into 35. GPS Off also changes Display Mode and Left Display.
+- R4 laser jammer settings: Laser TP hides and shows the same bytes as on the R8W. The app shows no Laser TP5 row, but byte 26 holds a value.
+- R4 and R8 GATT: service discovery shows `0x2A26` reads `NA/...` and `0x2A28` holds the model and module versions (`R4/143/...`, `R8/145/...`). Neither answers `BTreqGURL:`, and both refuse `BTreqGWAP:` with `RDrespNAK`. Telemetry and POI (`00 00`) notified about once a second on both, so the R8 "never notifies" note is softened to "poll to be safe".
+- R8 (UI firmware 145): one Settings 1 read matched every value on the app's Basic tab. No setting was written, so R8 indices stay Inferred.
+- `clients/uniden/decoder.py`: `SETTINGS1_R4`, an `r4` view in `decode_settings1`, filter `mode_label` for K and Ka, and `RDrptSETC`. 11 new values, 5 client frames, and 10 index rows in `test-vectors/uniden.yaml`.
+- `OPEN-QUESTIONS.md`: 79 answered, 82 answered for the R4, 106 answered for the R4 and R8, leads on 105 and 108, new 131 to 135.
+- Not covered: the MaxCam 360c and the R8 jammer settings were not swept. No new Escort writes in these captures.
+
 ## 0.10.2 (2026-12-15)
 
 A Redline 360c recheck and a second Max 4 sweep in the official app, from our own Android HCI snoop logs on 2026-12-14. Every narrated change was matched to its write and the detector's echo.

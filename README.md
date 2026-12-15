@@ -18,7 +18,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 
 | Detector | Folder | Where it stands |
 |---|---|---|
-| Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Most of the settings table is still unmapped. |
+| Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app sweeps of the R8W and R4. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, marker, and K filter maps are confirmed, with band labels from the official app. No unmute. Direction is Inferred. Laser `r0` and lockout are open. |
 | Escort Max 360c Mk II | [`escort/`](escort/PROTOCOL.md) | Same layout and pre-login step as the Redline 360c. Services, identity, Ka and K alerts, and every setting, band, marker, and K filter write confirmed with the official app. Direction is Inferred. Mute is open. |

@@ -22,13 +22,15 @@ Reference code: [`../clients/uniden/`](../clients/uniden/client.py). Test vector
 
 | Model | Name | Arrows | Slots | Telemetry |
 |---|---|---|---|---|
-| R4 | `R4@xx` | none (Inferred) | 4 | notify open, poll to be safe |
+| R4 | `R4@xx` | none (Inferred) | 4 | notifies about once a second |
 | R4W | `R4W@xx` | none, direction always `0` | 4 | notifies about once a second |
-| R8 | `R8@xx` | front, side, rear | 4 | **never notifies, poll it** |
+| R8 | `R8@xx` | front, side, rear | 4 | **poll it to be safe**, see below |
 | R8W | `R8W@xx` | front, side, rear | 4 | notifies about once a second |
 | R9W | `R9W@xx` | front, side, rear | 8, two groups of four | notifies |
 
 - The R4 can take up to about 90 seconds to accept a connection after the other side restarts.
+- R8 telemetry: an earlier R8 session saw no telemetry notifications. On 2026-12-14 an R8 on UI firmware 145 notified telemetry about once a second (378 in 6.5 minutes) with the official app subscribed. Which firmware or setup makes the difference I don't know yet (question 131). Poll it to be safe.
+- R4 telemetry: notified about once a second for 2 h 39 min with the official app subscribed (9,392 notifications). Verified 2026-12-14.
 - The R9W often reports one signal more than once, because it treats its front and rear antennas as separate detectors. See R9W front and rear duplicates.
 - Alerts notify on every model.
 
@@ -53,7 +55,7 @@ sequenceDiagram
     D-->>P: Alerts: 0&0&0&0, all clear
 ```
 
-On an R8, telemetry never notifies. Read it about once a second instead.
+On an R8, telemetry may not notify. Read it about once a second if nothing arrives.
 
 ## Finding the detector (Verified)
 
@@ -92,8 +94,8 @@ Data service `18424398-7cbc-11e9-8f9e-2a86e4085a59` (Verified):
 
 - **Telemetry** `6c290d2e-1c03-aca1-ab48-a9b908bae79e`. Read, notify. About once a second.
 - **Alerts** `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. Read, notify. Full snapshot on every change.
-- **POI** `15005991-b131-3396-014c-664c9867b917`. Read, notify. Binary camera and user-mark records. An R9W declared it with properties `0x16` and notified it while driving, sending the records near the car as they changed (Verified, Dukes DevTrace 2026-12-14). Records seen are 13 bytes starting `01 0B` and 12 bytes starting `02 0A`, each with two big-endian float32 coordinates. The other fields are open. Holds real locations, never publish its contents.
-- **Settings 1** `2d86686a-53dc-25b3-0c4a-f0e10c8dee20`. Read, notify. 240-byte settings table. An R8W notified the whole table after every `BTreqSETC` that changed a value (Verified, 2026-12-14).
+- **POI** `15005991-b131-3396-014c-664c9867b917`. Read, notify. Binary camera and user-mark records. An R9W declared it with properties `0x16` and notified it while driving, sending the records near the car as they changed (Verified, Dukes DevTrace 2026-12-14). Records seen are 13 bytes starting `01 0B` and 12 bytes starting `02 0A`, each with two big-endian float32 coordinates. The other fields are open. Holds real locations, never publish its contents. A parked R4 and R8 notified `00 00` about once a second with the official app subscribed (Verified, 2026-12-14).
+- **Settings 1** `2d86686a-53dc-25b3-0c4a-f0e10c8dee20`. Read, notify. 240-byte settings table. An R8W, an R4, and an R8 notified the whole table after every `BTreqSETC` that changed a value (Verified, 2026-12-14).
 - **Settings 2** `5a87b4ef-3bfa-76a8-e642-92933c31434f`. Read. All `ff` on the R8W and R4W.
 
 Command service `1842467c-7cbc-11e9-8f9e-2a86e4085a59` (Verified):
@@ -104,10 +106,10 @@ Command service `1842467c-7cbc-11e9-8f9e-2a86e4085a59` (Verified):
 Device Information `0x180A`:
 
 - Model Number `0x2A24`: a Bluetooth module ID starting `WBM0`, not the detector model. Verified.
-- Firmware Revision `0x2A26`: slash-separated, model first, such as `R8W/NA/NA/NA/NA/<date>/NA/NA`. Verified for the first field.
-- Software Revision `0x2A28`: model first, then versions and a date. Inferred. On the DS1, `0x2A28` holds the running versions and `0x2A26` the staged ones, so read `0x2A28` for the running firmware. Inferred.
+- Firmware Revision `0x2A26`: slash-separated, model first, such as `R8W/NA/NA/NA/NA/<date>/NA/NA`. Verified for the first field. On an R4 and an R8 it read `NA/NA/NA/NA/NA/NA/NA/NA`, with no model (Verified, service discovery on 2026-12-14).
+- Software Revision `0x2A28`: model first, then versions and a date. Verified on the R4 and R8, where it holds the module versions string, such as `R4/143/128/123/108/20261110/999/124/113`. See Firmware and module versions. On the DS1, `0x2A28` holds the running versions and `0x2A26` the staged ones, so read `0x2A28` for the running firmware. Inferred.
 - Readable before bonding. Verified.
-- On an R8W the official app reads two Device Information strings on connect and again on its Firmware Updates screen. One starts with the model and carries every module version, including the laser jammer interface. The other starts `REV/`. See Firmware and module versions. Verified. Which of `0x2A26` and `0x2A28` holds which string I don't know yet, because the capture has no service discovery (question 106).
+- On an R8W the official app reads two Device Information strings on connect and again on its Firmware Updates screen. One starts with the model and carries every module version, including the laser jammer interface. The other starts `REV/`. See Firmware and module versions. Verified. Which of `0x2A26` and `0x2A28` holds which string on the R8W I don't know yet, because that capture has no service discovery (question 106). On the R4 and R8 the app read `0x2A26` (`NA/...`) and `0x2A28` (model and versions), in that order, on connect. Verified.
 
 Other GATT notes:
 
@@ -128,13 +130,13 @@ Other GATT notes:
 2. Read `0x2A26`. The first field is the model.
 3. Read Settings 1 if you want to match the detector's colors and modes. Subscribe to it to see changes you make with `BTreqSETC`.
 4. Subscribe to Response before sending commands.
-5. Subscribe to alerts and telemetry. On an R8, poll telemetry about once a second.
+5. Subscribe to alerts and telemetry. On an R8, poll telemetry about once a second if no notification arrives.
 
 ## Message reference
 
 Every message is UTF-8 text with no length, checksum, or line ending, so the tables give a character offset for fixed parts and a field number for `,` or `&` separated parts. Full list with risk classes in `opcodes.yaml`.
 
-Every example below was captured from a real detector, either by a third-party display that logs each string it reads and writes, or from an Android HCI snoop log of the official app talking to our own R8W with laser jammers (2026-12-14, R8W UI firmware 144). Sources are in [`../test-vectors/uniden.yaml`](../test-vectors/uniden.yaml). Reference code: [`../clients/uniden/`](../clients/uniden/client.py).
+Every example below was captured from a real detector, either by a third-party display that logs each string it reads and writes, or from Android HCI snoop logs of the official app talking to our own R8W with laser jammers (R8W UI firmware 144), R4 (UI firmware 143), and R8 (UI firmware 145), all on 2026-12-14. Sources are in [`../test-vectors/uniden.yaml`](../test-vectors/uniden.yaml). Reference code: [`../clients/uniden/`](../clients/uniden/client.py).
 
 | Message | Name | Direction | Captured example |
 |---|---|---|---|
@@ -152,7 +154,7 @@ Every example below was captured from a real detector, either by a third-party d
 | `RDrespACK`, `RDrespNAK` | Command accepted, refused | detector to phone | `RDrespACK` |
 | `BTdnGDEND:<cmd>=<r>` | Mute command done | detector to phone | `BTdnGDEND:1=1` |
 | `BTdnSDEND:<op>=<r>,<f>` | Lockout done | detector to phone | `BTdnSDEND:1=1,24200` |
-| `RDrptSETC` | Setting changed, on other firmware | detector to phone | Not seen in 389 writes to an R8W |
+| `RDrptSETC:1` | Setting changed, R4 | detector to phone | `RDrptSETC:1` |
 | `RDrptDURL:<url>` | Firmware update URL | detector to phone | `RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin` |
 | `RDrptWIAP:<name>` | Saved Wi-Fi network name | detector to phone | withheld, user data |
 | `BTdnSDSTR:1` | Setting change done | detector to phone | `BTdnSDSTR:1` |
@@ -203,9 +205,9 @@ BTreqMMEM:1,24200
 
 - Inferred on the other models.
 
-#### `BTreqSETC` Change a setting (Verified, R8W)
+#### `BTreqSETC` Change a setting (Verified, R8W, R4, R8)
 
-Phone to detector. Replies on an R8W with UI firmware 144: `RDrespACK`, then a Settings 1 notification with the whole new table, then `BTdnSDSTR:1`.
+Phone to detector. Replies on an R8W with UI firmware 144: `RDrespACK`, then a Settings 1 notification with the whole new table, then `BTdnSDSTR:1`. On an R4 (UI firmware 143) the last reply is `RDrptSETC:1` instead.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -228,7 +230,22 @@ then:
 
 - The official app sent 389 `BTreqSETC` writes in one sweep of the R8W menu. Every one got `RDrespACK`, then `BTdnSDSTR:1` 0.22 to 0.29 s after the write. Verified.
 - When the value changed, a Settings 1 notification came between the two, 0.15 to 0.20 s after the write (387 times). Writing the value the byte already held (`BTreqSETC:90=100`, twice) got `RDrespACK` and `BTdnSDSTR:1` with no notification. Verified.
-- `RDrptSETC` never came. An earlier note said it did, from a session whose log isn't on disk, so it is Inferred now, possibly on other firmware.
+- `RDrptSETC` never came from the R8W. Verified.
+- The R4 got 401 `BTreqSETC` writes from the official app in one sweep on 2026-12-14. Every one got `RDrespACK` (0.02 to 0.11 s), a Settings 1 notification (0.14 to 0.33 s), then `RDrptSETC:1` (0.20 to 0.36 s). No `BTdnSDSTR`. Verified.
+- The R8 (UI firmware 145) got one write, `BTreqSETC:0=0`. It answered `RDrespACK` (0.08 s), then the Settings 1 notification with byte 0 at `00` (0.19 s), and then nothing more in the 56 s before the link dropped: no `RDrptSETC` and no `BTdnSDSTR`. Verified. Whether that holds for a write that changes a real setting I don't know yet (question 132).
+
+```text
+BTreqSETC:68=1
+          68      index 68, Speed Unit
+             1    km/h. R4, 20:30:05
+then:
+  +0.08 s  RDrespACK
+  +0.18 s  Settings 1 notify: byte 68 00 -> 01, and the detector converted three speeds:
+             byte 5   32 -> 50   Auto City Mode Speed 50 -> 80
+             byte 11  3C -> 64   Red Light Camera Quiet Ride 60 -> 100
+             byte 87  28 -> 3C   Quiet Ride 40 -> 60
+  +0.22 s  RDrptSETC:1
+```
 - The official app didn't read Settings 1 after a write. It read Settings 1 and the two firmware strings on connect, and the firmware strings again on its Firmware Updates screen. Verified.
 - **Never send these numbers to a Radenso DS1.** See Settings.
 
@@ -245,7 +262,10 @@ Phone to detector. Listed so a client can recognize them. The update and Wi-Fi f
 ```text
 BTreqGURL:      R4W. Reply RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin
 BTreqGWAP:      R4W. Reply RDrptWIAP with the network name, withheld here
+BTreqGWAP:      R4. Reply RDrespNAK
 ```
+
+- The official app sent both on every connect to the R4 and R8 too. Neither model answered `BTreqGURL:` at all, and both answered `BTreqGWAP:` with `RDrespNAK`. Neither has Wi-Fi. Verified 2026-12-14.
 
 #### `BTreqUMRK` User mark (Inferred)
 
@@ -464,9 +484,24 @@ RDrptDURL:https://www.unidenup.com/R4W/R4W_latest.bin
 
 Detector to phone, after `BTreqGWAP:`. `RDrptWIAP:<name>`. Example withheld: the name is user data.
 
-#### `RDrptSETC` Setting changed (Inferred)
+#### `RDrptSETC` Setting changed (Verified, R4)
 
-Detector to phone, after `BTreqSETC`, per an earlier session whose log isn't on disk. An R8W on UI firmware 144 never sent it in 389 writes. It sent `BTdnSDSTR:1` instead. No captured example yet. Accept both.
+Detector to phone, on Response, last of the three replies to `BTreqSETC` on the R4. The R8W sends `BTdnSDSTR:1` in this place. Accept both, and don't wait for either.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 9 | prefix | `RDrptSETC` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | result | `1`. No other value seen |
+
+```text
+RDrptSETC:1
+          1     done. R4, 0.22 s after BTreqSETC:1=0 (City Mode Highway), after RDrespACK and the Settings 1 notification
+```
+
+- It followed all 401 `BTreqSETC` writes on the R4 (UI firmware 143). Verified.
+- The R8 (UI firmware 145) sent neither `RDrptSETC` nor `BTdnSDSTR` after its one write. Verified.
+- An R8W on UI firmware 144 never sent it in 389 writes. Verified.
 
 #### `BTdnSDSTR` Setting change done (Verified, R8W and R9W)
 
@@ -523,6 +558,20 @@ R8W                                                    model
 - The other Device Information string read `REV/0/0/999/999/0/0/0/0/0/999/999/0/999/999/999`, and the same screen said "H/W Rev: 0. 0. 0". Which fields make that I don't know yet (question 106).
 - No jammer model name or jammer serial was sent. The Laser I/F number is the only jammer version. Verified. Whether it changes to `999` or `0` with no jammers connected I don't know yet (question 108).
 
+The R4 and R8 send the same string from `0x2A28`, with nine fields and no trailing `999` fields. Verified 2026-12-14:
+
+```text
+R4/143/128/123/108/20261110/999/124/113
+R4                                          model
+   143                                      UI
+                                  124       field 7, Laser I/F on the R8W
+                              999           field 6, Keypad on the R8W
+R8/145/113/126/107/20261110/116/124/113     R8, same handle
+```
+
+- Field names on the R4 and R8 are Inferred from the R8W order. No Firmware Updates screen was checked for them.
+- Both read `124` in field 7 with no jammers known to be fitted, and the R4 reads `999` in field 6. What field 7 means on a model with no jammers I don't know yet (question 108).
+
 ## R9W front and rear duplicates
 
 Why it happens: per my hands-on use of the R9W, it treats its front and rear antennas as separate detectors. A close signal is picked up by both antennas, so it shows up as more than one alert record. At a distance only the antenna aimed at the source may pick it up, so it shows up once. Verified.
@@ -558,18 +607,19 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 ## Settings
 
 - Settings 1 is a 240-byte table. `ff` means the model lacks that setting, or the detector hides it right now (see Laser jammer settings). Verified.
-- `BTreqSETC:<n>=<v>` writes one setting. The detector answers `RDrespACK`, notifies the new Settings 1 table if the value changed, then sends `BTdnSDSTR:1`. Verified on the R8W.
+- `BTreqSETC:<n>=<v>` writes one setting. The detector answers `RDrespACK`, notifies the new Settings 1 table if the value changed, then sends `BTdnSDSTR:1` (R8W) or `RDrptSETC:1` (R4). Verified on the R8W and R4.
+- The R4 and R8 use the same indices and bytes as the R8W wherever we have both. Verified for the R4 by writes, and for the R8 by one read that matched every value on the app's Basic tab. See Settings on the R4 and R8.
 - The detector doesn't notify menu changes made on its buttons. Re-read Settings 1. Verified.
 - The official app reads Settings 1 once on connect and keeps its own copy after that. Verified.
 
 **Never send these numbers to a Radenso DS1.** On a DS1, index 53 deletes all user marks and index 1 is voice. See `../radenso-ds1/PROTOCOL.md`.
 
-### How the index maps to Settings 1 (Verified, R8W)
+### How the index maps to Settings 1 (Verified, R8W and R4)
 
 How this was mapped: on 2026-12-14 the official app walked our R8W (UI firmware 144, laser jammers connected) through every menu item it could change, one value at a time, and put each back. An Android HCI snoop log caught every `BTreqSETC` write. Each write was matched to a timed note of the menu change, and to the one byte that changed in the Settings 1 notification that followed. Every value below was written and seen in Settings 1 unless the row says otherwise.
 
 - Index 0 to 140: the index is the Settings 1 byte offset. Verified for every index in the table.
-- Index 141 to 172: eight K filter blocks, four indices each (mode, direction, minimum, maximum). In Settings 1 each block takes six bytes, because the two frequencies are 16-bit. So block `k` (0 for K Block1, 7 for User K Block5) has mode at index `141 + 4k` and byte `141 + 6k`. Verified for the mode and direction of User K Block1 to 5. The frequency indices are Inferred, and their value format I don't know yet (question 105).
+- Index 141 to 172: eight K filter blocks, four indices each (mode, direction, minimum, maximum). In Settings 1 each block takes six bytes, because the two frequencies are 16-bit. So block `k` (0 for K Block1, 7 for User K Block5) has mode at index `141 + 4k` and byte `141 + 6k`. Verified for the mode and direction of User K Block1 to 5 on the R8W, and for the mode of K Block1 to 3 (indices 141, 145, 149, bytes 141, 147, 153) and User K Block1 to 5 on the R4. The frequency indices are Inferred, and their value format I don't know yet (question 105).
 - Index 173 to 181: byte = index + 16. Verified for 174, 175, 176, 180, and 181.
 - Index 208 to 215: Ka Block1 and 2, four indices each, bytes 228 and 234. Verified for mode and direction.
 - Index 182 to 207 and bytes 198 to 227: nothing seen. I don't know yet what they hold.
@@ -580,7 +630,7 @@ Names are the official app's menu labels. Values are the numbers sent and stored
 
 | Index | Byte | Setting | Values |
 |---|---|---|---|
-| 0 | 0 | I don't know yet. Written `0` then `1` twice with no menu change noted. Reads `01` | |
+| 0 | 0 | I don't know yet. Written `0` then `1` twice with no menu change noted. Reads `01`. Also seen on the R4 and R8, see Settings on the R4 and R8 (question 133) | |
 | 1 | 1 | City Mode (sensitivity) | `0` Highway, `1` City, `2` Auto, `3` Advanced. Verified in the 2026-12-10 session. Reads `02` with Auto on screen |
 | 7 | 7 | GPS | `0` Off, `1` On. Off also moved Left Display (byte 66) from Speed + Compass to Voltage, and On moved it back |
 | 8 | 8 | Speed Camera Alarm | `0` Off, `1` On |
@@ -639,17 +689,72 @@ Filter records in Settings 1 (bytes 141 to 188 and 228 to 239), six bytes each:
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
-| 0 | 1 | operate mode | `0` Off, `1` Weak, `3` Mute, then Level 0.5 to 8.0 as `3 + 2 × level` (Level 2.0 is `7`, Level 4.5 is `12`). Verified for Off, Weak, Mute, and Levels 2.0, 2.5, 3.5, 4.0, 4.5. `2` Max is Inferred from the menu order |
+| 0 | 1 | operate mode | K blocks: `0` Off, `1` Weak, `2` Max, `3` Mute, then Level 0.5 to 8.0 as `3 + 2 × level` (Level 2.0 is `7`, Level 4.5 is `12`). Ka blocks: `0` Off, `1` Weak, `2` Mute, then Level 0.5 to 3.5 as `2 + 2 × level`. Verified on the R4 for every K code from `0` to `13` (Level 5.0) and every Ka code from `0` to `9` (Level 3.5), and on the R8W for Off, Weak, Mute, and Levels 2.0, 2.5, 3.5, 4.0, 4.5 on K |
 | 1 | 1 | direction | `0` Front, `1` Rear, `2` Side |
 | 2 | 2 | minimum | MHz, big-endian. `5E 7E` is 24190, K Block1 Minimum Frequency 24.190 GHz on screen |
 | 4 | 2 | maximum | MHz, big-endian |
 
 - All ten records in the capture match the minimum and maximum frequencies the official app showed. Verified.
-- The Ka blocks' menu lists Off, Weak, Mute, -P, then levels. Only `0` Off and `1` Weak were written. The codes for the rest I don't know yet (question 105).
+- The R8W's Ka blocks' menu lists Off, Weak, Mute, -P, then levels. Only `0` Off and `1` Weak were written there. The R4's Ka menu had no -P item, and its codes are in the table. The R8W's -P code I don't know yet (question 105).
+- On the R4 the K and Ka filter direction bytes read `ff`. The R4 app shows no direction rows. Verified.
 
-Not written while the snoop log was running, so their index I don't know yet (question 105): Auto Mute Memory, Auto City Mode Speed, Speed Unit, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, Laser Gun ID Voice, Rear X, K, and Ka Band Balance, X, K, and Ka Band, K POP, Ka POP, MRCD, Gatso, K and Ka Band Filter, TSF, K Block1 to 3 mode and direction, every filter frequency, and Memory Quota. The app changed most of these, but before the snoop log started.
+Not written to the R8W while the snoop log was running (question 105): Auto Mute Memory, Auto City Mode Speed, Speed Unit, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, Laser Gun ID Voice, Rear X, K, and Ka Band Balance, X, K, and Ka Band, K POP, Ka POP, MRCD, Gatso, K and Ka Band Filter, TSF, K Block1 to 3 mode and direction, every filter frequency, and Memory Quota. The R4 has since given the index for most of them (next section). On the R8W those indices are Inferred from the R4 until written there.
 
-Other R-series models are expected to use the same indices. Inferred.
+### Settings on the R4 and R8 (Verified, R4)
+
+How this was mapped: on 2026-12-14 the official app walked our R4 (UI firmware 143) through every row of its Expert tab, one value at a time, and put each back. 397 timed notes, 401 `BTreqSETC` writes, every note matched to one write within 1 s, and every write answered `RDrespACK`, a Settings 1 notification, and `RDrptSETC:1`. The four writes with no note were index 0 (see below). Same method as the R8W.
+
+Every R8W row in the table above that the R4 app shows was written on the R4 with the same index, byte, and value codes. Only Red Light Camera (index 10) wasn't swept. The R4 also gave these, all Verified:
+
+| Index | Byte | Setting | Values |
+|---|---|---|---|
+| 1 | 1 | City Mode | `0` Highway, `1` City, `2` Auto, `3` Advanced, each written. City also moved the K filter modes, see below |
+| 5 | 5 | Auto City Mode Speed | the number in the current speed unit. 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 mph written |
+| 15, 16, 17 | 15, 16, 17 | X Band, K Band, Ka Band | `0` Off, `1` On |
+| 28, 29, 30, 31 | 28 to 31 | K POP, MRCD, Gatso, Ka POP | `0` Off, `1` On |
+| 32, 33, 34 | 32, 33, 34 | K Band Filter, Ka Band Filter, TSF | `0` Off, `1` On |
+| 48 | 48 | Priority | `0` Signal Priority, `1` Ka Priority (the R4's labels) |
+| 50 | 50 | Auto Mute Memory | `0` Off, `1` On |
+| 68 | 68 | Speed Unit | `0` mph, `1` km/h. The detector converts the stored speeds, see below |
+| 81 | 81 | Auto Dim Mode | `0` Sensor, `1` Time |
+| 83 | 83 | Bright Brightness Set | `0` Dimmer, `1` Dim, `2` Bright |
+| 85 | 85 | Dim Brightness Set | `0` Off, `1` Dark, `2` Dimmer, `3` Dim, `4` Bright |
+| 86 | 86 | Backlight | `0` Off, `1` On |
+| 90 | 90 | Limit Speed | the number, `0` Off. 50 written |
+| 91 | 91 | GMT | `4` for -8 and `5` for -7. "Value minus 12" fits both and is Inferred |
+| 92 to 95 | 92 to 95 | DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test | `0` Off, `1` On |
+| 138 | 138 | Laser Gun ID Voice | `0` Off, `1` On. See Laser jammer settings |
+| 141, 145, 149 | 141, 147, 153 | K Block1 to 3 Filter Operate Mode | K mode codes. K Block2 was walked through all 14 |
+| 208, 212 | 228, 234 | Ka Block1 and 2 Filter Operate Mode | Ka mode codes, `0` to `9` |
+
+Side effects the detector made on its own, seen in the same notification as the write. Verified:
+
+- **City Mode City** (`BTreqSETC:1=1`) also changed the K filter modes: K Block1 Level 3.5 to 2.0, K Block2 Level 2.5 to 0.5, User K Block1 to 3 Level 2.0 to 0.5, User K Block4 Level 4.0 to 2.5. **Advanced** (`1=3`) put all six back. Highway and Auto changed nothing else.
+- **Speed Unit km/h** (`68=1`) rewrote byte 5 (50 to 80), byte 11 (60 to 100), and byte 87 (40 to 60). **mph** (`68=0`) rewrote them to 50, 60, and **35**. So a mph, km/h, mph round trip turned a 40 mph Quiet Ride into 35 mph. A client that toggles units should read Settings 1 back and restore Quiet Ride.
+- **GPS Off** (`7=0`) also set Display Mode (byte 64) from Time Display to Scan Display and Left Display (byte 66) from Speed + Compass to Voltage. GPS On put both back. The R8W did the same to byte 66.
+
+What the R4 lacks, by Settings 1 bytes that read `ff` and rows the app doesn't show: arrow colors (54 to 58), Rear K Mute Mode (79), the filter direction bytes, and bytes 193 to 195 (Rear X, K, and Ka Band Balance by the index plus 16 rule, Inferred). Bytes 61, 62, 72, 73 (MRCD and Gatso color and tone) hold values but the R4 app shows no rows for them. Verified for the bytes. That the R4 lacks the features is Inferred from the app.
+
+**Index 0.** The R4 got `BTreqSETC:0=0` at 20:19:58 and `0=1` at 20:20:58, then `0=0` at 22:47:18 and `0=1` at 22:48:20, each changing byte 0 and nothing else. The R8 got `0=0` at 20:15:19. None matched a menu change. Each pair came while our helper read the Basic tab and then the Expert tab, so "0 Basic, 1 Expert" is the lead. Inferred only, because the helper logged no tab times (question 133).
+
+**R8 read check (UI firmware 145).** The R8 connected for 6.5 minutes. The official app read Settings 1 twice and wrote only index 0. Every value on the app's Basic tab matched its Settings 1 byte under the map above: City Mode Advanced (`03`), X Band Off, K and Ka Band On, MRCD and Gatso Off, Speed Camera Alarm On at 1000 ft, Red Light Camera On, Red Light Camera Quiet Ride 60 mph, POI Passchime Off, Quiet Ride 40 mph, Limit Speed Off, Volume 3, Voice Off, Ka Frequency Voice On, Auto Mute Alert Level 4, Auto Mute Volume 2, Quiet Ride Beep Volume 0, Display Mode Mode Display, Scan Icon Off, Left Display Speed, Alert Display Mode #1, and Dim Bright. Verified as a read. No R8 setting was written, so the R8 indices are Inferred from the R4 and R8W.
+
+- The R8's Basic tab also shows X, K, and Ka Band Sensitivity (70%, 70%, 100%). Bytes 2, 3, 4 read `04`, `04`, `07` on the R8, and the same on the R4 and R8W. That these bytes are the sensitivities is Inferred, one read only.
+- The R8 holds values where the R4 reads `ff`: arrow colors, Rear K Mute Mode, filter directions, and bytes 193 to 195. That fits its front and rear antennas. Verified for the bytes.
+
+How the three compare:
+
+| | R4 | R8 | R8W |
+|---|---|---|---|
+| UI firmware | 143 | 145 | 144 |
+| Last reply to `BTreqSETC` | `RDrptSETC:1` | none seen (one write) | `BTdnSDSTR:1` |
+| `BTreqGURL:` | no reply | no reply | `RDrptDURL:...R8W_latest.bin` |
+| `BTreqGWAP:` | `RDrespNAK` | `RDrespNAK` | `RDrptWIAP:<name>` |
+| `0x2A26` | `NA/NA/NA/NA/NA/NA/NA/NA` | `NA/NA/NA/NA/NA/NA/NA/NA` | I don't know yet |
+| Telemetry notify | about once a second | about once a second on this run | about once a second |
+| Laser TP (byte 20) at connect | `00` Off | `00` Off | `01` On |
+| Laser TP5 row in the app | not shown, byte 26 holds a value | not reached | shown |
+| Filter direction, arrows, Rear K Mute | `ff` | values | values |
 
 ## Laser jammer settings (Verified, R8W)
 
@@ -693,6 +798,32 @@ BTreqSETC:174=0
               0   Toggle. Byte 190 went 05 (30sec) to 00. R8W, 11:39:48
 ```
 
+### Laser jammer settings on the R4 (Verified, R4)
+
+Our R4 (UI firmware 143) on 2026-12-14. Laser TP was Off at the start, so the app's Laser section showed only the Laser TP switch. Turning it On showed the rest. Every jammer row the app showed was walked through every value and back, except Laser Gun ID.
+
+- Same indices, bytes, and value codes as the R8W for Laser TP (20), Laser TP Mode (21, all three modes), Laser TP1 to TP4 and TP6 Setting (22 to 25 and 27, all five values each), Laser Pulse Mode On Time Set (139, 3 to 10 sec), Off Time Set (140, 30 to 60 sec), Power Button Rx Mode (174, byte 190, all six), Any Button Rx Mode (175, byte 191), and Laser Rx Mode Tone (176, byte 192, all twelve). Verified.
+- **Laser Gun ID Voice** is index 138, byte 138, `0` Off and `1` On. New. It read `01` while Laser TP was Off, so it isn't one of the bytes that Laser TP hides. Verified.
+- **Laser TP5** has no row in the R4 app. Byte 26 still went from `ff` to `03` (Rear Tx under the R8W codes) when Laser TP went On, and back to `ff` when it went Off. Why the app hides it I don't know yet (question 134).
+- **Laser Gun ID** (the on and off switch) was not written, so its index I don't know yet (question 134).
+- Laser TP On and Off moved the same bytes as on the R8W: 21 to 27, 139, 140, and 190 to 192 between `ff` and their values. Verified.
+
+```text
+BTreqSETC:20=1
+          20      Laser TP
+             1    On. R4, 22:14:31
+then:
+  +0.04 s  RDrespACK
+  +0.19 s  Settings 1 notify:
+    byte 20       00 -> 01
+    bytes 21-27   FF x 7 -> 01 00 01 00 02 03 02   Pulse, TP1 Front Rx, TP2 Front Tx, TP3 Front Rx, TP4 Rear Rx, byte 26 03, TP6 Rear Rx
+    bytes 139-140 FF FF -> 02 00                   pulse on 5 sec, off 30 sec
+    bytes 190-192 FF FF FF -> 00 01 04             Toggle, Any Button On, Laser Rx Mode Tone 5
+  +0.22 s  RDrptSETC:1
+```
+
+On the R8 the Laser TP byte read `00` and the jammer bytes `ff`, the same as the R4 with Laser TP Off. The R8 session reached only the Basic tab, which has no Laser section, so the R8's jammer enable and jammer indices are Inferred from the R4 and R8W (question 135).
+
 ## Photo radar and photo enforcement
 
 - Camera warning: telemetry field 1 is `SPEEDCAM,<distance>,<limit>` near a known camera. Verified.
@@ -710,6 +841,7 @@ The only place the detector gives out coordinates. Never publish its contents.
 ## Quirks
 
 - The R4 and R8 sometimes stop answering a read. Bound every read with a timeout and reconnect. Verified.
+- On the R4, switching Speed Unit to km/h and back turned a 40 mph Quiet Ride into 35 mph. The detector did it, in the Settings 1 notification after `BTreqSETC:68=0`. Verified 2026-12-14. See Settings on the R4 and R8.
 - The raw signal changes constantly, so a steady weak alert can send several packets a second. Verified.
 - Slots reorder as strength changes. Match alerts by band and frequency, not slot. Inferred.
 - No clock is sent. A display needs its own clock for a Time mode. Verified.

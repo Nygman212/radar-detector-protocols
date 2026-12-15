@@ -7,7 +7,7 @@ decoded the same way here, so check the page before you rely on one.
 """
 
 DATA_SERVICE = "18424398-7cbc-11e9-8f9e-2a86e4085a59"
-TELEMETRY_UUID = "6c290d2e-1c03-aca1-ab48-a9b908bae79e"  # read, notify (R8 and DS1: poll it)
+TELEMETRY_UUID = "6c290d2e-1c03-aca1-ab48-a9b908bae79e"  # read, notify (DS1: poll it. R8: poll to be safe)
 ALERTS_UUID = "6eb675ab-8bd1-1b9a-7444-621e52ec6823"  # read, notify, full snapshot
 SETTINGS1_UUID = "2d86686a-53dc-25b3-0c4a-f0e10c8dee20"  # read, notify after each setting change. Never write
 COMMAND_SERVICE = "1842467c-7cbc-11e9-8f9e-2a86e4085a59"
@@ -89,6 +89,8 @@ def decode_response(text):
         return {"type": "update_url", "url": rest}
     if head == "BTdnSDSTR":
         return {"type": "done", "of": "setting", "arg": rest, "ok": rest == "1"}
+    if head == "RDrptSETC":  # the R4 sends this where the R8W sends BTdnSDSTR
+        return {"type": "done", "of": "setting", "arg": rest, "ok": rest == "1", "via": "RDrptSETC"}
     return {"type": "other", "text": text}
 
 
@@ -158,6 +160,39 @@ SETTINGS1_R8W = {
 }
 
 
+# Settings 1 byte offset -> (name, value labels) on the R4 (UI firmware 143). Every entry was
+# written by the official app with BTreqSETC and seen to change this byte in the Settings 1
+# notification that followed (2026-12-14). Labels are the app's, so Priority differs from the R8W.
+SETTINGS1_R4 = {
+    off: SETTINGS1_R8W[off] for off in (
+        1, 7, 8, 9, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 27, 37, 38, 39, 40, 41, 42, 43, 44,
+        45, 46, 47, 49, 51, 52, 53, 59, 60, 63, 64, 65, 66, 67, 69, 70, 71, 74, 75, 76, 78, 80, 87,
+        89, 101, 102, 139, 140, 190, 191, 192, 196, 197)
+}
+SETTINGS1_R4.update({
+    5: ("auto_city_mode_speed", None),  # in the current speed unit
+    15: ("x_band", ON_OFF), 16: ("k_band", ON_OFF), 17: ("ka_band", ON_OFF),
+    28: ("k_pop", ON_OFF), 29: ("mrcd", ON_OFF), 30: ("gatso", ON_OFF), 31: ("ka_pop", ON_OFF),
+    32: ("k_band_filter", ON_OFF), 33: ("ka_band_filter", ON_OFF), 34: ("tsf", ON_OFF),
+    48: ("priority", {0: "Signal", 1: "Ka"}),
+    50: ("auto_mute_memory", ON_OFF),
+    68: ("speed_unit", {0: "mph", 1: "km/h"}),
+    81: ("auto_dim_mode", {0: "Sensor", 1: "Time"}),
+    83: ("bright_brightness_set", {0: "Dimmer", 1: "Dim", 2: "Bright"}),
+    85: ("dim_brightness_set", {0: "Off", 1: "Dark", 2: "Dimmer", 3: "Dim", 4: "Bright"}),
+    86: ("backlight", ON_OFF),
+    90: ("limit_speed_mph", None),  # 0 Off
+    91: ("gmt_code", None),  # 4 was GMT -8 and 5 was GMT -7 on screen
+    92: ("dst", ON_OFF), 93: ("low_battery_voltage_warning", ON_OFF),
+    94: ("vehicle_battery_saver", ON_OFF), 95: ("self_test", ON_OFF),
+    138: ("laser_gun_id_voice", ON_OFF),
+})
+
+# Filter operate mode codes (byte 0 of a filter record). R4, every value written.
+K_FILTER_MODES = {0: "Off", 1: "Weak", 2: "Max", 3: "Mute", **{3 + i: "Level %.1f" % (i / 2) for i in range(1, 11)}}
+KA_FILTER_MODES = {0: "Off", 1: "Weak", 2: "Mute", **{2 + i: "Level %.1f" % (i / 2) for i in range(1, 8)}}
+
+
 def _label(labels, v):
     if v == 0xFF:
         return None  # the detector hides this setting right now (no such setting, or Laser TP is Off)
@@ -199,7 +234,9 @@ def decode_filter_blocks(b):
     for name, s in starts:
         if b[s] == 0xFF:
             continue
-        out[name] = {"mode": b[s], "direction": FILTER_DIRECTION.get(b[s + 1], b[s + 1]),
+        modes = KA_FILTER_MODES if name.startswith("ka") else K_FILTER_MODES
+        out[name] = {"mode": b[s], "mode_label": modes.get(b[s]),
+                     "direction": FILTER_DIRECTION.get(b[s + 1], b[s + 1]),
                      "min_mhz": int.from_bytes(b[s + 2:s + 4], "big"), "max_mhz": int.from_bytes(b[s + 4:s + 6], "big")}
     return out
 
@@ -207,12 +244,13 @@ def decode_filter_blocks(b):
 def decode_settings1(data):
     """Settings 1, 240 bytes. ff means the setting is hidden or the model lacks it.
 
-    sensitivity and display_color are the raw bytes. r8w holds every setting mapped on the R8W, as labels.
+    sensitivity and display_color are the raw bytes. r8w and r4 hold every setting mapped on that model, as labels.
     """
     b = bytes(data)
     out = {"type": "settings1", "length": len(b), "sensitivity": b[1], "display_color": b[53]}
     if len(b) == 240:
         out["r8w"] = {name: _label(labels, b[off]) for off, (name, labels) in SETTINGS1_R8W.items()}
+        out["r4"] = {name: _label(labels, b[off]) for off, (name, labels) in SETTINGS1_R4.items()}
         out["filters"] = decode_filter_blocks(b)
     return out
 
