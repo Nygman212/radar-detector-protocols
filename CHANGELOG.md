@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.5 (2026-12-15)
+
+A short R4 session with the official app, from an Android HCI snoop log on 2026-12-15.
+
+- Uniden R4 Laser TP5 Setting: index 26, byte 26, values `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off, the same as the R8W. Each value was written and read back. The app does show a TP5 row with Laser TP On, so the 0.10.3 note that it has none was wrong.
+- Laser TP Off on the R4 hid the same bytes as before: 21 to 27, 139, 140, and 190 to 192 to `ff`.
+- `OPEN-QUESTIONS.md`: the TP5 half of 134 answered. Laser Gun ID's index is still open.
+
 ## 0.10.4 (2026-12-15)
 
 The first capture of our own MaxCam 360c with the official app, from an Android HCI snoop log on 2026-12-14. The app connected and read the detector for 2 minutes 19 seconds. No setting was written, so this is a read-only map, not a sweep.

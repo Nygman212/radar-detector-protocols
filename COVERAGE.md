@@ -39,7 +39,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 
 - Unmute (`BTreqMUTE:0`) works on the R-series. Which models exactly is Inferred.
 - Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W with jammers.
-- Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, with no TP5 row in its app.
+- Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, including TP5.
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.
 - The original R9 (non-W) hasn't been tested.
 

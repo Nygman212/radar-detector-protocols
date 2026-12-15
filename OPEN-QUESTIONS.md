@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, and 136 and 137 in 0.10.4. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, and 136 and 137 in 0.10.4. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -167,7 +167,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 131. **When does R8 telemetry notify?** An earlier R8 session saw no telemetry notifications, so the page said to poll. On 2026-12-14 our R8 on UI firmware 145 notified about once a second with the official app subscribed. **How to answer:** subscribe to telemetry from a third-party client and from the official app on the same R8, and count notifications for a minute each.
 132. **The R8's last reply to `BTreqSETC`.** Its one write (`BTreqSETC:0=0`) got `RDrespACK` and the Settings 1 notification, then nothing in 56 s. The R4 sends `RDrptSETC:1` and the R8W `BTdnSDSTR:1`. I don't know yet whether the R8 sends either for a write that changes a real setting. **How to answer:** change Volume on the R8 in the official app with the snoop log on.
 133. **What index 0 is.** The official app writes `BTreqSETC:0=0` and later `0=1` with no menu change, on the R8W, R4, and R8. Byte 0 reads `01` at rest. **Lead:** on the R4 the writes lined up with our helper reading the Basic tab and then the Expert tab, so it may be the app's tab. **How to answer:** tap Basic, wait 10 s, tap Expert, with the snoop log on and the taps timed.
-134. **R4 Laser Gun ID and Laser TP5.** The R4 app's Laser Gun ID switch was not written, so its index I don't know yet. The app shows no Laser TP5 row, yet byte 26 holds `03` while Laser TP is On. **How to answer:** toggle Laser Gun ID in the official app with the snoop log on, and check the R4's own menu for a TP5 port.
+134. **R4 Laser Gun ID and Laser TP5.** **TP5 answered in 0.10.5:** the app does show a Laser TP5 row, and it's index 26 with the R8W values. What is left: the R4 app's Laser Gun ID switch was not written, so its index I don't know yet. **How to answer:** toggle Laser Gun ID in the official app with the snoop log on.
 135. **R8 jammer settings.** The R8 session reached only the Basic tab. Its Laser TP byte read `00` and the jammer bytes `ff`. The jammer enable and jammer indices on the R8 are Inferred from the R4 and R8W. **How to answer:** open the R8's Expert tab, turn Laser TP On and walk each jammer row with the snoop log on.
 
 ### Uniden messages with no captured example yet

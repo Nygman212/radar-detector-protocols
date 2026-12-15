@@ -753,7 +753,7 @@ How the three compare:
 | `0x2A26` | `NA/NA/NA/NA/NA/NA/NA/NA` | `NA/NA/NA/NA/NA/NA/NA/NA` | I don't know yet |
 | Telemetry notify | about once a second | about once a second on this run | about once a second |
 | Laser TP (byte 20) at connect | `00` Off | `00` Off | `01` On |
-| Laser TP5 row in the app | not shown, byte 26 holds a value | not reached | shown |
+| Laser TP5 row in the app | shown | not reached | shown |
 | Filter direction, arrows, Rear K Mute | `ff` | values | values |
 
 ## Laser jammer settings (Verified, R8W)
@@ -804,8 +804,21 @@ Our R4 (UI firmware 143) on 2026-12-14. Laser TP was Off at the start, so the ap
 
 - Same indices, bytes, and value codes as the R8W for Laser TP (20), Laser TP Mode (21, all three modes), Laser TP1 to TP4 and TP6 Setting (22 to 25 and 27, all five values each), Laser Pulse Mode On Time Set (139, 3 to 10 sec), Off Time Set (140, 30 to 60 sec), Power Button Rx Mode (174, byte 190, all six), Any Button Rx Mode (175, byte 191), and Laser Rx Mode Tone (176, byte 192, all twelve). Verified.
 - **Laser Gun ID Voice** is index 138, byte 138, `0` Off and `1` On. New. It read `01` while Laser TP was Off, so it isn't one of the bytes that Laser TP hides. Verified.
-- **Laser TP5** has no row in the R4 app. Byte 26 still went from `ff` to `03` (Rear Tx under the R8W codes) when Laser TP went On, and back to `ff` when it went Off. Why the app hides it I don't know yet (question 134).
+- **Laser TP5 Setting** is index 26, byte 26, with the same five values as the R8W: `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off. Verified on 2026-12-15: the R4 app showed a Laser TP5 row with Laser TP On, and each value was written once and read back in the next Settings 1 notification, changing byte 26 only. The 2026-12-14 sweep didn't reach this row, so the earlier note that the app has no TP5 row was wrong.
 - **Laser Gun ID** (the on and off switch) was not written, so its index I don't know yet (question 134).
+
+TP5 walk on our R4, 2026-12-15, one write per value, then Laser TP Off:
+
+```
+BTreqSETC:26=0     byte 26  03 -> 00   Front Rx
+BTreqSETC:26=1     byte 26  00 -> 01   Front Tx
+BTreqSETC:26=2     byte 26  01 -> 02   Rear Rx
+BTreqSETC:26=4     byte 26  02 -> 04   Off
+BTreqSETC:26=3     byte 26  04 -> 03   Rear Tx
+BTreqSETC:20=0     byte 20  01 -> 00, bytes 21 to 27, 139, 140, 190 to 192 -> ff
+```
+
+Each write got `RDrespACK`, then Settings 1, then `RDrptSETC:1`.
 - Laser TP On and Off moved the same bytes as on the R8W: 21 to 27, 139, 140, and 190 to 192 between `ff` and their values. Verified.
 
 ```text

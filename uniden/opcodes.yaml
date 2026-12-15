@@ -137,7 +137,7 @@ settings1:
   - {index: 14, offset: 14, name: Ka Frequency Voice, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4]}
   - {index: 20, offset: 20, name: Laser TP, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4], note: "Off sets bytes 21-27, 139, 140, 190-192 to ff. On restores them"}
   - {index: 21, offset: 21, name: Laser TP Mode, group: laser jammer, values: {"0": Constant, "1": Pulse, "2": Receive}, status: verified, models: [R8W, R4]}
-  - {index: "22-27", offset: "22-27", name: Laser TP1 to TP6 Setting, group: laser jammer, values: {"0": Front Rx, "1": Front Tx, "2": Rear Rx, "3": Rear Tx, "4": "Off"}, status: verified, models: [R8W], note_r4: "R4 for TP1 to TP4 and TP6. The R4 app shows no TP5 row, but byte 26 held 03 with Laser TP On"}
+  - {index: "22-27", offset: "22-27", name: Laser TP1 to TP6 Setting, group: laser jammer, values: {"0": Front Rx, "1": Front Tx, "2": Rear Rx, "3": Rear Tx, "4": "Off"}, status: verified, models: [R8W, R4], note_r4: "All six verified on the R4, TP5 (byte 26) on 2026-12-15"}
   - {index: 37, offset: 37, name: K Scan Range, values: {"0": Wide, "1": Narrow, "2": Extended}, status: verified, models: [R8W, R4]}
   - {index: 38, offset: 38, name: Ka Scan Range, values: {"0": Wide, "1": Narrow, "2": Segmentation}, status: verified, models: [R8W, R4]}
   - {index: "39-47", offset: "39-47", name: Ka Seg1 to Ka Seg9, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4]}
