@@ -716,12 +716,14 @@ R4                                          model
 R8/145/113/126/107/20261110/116/124/113     R8, same handle, 2026-12-14
 R8/145/113/126/107/20261110/999/000/113     same R8, 2026-12-15
 R8/145/113/126/107/20261110/999/999/113     same R8, 2026-12-15 10:22, after a power cycle with the jammers unplugged
+R8/145/113/126/107/20261110/999/124/113     same R8, 2026-12-15 10:30, jammers reseated, Laser TP On
 ```
 
 - Field names on the R4 and R8 are Inferred from the R8W order. No Firmware Updates screen was checked for them.
 - Both read `124` in field 7 with no jammers known to be fitted on 2026-12-14, and the R4 reads `999` in field 6. What field 7 means on a model with no jammers I don't know yet (question 108).
 - Our R8 read `116/124` in fields 6 and 7 on 2026-12-14 and `999/000` on 2026-12-15, twice each day. Its Settings 1 table was the same both days except byte 0, so it's the same unit. Verified. Why the two fields changed I don't know yet (question 140).
 - After a power cycle with the laser jammers unplugged on 2026-12-15, field 7 read `999`, three reads on the Android connection at 10:22 and one on the iPhone connection at 10:23. So `999` may mean no jammer interface. Seen once (questions 108 and 140).
+- With the jammers reseated, field 7 read `124` again, twice on the Android connection at 10:30 on 2026-12-15, and the official app showed the Laser rows. See Laser jammer settings on the R8. Seen once.
 
 ## R9W front and rear duplicates
 
@@ -924,7 +926,7 @@ What the R4 lacks, by Settings 1 bytes that read `ff` and rows the app doesn't s
 
 **R8 read check (UI firmware 145).** On 2026-12-14 the R8 connected for 6.5 minutes. The official app read Settings 1 twice and wrote only index 0. Every value on the app's Basic tab matched its Settings 1 byte under the map above: City Mode Advanced (`03`), X Band Off, K and Ka Band On, MRCD and Gatso Off, Speed Camera Alarm On at 1000 ft, Red Light Camera On, Red Light Camera Quiet Ride 60 mph, POI Passchime Off, Quiet Ride 40 mph, Limit Speed Off, Volume 3, Voice Off, Ka Frequency Voice On, Auto Mute Alert Level 4, Auto Mute Volume 2, Quiet Ride Beep Volume 0, Display Mode Mode Display, Scan Icon Off, Left Display Speed, Alert Display Mode #1, and Dim Bright. Verified as a read. The 2026-12-15 sweep then wrote them, see Settings on the R8.
 
-- The R8's Basic tab also shows X, K, and Ka Band Sensitivity (70%, 70%, 100%). Bytes 2, 3, 4 read `04`, `04`, `07` on the R8, and the same on the R4 and R8W. Ka Band Sensitivity is now Verified as index 4 on the R8. X and K (2 and 3) stay Inferred.
+- The R8's Basic tab also shows X, K, and Ka Band Sensitivity (70%, 70%, 100%). Bytes 2, 3, 4 read `04`, `04`, `07` on the R8, and the same on the R4 and R8W. Ka Band Sensitivity is now Verified as index 4 on the R8, and X and K as indices 2 and 3 (see Settings on the R8).
 - The R8 holds values where the R4 reads `ff`: arrow colors, Rear K Mute Mode, filter directions, and bytes 193 to 195. That fits its front and rear antennas. Verified for the bytes.
 
 How the three compare:
@@ -932,13 +934,13 @@ How the three compare:
 | | R4 | R8 | R8W |
 |---|---|---|---|
 | UI firmware | 143 | 145 | 144 |
-| Last reply to `BTreqSETC` | `RDrptSETC:1` | `RDrptSETC:1` (329 of 329 on 2026-12-15) | `BTdnSDSTR:1` |
+| Last reply to `BTreqSETC` | `RDrptSETC:1` | `RDrptSETC:1` (329 of 329, then 57 of 57, on 2026-12-15) | `BTdnSDSTR:1` |
 | `BTreqGURL:` | no reply | no reply | `RDrptDURL:...R8W_latest.bin` |
 | `BTreqGWAP:` | `RDrespNAK` | `RDrespNAK` | `RDrptWIAP:<name>` |
 | `0x2A26` | `NA/NA/NA/NA/NA/NA/NA/NA` | `NA/NA/NA/NA/NA/NA/NA/NA` | I don't know yet |
 | Telemetry notify | about once a second | about once a second, both sessions | about once a second |
-| Laser TP (byte 20) at connect | `00` Off | `00` Off | `01` On |
-| Laser rows in the app | Laser TP switch, the rest with it On | none, the Laser heading is empty | all, with jammers connected |
+| Laser TP (byte 20) at connect | `00` Off | `00` Off, `01` On with the jammers reseated | `01` On |
+| Laser rows in the app | Laser TP switch, the rest with it On | none with no working jammer link. With the jammers reseated, see Laser jammer settings on the R8 | all, with jammers connected |
 | City Mode City, K Block1 and User K Block4 | Level 2.0 and 2.5 | Level 0.5 and 1.0 | not checked |
 | Filter direction, arrows, Rear K Mute | `ff` | values | values |
 
@@ -959,9 +961,9 @@ New on the R8, not written on any Uniden before. All Verified:
 | 179 | 195 | Rear X Band Balance | same, every value written |
 
 - The Rear Band Balance order is K, Ka, X, not X, K, Ka. Verified.
-- X and K Band Sensitivity (bytes 2 and 3) weren't written. Both read `04` with 70% on screen, so the same codes are Inferred.
+- **X Band Sensitivity** is index 2, byte 2, and **K Band Sensitivity** index 3, byte 3, with the Ka codes: `0` 30% to `7` 100%. Verified in a later session on 2026-12-15 (10:47 to 10:51 Pacific). X was walked through all eight values and back to 70% (`04`). K got 30% to 90% (`00` to `03`, `05`, `06`), each changing byte 3 only. Its last two writes, 100% and back to 70%, came after the snoop log ended, so `07` on byte 3 is Inferred from X and Ka.
 - K Block1 and 2 Filter Operate Mode were written with two values each (Level 3.5 and 4.0, Level 2.5 and 3.0), the codes the R4 gave. Ka Block1 and 2 mode got Off and Weak only.
-- Not written: X and K Band Sensitivity, K Scan Range, K Block3 and User K Block1 to 4 mode, every filter frequency, and the Reset rows.
+- Not written: K Scan Range, K Block3 and User K Block1 to 4 mode, every filter frequency, and the Reset rows.
 
 Side effects the detector made on its own, seen in the same notification as the write. Verified:
 
@@ -969,7 +971,7 @@ Side effects the detector made on its own, seen in the same notification as the 
 - **Speed Unit** did what it did on the R4: km/h (`68=1`) rewrote byte 5 (50 to 80), byte 11 (60 to 100), and byte 87 (40 to 60), and mph (`68=0`) rewrote them to 50, 60, and **35**. The sweep later set Quiet Ride to 40 and back to 35, so the R8 ended with Quiet Ride 35 where it started at 40.
 - **GPS Off** (`7=0`) also set Left Display (byte 66) from Speed to Voltage. GPS On put it back. Display Mode (byte 64, Mode Display) didn't move.
 
-What the R8 app doesn't show, though the R4 or R8W app does: Auto City Mode Speed, Auto Dim Mode, Bright and Dim Brightness Set, MRCD and Gatso color and tone rows, Quiet Ride MRCD, Memory Quota, and the whole Laser section (Laser TP, Laser Gun ID, Laser Gun ID Voice, and the jammer rows). Bytes 5, 56, 57, 61, 62, 72, 73, 81, 83, 85, and 88 hold values all the same. Verified for the bytes.
+What the R8 app doesn't show, though the R4 or R8W app does: Auto City Mode Speed, Auto Dim Mode, Bright and Dim Brightness Set, MRCD and Gatso color and tone rows, Quiet Ride MRCD, Memory Quota, and the whole Laser section (Laser TP, Laser Gun ID, Laser Gun ID Voice, and the jammer rows). Bytes 5, 56, 57, 61, 62, 72, 73, 81, 83, 85, and 88 hold values all the same. Verified for the bytes. The Laser rows did show later the same day, once the jammers were reseated. See Laser jammer settings on the R8.
 
 **Index 0 on the R8.** Byte 0 read `00` at connect on 2026-12-15, the value the app wrote at the end of the 2026-12-14 session, so it's stored on the detector. The app wrote `BTreqSETC:0=1` at 06:50:43, after our helper read both tabs at 06:49:31 and before the first Expert change at 06:55:43. It changed byte 0 only. No tab tap was timed, so "0 Basic, 1 Expert" stays Inferred (question 133).
 
@@ -1110,11 +1112,11 @@ Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, the official a
 06:13:39      tx     BTreqMUTE:4                          byte 21 -> 02
 ```
 
-On the R8 the Laser TP byte read `00` and the jammer bytes `ff`, the same as the R4 with Laser TP Off. Byte 19 (Laser Gun ID) read `01` and byte 138 (Laser Gun ID Voice) `00`. On 2026-12-15 the official app's Expert tab showed a Laser heading with no rows under it, not even the Laser TP switch, so the app can't turn the jammer settings on for this R8. The R8's jammer indices stay Inferred from the R4 and R8W (question 135).
+On the R8 the Laser TP byte read `00` and the jammer bytes `ff`, the same as the R4 with Laser TP Off. Byte 19 (Laser Gun ID) read `01` and byte 138 (Laser Gun ID Voice) `00`. On 2026-12-15 the official app's Expert tab showed a Laser heading with no rows under it, not even the Laser TP switch, so the app couldn't turn the jammer settings on for this R8. Later that day, with the jammers reseated, it showed the Laser rows and the R8's jammer indices were Verified. See Laser jammer settings on the R8.
 
 ### Laser TP on the R8 with no jammers (Seen once, R8)
 
-On 2026-12-15 Laser TP was turned On and later Off on the R8's own menu, since the app shows no Laser rows. With Laser TP On, a laser shot put "laser interface disconnected" on the R8's screen and gave no laser alert, by my notes. Then the R8 was power cycled with the jammers unplugged, and laser alerts came through as normal. From the official Android app's snoop log (Pacific):
+On 2026-12-15 Laser TP was turned On and later Off on the R8's own menu, since the app showed no Laser rows then. With Laser TP On, a laser shot put "laser interface disconnected" on the R8's screen and gave no laser alert, by my notes. Then the R8 was power cycled with the jammers unplugged, and laser alerts came through as normal. From the official Android app's snoop log (Pacific):
 
 ```text
 10:18:12.664  Settings 1 notify   byte 20 00 -> 01, Laser TP On. Bytes 21 to 27, 139, 140, 190 to 192 from ff to values. No app write
@@ -1132,6 +1134,36 @@ On 2026-12-15 Laser TP was turned On and later Off on the R8's own menu, since t
 - So nothing we've captured carries the jammer link state, and the screen's "laser interface disconnected" has no Bluetooth message of its own. Open, question 143.
 - After the power cycle, byte 20 (Laser TP) read `ff` where it had read `00`, and byte 18 read `01` where it had read `ff`. Byte 18 isn't in the map and is `ff` on the R8W. Seen once (question 144).
 - The module versions string read `999` in field 7 (Laser I/F on the R8W) after the power cycle. See Firmware and module versions.
+
+### Laser jammer settings on the R8 (Verified, R8)
+
+Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser jammers were reseated. The official app on Android with the snoop log on. At connect Settings 1 read Laser TP On (byte 20 `01`) and Constant Mode, and the app's Expert tab showed Laser rows. The sweep helper listed Laser Gun ID, Laser Gun ID Voice, Laser TP, Laser TP Mode, Laser TP1 to TP6 Setting, Power Button Rx Mode, and Any Button Rx Mode. Every one of them except Laser Gun ID and the Laser TP switch was walked through every value and put back.
+
+43 `BTreqSETC` writes for the Laser rows and 43 timed notes, each note matched to one write within 1 s. Every write got `RDrespACK`, then a Settings 1 notification that changed only the byte below, then `RDrptSETC:1`. Verified.
+
+| Index | Byte | Setting | Values written |
+|---|---|---|---|
+| 21 | 21 | Laser TP Mode | `0` Constant Mode, `1` Pulse Mode, `2` Receive Mode |
+| 22 to 27 | 22 to 27 | Laser TP1 to TP6 Setting | `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off. All five on all six ports |
+| 138 | 138 | Laser Gun ID Voice | `0` Off, `1` On |
+| 174 | 190 | Power Button Rx Mode | `0` Toggle, `1` 10sec, `2` 15sec, `3` 20sec, `4` 25sec, `5` 30sec |
+| 175 | 191 | Any Button Rx Mode | `0` Off, `1` On |
+
+- Same indices, bytes, and value codes as the R4 and R8W. No differences. Verified.
+- No side effects. Each write moved its own byte and nothing else, Laser TP Mode Receive included, and no `RDrptMUTE` came with it. Verified.
+- Starting values: TP1 Front Rx, TP2 Front Tx, TP3 Off, TP4 Rear Rx, TP5 Off, TP6 Off, Power Button Rx Mode Toggle, Any Button Rx Mode On, and Laser Gun ID Voice Off. The last Settings 1 notification held the same value in every jammer byte, so every Laser row went back. Verified.
+- Not written on the R8: Laser Gun ID (19, read `01`), Laser TP (20), Laser Pulse Mode On and Off Time Set (139 and 140, read `01` 4 sec and `00` 30 sec), and Laser Rx Mode Tone (176, byte 192, read `04` Tone 5). The helper listed no pulse time or Laser Rx Mode Tone rows with Constant Mode set. Whether the R8 app shows them in Pulse mode I don't know yet (question 147).
+- With the jammers reseated, byte 18 read `ff` and byte 20 `01`, where after the power cycle with them unplugged byte 18 read `01` and byte 20 `ff`. Module versions field 7 read `124`, where it read `999` unplugged. Seen once (questions 108, 143, and 144).
+
+```text
+BTreqSETC:21=2
+          21      Laser TP Mode, Settings 1 byte 21
+             2    Receive Mode. R8, 10:33:27
+then:
+  +0.03 s  RDrespACK
+  +0.18 s  Settings 1 notify, byte 21 01 -> 02
+  +0.23 s  RDrptSETC:1
+```
 
 ## Photo radar and photo enforcement
 

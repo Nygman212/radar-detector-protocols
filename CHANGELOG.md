@@ -2,6 +2,22 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.11 (2026-12-15)
+
+Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser jammers were reseated. The official Android app with an HCI snoop log walked the Laser rows, then X and K Band Sensitivity. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
+
+- New section, Laser jammer settings on the R8. With the jammers reseated the R8 read Laser TP On at connect and the app showed the Laser rows. Laser TP Mode (21), Laser TP1 to TP6 Setting (22 to 27, all five values on all six), Laser Gun ID Voice (138), Power Button Rx Mode (174, byte 190), and Any Button Rx Mode (175, byte 191) use the same indices, bytes, and codes as the R4 and R8W. 43 of 43 writes. No differences and no side effects. Verified.
+- X Band Sensitivity is index 2 and K Band Sensitivity index 3, with the Ka codes, `0` 30% to `7` 100%. X got every value. K got 30% to 90%, because its last two writes came after the snoop log ended. Verified on the R8.
+- 57 `BTreqSETC` writes and 59 timed notes. All 57 writes matched a note within 1 s, and all 57 got `RDrespACK` (+26 to +92 ms), Settings 1 (+148 to +218 ms), then `RDrptSETC:1` (+227 to +283 ms). The two notes left over are K Band Sensitivity 100% and 70%, after the log ended.
+- Restore check: the last Settings 1 notification matched the read at connect in every byte except byte 3 (K Band Sensitivity 90%, from the last captured write). Every Laser row went back, with Laser TP On and Constant Mode.
+- With the jammers reseated, module versions field 7 read `124` (it read `999` unplugged), byte 20 `01`, and byte 18 `ff`. Seen once.
+- Telemetry notified 1,223 times in 20.6 minutes, longest gap 1.2 s.
+- `clients/uniden/decoder.py`: the R4 view now decodes byte 26 (Laser TP5), verified on the R4 in 0.10.5 and now on the R8.
+- `opcodes.yaml`: the R8 is listed on Laser TP Mode, Laser TP1 to TP6, Laser Gun ID Voice, and both button Rx modes. New R8 row for X and K Band Sensitivity. The module versions example with field 7 `124` added.
+- 4 Settings 1 values, 1 module versions value, 1 client frame, and 4 index rows in `test-vectors/uniden.yaml`, exact strings from the capture.
+- `COVERAGE.md`: Uniden test vector counts brought up to date.
+- `OPEN-QUESTIONS.md`: 135 answered. Leads on 108 and 144. New: 147 (which jammer rows the R8 app shows, since the pulse times and Laser Rx Mode Tone weren't listed).
+
 ## 0.10.10 (2026-12-15)
 
 Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, two iPhone app logs that record every raw detector string, 10:55 to 11:06 Pacific. Settings 1 changed for TP1 Front Rx and TP2 Rear Rx between the sessions.

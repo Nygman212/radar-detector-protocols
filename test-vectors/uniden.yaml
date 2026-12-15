@@ -346,6 +346,33 @@ frames:
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {speed_unit: mph, auto_city_mode_speed: 50, red_light_camera_quiet_ride_mph: 60, quiet_ride_mph: 35}}
 
+  # ---- Settings 1 on the R8 (UI firmware 145), 2026-12-15, jammers reseated. Source: Android HCI
+  # snoop of the official app sweeping the R8's Laser rows (snoop-1215c). Times are Pacific. r4 view.
+  - name: Settings 1 read on connect, R8 with the jammers reseated, Laser TP On
+    model: R8
+    source: snoop-1215c btsnoop, 10:31:00.166
+    char: settings1
+    hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, length: 240, sensitivity: 3, r4: {laser_tp: "On", laser_tp_mode: Constant, laser_tp1: Front Rx, laser_tp2: Front Tx, laser_tp3: "Off", laser_tp4: Rear Rx, laser_tp5: "Off", laser_tp6: "Off", laser_pulse_on_time_s: 4, laser_pulse_off_time_s: 30, power_button_rx_mode: Toggle, any_button_rx_mode: "On", laser_rx_mode_tone: 5, laser_gun_id_voice: "Off"}}
+  - name: Settings 1 notify after BTreqSETC:21=2, Laser TP Mode Receive on the R8
+    model: R8
+    source: snoop-1215c btsnoop, 10:33:28.117
+    char: settings1
+    hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 02 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r4: {laser_tp: "On", laser_tp_mode: Receive, laser_tp1: Front Rx}}
+  - name: Settings 1 notify after BTreqSETC:26=1, Laser TP5 Front Tx on the R8
+    model: R8
+    source: snoop-1215c btsnoop, 10:41:55.841
+    char: settings1
+    hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 01 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r4: {laser_tp5: Front Tx, laser_tp4: Rear Rx, laser_tp6: "Off"}}
+  - name: Settings 1 notify after BTreqSETC:174=5, Power Button Rx Mode 30sec on the R8
+    model: R8
+    source: snoop-1215c btsnoop, 10:46:14.157
+    char: settings1
+    hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r4: {power_button_rx_mode: 30sec, any_button_rx_mode: "On", laser_rx_mode_tone: 5}}
+
   # ---- responses
   - name: command accepted
     model: R9W
@@ -520,6 +547,12 @@ frames:
     char: firmware
     text: "R8/145/113/126/107/20261110/999/999/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "999", bt_wifi: "113"}
+  - name: same R8 with the jammers reseated, field 7 back to 124
+    model: R8
+    source: snoop-1215c btsnoop, 10:30:59.580
+    char: firmware
+    text: "R8/145/113/126/107/20261110/999/124/113"
+    expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "124", bt_wifi: "113"}
 
 # Commands as the display wrote them. Tests check that frame() builds the same text.
 client_frames:
@@ -543,6 +576,7 @@ client_frames:
   - {name: Laser Gun ID Voice Off, model: R4, source: snoop-1214q btsnoop 22:15:10, text: "BTreqSETC:138=0", code: SETC, args: "138=0"}
   - {name: saved Wi-Fi name query, refused, model: R4, source: snoop-1214q btsnoop 20:17:54, text: "BTreqGWAP:", code: GWAP, args: ""}
   - {name: Ka Band Sensitivity 30%, model: R8, source: snoop-1215b btsnoop 07:01:44, text: "BTreqSETC:4=0", code: SETC, args: "4=0"}
+  - {name: Laser TP5 Front Tx, model: R8, source: "snoop-1215c btsnoop 10:41:55.681", text: "BTreqSETC:26=1", code: SETC, args: "26=1"}
   - {name: Rear K Band Balance 80%, model: R8, source: snoop-1215b btsnoop 07:05:18, text: "BTreqSETC:177=5", code: SETC, args: "177=5"}
   - {name: K Block1 Filter Direction Front, model: R8, source: snoop-1215b btsnoop 07:16:55, text: "BTreqSETC:142=0", code: SETC, args: "142=0"}
 
@@ -591,3 +625,8 @@ setc_offsets:
   - {index: 177, offset: 193, source: "R8 07:05:18 Rear K Band Balance 80%"}
   - {index: 178, offset: 194, source: "R8 07:07:08 Rear Ka Band Balance 30%"}
   - {index: 179, offset: 195, source: "R8 07:09:51 Rear X Band Balance 30%"}
+  # R8, snoop-1215c, 2026-12-15, jammers reseated. X and K Band Sensitivity, and the R8's first jammer rows.
+  - {index: 2, offset: 2, source: "R8 10:47:54 X Band Sensitivity 30%"}
+  - {index: 3, offset: 3, source: "R8 10:50:32 K Band Sensitivity 30%"}
+  - {index: 26, offset: 26, source: "R8 10:41:55 Laser TP5 Front Tx"}
+  - {index: 174, offset: 190, source: "R8 10:46:14 Power Button Rx Mode 30sec"}
