@@ -17,7 +17,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
 | Uniden | 19 | 16 | 2 | 1 | all five models | 88 values, 27 commands, 64 setting offsets |
-| Radenso DS1 | 7 | 6 | 1 | 0 | DS1 | 13 values, 7 commands |
+| Radenso DS1 | 7 | 6 | 1 | 0 | DS1 | 17 values, 7 commands |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
 | Valentine One Gen1 | 12 | 11 | 1 | 0 | none tested | 10 frames |
 | ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
@@ -130,7 +130,7 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Direction | n/a. Always `0`, the DS1 has no arrows (Verified) |
 | Telemetry | Verified, poll only. GPS status `C` and `D` Verified |
 | Photo radar | Open |
-| Mute | Verified, field 7 `2`. No reply text |
+| Mute | Verified, field 7 `2`. `RDrespACK` and `RDrptMUTE` to one client, no reply to another |
 | Unmute | Verified |
 | Lockout | Verified (`BTreqMMEM` with a GPS fix, K and Ka, field 7 `3`, kept across a power cycle). Ignored without a fix |
 | Settings | Read Verified (81 bytes). One write Verified (byte 69). Bytes 0 and 69 Verified, the rest Inferred, from Radenso's published code |

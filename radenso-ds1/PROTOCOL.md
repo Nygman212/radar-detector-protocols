@@ -27,10 +27,11 @@ During a firmware update, raw image data is written to Settings 1. Never write r
 - Bluetooth LE, one connection at a time, "Just Works" bonding in the DS1's pairing mode, no app-level login. Verified.
 - GATT layout identical to Uniden. Verified.
 - **Telemetry must be polled.** It never notifies. Verified.
-- **Alerts may not notify for your client, so poll them too.** Radenso's app got alert notifications about five a second. A third-party display that subscribed in the same order got none and had to poll. Verified, 2026-12-16. Why they differ is question 83.
+- **Alerts may not notify for your client, so poll them too.** Radenso's app got alert notifications about five a second. A third-party display that subscribed in the same order got none and had to poll. A third-party iPhone client got 193 alert notifications in 2 minutes, up to 14 in one second. Verified, 2026-12-16. Why they differ is question 83.
 - K, Ka, and laser alerts, mute, unmute, lockout, and unlock work. Verified. The DS1 has no arrows, so radar alerts carry direction `0`.
 - **Lockout needs a GPS fix.** Without one the DS1 ignores `BTreqMMEM` and its own double press, with no error. Verified.
-- **The DS1 sends no reply text** to `BTreqMUTE`, `BTreqMMEM`, or `BTreqSETC`. The result shows only in the alert slots or Settings 1. Verified.
+- **Mute replies depend on the client.** A third-party iPhone client got `RDrespACK` and then `RDrptMUTE:<arg>=1` on Response for 3 of 3 mute and unmute writes. A third-party display with Response subscribed got no reply text to `BTreqMUTE`, `BTreqMMEM`, or `BTreqSETC`. Verified, both 2026-12-16. Accept the replies, never wait for them, and take the state from field 7. See `BTreqMUTE`.
+- **Pair before you subscribe.** Without a bond the DS1 refuses the first notify write or data read with ATT error `0x0F` and drops the link at once. Verified. See Pairing and connecting.
 - Settings 1 is 81 bytes, not 240. Verified. Its layout is the DS1's own. Bytes 0 and 69 Verified, the rest Inferred.
 
 ## Finding the detector
@@ -44,6 +45,8 @@ During a firmware update, raw image data is written to Settings 1. Never write r
 
 - Turn on Bluetooth pairing in the DS1 menu. It shows "Pairing DS1@XX". The window lasts 30 seconds. Inferred, from Radenso's instructions.
 - Without a bond, Device Information reads work. The first data read (Settings 1) fails with ATT `0x0F` (Insufficient Encryption) and the DS1 drops the link. Verified.
+- **The first notify write fails the same way.** A third-party iPhone client with no bond connected, and about 1 s later its notify write on Settings 1 failed with ATT error 15 ("Encryption is insufficient"). The DS1 dropped the link 4 ms later. That repeated 4 times in 9 s, until the DS1 was put in pairing mode. Then the notify writes on Settings 1, POI, Alerts, and Response all worked. Verified, 2026-12-16 12:10.
+- **So "connected" isn't "ready".** Show the DS1 as connected only after the Alerts notify write or the first Alerts read succeeds. Treat ATT error 15 (`0x0F`) followed by a drop as "needs pairing", and tell the user to turn on the DS1's pairing mode. Don't retry in a loop. Inferred, from the drops above.
 - After that, the same central's connects can time out for a while even though the DS1 keeps advertising. Verified.
 - Soon after link-up the DS1 asks for a 10 to 20 ms connection interval, latency 0, and a 1.25 s supervision timeout. Verified. A client that accepts the 1.25 s timeout while it also scans or advertises lost the link a few seconds later in 2 of 5 link-ups. Verified. That the short timeout causes it is Inferred. Give the link more margin if your stack lets you.
 - Bound every read with a timeout. A telemetry poll that never got a reply was seen. Verified.
@@ -119,7 +122,9 @@ Same text formats as Uniden. The byte tables are on [`../uniden/PROTOCOL.md`](..
 | Alerts value | Alert snapshot | detector to phone | `1,00,K,5,102,24.1510,0,1&0&0&0` |
 | Telemetry value | Telemetry | detector to phone | `00.0&0&NE,2,314,C&0&16` |
 | Settings 1 value | Settings table, 81 bytes | detector to phone | `00 00 01 00 00 01 01 00 ...` |
-| `RDrespACK`, `RDrespNAK` | Command accepted, refused | detector to phone | None sent. Verified for mute, lockout, and a setting write |
+| `RDrespACK` | Command received | detector to phone | `RDrespACK`, after `BTreqMUTE`, to one of two clients. See `BTreqMUTE` |
+| `RDrptMUTE:<arg>=1` | Mute done | detector to phone | `RDrptMUTE:1=1`, after `RDrespACK`, same client |
+| `RDrespNAK` | Command refused | detector to phone | None seen |
 
 ### Phone to detector
 
@@ -140,11 +145,27 @@ BTreqMUTE:0     sent 08:19:15. Field 7 read 1 at 08:19:17. DS1, 2026-12-16, no G
 ```
 
 - Radenso's app never sends it. It works anyway. Verified.
-- No reply text comes on Response or anywhere else. Verified, with Response subscribed. Read field 7 of the alert slot for the result.
+- **Replies came to one client and not another.** A third-party display with Response subscribed got no reply text. Verified, 08:19. A third-party iPhone client got two notifications on Response `5987b4ef` after each of 3 writes. Verified, 12:11 to 12:12. Same DS1, same day, firmware `DS1/121/120/106/110/20260406/000/000/107`. Why is question 166.
+
+```text
+BTreqMUTE:1        12:11:43.033, on a live Ka at 34.676
+RDrespACK          12:11:43.087, +54 ms
+RDrptMUTE:1=1      12:11:44.916, +1883 ms. Field 7 still read 1 until 12:11:47
+BTreqMUTE:1        12:12:09.885, on a laser alert
+RDrespACK          +48 ms
+RDrptMUTE:1=1      +108 ms
+BTreqMUTE:0        12:12:18.255, laser
+RDrespACK          +48 ms
+RDrptMUTE:0=1      +78 ms. DS1, third-party iPhone client, 2026-12-16
+```
+
+- `RDrptMUTE:<arg>=1` uses the R4 and R8 form, see the Uniden page. `RDrespACK` only says the text arrived.
+- Read field 7 of the alert slot for the result. On Ka it lagged the reply: field 7 read `1` for 4 s after the write, and `2` only after one all clear. Verified, 1 of 1. A client may show "muted" from `RDrptMUTE:1=1` while field 7 catches up, but must go back to field 7 once it changes. Inferred.
 - The change showed on the next one or two polled reads, within 3 s of the write. Verified, 1 s polling. How fast the DS1 itself acts isn't known.
 - Mute works without a GPS fix. Verified.
 - A mute outlives a short dropout. A muted K that read `0&0&0&0` once came back still muted (`2`). Verified.
-- **Don't mute a locked-out signal.** `BTreqMUTE:1` on a slot reading `3` changed nothing you can see, but the DS1 kept the mute. After the unlock the slot read `2`, not `1`, until `BTreqMUTE:0`. Verified, 2026-12-16.
+- **Don't mute a locked-out signal.** `BTreqMUTE:1` on a slot reading `3` changed nothing you can see, but the DS1 kept the mute. After the unlock the slot read `2`, not `1`, until `BTreqMUTE:0`. Verified, 2026-12-16. Treat `4` the same way. Inferred: it's the same kind of lockout, learned instead of set.
+- **This covers every sender of a mute,** not only the user's tap: auto mute, low speed mute, app lockouts, and mute rules in your own client. Check field 7 of the target slot right before each `BTreqMUTE:1`, and send nothing while it reads `3` or `4`. `BTreqMUTE:0` is always safe to send. Inferred, from the Verified result above.
 
 #### `BTreqMMEM` Lock out and unlock (Verified)
 
@@ -170,6 +191,11 @@ BTreqMMEM:0,34676   unlock. DS1, 2026-12-16, GPS fix
 - **No reply text.** Field 7 of the alert slot shows the result: `1` to `3` for a lockout and `3` to `1` for an unlock. The same `3` as a lockout made with the DS1's own button. Verified.
 - On a 1 s poll the lockout showed 2 to 4 s after the write and the unlock 3 to 6 s after. Verified. Don't treat a slot that still reads the old value 1 s later as a failure.
 - **A 1 MHz mismatch is accepted.** A Ka reading 34.676 was locked with `34677` and unlocked with `34677`. Verified. How wide the match is, and whether it follows the lockout window setting (byte 75), is question 154.
+- **The frequency moves during one alert.** One K read `24.1500`, `24.1510`, and `24.1520` within 4 s, from 12:11:12 to 12:11:16, all at field 7 `3`. Verified, 2026-12-16, a third-party iPhone client's log. So a code saved earlier, in your app or in a lockout record, can be 1 or 2 MHz off the live slot.
+- **Build the code from the live slot, not from a saved record.** Find the target as the one live slot of the same band within about 1 MHz of the frequency you want, build `<f>` from that slot's field 5 when you send, and refuse when two slots of that band fall inside the window. Inferred, built on the drift above and the Verified 1 MHz acceptance.
+- **Don't add a mute to a lockout.** A lockout lands 2 to 4 s after `BTreqMMEM:1`, so a `BTreqMUTE:1` sent with it reaches a slot that still reads `1`. The DS1 keeps that mute under the lockout and the slot reads `2` after an unlock. Silence your own audio while you wait for `3`. Inferred, from the Verified mute-under-lockout result in `BTreqMUTE`.
+- **Lock only what field 7 allows.** Lock a slot at `1` or `2`. Unlock a slot at `3`. A slot already at `3` needs no lockout. Whether `BTreqMMEM:0` clears a `4` isn't known. Inferred.
+- **Check the DS1's own GPS fix first.** The phone's fix doesn't count. Read telemetry and send `BTreqMMEM` only while its status reads `C`. Otherwise tell the user the lockout needs the DS1's fix. Inferred, from the Verified `D` refusal above.
 - Lock, unlock, and lock again within 20 s all worked. Verified.
 - **Stored lockouts survive a power cycle but wait for a GPS fix.** A K locked at 24.151 read `1` on the first pass after power up with no fix, and `3` on the next pass once the fix was back. Verified.
 - **Ka locked only after byte 69 was set to `1`** (lockout bands all). Verified that it works with `1`. That a Ka lockout fails with `0` (K and X only) is Inferred from the name in Radenso's app. Not tried.
@@ -242,7 +268,7 @@ The four field 7 states as the DS1 sent them:
 ```
 
 - Show an alert you can't parse as a generic alert rather than dropping it.
-- A laser alert was seen as `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Verified, but the log isn't on disk, so it isn't in the test vectors.
+- **Laser:** `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Verified, a third-party iPhone client's log, 2026-12-16 12:12:08, now in the test vectors. **There's no gun number.** On a Uniden, laser field 5 is a gun number. On the DS1 it is `00.0000`, the empty frequency. Show plain "Laser", never "gun 00" or a gun name. Field 3 is `5` and field 4 is `0`, so don't draw a meter either.
 - `MRCD` hasn't been seen from a DS1. It's in Radenso's code and in the band enables (byte 7). Inferred. Question 92.
 
 #### Telemetry (Verified)
@@ -330,7 +356,7 @@ byte 69: 00        lockout bands K and X only. Set to 01 later with BTreqSETC:69
 
 - `BTreqMUTE:1` and `BTreqMUTE:0` work, with or without a GPS fix. Verified.
 - `BTreqMMEM:1,<f>` and `:0,<f>` work with a GPS fix, on K and Ka. Verified. See `BTreqMMEM` above.
-- **Field 7 is the only report.** No reply text comes for any of these, and nothing on Bluetooth shows a stored lockout while no signal is present. Verified.
+- **Field 7 is the only report of a lockout.** No reply text came for `BTreqMMEM` or a button lockout, and nothing on Bluetooth shows a stored lockout while no signal is present. Verified. Mute writes can get `RDrptMUTE`, see `BTreqMUTE`, but field 7 is still the state to show.
 
 ### Field 7 states (Verified)
 
@@ -423,6 +449,21 @@ Settings 1 layout. The Status column says how each row is known. **Verified** ro
 
 - **Lockout limit (46).** The [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=8) offers a home auto lockout radius of No Limit, 50, 100, 150, or 200 miles. Documented by the manufacturer. That fits value times 50 with 0 as no limit. Whether the unit changes in km/h mode is open, question 89.
 - **Red light camera auto mute (52).** The [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=9) offers Off, 55 to 70 mph in steps of 5, or 90 to 110 km/h in steps of 10. Documented by the manufacturer. The display units follow the Units setting. Radenso Nexus (`app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java` in the [public source](https://github.com/nolimits-enterprises/RadensoNexus/blob/e04a49cbef5914ad6d0e56f7930687170752b9f6/app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java)) writes the speed itself for both, but labels both mph. Inferred. The stored scale on a real DS1 is open, question 89.
+
+## Common client mistakes
+
+Each of these was found in a real third-party client in 2026-12. The fix is on this page.
+
+- **Scanning by service UUID or by Uniden names.** The DS1 advertises no service UUIDs, and its name is `DS1@xx`, not `R4`, `R8`, or `R9`. Match the name prefix `DS1`. See Finding the detector.
+- **Showing "connected" before the bond.** The notify write fails with ATT error 15 and the link drops in milliseconds. Wait for the Alerts subscription or a first Alerts read. See Pairing and connecting.
+- **Sending Uniden settings.** `BTreqSETC` indexes mean other things on a DS1, and some erase data. Gate every Uniden settings path on the model. See Safety first.
+- **Drawing a front arrow.** Field 6 is always `0`. The DS1 has no arrows, so draw none.
+- **Waiting for alert notifications that never come.** Poll Alerts and telemetry about once a second, one read at a time, each with a timeout.
+- **Muting a locked-out signal**, including a mute sent right after your own `BTreqMMEM:1`. Never send `BTreqMUTE:1` to a slot at `3` or `4`. See `BTreqMUTE` and `BTreqMMEM`.
+- **Sending a lockout with the phone's GPS fix.** The DS1 needs its own fix, telemetry status `C`.
+- **Building the lockout code from a stale frequency**, or matching exactly. The live slot drifts by 1 to 2 MHz. Build the code from the live slot.
+- **Showing "locked out" when the command was sent.** No reply comes. Only field 7 reading `3` proves it, 2 to 6 s later.
+- **Showing a gun ID on laser.** The DS1 sends `00.0000`. Show plain "Laser".
 
 ## Quirks
 

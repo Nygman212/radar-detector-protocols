@@ -2,6 +2,19 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.1 (2026-12-16)
+
+A pass over the repo against bugs found in three third-party clients on 2026-12-16 (a dash display, an Android app, and an iPhone app), each with a Radenso DS1, a Valentine One Gen1, or a Redline Ci 360c. For each bug we checked whether the fact a developer needed was missing, unclear, hard to find, or wrong here, and fixed the page. New facts come from the Gen1 capture already on disk and from the iPhone client's raw logs of our DS1 (12:10 to 12:12 Pacific) and our Ci on a drive (13:03 to 13:14).
+
+- Radenso DS1, corrected: mute writes are not always silent. The iPhone client got `RDrespACK` and then `RDrptMUTE:<arg>=1` on Response after 3 of 3 mute and unmute writes. The display earlier the same day got none. Verified. Question 166 asks why. Lockout and setting writes still got no reply.
+- Radenso DS1: an unbonded DS1 refuses the first notify write with ATT error 15 and drops the link 4 ms later, 4 times in 9 s. Verified. Clients should show connected only once alerts can flow.
+- Radenso DS1: the laser record is now in the test vectors, `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Field 5 is no gun number. A K read 24.150, 24.151, and 24.152 GHz in one alert. Verified. New guidance: build the lockout code from the live slot, check field 7 before every mute from every source, never send a mute with a lockout, and check the DS1's own GPS fix. Alerts notified to the iPhone client, up to 14 a second, a lead on question 83.
+- Valentine One Gen1: new section, Starting alert data. The Gen1 answered `infV1Busy` and dropped three `reqStartAlertData` requests, and only a fourth started the rows. Verified. Resend until the first `43`. Also: an empty table is the all clear, display band bits are the union of every alert (K and Ka lit together for K plus Ka rows, Verified), nothing but busy frames and empty tables shows during a mode change, tell Gen1 from Gen2 by `respVersion`, and match `V1C-LE-` by name. Question 167 asks whether a Gen1 answers the volume request.
+- Valentine One Gen2 page: `reqStartAlertData` resend rule, `reqChangeMode` payloads mean K on and K off in Euro, aux1 is `00` on a Gen1, photo type bits ignored below 4.1037, and the busy quirk said "retry once", now "resend until the reply comes".
+- Escort: the Ci's X read 10524, 10522, and 10525 MHz within 11 s, so match lockouts with a tolerance. Offer unlock, never lock, on a record with bit 5 clear. Ci drive with 24 link drops in 10 minutes: the shortest silence before a drop was 738 ms against a normal 613 ms median gap, which fits a short supervision timeout (Inferred). A lockout frame queued behind an unanswered write was lost in a drop. Verified.
+- New "Common client mistakes" sections on the DS1, Valentine One Gen1, and Escort pages. `CLIENT-GUIDE.md`: new sections Connected isn't ready and Matching a lockout to a live signal, plus lines on link drops, DS1 mute and lockout, DS1 laser, Valentine One band bits, and empty tables.
+- `opcodes.yaml` for the DS1, `CONCEPTS.md`, `COVERAGE.md`, and `README.md`: the DS1 reply lines brought up to date. 4 new DS1 test vectors (laser, `RDrespACK`, `RDrptMUTE:1=1`, `RDrptMUTE:0=1`), exact strings from the log.
+
 ## 0.11.0 (2026-12-16)
 
 Three of our own devices on 2026-12-16, parked, Pacific time: the Radenso DS1 from 07:40 to 09:25 (an Android HCI snoop log of Radenso's app, then a third-party display's logs), a Valentine One Gen1 through a V1connection LE module from 10:40 to 11:33 (an Android HCI snoop log of V1connection), and a TMG laser jammer from 10:08 to 10:18 (an Android HCI snoop log of TMG Defender Lite).

@@ -27,6 +27,13 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 - **The MaxCam 360c is the exception.** Reconnecting with saved keys hangs, so delete your bond before every connect. **Verified**: 5 of 5 fresh pairings worked, and the saved-key encryption hung every time.
 - **A detector that lost an Android phone's bond can start a pairing storm.** The phone auto-connects and shows a pairing dialog every 6 to 15 s. **Verified**: seen on our Android bench phone.
 
+### Connected isn't ready
+
+- **Call a detector connected only once alerts can flow.** An unbonded DS1 accepts the link, refuses the first notify write with ATT error 15 ("Encryption is insufficient"), and drops the link 4 ms later. A client that said "Connected" at link-up flashed Connected four times in 9 s while nothing worked. **Verified**: DS1, a third-party iPhone client, 2026-12-16. Show Connecting until the alert subscription succeeds or the first alert read returns, and show "put the detector in pairing mode" on that error. See [the DS1 page](radenso-ds1/PROTOCOL.md#pairing-and-connecting).
+- **Some detectors drop a request while busy.** The Valentine One Gen1 answered `reqStartAlertData` with `infV1Busy` and never started the alert rows until a later request. **Verified**: V3.8945, 2026-12-16. Resend a start or status request until its reply comes. See [Starting alert data](valentine-one/GEN1.md#starting-alert-data-verified).
+- **Don't hold start-up for a reply a model may never send.** Wait for the replies you need to show alerts, and fetch the rest in the background. **Inferred**: a display that waited for a volume reply risked never finishing on a Gen1, which may not answer it.
+- **Name the model from what it says, not from the advert.** One V1connection LE module ran a Gen1 and a Gen2. `respVersion` `V3` was the Gen1 and `V4` the Gen2. **Verified**. Two clients labelled the Gen1 a Gen2.
+
 ### Link drops
 
 - **The Redline Ci 360c drops the link often, parked too.** Every Ci session we have ended in iOS CBError 6. Rates ranged from about 0.35 a minute to about 3 a minute. **Verified**: 27 drops in 21 minutes, 12 in 5.8, and 30 in 22.6 on 2026-12-14, then 7 in about 20, 56 in 18, and 6 in under 2 on 2026-12-15.
@@ -35,6 +42,8 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 - **The first reconnect after a drop can fail with CBError 15** ("Failed to encrypt the connection"). The next try worked without pairing again. **Verified**: 4 times on 2026-12-14, none on 2026-12-15. Don't delete the bond on a single CBError 15.
 - **Other models drop too.** **Verified**: an R4 and an R9W each dropped with CoreBluetooth error 6, the Redline 360c drops an idle link after 30 to 60 s, and the MaxCam 360c drops about every 3 minutes when its speed requests go unanswered.
 - **Keep a link alive.** Poll status (`F5 01 94`) once a second on Escort and Cobra. **Verified**: see [CONCEPTS.md](CONCEPTS.md#connection).
+- **The Ci's silence before a drop can be under 1 s.** Its notifications normally came a median 613 ms apart, and the shortest silence before a drop was 738 ms. **Verified**: 24 drops on a 10 minute drive, 2026-12-16. A short link supervision timeout set by the Ci fits. **Inferred**. An iOS app can't change it, so plan for drops rather than trying to stop them.
+- **A frame waiting to go out when the link drops is lost.** A lockout `80` queued behind an unanswered write never reached the Ci, and the client had already said it was saved. **Verified**: Ci, 2026-12-16. Keep a pending lockout or unlock across the drop and resend it after the reconnect only if the same signal is live. **Inferred**.
 
 ### Reconnect and what to keep
 
@@ -68,12 +77,13 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Cobra RAD 490i | Verified | Echoed, effect open | echo in 80 to 130 ms |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |
 | Uniden R4W, R8W, R9W | Verified | Inferred | `BTdnGDEND` |
-| Radenso DS1 | Verified | Verified | field 7, no reply text |
+| Radenso DS1 | Verified | Verified | field 7. One client got `RDrespACK` and `RDrptMUTE`, another got no reply |
 | Valentine One Gen2 | Verified | Verified | see its page |
 | Valentine One Gen1 | Verified | Verified with `reqMuteOff`. V1connection sends `reqMuteOn` for unmute | see its page |
 
 - One third-party client sends app mute only on the Redline 360c, MaxCam 360c, and RAD 700i, and refuses it on the Ci. That's the client's choice, not a refusal by the detector. **Verified**: its log shows the refusal, and no mute frame was sent.
-- **Don't mute a locked-out DS1 alert.** `BTreqMUTE:1` on a slot reading `3` changed nothing visible, but after the unlock the slot read `2`, muted, until `BTreqMUTE:0`. **Verified**: DS1, 2026-12-16.
+- **Don't mute a locked-out DS1 alert.** `BTreqMUTE:1` on a slot reading `3` changed nothing visible, but after the unlock the slot read `2`, muted, until `BTreqMUTE:0`. **Verified**: DS1, 2026-12-16. Treat `4` the same. Check field 7 right before every `BTreqMUTE:1`, from every part of your client that can mute (user tap, auto mute, low speed mute, lockout rules). **Inferred**.
+- **Don't send a mute with a DS1 lockout.** The lockout lands 2 to 4 s after `BTreqMMEM:1`, so a mute sent with it reaches a slot still at `1` and sticks under the lockout. Silence your own audio while you wait for `3`. **Inferred**: a third-party client sent `BTreqMMEM:1` then `BTreqMUTE:1` for every lock.
 - **Never retry a mute on a locked-out alert.** On the Ci, the RAD 700i, and per the manuals the MaxCam 360c, a press on a locked-out alert starts an unlock, and a second one removes the saved point. **Verified**: Ci unlock on 2026-12-15, and RAD 700i.
 
 ### Uniden mute values
@@ -130,6 +140,13 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline 
 - **Uniden own-button lockouts send no reply**, only the field 7 change. **Verified**: R4W, 3 of 3.
 - **The DS1's own double press locks out on the next pass, and only with a GPS fix.** The current alert stays `1`, and the next time the source comes on it goes to `3`. Without a fix a double press is mute on, then mute off. Radenso's app sends nothing for either. **Verified**: DS1, 2026-12-16.
 - **So a client can't learn about a lockout from a command reply alone.** Watch every alert record. **Inferred**: from all of the above.
+- **Offer unlock, not lock, on a signal the detector reports locked out**, even when your client has no lockout of its own for it: Escort and Cobra band byte bit 5 clear, Uniden and DS1 field 7 `3`. **Inferred**: two clients offered only "lock out" on such a signal, and one had no way to unlock it at all.
+
+### Matching a lockout to a live signal
+
+- **The frequency moves within one alert.** A DS1 K read 24.150, 24.151, and 24.152 GHz within 4 s. A Ci X read 10524, 10522, and 10525 MHz within 11 s. **Verified**: a third-party iPhone client's logs, 2026-12-16.
+- **So match with a tolerance, never exactly, and take the nearest live signal of the same band.** Refuse when two of that band are inside the window. **Inferred**: a client matching within 0.5 MHz failed to unlock a Ci X saved at 10522 while it read 10524 to 10525.
+- **Build the detector's lockout code from the live signal when you send**, not from the frequency your app saved. **Inferred**: the DS1 accepted a 1 MHz mismatch, Verified, and how much more it takes is question 154.
 
 ### Uniden `BTreqMMEM`
 
@@ -171,11 +188,14 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline 
 - **Escort short form `82` and Cobra laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
 - **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945, 2026-12-16. Take laser from display data.
 - **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. **Verified**.
+- **The DS1 laser record has no gun number.** Field 5 is `00.0000`, where a Uniden puts a gun number. **Verified**: `1,00,LASER,5,0,00.0000,0,1&0&0&0`, 2026-12-16. Show plain "Laser". A client that read it as a Uniden gun ID showed "Laser ID 00".
+- **Take Valentine One radar band and arrows from the `43` row, not from display data.** The display's band bits are the union of every alert: with one K and two Ka rows it lit K and Ka together, and laser added front and rear to rear-only radar rows. **Verified**: Gen1, 2026-12-16 10:44:31.
+- **An empty Valentine One table is the all clear.** Count 0 came at idle, during mode changes, and during laser. **Verified**: Gen1. A client that counted it as an alert drew a bogey count of 0 over the mode letter.
 
 ### Strength and direction
 
 - **Scales differ by model.** Escort long form 0 to 31, Ci X front strength 0 to 6 in our records, MaxCam 360c and Cobra in steps of 6, and Uniden 1 to 8. **Verified**. Scale each model to your own meter, and don't compare raw numbers across models.
-- **A missing arrow is unknown, not front.** Draw no arrow. **Verified** that `82` records and Uniden `0` carry none.
+- **A missing arrow is unknown, not front.** Draw no arrow. **Verified** that `82` records and Uniden `0` carry none. The DS1 has no arrows at all, so every DS1 alert reads `0`. A client that defaulted `0` to front drew a front arrow on every DS1 alert.
 
 ### Two X records at once
 

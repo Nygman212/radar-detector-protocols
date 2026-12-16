@@ -197,7 +197,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 
 ## Radenso DS1
 
-83. **Does subscribing to Response first make alerts notify?** **Narrowed in 0.11.0:** Radenso's app got alert notifications about five a second on 2026-12-16, after enabling notify on four characteristics. A third-party display that subscribed to Response, then Settings 1, then Alerts got none the same day and had to poll. So the order alone isn't it. I don't know yet what the app does differently. Its MTU request of 256 is one lead. **How to answer:** a snoop log of a third-party client that copies the app's MTU request and its exact notify writes, in order, and logs whether alerts notify.
+83. **Does subscribing to Response first make alerts notify?** **Narrowed in 0.11.0:** Radenso's app got alert notifications about five a second on 2026-12-16, after enabling notify on four characteristics. A third-party display that subscribed to Response, then Settings 1, then Alerts got none the same day and had to poll. So the order alone isn't it. I don't know yet what the app does differently. Its MTU request of 256 is one lead. **Lead (0.11.1):** a third-party iPhone client got 193 alert notifications in 2 minutes on 2026-12-16, after notify writes on Settings 1, POI, Alerts, and Response, in that order, so Response last. **How to answer:** a snoop log of a third-party client that copies the app's MTU request and its exact notify writes, in order, and logs whether alerts notify.
 84. **Radar alert text.** **Answered in 0.11.0:** K and Ka slots logged on 2026-12-16, for example `1,00,K,5,102,24.1510,0,1&0&0&0` and `1,00,KA,5,94,34.6760,0,1&0&0&0`. Band text `KA` is in capitals and direction is always `0`, because the DS1 has no arrows. Verified. X is still open.
 85. **Does low speed mute explain the self-muting?** **How to answer:** write `0` to byte 3, hold a steady alert, and log field 7.
 86. **Display color byte 30.** One unit read Red while its screen looked Blue. **How to answer:** change the display color in the menu and diff Settings 1.
@@ -214,13 +214,13 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 154. **How close must the `BTreqMMEM` frequency be?** A Ka reading 34.676 GHz was locked and unlocked with `34677`. One unlock with `24153`, sent 2 s after a lock with `24154`, left the slot at `3`, but the timing overlapped. Radenso's app has a lockout window setting at byte 75 (10, 15, or 20 MHz), Inferred. **How to answer:** lock with the exact code, then unlock with codes 2, 5, 10, and 20 MHz away, one at a time, waiting 10 s between, and repeat with byte 75 at each value.
 155. **Why did an announced auto lockout not apply?** On 2026-12-16 the DS1 said it had auto locked a K at 24.113 GHz, but kept alerting, and every read for 46 s was field 7 `1`, never `4`. Seen once. **How to answer:** let the DS1 learn the same source again with the screen recorded, and log field 7 through the announcement.
 164. **Can a client read the stored lockouts?** Nothing on Bluetooth showed a stored lockout while no signal was present. Field 7 is the only sign, and only during an alert. **How to answer:** diff Settings 1, Settings 2, and POI before and after a lockout and after deleting it, and log the Response characteristic during both.
+166. **Why did the DS1 answer mute writes to one client and not another?** A third-party iPhone client got `RDrespACK` and `RDrptMUTE:<arg>=1` on Response for 3 of 3 `BTreqMUTE` writes on 2026-12-16 12:11 to 12:12. A third-party display with Response subscribed got no reply text the same morning. Same DS1 and firmware. Differences that may matter: iOS vs the display's stack, notify order, and how the Response subscription was made. **How to answer:** from one client, send `BTreqMUTE:1` with Response subscribed first, then last, and log Response both times.
 
 ### Radenso DS1 messages with no captured example yet
 
 Alerts, telemetry, Settings 1, and the mute, lockout, and setting commands are on disk since 0.11.0.
 
-- **The laser alert the page shows.** It was seen, but the log isn't on disk. **How to answer:** log one laser shot.
-- **`RDrespACK` and `RDrespNAK`.** The DS1 sent no reply text to mute, lockout, or a setting write on 2026-12-16. **How to answer:** send a command the DS1 should refuse, such as `BTreqSETC:65=99`, with Response subscribed, and log anything that comes back. Restore it after.
+- **`RDrespNAK`.** `RDrespACK` and `RDrptMUTE` came to one client after mute writes, see question 166. No refusal has been seen. **How to answer:** send a command the DS1 should refuse, such as `BTreqSETC:65=99`, with Response subscribed, and log anything that comes back. Restore it after.
 
 ## Valentine One Gen2
 
@@ -250,6 +250,7 @@ Everything here comes from one parked session with our own Gen1 (V3.8945) on 202
 157. **Who do `43` alert rows go to?** They went to `D6` (the app, ID 6) in two sessions and to `D4` in a third, though the app still sent as ID 6. The Gen2 sent them to `D8`. **How to answer:** log a session where a client sends `reqStartAlertData` as ID 4, then one as ID 6, and note the destination of the rows.
 158. **What aux0 bits 1 and 2 mean on the Gen1.** Bit 2 was set in every display packet except 42 right after power up, which read `3B` (bits 0, 1, 3, 4, and 5). Bit 3 was clear only while the main display was off. **How to answer:** log display data through a power up, a main display off and on, and a volume change.
 165. **Does the V1C LE need pairing, and which service does it advertise?** The 2026-12-16 log has the ESP frames but not the advertising or the GATT discovery. **How to answer:** scan for the module, note its advertised services, connect from a client with no bond, and log every security prompt.
+167. **Does a Gen1 answer the volume request?** V1connection sent no `37` to the Gen1, and a third-party display's log doesn't settle whether a reply came. **How to answer:** send `reqCurrentVolume` (`37`) to a Gen1 once the start-up busy frames stop, retry twice, and log every frame for 2 s after each.
 
 ### Valentine One Gen1 messages with no captured example yet
 

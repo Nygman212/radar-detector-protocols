@@ -17,6 +17,10 @@ Every hex example on this page was captured from our own Gen1 on 2026-12-16, 10:
 - **aux0 bits 4 and 5 say Euro and custom sweeps.** Bit 0 is soft mute, as on the Gen2. Bit 3 was clear while the main display was off.
 - **V1connection's unmute button sends `reqMuteOn`.** It never sent `reqMuteOff`, so that app can't unmute. `reqMuteOff` from another client does unmute.
 - **A profile write from V1connection sends `reqFactoryDefault` first.**
+- **The Gen1 drops requests while busy.** `reqStartAlertData` sent during the start-up burst got only `infV1Busy` and no alert rows. Resend it until the first `43` frame arrives. See Starting alert data.
+- **Tell a Gen1 from a Gen2 by `respVersion`, not by the advert name.** The same `V1C-LE-` module sat on both. `V3` was the Gen1 and `V4` the Gen2.
+- **An empty `43` table comes often at idle.** Count 0 is the all clear, never an alert.
+- **The band bits in display data are shared by every alert.** With K and Ka rows showing, the display lit K and Ka together. Take each radar alert's band from its `43` row.
 
 ## Main flow
 
@@ -42,8 +46,37 @@ sequenceDiagram
 ## Finding the module (Verified)
 
 - The module advertised as `V1C-LE-` followed by four hex digits, the last two bytes of its address. Treat them like an address and don't publish yours.
+- **Match the name prefix `V1C-LE-` as well as `V1G2`.** A client that only looks for `V1G2`, or only the service UUID, may miss it. Whether the module advertises the ESP service UUID isn't in our capture, question 165. A third-party display found it by the name. Verified.
+- **The name doesn't say which V1 is behind it.** The same module ran a Gen2 (`V4.1039`) and the Gen1 (`V3.8945`) the same morning. Send `reqVersion` and label the detector from the reply: `V3` Gen1, `V4` Gen2. Until the reply comes, call it just "V1". Verified for these two units. That every Gen1 starts `V3` is Inferred.
+- **Pick the detector, not the first module seen.** If a client supports both a `V1G2` and a `V1C-LE-`, connect the one the user chose. A setting that turns the module on or off with no hint leaves a Gen1 owner with nothing connected. Inferred.
 - The same module worked on a V1 Gen2 earlier the same morning.
 - Before 10:36 the module never advertised while plugged into the Gen1, with no scan hits for 10 minutes. After it was moved to a Gen2 and back, it advertised and worked on the Gen1. The cause is question 156.
+
+## Starting alert data (Verified)
+
+The Gen1 doesn't queue requests while it's busy. During the start-up burst it answered `infV1Busy` and dropped the request.
+
+```text
+10:40:12.527  TX  reqStartAlertData
+10:40:12.529  TX  reqVersion
+10:40:12.530  TX  reqStartAlertData
+10:40:12.531  TX  reqStartAlertData
+10:40:12.640  RX  infV1Busy 41
+10:40:12.734  RX  infV1Busy 41 01
+10:40:12.796  RX  infV1Busy 41 01 41
+10:40:12.880  RX  infV1Busy 41 01 41 41
+10:40:12.940  RX  respVersion V3.8945. No alert rows
+10:40:13.823  TX  reqStartAlertData, the fourth
+10:40:13.963  RX  respAlertData, count 0. The stream has started
+10:40:14.713  RX  respAlertData, count 0
+```
+
+- The `infV1Busy` payload grew by one ID for each request it held: `41`, then `41 01`, then `41 01 41`. That it lists the requests the V1 is still working on is Inferred.
+- **Only the fourth `reqStartAlertData` started the rows**, 0.9 s after the busy frames stopped. V1connection happened to send it again. Verified, V3.8945, 2026-12-16 10:40.
+- The Gen2 through the same module, 10:38:30, sent its first empty table 0.56 s after the first request, with no busy reply for `41`. Verified.
+- **A client must resend `reqStartAlertData` every 1 to 2 s until the first `43` frame arrives.** An empty table counts. The V1 echoes your own request back with your origin, and the echo doesn't count. Inferred, from the drop above. A third-party display that sent it once showed no K or Ka on the Gen1, while laser, which comes from display data, still showed. Verified on the bench. That the dropped request was the cause is Inferred.
+- The same applies to other requests in the burst. That display needed 3 tries for `respVersion`. Inferred for the rest: resend any request whose reply you need until it comes.
+- **Don't hold up start-up for an optional reply.** V1connection sent no volume request (`37`) to the Gen1, and whether the Gen1 answers one isn't known, question 167. A third-party display held its start-up until a volume reply came, asking every 2 s. On a Gen1 that never answers, it would wait for good. Inferred. Wait only for display data and `respVersion`.
 
 ## Who the frames are addressed to
 
@@ -179,9 +212,12 @@ All clear:
 AA D6 EA 43 08 00 00 00 00 00 00 00 B5 AB      count 0
 ```
 
+- **Count 0 is not an alert.** Empty tables came at idle from about one a second to several a second, during mode changes, and during laser. Verified. Clear your radar list on one. Never show it as an alert with a bogey count of 0.
+
 - **The last byte was `81` on the priority row and `01` on every other row.** Bit 0 was set on every row we saw, with no photo radar source. On the Gen2 bits 0 to 3 are the photo radar type (4.1037 and newer). Ignore them on V3 firmware. Inferred. The reference decoder reads bit 0 here as photo type 1, so don't trust its `photo` field on a Gen1.
 - Up to three rows seen: K 24.157 with Ka 34.669 and 34.674.
 - Band and arrow bits matched the display data: K front `24`, side `44`, rear `84`, Ka rear `82`.
+- **The display data band bits are the union of every alert.** With a K row and two Ka rows, all rear, the display read band images `86 84`: K and Ka lit together, Ka blinking. With laser front and rear on top, it read `A7 06`. Verified, 10:44:31. So a client that takes the band or the arrows from display data can show a K as Ka, or give a radar alert the laser's arrows. Take band, frequency, and arrows for each radar alert from its `43` row, and only laser from display data.
 - **No laser row ever came.** During a laser alert from 10:43:15 to 10:44:00 every `43` frame was the all clear above, while the display data showed laser with front and rear arrows. Take laser from the display data on a Gen1.
 
 ### `36` reqChangeMode (Verified)
@@ -201,6 +237,9 @@ AA DA E6 36 02 03 A5 AB      Advanced Logic
 ```
 
 - The idle digit changed within the same second each time. The V1 echoed each request.
+- **Nothing else shows in between.** After `reqChangeMode 02` at 11:33:05.822, the Gen1 sent `infV1Busy 36` four times and empty tables, and the digit went straight from `39` (`C`) to `58` (`c`) at 11:33:06.425. Verified, 2 of 2 in Euro. Keep showing the last mode letter until a new one comes. Only the seven letters in Mode digits are modes. Ignore any other digit, and every digit while a band is lit.
+- **In Euro, `02` turns K off.** A client with USA mode buttons (All Bogeys, Logic, Advanced Logic) must read the region first, from aux0 bit 4, and offer K on and K off instead. Verified, see the table.
+- Check the result in the next idle digit. Don't show the new mode before the V1 does. Inferred.
 
 ### `13` reqWriteUserBytes and `12` respUserBytes (Verified)
 
@@ -250,7 +289,22 @@ The V1 echoed both, 4 s apart, and aux0 bit 3 was clear in between. Verified. Wh
 
 `reqVersion`, `reqSerialNumber`, `reqUserBytes`, the sweep section and sweep definition requests, a status request, and `reqStartAlertData`. The V1 answered the serial number request. Never publish a serial number.
 
+## Common client mistakes
+
+Each of these was found in a real third-party client in 2026-12. The fix is on this page.
+
+- **Sending `reqStartAlertData` once.** The Gen1 drops it while busy, and no radar alert ever shows. Resend until the first `43`. See Starting alert data.
+- **Building alerts only from `43` rows.** No laser row ever comes. Take laser from display data.
+- **Taking radar band or arrows from display data.** The bits are the union of every alert. Use the `43` row.
+- **Reading the mode from aux1.** aux1 is `00`. Read the idle digit.
+- **Reading photo radar type from the `43` flags.** Bit 0 is set on every Gen1 row. Ignore bits 0 to 3 below version 4.1037.
+- **Treating an empty table as an alert.** Count 0 is the all clear.
+- **USA mode buttons in Euro.** `02` turns K off. See `36` reqChangeMode.
+- **Waiting for a reply the Gen1 may not send**, such as the volume. See Starting alert data.
+- **Labelling every V1 behind a V1C LE as a Gen2.** Use `respVersion`.
+- **Reading mute only from the MUTE LED bit.** Read aux0 bit 0 too. The Gen1 set aux0 bit 0 for every mute we logged.
+
 ## Quirks
 
-- `infV1Busy` frames came often right after a burst of requests. Wait for them to stop before sending more. Inferred.
+- `infV1Busy` frames came often right after a burst of requests. A request sent during them can be dropped, not queued. Verified for `reqStartAlertData`, see Starting alert data.
 - The reference decoder handles every frame on this page. Its `photo` field is wrong for Gen1 alert rows, see `43` respAlertData.

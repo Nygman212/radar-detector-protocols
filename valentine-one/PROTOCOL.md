@@ -146,6 +146,8 @@ AA DA E4 01 01 6A AB
 
 Phone to V1. Starts the `43` alert rows. Same layout as `01`.
 
+- **Resend it until the first `43` frame arrives.** An empty table counts, your own echo doesn't. A Gen1 dropped it while busy and sent no rows at all until a later request. Verified on the Gen1, see [Starting alert data](GEN1.md#starting-alert-data-verified). The Gen2 started on the first request in our logs.
+
 ```text
 AA DA E4 41 01 AA AB
          41        reqStartAlertData
@@ -160,7 +162,9 @@ No captured example yet. The display that made these logs sent both many times b
 
 #### `36` reqChangeMode (Verified)
 
-Phone to V1. Payload one byte: `1` All Bogeys, `2` Logic, `3` Advanced Logic.
+Phone to V1. Payload one byte: `1` All Bogeys, `2` Logic, `3` Advanced Logic, **in USA mode only.**
+
+- **In Euro the same payloads mean something else.** On the Gen1, `01` is K on and `02` is K off. Verified, see [the Gen1 page](GEN1.md#36-reqchangemode-verified). The Gen2 has the same Euro mode in the spec, Inferred. A client that sends `02` for "Logic" in Euro turns K off. Read the region first and don't offer USA modes in Euro.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -224,7 +228,7 @@ V1 to phone, about 15 a second whether or not anyone asked, to broadcast (`D8`).
 | 8 | 1 | band image 1 | laser `01`, Ka `02`, K `04`, X `08`, **MUTE LED `10`**, front `20`, side `40`, rear `80` |
 | 9 | 1 | band image 2 | blinking parts differ from image 1 |
 | 10 | 1 | aux0 | bit 0 soft mute (button or ESP request) |
-| 11 | 1 | aux1 | bits 2 and 3: `1` All Bogeys, `2` Logic, `3` Advanced Logic |
+| 11 | 1 | aux1 | bits 2 and 3: `1` All Bogeys, `2` Logic, `3` Advanced Logic. `00` on a Gen1, which shows the mode in the idle bogey digit, see [the Gen1 page](GEN1.md#mode-digits-verified) |
 | 12 | 1 | aux2 | volumes on newer firmware. Inferred |
 | 13 | 1 | checksum | |
 
@@ -271,7 +275,7 @@ V1 to phone, after `41`, one alert table row per packet.
 | 8 | 1 | front | front signal, 0 to 255 |
 | 9 | 1 | rear | rear signal, 0 to 255 |
 | 10 | 1 | band and direction | as the display image, but `10` is Ku here |
-| 11 | 1 | flags | bit 7 priority, bit 6 junk (4.1032 and newer). Bits 0 to 3 photo radar type (4.1037 and newer), Inferred |
+| 11 | 1 | flags | bit 7 priority, bit 6 junk (4.1032 and newer). Bits 0 to 3 photo radar type (4.1037 and newer), Inferred. **Ignore bits 0 to 3 on older firmware:** a Gen1 sets bit 0 on every row, Verified |
 | 12 | 1 | checksum | |
 
 ```text
@@ -315,7 +319,9 @@ Rules for a display (Verified):
 - Replace the table only when the last row arrives. Never show half a table.
 - Show the priority row first.
 - On laser, the row's frequency field is nonzero (3012 seen). Don't show it as a frequency.
-- Laser can light in the display image before a laser row appears. Show laser from either source.
+- Laser can light in the display image before a laser row appears. Show laser from either source. A Gen1 never sends a laser row at all, see [the Gen1 page](GEN1.md).
+- Count 0 is the all clear, not an alert.
+- Take each radar alert's band and arrows from its row. The display's band bits are the union of every alert. Verified on the Gen1.
 
 Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). They show as K band in the band bits. Each must be turned on in the user bytes. Inferred.
 
@@ -343,7 +349,7 @@ Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo
 
 ## Quirks
 
-- The V1 may answer busy, not processed, unsupported, or data error. Wait for the next display packet and retry once. Inferred.
+- The V1 may answer busy, not processed, unsupported, or data error. Inferred. A busy Gen1 dropped `reqStartAlertData`, and it needed several tries. Verified. Resend a request until its reply comes, not just once, and space the tries 1 to 2 s apart.
 - A phone app with its own low-speed muting can re-mute an alert you just unmuted through a relay. That's the app. Verified.
 - A relay that forwards raw bytes both ways works with a common V1 app, including settings changes. Verified.
 - On an ESP32, turning Wi-Fi on and off at boot made the V1 link go silent minutes later. That's an ESP32 coexistence issue, not the V1. Verified.

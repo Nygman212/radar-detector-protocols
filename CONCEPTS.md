@@ -130,7 +130,7 @@ F5 02 9E 01
 - **Escort and Cobra `F5`:** no checksum. A wrong length is the only error you can catch, so check that the command byte has bit 7 set and the length fits.
 - **Valentine One ESP:** low 8 bits of the sum of every byte from `AA` to the last payload byte. Drop one byte and resync when it doesn't match.
 - **Escort M2:** plain 16-bit sum of the command and data, little-endian.
-- **Uniden and Radenso DS1:** none. Every Uniden command gets `RDrespACK` or `RDrespNAK`. The DS1 sent no reply text at all. Verified.
+- **Uniden and Radenso DS1:** none. Every Uniden command gets `RDrespACK` or `RDrespNAK`. The DS1 sent no reply text to lockout or setting writes. Mute writes got `RDrespACK` and `RDrptMUTE` to one client and nothing to another. Verified.
 - **ALP:** the last byte is the sum of every earlier byte, AND `7F`. Every other byte after the header is below `80`. Verified. See [the ALP page](alp/PROTOCOL.md#framing-on-the-data-characteristic-verified).
 
 ## Login and authentication

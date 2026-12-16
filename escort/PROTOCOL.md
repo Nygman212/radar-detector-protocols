@@ -562,7 +562,9 @@ F5 06 A9 0A 3D 09 19 1E    same second, band byte 09: locked out
 ```
 
 - **A lockout lasts.** After it, the signal faded to strength 0 and the alert cleared. When the same signal came back 24 s later, it arrived already locked out (`09`). The unlock sent 2 s later flipped it back to `29` in the next record. Verified, 1 of 1.
-- **It applies to one alert.** With two K signals showing, a lock out changed only one of them (`323D 29` became `323D 09`) and left the other (`623C 29`) alone. The locked one was the first record of the list. Verified, 1 of 1.
+- **It applies to one alert.** With two K signals showing, a lock out changed only one of them (`323D 29` became `323D 09`) and left the other (`623C 29`) alone. The locked one was the first record of the list. Verified, 1 of 1. **So send `80` only when your target is the first record with bit 5 set in the latest `A9`.** Which record `81` acts on with several locked out isn't known. Inferred.
+- **Read bit 5 before you offer a button.** A record with bit 5 clear is already locked out in the detector. Offer unlock (`81`) for it, never lock (`80`), even if your client has no lockout of its own for that signal. Inferred, from the Verified bit 5 meaning. A third-party client offered Add Lockout on a K the Ci had locked out itself.
+- **Match the target with a tolerance.** The live frequency moves by a few MHz within one alert, see Frequency under Alert records.
 - **No `80 01` button event came with these.** `80` from the detector to the phone is a different frame, see Button pressed.
 - **Not covered:** a lockout or unlock made with the detector's own button. That round happened too, but the log ends before it. Open question 148. On the Redline Ci 360c an unlock with its own button sent `80 01` for each press and no phone frame. See Locked-out signals under Redline Ci 360c.
 
@@ -1186,6 +1188,7 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 - Same as adding 16384 for K or 32768 for Ka.
 - Every sample lands in its band: Ka `73 0E` 34.675 GHz, K `57 3C` 24.151 GHz.
 - One Ka source matched a reference detector to within 1 MHz. Verified. A Max 4 and a Redline 360c gave the same Ka frequency, `74 0E`, for the same source. Verified. One K source read 24151 MHz on the Max 4, 24151 on the Max 360c Mk II, and 24153 to 24158 on a Cobra RAD 490i. Verified. K hasn't been checked against a reference, so only show a frequency that lands inside its band.
+- **The frequency moves within one alert.** On the Redline Ci 360c one X source read 10524, then 10522, then 10525 MHz over 11 s, across one link drop. Verified, 2026-12-16, a third-party iPhone client's log. A client that saves a lockout at one reading and later looks for an exact match won't find it. Match a saved frequency against live records within a tolerance, such as the client's own lockout width, and take the nearest. Inferred.
 
 ### Laser
 
@@ -1579,6 +1582,10 @@ These are observations from three runs. The cause is open.
 - The first reconnect after a drop sometimes failed with CBError 15 ("Failed to encrypt the connection"), 4 times in all. The next try worked without pairing again. Verified.
 - **2026-12-15.** The first log had 7 drops in about 20 minutes: 4 in its first 1.5 minutes (15:44:42 to 15:46:04), then sessions of 674, 113, and 169 s. 674 s is the longest Ci session seen so far. The second log had 56 drops in 18 minutes, about 3 a minute, median session 5.2 s. The third had 6 drops in under 2 minutes. All were CBError 6. No CBError 15 this time. Verified.
 - That the Ci's radio or firmware stalls and iOS's short supervision timeout then ends the link is one reading. Inferred. A capture of the official app on the same Ci would tell whether the drops follow the Ci or the client.
+- **2026-12-16, a 10 minute drive.** 24 drops, all CBError 6, 14 with the app in the foreground and 10 in the background. 9 came within 5 s of connecting, 2 of them during setup. 4 connects failed with CBError 15. Verified, a third-party iPhone client's log.
+- **The silence before a drop is short.** The Ci's notifications normally came a median 613 ms apart (90% within 1051 ms). Before each drop they just stopped, and the shortest silence before a drop was 738 ms. Write responses over 200 ms rose from 7.9% to 18.4% in the last 3 s before drops. Verified from the same log. A link supervision timeout of about 0.75 to 1 s, set by the Ci, fits that. Inferred. Apple recommends 2 to 6 s, and an iOS app can't change it.
+- **The client's writes didn't explain it.** 645 writes, all with response, one at a time. The `A9` speed reply was the last write before 18 of 24 drops, which matches its 63% share of all writes. Verified.
+- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified, 2026-12-16 13:10:55. Keep a pending lockout or unlock across the drop, send it again after the reconnect only if the same signal is live, and give up after a set time. Inferred.
 
 ### Doubled replies (observation)
 
@@ -1636,6 +1643,16 @@ F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A
 
 - Both X records had arrow 1 (front, per public notes, Inferred), front strength 0 to 6, and r4 `00`. Verified. 10525 came alone a second earlier (`F5 06 A9 1D 52 20 23 00`, 16:25:42.178) and stayed after 10511 ended, to 16:25:52.649. Verified.
 - The two are 14 MHz apart. Why the Ci sent two X records is open, question 150.
+
+## Common client mistakes
+
+Each of these was found in a real third-party client in 2026-12. The fix is on this page.
+
+- **Sending `80` for a signal that isn't the first live record.** It locks out the first record with bit 5 set, whatever your client meant. See `80` Lock out, `81` Unlock.
+- **Offering "lock out" on a record with bit 5 clear.** The detector already has it locked out. Offer unlock instead.
+- **Matching a saved lockout to a live signal by exact frequency.** The same X read 10522 to 10525 MHz within seconds. Use a tolerance. See Frequency under Alert records.
+- **Telling the driver it's stored in the detector when the frame was only queued.** No reply comes. Only band byte bit 5 proves it, and a link drop can lose the frame. See Link drops under Redline Ci 360c.
+- **Treating a Ci link drop as the end of the session.** The Ci drops often and comes back within seconds. Keep alerts and pending commands across it.
 
 ## Dash cam (MaxCam 360c)
 
