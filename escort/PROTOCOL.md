@@ -10,7 +10,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 
 Before settings writes work, the detector and client run a two-way challenge and response login. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them.
 
-Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's diagnostic log of our own Redline Ci 360c on 2026-12-14, with times local (UTC-8) as written in the log. Every other example comes from the official app's traffic. Login challenge and answer bytes are never shown, and neither is the pre-login step.
+Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's diagnostic logs of our own Redline Ci 360c on 2026-12-14 and 2026-12-15, with times local (UTC-8) as written in the logs. Every other example comes from the official app's traffic. Login challenge and answer bytes are never shown, and neither is the pre-login step.
 
 Reference code: [`../clients/escort/`](../clients/escort/client.py). Test vectors: [`../test-vectors/escort.yaml`](../test-vectors/escort.yaml).
 
@@ -27,7 +27,7 @@ Spelling: prose uses Redline 360c, Max 360c Mk II, MaxCam 360c, Redline Ci 360c,
 | Mute `9E 01` | works | not tested | not tested | works | not tested |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | not confirmed | not tested |
 | Lockout `80` / unlock `81` | **Verified** (official app, 2026-12-15) | Inferred | Inferred | Inferred | Inferred |
-| Locked-out alerts | not seen | band byte bit 5 clear | not seen | not seen | not seen |
+| Locked-out alerts | not seen | band byte bit 5 clear. Own-button unlock and its own lockouts seen | not seen | not seen | not seen |
 | Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | after `A5` | with its first `A2`, then again every 7.5 s |
 | Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | Redline 360c numbers and allowed lists read from the unit, not swept | full map below |
 | K filter group `D1` | yes | yes | yes | yes, read only | no (`F0`). K Notch is setting `2A` |
@@ -564,7 +564,7 @@ F5 06 A9 0A 3D 09 19 1E    same second, band byte 09: locked out
 - **A lockout lasts.** After it, the signal faded to strength 0 and the alert cleared. When the same signal came back 24 s later, it arrived already locked out (`09`). The unlock sent 2 s later flipped it back to `29` in the next record. Verified, 1 of 1.
 - **It applies to one alert.** With two K signals showing, a lock out changed only one of them (`323D 29` became `323D 09`) and left the other (`623C 29`) alone. The locked one was the first record of the list. Verified, 1 of 1.
 - **No `80 01` button event came with these.** `80` from the detector to the phone is a different frame, see Button pressed.
-- **Not covered:** a lockout or unlock made with the detector's own button. That round happened too, but the log ends before it. Open question 148.
+- **Not covered:** a lockout or unlock made with the detector's own button. That round happened too, but the log ends before it. Open question 148. On the Redline Ci 360c an unlock with its own button sent `80 01` for each press and no phone frame. See Locked-out signals under Redline Ci 360c.
 
 #### `A9`, `AA`, `AB` Speed data (Verified as sent)
 
@@ -804,7 +804,7 @@ F5 2B 8A 01 00 02 04 04 00 06 07 1B 01 07 03 08 03 09 03 0A 00 0D 00 0E 00 0F 01
 - The Max 4 sends 20 pairs, `F5 29 8A ...`. The Max 360c Mk II sends 21, like the Redline 360c.
 - Pairs aren't in numeric order. `1B` comes after `06`.
 - A single `F5 03 8A 01 00` also arrives with the login accepted frame.
-- **Redline Ci 360c keypad pushes.** Each step of a setting on the Ci's own keypad sent a one-pair `8A` about 1 s apart, right after a button frame `80 01`. Verified. A client must merge a one-pair `8A` into what it has, not treat it as a full dump.
+- **Redline Ci 360c keypad pushes.** Each step of a setting on the Ci's own keypad sent a one-pair `8A` about 1 s apart, right after a button frame `80 01`. Verified. On 2026-12-15 four sensitivity steps came with only one `80 01`, 3.1 s before the first push, and none with the steps. So a client can't count on an `80 01` per step. Verified. A client must merge a one-pair `8A` into what it has, not treat it as a full dump.
 
 ```text
 F5 02 80 01        keypad press, 09:48:38.902
@@ -1017,9 +1017,9 @@ F5 02 9E 01
 
 - Redline 360c in about 0.2 s, MaxCam 360c in 0.3 to 0.7 s.
 
-#### `80` Button pressed (Verified, Redline 360c)
+#### `80` Button pressed (Verified, Redline 360c and Redline Ci 360c)
 
-Detector to phone, on each press of the Redline 360c's mute button.
+Detector to phone, on each press of the Redline 360c's or Redline Ci 360c's mute button.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -1031,9 +1031,12 @@ Detector to phone, on each press of the Redline 360c's mute button.
 ```text
 F5 02 80 01
          01   mute button. Redline 360c, official app, during laser
+F5 02 80 01
+         01   mute button. Redline Ci 360c, 15:53:03.999, during laser. F5 02 99 0F came 3 ms later
 ```
 
 - Take the mute state from the next `99`, not from counting `80 01`. See Mute.
+- **Redline Ci 360c.** Six presses on 2026-12-15 each sent one `F5 02 80 01` (15:53:03.999, 15:54:55.600, 15:56:27.151, 16:19:41.124, 16:19:41.908, 16:20:16.800). Verified. The frame is the same for every press. What the press did shows only in `99` and the alert records: two muted a live alert, two in a row unlocked one locked-out K, and two with no alert showing changed nothing. Verified. See Mute and Locked-out signals.
 
 #### `F0` Unsupported command (Verified, Max 4)
 
@@ -1073,6 +1076,7 @@ Which request each answers is open question 9. Not to be confused with your own 
 - On a MaxCam 360c the mute bit stayed set from one alert into the next, so treat it as detector state, not per alert. Verified.
 - The Max 4 stayed at `03` through Ka, K, and laser alerts with auto mute set to Med. Verified.
 - On the Redline 360c, status follows the physical mute button. See Mute. Verified.
+- Redline Ci 360c: `0B` normal, `0F` after its mute button muted a live alert, back to `0B` later. Verified. See Mute.
 
 ### Combined status frame (Verified)
 
@@ -1220,6 +1224,11 @@ F5 06 A9 01 08 38 3F 00
 - **Max 4 and Max 360c Mk II:** mute and unmute haven't been tested.
 - The detector's own buttons override the client. Wait for the echo or status before showing a change. Verified.
 - **Redline 360c mute button.** Each press sends `F5 02 80 01`, and the next `99` shows the new state: `07` muted, `03` unmuted, within about 0.1 to 0.4 s. Verified. Take the mute state from `99`, not from counting `80 01` events. A burst of `80 01` can arrive faster than a person presses. Verified.
+- **Redline Ci 360c mute button.** On a live alert a press sent `80 01`, and `F5 02 99 0F` followed 3 ms and 22 ms later (laser at 15:53:04, and a radar alert at 24.076 GHz at 15:54:55, on 2026-12-15). Status went `0B` to `0F`, bit 2 set. The phone sent no `9E` or other mute frame. Verified, 2 of 2.
+- **When the Ci's mute ends.** Status stayed `0F` through a 12.6 s all clear (15:55:25 to 15:55:36) and through the alerts that came back after it. It went back to `0B` 7.3 s after the last all clear began in one case (15:55:57.332 to 15:56:04.651) and 22.6 s after in the other (15:53:10.212 to 15:53:32.827). Verified as times. What ends it is open, question 152.
+- **A Ci press with no alert showing changed nothing.** Status stayed `0B` and no alert record changed (15:56:27.151 and 16:20:16.800). Verified, 2 of 2.
+- **A Ci press on a locked-out alert unlocks it, not mutes it.** Status stayed `0B`. See Locked-out signals under Redline Ci 360c. Verified, 1 of 1.
+- **No low speed mute in the Ci's `99`.** With alerts live at 2.6 to 6.6 mph by the phone's GPS (15:54:44 to 15:54:54), status stayed `0B` until the mute button press. Verified. Whether the Ci's own low speed mute was on isn't known, since its setting names are Inferred.
 - No per-alert mute flag in the alert records has been found.
 
 ## Several detectors at once
@@ -1232,6 +1241,7 @@ F5 06 A9 01 08 38 3F 00
 
 - Redline 360c, Max 360c Mk II, MaxCam 360c, and Max 4: `F5 01 80` lock out and `F5 01 81` unlock are Inferred. Not tried.
 - They work on the Cobra RAD 700i. See the Cobra page.
+- Redline Ci 360c: unlocks with its own button and lockouts it made by itself show only in the alert records, band byte bit 5. See Locked-out signals under Redline Ci 360c.
 - The MaxCam 360c has its own TrueLock GPS filter. Three mute presses on an X, K, or laser alert lock it out, per the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13). Documented by the manufacturer. Whether `80` and `81` reach that store from a client is question 28.
 - **The "Unlock?" prompt.** The [MaxCam 360c](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) and [Redline Ci 360c](https://cdn.shopify.com/s/files/1/1935/1881/files/AW-1210090-1A-REDLINE_Ci_WEB_MANUAL_NA_121824.pdf?v=1748624511#page=30) manuals say the first mute press on a stored, locked-out signal shows "Unlock?" and a second press removes it from memory. The Cobra RAD 700i manual says the same. Documented by the manufacturer. On the RAD 700i a mute press on a locked-out alert removed the lockout, Verified, see the Cobra page. Never retry mute automatically on a locked-out alert: a repeat can delete the saved point. Whether a client's `9E 01` follows the same path as the button is open.
 
@@ -1337,6 +1347,7 @@ Sensitivity is confirmed with two identical `8A` frames on the Redline 360c and 
 
   The mode names for `02` and `03` are the client's menu labels and match the Redline 360c and Max 4 maps. Inferred for the Ci. What the Ci does in `03` (stop shifting after 4 s) wasn't captured. The band block didn't change with `09`: b1 stayed `02` with `09` at `01` and at `03`. Verified.
 - **`01` sensitivity.** `8B 01` allows `00 01 05 06`, as on the Redline 360c. Verified. Values seen from the keypad: `01`, `06`, and `05`, each pushed as a one-pair `8A`, while stepping from Auto to Highway. Our own notes say the Ci was on Auto before and Highway after, which matches `00` and `05` in the Redline 360c map. Verified for `00` and `05`. `01` AutoNoX and `06` AutoLoK are Inferred from the map.
+- **`01` on 2026-12-15.** A full read showed `05` (16:20:11.850). Stepping on the keypad from Highway all the way round back to Highway pushed `8A 01 00`, then `01`, `06`, and `05` (16:20:19.855 to 16:20:26.756), 1.7 to 2.8 s apart, with no read from the phone. Verified. So the keypad order is `05`, `00`, `01`, `06`, `05`, which fits the 2026-12-14 steps. Nothing in the bytes names `01` or `06`, so those names stay Inferred. Question 151.
 - **`0E` units** read `00` (Imperial) in every dump. **`17`** read `01`. Verified as values.
 
 ### MaxCam 360c
@@ -1523,7 +1534,7 @@ F5 07 85 22 02 12 79 00 02      Mesta Fusion on. Max 360c Mk II, official app
 
 ## Redline Ci 360c
 
-Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
+Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. Three more logs from the same client on 2026-12-15 (about 20, 18, and 2 minutes, from 15:44, 16:05, and 16:24 Pacific) add the mute button, lockouts the Ci made itself, and two X records at once. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
 
 A laser shot in Shift mode, then a link drop. Frames from the parked laser test.
 
@@ -1556,6 +1567,7 @@ These are observations from three runs. The cause is open.
 - **Parked too.** 12 drops came while parked, with no alert, no speed limit (`A9 00 00`), and the phone app in the background (09:34:58 to 09:40:26). So motion, laser, and a limit value are not needed for a drop. Verified.
 - Drops came at every stage: during the settings reads, in steady state, during laser, and right after a keypad menu visit. No one client frame lined up with them. Verified.
 - The first reconnect after a drop sometimes failed with CBError 15 ("Failed to encrypt the connection"), 4 times in all. The next try worked without pairing again. Verified.
+- **2026-12-15.** The first log had 7 drops in about 20 minutes: 4 in its first 1.5 minutes (15:44:42 to 15:46:04), then sessions of 674, 113, and 169 s. 674 s is the longest Ci session seen so far. The second log had 56 drops in 18 minutes, about 3 a minute, median session 5.2 s. The third had 6 drops in under 2 minutes. All were CBError 6. No CBError 15 this time. Verified.
 - That the Ci's radio or firmware stalls and iOS's short supervision timeout then ends the link is one reading. Inferred. A capture of the official app on the same Ci would tell whether the drops follow the Ci or the client.
 
 ### Doubled replies (observation)
@@ -1570,7 +1582,41 @@ F5 06 8B 01 00 01 05 06      08:44:10.597, the same reply again. Redline Ci 360c
 ### Locked-out signals
 
 - A K we had locked out on the Ci kept coming as records with band byte bit 5 clear, before and after an "Unlock?" prompt on the Ci's keypad, so no unlock was stored. Verified. The prompt itself fell in a link drop, so whether BLE marks it is open. See Band byte r2.
+- **Unlock with the Ci's own button, 2026-12-15.** A K at 24.070 GHz came locked out. Two mute button presses 0.78 s apart each sent `80 01`. After the first nothing changed. 0.30 s after the second the record came back with bit 5 set and its arrow bits back. Status stayed `0B`. The phone sent only its once-a-second `A9` speed frame in that time, no `80`, `81`, or `9E`. Verified, 1 of 1. This fits the manual's "Unlock?" then a second press. The "Unlock?" step itself sends nothing but the `80 01`. Verified.
+
+```text
+F5 06 A9 06 3C 09 00 09    16:19:40.473, locked out
+F5 02 80 01                16:19:41.124, first press
+F5 06 A9 06 3C 09 00 04    16:19:41.524, still locked out
+F5 02 80 01                16:19:41.908, second press
+F5 06 A9 06 3C 29 40 0D    16:19:42.208, bit 5 set: unlocked, rear arrow
+F5 02 99 0B                16:19:42.275, status unchanged
+```
+
+- **Compared with the Redline 360c.** There the phone sent `80` or `81` and no button frame came (see `80` Lock out, `81` Unlock). Here the button frame came and the phone sent nothing. Both show the result only as band byte bit 5 changing in the next record. Verified.
+- **The Ci locks out signals by itself.** A K at 24.247 GHz came live at 16:07:48.833 and was locked out at 16:07:54.235. No button frame came, and the phone sent only reads and its `A9` speed frame. Verified, 1 of 1. The pattern matches the Redline 360c in 0.10.12: band byte `29` live, `09` locked out, and the arrow bits cleared. Verified. That the Ci did it because it had learned a repeat false alert is Inferred.
+
+```text
+F5 06 A9 37 3D 29 40 00    16:07:53.307, live, rear arrow
+F5 06 A9 37 3D 09 00 0A    16:07:54.235, locked out by the Ci, no phone write
+```
+
+- **Locked out on first sight, live later.** A K at 24.089 GHz first showed at 15:53:34.177 already locked out (`19 3C 09 01 00`), on a link that had been up since 15:46, with no press or phone write that could have locked it. Verified. So the lockout was stored before that log. Inferred. 61 s later, after the car had moved, the same frequency came back live (`19 3C 29 22 00`, 15:54:44.220) with no unlock, for 28 records. Verified. That the Ci's lockouts are tied to a place is Inferred, as its manual's GPS filtering suggests.
 - On the second drive, locked-out K records from six frequencies (24.095 to 24.147 GHz) started 1.05 s after the sensitivity went from Auto to Highway on the keypad, with none in the 30 s before. Verified for the timing. The car was also closing on the sources then, so whether the sensitivity change caused it is open.
+
+### Two X records (observation)
+
+On 2026-12-15 the Ci sent two X records and a locked-out K in one frame, in seven frames in a row from 16:25:43.228 to 16:25:49.496. Verified.
+
+```text
+F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A
+         0F 52 20 23 00                                  X 10511 MHz, bit 5 set, r3 23: arrow 1, front 3
+                        1D 52 20 20 00                   X 10525 MHz, arrow 1, front 0
+                                       6E 3C 09 00 0A    K 24174 MHz, bit 5 clear: locked out, rear 10. 16:25:43.228
+```
+
+- Both X records had arrow 1 (front, per public notes, Inferred), front strength 0 to 6, and r4 `00`. Verified. 10525 came alone a second earlier (`F5 06 A9 1D 52 20 23 00`, 16:25:42.178) and stayed after 10511 ended, to 16:25:52.649. Verified.
+- The two are 14 MHz apart. Why the Ci sent two X records is open, question 150.
 
 ## Dash cam (MaxCam 360c)
 

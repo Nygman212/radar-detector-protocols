@@ -13,7 +13,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 113 frames, 7 streams, 39 client frames |
+| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 116 frames, 7 streams, 41 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
 | Uniden | 19 | 16 | 2 | 1 | all five models | 88 values, 27 commands, 64 setting offsets |

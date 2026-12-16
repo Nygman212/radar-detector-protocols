@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.14 (2026-12-15)
+
+Our Redline Ci 360c on 2026-12-15, three logs from a third-party iPhone client that records every raw detector frame, 15:44 to 16:26 Pacific. Every claim below was checked against the raw notification hex.
+
+- Redline Ci 360c mute button: each press sends `F5 02 80 01`, 6 of 6. On a live alert, `99` went `0B` to `0F` 3 and 22 ms later, and the phone sent no mute frame. Verified, 2 of 2. A press with no alert changed nothing, 2 of 2. Status went back to `0B` 7.3 s and 22.6 s after the alerts cleared, and held through a 12.6 s all clear. With alerts live at 2.6 to 6.6 mph, status stayed `0B`, so no low speed mute showed in `99`. Verified.
+- Redline Ci 360c own-button unlock: two presses on a locked-out K at 24.070 GHz, and 0.30 s after the second the record got bit 5 back. Status stayed `0B` and the phone sent no `80`, `81`, or `9E`. Verified, 1 of 1. The Redline 360c in 0.10.12 was the other way round: the phone sent `80` or `81` and no button frame came.
+- The Ci locked out a K at 24.247 GHz by itself, 5.4 s after it first showed, with no button frame and no phone write. Band byte `29` to `09` and arrow bits cleared, the same pattern as the Redline 360c in 0.10.12. Verified. The reason (a learned repeat false alert) is Inferred.
+- A K at 24.089 GHz showed up already locked out, then came back live 61 s later after the car had moved, with no unlock. Verified. Lockouts tied to a place is Inferred.
+- New subsection, Two X records: X 10511 and 10525 MHz in one `A9`, both arrow 1, with a locked-out K, seven frames in a row. Raw hex on the page. Verified. Why two is open.
+- Keypad sensitivity cycle Highway round to Highway pushed `8A 01 00`, `01`, `06`, `05`, with only one `80 01` before the first push. Verified. Names for `01` and `06` stay Inferred.
+- Link drops: 7 in about 20 minutes on the first log, including a 674 s session, the longest so far, and 56 in 18 minutes on the second. All CBError 6. Verified.
+- 3 new frames in `test-vectors/escort.yaml`, exact strings from the logs. `COVERAGE.md` counts brought up to date (client frames had read 39, the file has 41).
+- `OPEN-QUESTIONS.md`: new 150 (two X records), 151 (names for sensitivity `01` and `06` on the Ci), and 152 (what ends a mute from the Ci's button). Leads on 127 and 148.
+
 ## 0.10.13 (2026-12-15)
 
 Our R8W (UI firmware 144) on 2026-12-15, 15:33 to 16:10 Pacific. The official Android app with an HCI snoop log re-walked the rows the first R8W sweep missed. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
