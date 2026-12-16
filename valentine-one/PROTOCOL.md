@@ -54,7 +54,7 @@ sequenceDiagram
 - Advertises service `92a0aff4-9e05-11e2-aa59-f23c91aec05e`. Filter on it. Verified.
 - Fixed public address. Verified.
 - Doesn't advertise while an app is connected. Close phone apps before testing. Verified.
-- Older dongles for first-generation V1s advertise as `V1connection` or `V1C`. Inferred.
+- A first-generation V1 needs a plug-in module. Ours, a V1connection LE, advertised as `V1C-LE-` and four hex digits. Verified. See [the Gen1 page](GEN1.md) for how a Gen1 differs.
 
 ## Pairing and connecting (Verified)
 

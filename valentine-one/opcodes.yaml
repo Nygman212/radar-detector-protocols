@@ -6,8 +6,8 @@
 schema_version: 2
 family: valentine-one
 models:
-  tested: [V1 Gen2]
-firmware_seen: [V4.1039]
+  tested: [V1 Gen2, V1 Gen1 through a V1connection LE module]
+firmware_seen: [V4.1039, V3.8945]
 transport: ble
 spec: https://github.com/ValentineResearch/AndroidESPLibrary2/tree/master/Specification
 
@@ -44,6 +44,7 @@ packets:
   - {id: "0x04", name: respSerialNumber, direction: detector_to_client, status: inferred}
   - {id: "0x11", name: reqUserBytes, direction: client_to_detector, risk: read-only, status: inferred}
   - {id: "0x12", name: respUserBytes, direction: detector_to_client, status: inferred}
+  - {id: "0x14", name: reqFactoryDefault, direction: client_to_detector, example: "AA DA E6 14 01 7F AB", risk: risky, status: verified, note: "V1connection sends it first in a profile write on a Gen1. Resets every user setting"}
   - {id: "0x13", name: reqWriteUserBytes, direction: client_to_detector, risk: persistent, status: inferred, note: "writes passed through from a phone app worked (verified). Writes from your own code are open"}
   - {id: "0x31", name: infDisplayData, direction: detector_to_client, payload_len: 8, status: verified}
   - {id: "0x32", name: reqTurnOffMainDisplay, direction: client_to_detector, risk: reversible, status: inferred}
@@ -82,3 +83,24 @@ alert_record:
     - {index: 6, name: aux, bits: {"0x80": priority, "0x40": junk, "0x0F": "photo radar type (published spec)"}}
   notes:
     - "laser rows carry a nonzero value in the frequency field. Not a frequency"
+
+# V1 Gen1 (V3.8945) through a V1connection LE module. Same framing, GATT, and packets as above, except:
+gen1:
+  page: valentine-one/GEN1.md
+  status: verified
+  module_name_pattern: "V1C-LE-<last two address bytes, 4 hex digits>"
+  app_device_id: 6
+  differences:
+    - {packet: "0x43", note: "laser never appears in the alert table. Take laser from infDisplayData", status: verified}
+    - {packet: "0x43", note: "addressed to the requesting app (D6, once D4), not broadcast D8. Accept any destination", status: verified}
+    - {packet: "0x43", note: "last byte 81 on the priority row, 01 on others. Bit 0 is not a photo radar type on V3", status: verified}
+    - {packet: "0x31", note: "aux1 and aux2 always 00. The mode shows as the idle bogey letter", status: verified}
+    - {packet: "0x31", note: "aux0 bit 0 soft mute, bit 3 clear while the main display is off (meaning inferred), bit 4 Euro, bit 5 custom sweeps", status: verified}
+    - {packet: "0x34", note: "not echoed, 0 of 6. Other requests were echoed", status: verified}
+    - {packet: "0x36", note: "USA 01 All Bogeys, 02 Logic, 03 Advanced Logic. Euro 01 K on, 02 K off", status: verified}
+  mode_digits: {"77": "A All Bogeys", "18": "l Logic", "38": "L Advanced Logic", "3E": "U Euro K on", "1C": "u Euro K off", "39": "C Euro custom sweeps K on", "58": "c Euro custom sweeps K off"}
+  aux0_idle: {"0C": USA, "1C": Euro, "3C": Euro with custom sweeps}
+  user_bytes: {region: "byte 2 bit 1, clear Euro, set USA", status: verified}
+  app_notes:
+    - {note: "V1connection's unmute sends reqMuteOn, never reqMuteOff", status: verified}
+    - {note: "V1connection's profile write sends reqFactoryDefault, reqChangeMode 01, then reqWriteUserBytes", status: verified}

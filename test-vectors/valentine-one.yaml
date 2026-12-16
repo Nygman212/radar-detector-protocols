@@ -1,5 +1,7 @@
-# Valentine One Gen2 test vectors.
-# Every frame below was captured from a real V1 Gen2 (firmware V4.1039). None are made up.
+# Valentine One test vectors, Gen2 and Gen1.
+# Every frame below was captured from a real V1 Gen2 (firmware V4.1039) or, where model says V1 Gen1,
+#   a real V1 Gen1 (firmware V3.8945) through a V1connection LE module. None are made up.
+# Gen1 source: 2026-12-16-v1gen1-v1cle/esp.txt, esp2.txt, esp3.txt, an Android HCI snoop log of V1connection, 2026-12-16.
 # source: log file, line, and seconds since the display booted. The logs come from a
 #   third-party display that reads the V1 over Bluetooth LE and logs sampled raw frames.
 #   Paths are relative to the maintainers' capture folder. Every checksum was checked.
@@ -80,6 +82,58 @@ frames:
     source: radarhud/test2/display-v1d.txt:17 (t=4.143)
     hex: "AA DA E4 01 01 6A AB"
     expect: {type: other, id: "01", dest: 10, origin: 4, payload: ""}
+
+  # ---- V1 Gen1 (V3.8945) through a V1connection LE module. The app is device ID 6
+  - name: Gen1 version reply, to ID 6
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp.txt 10:40:12.940
+    hex: "AA D6 EA 02 08 56 33 2E 38 39 34 35 05 AB"
+    expect: {type: version, dest: 6, origin: 10, version: V3.8945}
+  - name: Gen1 display, laser front and rear, soft muted
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp.txt 10:43:45.431
+    hex: "AA D8 EA 31 09 49 49 FF A1 A1 3D 00 00 B6 AB"
+    expect: {type: display, bogey: [73, 73], bar: 255, bands: [Laser], arrows: [front, rear], soft_mute: true, aux: [61, 0, 0]}
+  - name: Gen1 display, idle U, Euro
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp3.txt 11:30:57.123
+    hex: "AA D8 EA 31 09 3E 3E 00 00 00 1C 00 00 3E AB"
+    expect: {type: display, bogey: [62, 62], bands: [], soft_mute: false, aux: [28, 0, 0]}
+  - name: Gen1 display, idle A, USA
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp2.txt 10:57:20.147
+    hex: "AA D8 EA 31 09 77 77 00 00 00 0C 00 00 A0 AB"
+    expect: {type: display, bogey: [119, 119], aux: [12, 0, 0]}
+  - name: Gen1 alert row 1 of 3, K rear, to ID 6
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp.txt 10:44:26.207
+    hex: "AA D6 EA 43 08 13 5E 5D AC BD 84 01 71 AB"
+    expect: {type: alert, dest: 6, index: 1, count: 3, alert: {mhz: 24157, front: 172, rear: 189, bands: [K], arrows: [rear], priority: false}}
+  - name: Gen1 alert row 2 of 3, Ka rear, priority
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp.txt 10:44:26.294
+    hex: "AA D6 EA 43 08 23 87 6D 9F C9 82 81 37 AB"
+    expect: {type: alert, index: 2, count: 3, alert: {mhz: 34669, bands: [Ka], arrows: [rear], priority: true}}
+  - name: Gen1 all clear, sent during a laser alert
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp.txt 10:43:10.213
+    hex: "AA D6 EA 43 08 00 00 00 00 00 00 00 B5 AB"
+    expect: {type: alert, count: 0}
+  - name: Gen1 reqMuteOn from V1connection
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp.txt 10:44:39.639
+    hex: "AA DA E6 34 01 9F AB"
+    expect: {type: other, id: "34", dest: 10, origin: 6, payload: ""}
+  - name: Gen1 reqChangeMode 02 from V1connection
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp2.txt 10:57:44.164
+    hex: "AA DA E6 36 02 02 A4 AB"
+    expect: {type: other, id: "36", origin: 6, payload: "02"}
+  - name: Gen1 reqFactoryDefault from V1connection, before a profile write
+    model: V1 Gen1
+    source: 2026-12-16-v1gen1-v1cle/esp2.txt 10:57:19.192
+    hex: "AA DA E6 14 01 7F AB"
+    expect: {type: other, id: "14", origin: 6, payload: ""}
 
 # Notifications as they arrived, one frame each.
 streams:
