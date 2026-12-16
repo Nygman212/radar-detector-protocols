@@ -39,13 +39,13 @@ frames:
     expect: {type: alerts, alerts: [{band: MRCD, bars: 4, mhz: 24082, direction: rear, muted: false}]}
   - name: rear K muted with no command, Rear K Mute Mode On
     model: R8
-    source: snoop-1215b btsnoop, 07:59:39
+    source: snoop-1215b btsnoop
     char: alerts
     text: "1,00,K,7,131,24.1510,R,2&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{slot: 0, band: K, bars: 7, raw: 131, mhz: 24151, direction: rear, mute: 2, muted: true}]}
   - name: K from the side, not muted
     model: R8
-    source: snoop-1215b btsnoop, 08:33:49
+    source: snoop-1215b btsnoop
     char: alerts
     text: "1,00,K,8,164,24.1520,S,1&0&0&0"
     expect: {type: alerts, alerts: [{band: K, mhz: 24152, direction: side, mute: 1, muted: false}]}
@@ -121,37 +121,37 @@ frames:
   # R4, UI firmware 143, with Uniden jammers, 2026-12-15. Field 1 02 = jamming now, 01 = not jamming now. Field 3 is always 5 on R4 laser.
   - name: R4 laser, armed and jamming, Pulse mode
     model: R4
-    source: iPhone app log 2026-12-15 08:32:16.996
+    source: iPhone app log 2026-12-15
     char: alerts
     text: "1,02,LASER,5,0,1,0,1,0&0&0&0"
     expect: {type: alerts, alerts: [{id: "02", band: LASER, bars: 5, raw: 0, gun: "1", direction: null, mute: 1, jammer: 0}]}
   - name: R4 laser, armed but not jamming, Pulse on time over
     model: R4
-    source: iPhone app log 2026-12-15 08:32:22.065
+    source: iPhone app log 2026-12-15
     char: alerts
     text: "1,01,LASER,5,0,1,0,1,0&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 5, gun: "1", jammer: 0}]}
   - name: R4 laser, receive only, field 8 changed before field 1
     model: R4
-    source: iPhone app log 2026-12-15 08:33:08.355, after RDrptMUTE:4=1
+    source: iPhone app log 2026-12-15, after RDrptMUTE:4=1
     char: alerts
     text: "1,02,LASER,5,0,1,0,1,-1&0&0&0"
     expect: {type: alerts, alerts: [{id: "02", jammer: -1}]}
   - name: R4 laser, receive only, not jamming
     model: R4
-    source: iPhone app log 2026-12-15 08:33:09.013
+    source: iPhone app log 2026-12-15
     char: alerts
     text: "1,01,LASER,5,0,1,0,1,-1&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 5, jammer: -1, muted: false}]}
   - name: R4 laser, receive only, muted from the app
     model: R4
-    source: s22-snoop-1215a 06:13:27.481
+    source: s22-snoop-1215a
     char: alerts
     text: "1,01,LASER,5,0,1,0,2,-1&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", mute: 2, muted: true, jammer: -1}]}
   - name: R4 laser, Laser TP Off, eight fields
     model: R4
-    source: s22-snoop-1215a 06:08:51.475
+    source: s22-snoop-1215a
     char: alerts
     text: "1,02,LASER,5,0,1,0,1&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{id: "02", bars: 5, gun: "1", mute: 1}]}
@@ -159,31 +159,31 @@ frames:
   # Gun names are from the tester's notes, seen once. Times are Pacific.
   - name: R8 laser, gun number 1 (LTI 20/20), no jammers
     model: R8
-    source: snoop-1215c btsnoop, 10:22:12.973
+    source: snoop-1215c btsnoop
     char: alerts
     text: "1,01,LASER,8,0,1,0,1&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{id: "01", band: LASER, bars: 8, raw: 0, gun: "1", direction: null, mute: 1, muted: false}]}
   - name: R8 laser, gun number 2 (Stalker)
     model: R8
-    source: iPhone app log 2026-12-15 10:24:12.643
+    source: iPhone app log 2026-12-15
     char: alerts
     text: "1,01,LASER,8,0,2,0,1&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 8, gun: "2", direction: null, mute: 1}]}
   - name: R8 laser, still muted right after an all clear
     model: R8
-    source: iPhone app log 2026-12-15 10:24:18.553, 57 ms after 0&0&0&0, BTreqMUTE:1 at 10:24:16.399
+    source: iPhone app log 2026-12-15, 57 ms after 0&0&0&0, BTreqMUTE:1 at
     char: alerts
     text: "1,01,LASER,8,0,2,0,2&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", gun: "2", mute: 2, muted: true}]}
   - name: R8 laser, muted on the R8's own button
     model: R8
-    source: snoop-1215c btsnoop, 10:22:46.929
+    source: snoop-1215c btsnoop
     char: alerts
     text: "1,01,LASER,8,0,1,0,2&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 8, gun: "1", mute: 2, muted: true}]}
   - name: R8 Ka from behind, muted from the app
     model: R8
-    source: snoop-1215c btsnoop, 10:20:01.928
+    source: snoop-1215c btsnoop
     char: alerts
     text: "1,00,KA,8,183,34.6750,R,2&0&0&0"
     expect: {type: alerts, alerts: [{band: KA, bars: 8, raw: 183, mhz: 34675, direction: rear, mute: 2, muted: true}]}
@@ -215,13 +215,13 @@ frames:
     expect: {type: telemetry, voltage: 11.6, gps: {fix: false}, extra: [N, N]}
   - name: no GPS fix, notified to the official app
     model: R8
-    source: snoop-1215b btsnoop, 06:43:40
+    source: snoop-1215b btsnoop
     char: telemetry
     text: "12.3&0&0,0,0,D&0&10&N&N"
     expect: {type: telemetry, voltage: 12.3, gps: {fix: false}, scan: 10, extra: [N, N]}
   - name: field 6 D on the R8
     model: R8
-    source: snoop-1215b btsnoop, 08:45:18
+    source: snoop-1215b btsnoop
     char: telemetry
     text: "12.2&0&0,0,0,D&0&10&N&D"
     expect: {type: telemetry, voltage: 12.2, extra: [N, D]}
@@ -262,25 +262,25 @@ frames:
   # Source: Android HCI snoop of the official app on our own R8W with laser jammers. Times are Pacific.
   - name: Settings 1 notify after BTreqSETC:53=2, display color Green
     model: R8W
-    source: snoop-1214l btsnoop, 09:18:33
+    source: snoop-1214l btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 02 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, display_color: 2, r8w: {display_color: Green, sensitivity: Auto, laser_tp: "On", laser_tp_mode: Pulse, laser_tp1: Front Rx, laser_tp2: Front Tx, laser_tp5: "Off", laser_pulse_on_time_s: 4, laser_pulse_off_time_s: 30, power_button_rx_mode: 30sec, any_button_rx_mode: "On", laser_rx_mode_tone: 5, k_band_tone: 2, k_bogey_tone: "Off", quiet_ride_mph: 35, red_light_camera_quiet_ride_mph: 60, volume: 1, auto_mute_alert_level: 4}}
   - name: Settings 1 notify after BTreqSETC:20=0, Laser TP Off hides the jammer bytes
     model: R8W
-    source: snoop-1214m btsnoop, 10:40:12
+    source: snoop-1214m btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r8w: {laser_tp: "Off", laser_tp_mode: null, laser_tp1: null, laser_tp6: null, laser_pulse_on_time_s: null, laser_pulse_off_time_s: null, power_button_rx_mode: null, any_button_rx_mode: null, laser_rx_mode_tone: null}}
   - name: Settings 1 notify after BTreqSETC:174=0, Power Button Rx Mode Toggle
     model: R8W
-    source: snoop-1214m btsnoop, 11:39:48
+    source: snoop-1214m btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r8w: {power_button_rx_mode: Toggle, laser_tp: "On"}, filters: {k_block1: {mode: 10, direction: Side, min_mhz: 24190, max_mhz: 24219}, user_k_block5: {mode: 0, min_mhz: 23900, max_mhz: 23900}, ka_block2: {mode: 0, direction: Side, min_mhz: 34999, max_mhz: 35001}}}
   - name: Settings 1 notify after BTreqSETC:7=0, GPS Off also moves Left Display to Voltage
     model: R8W
-    source: snoop-1214l btsnoop, 08:30:55
+    source: snoop-1214l btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 00 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 03 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r8w: {gps: "Off", left_display: Voltage}}
@@ -289,43 +289,43 @@ frames:
   # Source: Android HCI snoop of the official app on our own R4 and R8. Times are Pacific.
   - name: Settings 1 read on connect, R4 (UI 143), Laser TP Off
     model: R4
-    source: snoop-1214q btsnoop, 20:17:50
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 FF FF FF FF FF 00 00 00 00 00 02 00 01 01 00 00 01 05 06 08 02 00 03 FF 02 FF 00 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 05 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A FF 5E 7E 5E 9B 08 FF 5E 65 5E 6D 01 FF 5E 3B 5E 3C 07 FF 5D FA 5E 19 07 FF 5E 55 5E 5B 07 FF 5E 5D 5E 62 0B FF 5E A6 5E AB 00 FF 5D 5C 5D 5C FF FF FF FF FF FF FF 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF 83 D5 83 D7 00 FF 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 2, r4: {sensitivity: Auto, auto_city_mode_speed: 50, speed_unit: mph, quiet_ride_mph: 40, x_band: "Off", k_band: "On", ka_band: "On", k_band_filter: "On", tsf: "On", priority: Ka, display_mode: Time, left_display: Speed + Compass, dim: Auto, laser_tp: "Off", laser_tp1: null, laser_gun_id_voice: "On", gmt_code: 4, auto_dim_mode: Sensor}, filters: {k_block1: {mode: 10, mode_label: Level 3.5, min_mhz: 24190, max_mhz: 24219}, k_block3: {mode: 1, mode_label: Weak}, ka_block1: {mode: 0, mode_label: "Off", min_mhz: 33749, max_mhz: 33751}}}
   - name: Settings 1 notify after BTreqSETC:68=1, Speed Unit km/h converts the stored speeds
     model: R4
-    source: snoop-1214q btsnoop, 20:30:05
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 02 04 04 07 50 FF 01 01 00 01 64 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 FF FF FF FF FF 00 00 00 00 00 02 00 01 01 01 00 01 05 06 08 02 00 03 FF 02 FF 00 00 02 02 04 03 01 3C 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 05 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A FF 5E 7E 5E 9B 08 FF 5E 65 5E 6D 01 FF 5E 3B 5E 3C 07 FF 5D FA 5E 19 07 FF 5E 55 5E 5B 07 FF 5E 5D 5E 62 0B FF 5E A6 5E AB 00 FF 5D 5C 5D 5C FF FF FF FF FF FF FF 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF 83 D5 83 D7 00 FF 88 B7 88 B9"
     expect: {type: settings1, r4: {speed_unit: km/h, auto_city_mode_speed: 80, red_light_camera_quiet_ride_mph: 100, quiet_ride_mph: 60}}
   - name: Settings 1 notify after BTreqSETC:68=0, back to mph, Quiet Ride 40 came back as 35
     model: R4
-    source: snoop-1214q btsnoop, 20:30:18
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 FF FF FF FF FF 00 00 00 00 00 02 00 01 01 00 00 01 05 06 08 02 00 03 FF 02 FF 00 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 05 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A FF 5E 7E 5E 9B 08 FF 5E 65 5E 6D 01 FF 5E 3B 5E 3C 07 FF 5D FA 5E 19 07 FF 5E 55 5E 5B 07 FF 5E 5D 5E 62 0B FF 5E A6 5E AB 00 FF 5D 5C 5D 5C FF FF FF FF FF FF FF 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF 83 D5 83 D7 00 FF 88 B7 88 B9"
     expect: {type: settings1, r4: {speed_unit: mph, auto_city_mode_speed: 50, red_light_camera_quiet_ride_mph: 60, quiet_ride_mph: 35}}
   - name: Settings 1 notify after BTreqSETC:20=1, Laser TP On shows the jammer bytes
     model: R4
-    source: snoop-1214q btsnoop, 22:14:31
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 02 03 02 00 00 00 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 FF FF FF FF FF 00 00 00 00 00 02 00 01 01 00 00 01 05 06 08 02 00 03 FF 02 FF 00 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 05 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 02 00 0A FF 5E 7E 5E 9B 08 FF 5E 65 5E 6D 01 FF 5E 3B 5E 3C 07 FF 5D FA 5E 19 07 FF 5E 55 5E 5B 07 FF 5E 5D 5E 62 0B FF 5E A6 5E AB 00 FF 5D 5C 5D 5C FF 00 01 04 FF FF FF 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF 83 D5 83 D7 00 FF 88 B7 88 B9"
     expect: {type: settings1, r4: {laser_tp: "On", laser_tp_mode: Pulse, laser_tp1: Front Rx, laser_tp2: Front Tx, laser_tp3: Front Rx, laser_tp4: Rear Rx, laser_tp6: Rear Rx, laser_pulse_on_time_s: 5, laser_pulse_off_time_s: 30, power_button_rx_mode: Toggle, any_button_rx_mode: "On", laser_rx_mode_tone: 5}}
   - name: Settings 1 notify after BTreqSETC:145=2, K Block2 Filter Operate Mode Max at byte 147
     model: R4
-    source: snoop-1214q btsnoop, 20:39:26
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 FF FF FF FF FF 00 00 00 00 00 02 00 01 01 00 00 01 05 06 08 02 00 03 FF 02 FF 00 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 05 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A FF 5E 7E 5E 9B 02 FF 5E 65 5E 6D 01 FF 5E 3B 5E 3C 07 FF 5D FA 5E 19 07 FF 5E 55 5E 5B 07 FF 5E 5D 5E 62 0B FF 5E A6 5E AB 00 FF 5D 5C 5D 5C FF FF FF FF FF FF FF 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF 83 D5 83 D7 00 FF 88 B7 88 B9"
     expect: {type: settings1, filters: {k_block2: {mode: 2, mode_label: Max, min_mhz: 24165, max_mhz: 24173}}}
   - name: Settings 1 notify after BTreqSETC:208=2, Ka Block1 Filter Operate Mode Mute is 2 on Ka
     model: R4
-    source: snoop-1214q btsnoop, 21:01:30
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 FF FF FF FF FF 00 00 00 00 00 02 00 01 01 00 00 01 05 06 08 02 00 03 FF 02 FF 00 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 05 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A FF 5E 7E 5E 9B 08 FF 5E 65 5E 6D 01 FF 5E 3B 5E 3C 07 FF 5D FA 5E 19 07 FF 5E 55 5E 5B 07 FF 5E 5D 5E 62 0B FF 5E A6 5E AB 00 FF 5D 5C 5D 5C FF FF FF FF FF FF FF 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 02 FF 83 D5 83 D7 00 FF 88 B7 88 B9"
     expect: {type: settings1, filters: {ka_block1: {mode: 2, mode_label: Mute}}}
   - name: Settings 1 read on connect, R8 (UI 145), matches the R-Tach Basic tab
     model: R8
-    source: snoop-1214q btsnoop, 20:09:48
+    source: snoop-1214q btsnoop
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 3, r8w: {sensitivity: Advanced, display_mode: Mode, left_display: Speed, alert_display_mode: "#1", dim: Bright, quiet_ride_mph: 40, red_light_camera_quiet_ride_mph: 60, volume: 3, auto_mute_alert_level: 4, laser_tp: "Off", laser_tp1: null}}
@@ -335,13 +335,13 @@ frames:
   # so the r4 view applies.
   - name: Settings 1 notify after BTreqSETC:1=1, City Mode City lowers six K filter modes on the R8
     model: R8
-    source: snoop-1215b btsnoop, 06:55:56
+    source: snoop-1215b btsnoop
     char: settings1
     hex: "01 01 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 04 02 5E 7E 5E 9B 04 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 04 02 5D FA 5E 19 04 02 5E 55 5E 5B 04 02 5E 5D 5E 62 05 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, sensitivity: 1, r4: {sensitivity: City}, filters: {k_block1: {mode: 4, mode_label: Level 0.5, direction: Side}, k_block2: {mode: 4, mode_label: Level 0.5}, k_block3: {mode: 1, mode_label: Weak}, user_k_block4: {mode: 5, mode_label: Level 1.0}}}
   - name: Settings 1 notify after BTreqSETC:68=0, back to mph, Quiet Ride 40 came back as 35 on the R8 too
     model: R8
-    source: snoop-1215b btsnoop, 06:57:30
+    source: snoop-1215b btsnoop
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {speed_unit: mph, auto_city_mode_speed: 50, red_light_camera_quiet_ride_mph: 60, quiet_ride_mph: 35}}
@@ -350,43 +350,43 @@ frames:
   # snoop of the official app sweeping the R8's Laser rows (snoop-1215c). Times are Pacific. r4 view.
   - name: Settings 1 read on connect, R8 with the jammers reseated, Laser TP On
     model: R8
-    source: snoop-1215c btsnoop, 10:31:00.166
+    source: snoop-1215c btsnoop
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 3, r4: {laser_tp: "On", laser_tp_mode: Constant, laser_tp1: Front Rx, laser_tp2: Front Tx, laser_tp3: "Off", laser_tp4: Rear Rx, laser_tp5: "Off", laser_tp6: "Off", laser_pulse_on_time_s: 4, laser_pulse_off_time_s: 30, power_button_rx_mode: Toggle, any_button_rx_mode: "On", laser_rx_mode_tone: 5, laser_gun_id_voice: "Off"}}
   - name: Settings 1 notify after BTreqSETC:21=2, Laser TP Mode Receive on the R8
     model: R8
-    source: snoop-1215c btsnoop, 10:33:28.117
+    source: snoop-1215c btsnoop
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 02 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {laser_tp: "On", laser_tp_mode: Receive, laser_tp1: Front Rx}}
   - name: Settings 1 notify after BTreqSETC:26=1, Laser TP5 Front Tx on the R8
     model: R8
-    source: snoop-1215c btsnoop, 10:41:55.841
+    source: snoop-1215c btsnoop
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 01 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 00 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {laser_tp5: Front Tx, laser_tp4: Rear Rx, laser_tp6: "Off"}}
   - name: Settings 1 notify after BTreqSETC:174=5, Power Button Rx Mode 30sec on the R8
     model: R8
-    source: snoop-1215c btsnoop, 10:46:14.157
+    source: snoop-1215c btsnoop
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {power_button_rx_mode: 30sec, any_button_rx_mode: "On", laser_rx_mode_tone: 5}}
   - name: Settings 1 notify after BTreqSETC:1=1, City Mode City on the R8W, six K filter modes lowered
     model: R8W
-    source: snoop-1215d btsnoop, 15:41:45.194
+    source: snoop-1215d btsnoop
     char: settings1
     hex: "00 01 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 04 02 5E 7E 5E 9B 04 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 04 02 5D FA 5E 19 04 02 5E 55 5E 5B 04 02 5E 5D 5E 62 05 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, sensitivity: 1, r8w: {sensitivity: City, auto_city_mode_speed: 50, speed_unit: mph, x_band: "Off", k_band: "On", ka_band: "On", tsf: "On", rear_k_band_balance: 70%, rear_ka_band_balance: 100%, rear_x_band_balance: 70%}, filters: {k_block1: {mode: 4, mode_label: Level 0.5}, k_block2: {mode: 4, mode_label: Level 0.5}, k_block3: {mode: 3, mode_label: Mute}, user_k_block4: {mode: 5, mode_label: Level 1.0}, user_k_block5: {mode: 0, mode_label: "Off"}}}
   - name: Settings 1 notify after BTreqSETC:68=1, Speed Unit km/h on the R8W, four speeds converted
     model: R8W
-    source: snoop-1215d btsnoop, 15:46:22.544
+    source: snoop-1215d btsnoop
     char: settings1
     hex: "00 02 04 04 07 50 FF 01 01 00 01 64 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 01 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 3C 01 00 A0 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r8w: {speed_unit: km/h, auto_city_mode_speed: 80, red_light_camera_quiet_ride_mph: 100, quiet_ride_mph: 60}, r4: {limit_speed_mph: 160}}
   - name: Settings 1 notify after BTreqSETC:177=5, Rear K Band Balance 80% on the R8W
     model: R8W
-    source: snoop-1215d btsnoop, 15:50:59.202
+    source: snoop-1215d btsnoop
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 05 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r8w: {rear_k_band_balance: 80%, rear_ka_band_balance: 100%, rear_x_band_balance: 70%, k_pop: "Off", ka_pop: "Off", mrcd: "On", gatso: "On", k_band_filter: "On", ka_band_filter: "Off"}}
@@ -460,13 +460,13 @@ frames:
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
   - name: R8 mute done
     model: R8
-    source: snoop-1215c btsnoop, 10:18:44.395, 57 ms after BTreqMUTE:1
+    source: snoop-1215c btsnoop, 57 ms after BTreqMUTE:1
     char: response
     text: "RDrptMUTE:1=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "1", result: "1", accepted: true, ok: true}
   - name: R8 unmute done
     model: R8
-    source: snoop-1215c btsnoop, 10:18:48.616, 68 ms after BTreqMUTE:0
+    source: snoop-1215c btsnoop, 68 ms after BTreqMUTE:0
     char: response
     text: "RDrptMUTE:0=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
@@ -502,32 +502,32 @@ frames:
     expect: {type: done, of: setting, arg: "1", ok: true}
   - name: BTdnSDSTR after BTreqSETC:21=2, last of three replies
     model: R8W
-    source: snoop-1214m btsnoop, 10:41:16
+    source: snoop-1214m btsnoop
     char: response
     text: "BTdnSDSTR:1"
     expect: {type: done, of: setting, ok: true}
   - name: R8W firmware update URL
     model: R8W
-    source: snoop-1214l btsnoop, 09:47:36
+    source: snoop-1214l btsnoop
     char: response
     text: "RDrptDURL:https://www.unidenup.com/R8W/R8W_latest.bin"
     expect: {type: update_url, url: "https://www.unidenup.com/R8W/R8W_latest.bin"}
 
   - name: RDrptSETC after BTreqSETC, last of three replies on the R4
     model: R4
-    source: snoop-1214q btsnoop, 20:24:54
+    source: snoop-1214q btsnoop
     char: response
     text: "RDrptSETC:1"
     expect: {type: done, of: setting, arg: "1", ok: true, via: RDrptSETC}
   - name: RDrptSETC after BTreqSETC:101=4 (Volume 4), last of three replies on the R8 too
     model: R8
-    source: snoop-1215b btsnoop, 07:53:14
+    source: snoop-1215b btsnoop
     char: response
     text: "RDrptSETC:1"
     expect: {type: done, of: setting, arg: "1", ok: true, via: RDrptSETC}
   - name: BTreqGWAP refused on the R4, which has no Wi-Fi
     model: R4
-    source: snoop-1214q btsnoop, 20:17:54
+    source: snoop-1214q btsnoop
     char: response
     text: "RDrespNAK"
     expect: {type: ack, ok: false}
@@ -536,38 +536,38 @@ frames:
   # same numbers on its Firmware Updates screen at the same minute, Laser I/F 124.
   - name: R8W module versions, laser jammer interface 124
     model: R8W
-    source: snoop-1214m btsnoop, 12:10:11
+    source: snoop-1214m btsnoop
     char: firmware
     text: "R8W/144/113/127/107/20261110/116/124/126/999/999/999"
     expect: {type: firmware, model: R8W, fields: 12, ui: "144", dsp: "113", gps: "127", sound_db: "107", gps_db: "20261110", keypad: "116", laser_if: "124", bt_wifi: "126"}
 
   - name: R4 module versions, read from 0x2A28
     model: R4
-    source: snoop-1214q btsnoop, 20:17:49
+    source: snoop-1214q btsnoop
     char: firmware
     text: "R4/143/128/123/108/20261110/999/124/113"
     expect: {type: firmware, model: R4, fields: 9, ui: "143", dsp: "128", gps: "123", sound_db: "108", gps_db: "20261110", keypad: "999", laser_if: "124", bt_wifi: "113"}
   - name: R8 module versions, read from the same handle
     model: R8
-    source: snoop-1214q btsnoop, 20:09:48
+    source: snoop-1214q btsnoop
     char: firmware
     text: "R8/145/113/126/107/20261110/116/124/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "116", laser_if: "124"}
   - name: same R8 a day later, fields 6 and 7 changed
     model: R8
-    source: snoop-1215b btsnoop, 06:43:37
+    source: snoop-1215b btsnoop
     char: firmware
     text: "R8/145/113/126/107/20261110/999/000/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "000", bt_wifi: "113"}
   - name: same R8 after a power cycle with the jammers unplugged, field 7 999
     model: R8
-    source: snoop-1215c btsnoop, 10:22:08.880
+    source: snoop-1215c btsnoop
     char: firmware
     text: "R8/145/113/126/107/20261110/999/999/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "999", bt_wifi: "113"}
   - name: same R8 with the jammers reseated, field 7 back to 124
     model: R8
-    source: snoop-1215c btsnoop, 10:30:59.580
+    source: snoop-1215c btsnoop
     char: firmware
     text: "R8/145/113/126/107/20261110/999/124/113"
     expect: {type: firmware, model: R8, fields: 9, ui: "145", keypad: "999", laser_if: "124", bt_wifi: "113"}
@@ -576,101 +576,101 @@ frames:
 client_frames:
   - {name: mute, model: R9W, source: drive-r9w/drive-log.txt:376, text: "BTreqMUTE:1", code: MUTE, args: "1"}
   - {name: unmute, model: R9W, source: drive-r9w/drive-log.txt:837, text: "BTreqMUTE:0", code: MUTE, args: "0"}
-  - {name: mute, model: R8, source: "snoop-1215c btsnoop, 10:22:28.756, laser", text: "BTreqMUTE:1", code: MUTE, args: "1"}
-  - {name: unmute, model: R8, source: "snoop-1215c btsnoop, 10:22:32.134, laser", text: "BTreqMUTE:0", code: MUTE, args: "0"}
+  - {name: mute, model: R8, source: "snoop-1215c btsnoop, laser", text: "BTreqMUTE:1", code: MUTE, args: "1"}
+  - {name: unmute, model: R8, source: "snoop-1215c btsnoop, laser", text: "BTreqMUTE:0", code: MUTE, args: "0"}
   - {name: lock out 24.200, model: R9W, source: drive-r9w/drive-log.txt:346, text: "BTreqMMEM:1,24200", code: MMEM, args: "1,24200"}
   - {name: remove the lockout, model: R9W, source: drive-r9w/drive-log.txt:353, text: "BTreqMMEM:0,24200", code: MMEM, args: "0,24200"}
   - {name: jammers to receive only, model: R4W, source: jammer-capture-r4w.log:189, text: "BTreqMUTE:4", code: MUTE, args: "4"}
   - {name: jammers back, model: R4W, source: jammer-capture-r4w.log:201, text: "BTreqMUTE:3", code: MUTE, args: "3"}
   - {name: firmware update URL, model: R4W, source: jammer-capture-r4w.log:148, text: "BTreqGURL:", code: GURL, args: ""}
-  - {name: display color Green, model: R8W, source: snoop-1214l btsnoop 09:18:33, text: "BTreqSETC:53=2", code: SETC, args: "53=2"}
-  - {name: Laser TP Off, model: R8W, source: snoop-1214m btsnoop 10:40:12, text: "BTreqSETC:20=0", code: SETC, args: "20=0"}
-  - {name: Laser TP Mode Receive, model: R8W, source: snoop-1214m btsnoop 10:41:16, text: "BTreqSETC:21=2", code: SETC, args: "21=2"}
-  - {name: Power Button Rx Mode Toggle, model: R8W, source: snoop-1214m btsnoop 11:39:48, text: "BTreqSETC:174=0", code: SETC, args: "174=0"}
-  - {name: Red Light Camera Quiet Ride 65 mph, model: R8W, source: snoop-1214l btsnoop 08:35:05, text: "BTreqSETC:11=65", code: SETC, args: "11=65"}
-  - {name: Speed Unit km/h, model: R4, source: snoop-1214q btsnoop 20:30:05, text: "BTreqSETC:68=1", code: SETC, args: "68=1"}
-  - {name: Laser TP On, model: R4, source: snoop-1214q btsnoop 22:14:31, text: "BTreqSETC:20=1", code: SETC, args: "20=1"}
-  - {name: K Block2 Filter Operate Mode Max, model: R4, source: snoop-1214q btsnoop 20:39:26, text: "BTreqSETC:145=2", code: SETC, args: "145=2"}
-  - {name: Laser Gun ID Voice Off, model: R4, source: snoop-1214q btsnoop 22:15:10, text: "BTreqSETC:138=0", code: SETC, args: "138=0"}
-  - {name: saved Wi-Fi name query, refused, model: R4, source: snoop-1214q btsnoop 20:17:54, text: "BTreqGWAP:", code: GWAP, args: ""}
-  - {name: Ka Band Sensitivity 30%, model: R8, source: snoop-1215b btsnoop 07:01:44, text: "BTreqSETC:4=0", code: SETC, args: "4=0"}
-  - {name: Laser TP5 Front Tx, model: R8, source: "snoop-1215c btsnoop 10:41:55.681", text: "BTreqSETC:26=1", code: SETC, args: "26=1"}
-  - {name: Rear K Band Balance 80%, model: R8, source: snoop-1215b btsnoop 07:05:18, text: "BTreqSETC:177=5", code: SETC, args: "177=5"}
-  - {name: K Block1 Filter Direction Front, model: R8, source: snoop-1215b btsnoop 07:16:55, text: "BTreqSETC:142=0", code: SETC, args: "142=0"}
-  - {name: City Mode City, model: R8W, source: "snoop-1215d btsnoop 15:41:45.029", text: "BTreqSETC:1=1", code: SETC, args: "1=1"}
-  - {name: Auto City Mode Speed 10 mph, model: R8W, source: "snoop-1215d btsnoop 15:43:30.785", text: "BTreqSETC:5=10", code: SETC, args: "5=10"}
-  - {name: Rear Ka Band Balance 30%, model: R8W, source: "snoop-1215d btsnoop 15:52:49.770", text: "BTreqSETC:178=0", code: SETC, args: "178=0"}
-  - {name: K Block3 Filter Operate Mode Level 0.5, model: R8W, source: "snoop-1215d btsnoop 16:05:36.224", text: "BTreqSETC:149=4", code: SETC, args: "149=4"}
+  - {name: display color Green, model: R8W, source: snoop-1214l btsnoop, text: "BTreqSETC:53=2", code: SETC, args: "53=2"}
+  - {name: Laser TP Off, model: R8W, source: snoop-1214m btsnoop, text: "BTreqSETC:20=0", code: SETC, args: "20=0"}
+  - {name: Laser TP Mode Receive, model: R8W, source: snoop-1214m btsnoop, text: "BTreqSETC:21=2", code: SETC, args: "21=2"}
+  - {name: Power Button Rx Mode Toggle, model: R8W, source: snoop-1214m btsnoop, text: "BTreqSETC:174=0", code: SETC, args: "174=0"}
+  - {name: Red Light Camera Quiet Ride 65 mph, model: R8W, source: snoop-1214l btsnoop, text: "BTreqSETC:11=65", code: SETC, args: "11=65"}
+  - {name: Speed Unit km/h, model: R4, source: snoop-1214q btsnoop, text: "BTreqSETC:68=1", code: SETC, args: "68=1"}
+  - {name: Laser TP On, model: R4, source: snoop-1214q btsnoop, text: "BTreqSETC:20=1", code: SETC, args: "20=1"}
+  - {name: K Block2 Filter Operate Mode Max, model: R4, source: snoop-1214q btsnoop, text: "BTreqSETC:145=2", code: SETC, args: "145=2"}
+  - {name: Laser Gun ID Voice Off, model: R4, source: snoop-1214q btsnoop, text: "BTreqSETC:138=0", code: SETC, args: "138=0"}
+  - {name: saved Wi-Fi name query, refused, model: R4, source: snoop-1214q btsnoop, text: "BTreqGWAP:", code: GWAP, args: ""}
+  - {name: Ka Band Sensitivity 30%, model: R8, source: snoop-1215b btsnoop, text: "BTreqSETC:4=0", code: SETC, args: "4=0"}
+  - {name: Laser TP5 Front Tx, model: R8, source: "snoop-1215c btsnoop", text: "BTreqSETC:26=1", code: SETC, args: "26=1"}
+  - {name: Rear K Band Balance 80%, model: R8, source: snoop-1215b btsnoop, text: "BTreqSETC:177=5", code: SETC, args: "177=5"}
+  - {name: K Block1 Filter Direction Front, model: R8, source: snoop-1215b btsnoop, text: "BTreqSETC:142=0", code: SETC, args: "142=0"}
+  - {name: City Mode City, model: R8W, source: "snoop-1215d btsnoop", text: "BTreqSETC:1=1", code: SETC, args: "1=1"}
+  - {name: Auto City Mode Speed 10 mph, model: R8W, source: "snoop-1215d btsnoop", text: "BTreqSETC:5=10", code: SETC, args: "5=10"}
+  - {name: Rear Ka Band Balance 30%, model: R8W, source: "snoop-1215d btsnoop", text: "BTreqSETC:178=0", code: SETC, args: "178=0"}
+  - {name: K Block3 Filter Operate Mode Level 0.5, model: R8W, source: "snoop-1215d btsnoop", text: "BTreqSETC:149=4", code: SETC, args: "149=4"}
 
 # BTreqSETC index -> the Settings 1 byte that changed in the notification after it.
 # Every row is a write the official app sent to our R8W (UI 144) and the byte we saw change.
 # Tests check clients/uniden/decoder.py settings1_offset(). Times are Pacific, 2026-12-14.
 setc_offsets:
-  - {index: 7, offset: 7, source: "08:30:55 GPS Off"}
-  - {index: 11, offset: 11, source: "08:35:05 Red Light Camera Quiet Ride 65"}
-  - {index: 20, offset: 20, source: "10:40:12 Laser TP Off"}
-  - {index: 21, offset: 21, source: "10:41:16 Laser TP Mode Receive"}
-  - {index: 27, offset: 27, source: "11:37:58 Laser TP6 Front Rx"}
-  - {index: 53, offset: 53, source: "09:18:33 Background Color Green"}
-  - {index: 102, offset: 102, source: "10:16:13 Dim Off"}
-  - {index: 139, offset: 139, source: "10:42:34 Laser Pulse Mode On Time 3 sec"}
-  - {index: 140, offset: 140, source: "10:44:56 Laser Pulse Mode Off Time 40 sec"}
-  - {index: 153, offset: 159, source: "05:16:35 User K Block1 mode Level 2.0"}
-  - {index: 154, offset: 160, source: "07:55:18 User K Block1 direction Front"}
-  - {index: 157, offset: 165, source: "07:58:51 User K Block2 mode Level 2.5"}
-  - {index: 162, offset: 172, source: "08:04:14 User K Block3 direction Front"}
-  - {index: 165, offset: 177, source: "08:07:49 User K Block4 mode Level 4.5"}
-  - {index: 170, offset: 184, source: "08:12:56 User K Block5 direction Front"}
-  - {index: 174, offset: 190, source: "11:39:48 Power Button Rx Mode Toggle"}
-  - {index: 175, offset: 191, source: "11:41:08 Any Button Rx Mode Off"}
-  - {index: 176, offset: 192, source: "09:08:20 Laser Rx Mode Tone 1"}
-  - {index: 180, offset: 196, source: "09:58:45 Auto Mute Alert Level Off"}
-  - {index: 181, offset: 197, source: "09:13:41 Alert Temporary Volume Off"}
-  - {index: 208, offset: 228, source: "08:16:06 Ka Block1 mode Weak"}
-  - {index: 213, offset: 235, source: "08:21:13 Ka Block2 direction Front"}
+  - {index: 7, offset: 7, source: "GPS Off"}
+  - {index: 11, offset: 11, source: "Red Light Camera Quiet Ride 65"}
+  - {index: 20, offset: 20, source: "Laser TP Off"}
+  - {index: 21, offset: 21, source: "Laser TP Mode Receive"}
+  - {index: 27, offset: 27, source: "Laser TP6 Front Rx"}
+  - {index: 53, offset: 53, source: "Background Color Green"}
+  - {index: 102, offset: 102, source: "Dim Off"}
+  - {index: 139, offset: 139, source: "Laser Pulse Mode On Time 3 sec"}
+  - {index: 140, offset: 140, source: "Laser Pulse Mode Off Time 40 sec"}
+  - {index: 153, offset: 159, source: "User K Block1 mode Level 2.0"}
+  - {index: 154, offset: 160, source: "User K Block1 direction Front"}
+  - {index: 157, offset: 165, source: "User K Block2 mode Level 2.5"}
+  - {index: 162, offset: 172, source: "User K Block3 direction Front"}
+  - {index: 165, offset: 177, source: "User K Block4 mode Level 4.5"}
+  - {index: 170, offset: 184, source: "User K Block5 direction Front"}
+  - {index: 174, offset: 190, source: "Power Button Rx Mode Toggle"}
+  - {index: 175, offset: 191, source: "Any Button Rx Mode Off"}
+  - {index: 176, offset: 192, source: "Laser Rx Mode Tone 1"}
+  - {index: 180, offset: 196, source: "Auto Mute Alert Level Off"}
+  - {index: 181, offset: 197, source: "Alert Temporary Volume Off"}
+  - {index: 208, offset: 228, source: "Ka Block1 mode Weak"}
+  - {index: 213, offset: 235, source: "Ka Block2 direction Front"}
   # R4, UI firmware 143, snoop-1214q. Same rule as the R8W, and the first verified K Block1 to 3 rows.
-  - {index: 5, offset: 5, source: "R4 20:26:54 Auto City Mode Speed 10 mph"}
-  - {index: 50, offset: 50, source: "R4 20:29:17 Auto Mute Memory Off"}
-  - {index: 68, offset: 68, source: "R4 20:30:05 Speed Unit km/h"}
-  - {index: 91, offset: 91, source: "R4 20:31:57 GMT -7"}
-  - {index: 138, offset: 138, source: "R4 22:15:10 Laser Gun ID Voice Off"}
-  - {index: 141, offset: 141, source: "R4 20:37:10 K Block1 mode Level 4.0"}
-  - {index: 145, offset: 147, source: "R4 20:38:59 K Block2 mode Off"}
-  - {index: 149, offset: 153, source: "R4 20:43:16 K Block3 mode Max"}
-  - {index: 169, offset: 183, source: "R4 20:59:50 User K Block5 mode Weak"}
-  - {index: 212, offset: 234, source: "R4 21:04:39 Ka Block2 mode Weak"}
+  - {index: 5, offset: 5, source: "R4 Auto City Mode Speed 10 mph"}
+  - {index: 50, offset: 50, source: "R4 Auto Mute Memory Off"}
+  - {index: 68, offset: 68, source: "R4 Speed Unit km/h"}
+  - {index: 91, offset: 91, source: "R4 GMT -7"}
+  - {index: 138, offset: 138, source: "R4 Laser Gun ID Voice Off"}
+  - {index: 141, offset: 141, source: "R4 K Block1 mode Level 4.0"}
+  - {index: 145, offset: 147, source: "R4 K Block2 mode Off"}
+  - {index: 149, offset: 153, source: "R4 K Block3 mode Max"}
+  - {index: 169, offset: 183, source: "R4 User K Block5 mode Weak"}
+  - {index: 212, offset: 234, source: "R4 Ka Block2 mode Weak"}
   # R8, UI firmware 145, snoop-1215b, 2026-12-15. The first verified rows for these indices on any Uniden.
-  - {index: 4, offset: 4, source: "R8 07:01:44 Ka Band Sensitivity 30%"}
-  - {index: 142, offset: 142, source: "R8 07:16:55 K Block1 direction Front"}
-  - {index: 146, offset: 148, source: "R8 07:20:06 K Block2 direction Front"}
-  - {index: 150, offset: 154, source: "R8 07:21:21 K Block3 direction Front"}
-  - {index: 177, offset: 193, source: "R8 07:05:18 Rear K Band Balance 80%"}
-  - {index: 178, offset: 194, source: "R8 07:07:08 Rear Ka Band Balance 30%"}
-  - {index: 179, offset: 195, source: "R8 07:09:51 Rear X Band Balance 30%"}
+  - {index: 4, offset: 4, source: "R8 Ka Band Sensitivity 30%"}
+  - {index: 142, offset: 142, source: "R8 K Block1 direction Front"}
+  - {index: 146, offset: 148, source: "R8 K Block2 direction Front"}
+  - {index: 150, offset: 154, source: "R8 K Block3 direction Front"}
+  - {index: 177, offset: 193, source: "R8 Rear K Band Balance 80%"}
+  - {index: 178, offset: 194, source: "R8 Rear Ka Band Balance 30%"}
+  - {index: 179, offset: 195, source: "R8 Rear X Band Balance 30%"}
   # R8, snoop-1215c, 2026-12-15, jammers reseated. X and K Band Sensitivity, and the R8's first jammer rows.
-  - {index: 2, offset: 2, source: "R8 10:47:54 X Band Sensitivity 30%"}
-  - {index: 3, offset: 3, source: "R8 10:50:32 K Band Sensitivity 30%"}
-  - {index: 26, offset: 26, source: "R8 10:41:55 Laser TP5 Front Tx"}
-  - {index: 174, offset: 190, source: "R8 10:46:14 Power Button Rx Mode 30sec"}
+  - {index: 2, offset: 2, source: "R8 X Band Sensitivity 30%"}
+  - {index: 3, offset: 3, source: "R8 K Band Sensitivity 30%"}
+  - {index: 26, offset: 26, source: "R8 Laser TP5 Front Tx"}
+  - {index: 174, offset: 190, source: "R8 Power Button Rx Mode 30sec"}
   # R8W, UI firmware 144, snoop-1215d, 2026-12-15 re-sweep (question 105). First R8W writes for these indices.
-  - {index: 1, offset: 1, source: "R8W 15:41:45 City Mode City"}
-  - {index: 5, offset: 5, source: "R8W 15:43:30 Auto City Mode Speed 10 mph"}
-  - {index: 68, offset: 68, source: "R8W 15:46:22 Speed Unit km/h"}
-  - {index: 15, offset: 15, source: "R8W 15:46:50 X Band On"}
-  - {index: 16, offset: 16, source: "R8W 15:47:04 K Band Off"}
-  - {index: 17, offset: 17, source: "R8W 15:47:19 Ka Band Off"}
-  - {index: 28, offset: 28, source: "R8W 15:58:06 K POP On"}
-  - {index: 29, offset: 29, source: "R8W 15:47:38 MRCD Off"}
-  - {index: 30, offset: 30, source: "R8W 15:47:53 Gatso Off"}
-  - {index: 31, offset: 31, source: "R8W 15:58:54 Ka POP On"}
-  - {index: 32, offset: 32, source: "R8W 15:59:09 K Band Filter Off"}
-  - {index: 33, offset: 33, source: "R8W 15:59:23 Ka Band Filter On"}
-  - {index: 34, offset: 34, source: "R8W 15:59:42 TSF Off"}
-  - {index: 141, offset: 141, source: "R8W 16:01:31 K Block1 mode Level 4.0"}
-  - {index: 142, offset: 142, source: "R8W 16:02:28 K Block1 direction Front"}
-  - {index: 146, offset: 148, source: "R8W 16:03:44 K Block2 direction Front"}
-  - {index: 149, offset: 153, source: "R8W 16:05:36 K Block3 mode Level 0.5"}
-  - {index: 150, offset: 154, source: "R8W 16:06:32 K Block3 direction Front"}
-  - {index: 177, offset: 193, source: "R8W 15:50:05 Rear K Band Balance 30%"}
-  - {index: 178, offset: 194, source: "R8W 15:52:49 Rear Ka Band Balance 30%"}
-  - {index: 179, offset: 195, source: "R8W 15:55:27 Rear X Band Balance 30%"}
+  - {index: 1, offset: 1, source: "R8W City Mode City"}
+  - {index: 5, offset: 5, source: "R8W Auto City Mode Speed 10 mph"}
+  - {index: 68, offset: 68, source: "R8W Speed Unit km/h"}
+  - {index: 15, offset: 15, source: "R8W X Band On"}
+  - {index: 16, offset: 16, source: "R8W K Band Off"}
+  - {index: 17, offset: 17, source: "R8W Ka Band Off"}
+  - {index: 28, offset: 28, source: "R8W K POP On"}
+  - {index: 29, offset: 29, source: "R8W MRCD Off"}
+  - {index: 30, offset: 30, source: "R8W Gatso Off"}
+  - {index: 31, offset: 31, source: "R8W Ka POP On"}
+  - {index: 32, offset: 32, source: "R8W K Band Filter Off"}
+  - {index: 33, offset: 33, source: "R8W Ka Band Filter On"}
+  - {index: 34, offset: 34, source: "R8W TSF Off"}
+  - {index: 141, offset: 141, source: "R8W K Block1 mode Level 4.0"}
+  - {index: 142, offset: 142, source: "R8W K Block1 direction Front"}
+  - {index: 146, offset: 148, source: "R8W K Block2 direction Front"}
+  - {index: 149, offset: 153, source: "R8W K Block3 mode Level 0.5"}
+  - {index: 150, offset: 154, source: "R8W K Block3 direction Front"}
+  - {index: 177, offset: 193, source: "R8W Rear K Band Balance 30%"}
+  - {index: 178, offset: 194, source: "R8W Rear Ka Band Balance 30%"}
+  - {index: 179, offset: 195, source: "R8W Rear X Band Balance 30%"}

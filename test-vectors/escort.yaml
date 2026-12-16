@@ -17,34 +17,34 @@ frames:
   # ---- short form alerts, 82
   - name: Ka alert
     model: Max 4
-    source: snoop 18:46:57.680
+    source: snoop
     hex: "F5 05 82 74 0E 32 1E"
     expect: {type: alerts, form: short, alerts: [{band: Ka, mhz: 34676, strength: 30}]}
   - name: K alert
     model: Max 4
-    source: snoop 18:48:19.847
+    source: snoop
     hex: "F5 05 82 57 3C 29 1F"
     expect: {type: alerts, form: short, alerts: [{band: K, mhz: 24151, strength: 31}]}
   - name: laser alert, frequency field 00 00
     model: Max 4
-    source: snoop 18:48:57.225
+    source: snoop
     hex: "F5 05 82 00 00 38 1F"
     expect: {type: alerts, form: short, alerts: [{band: Laser, laser_r0: 0, strength: 31}]}
   - name: all clear
     model: Max 4
-    source: snoop 18:10:59.293
+    source: snoop
     hex: "F5 01 82"
     expect: {type: alerts, form: short, alerts: []}
 
   # ---- long form alerts, A9
   - name: Ka alert
     model: Redline 360c
-    source: snoop 17:09:24.572
+    source: snoop
     hex: "F5 06 A9 75 0E 32 51 17"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34677, arrow: 2, front: 17, rear: 23}]}
   - name: laser plus Ka in one frame
     model: Redline 360c
-    source: snoop 19:31:12.714
+    source: snoop
     hex: "F5 0B A9 02 00 38 5F 20 72 14 32 28 00"
     expect:
       type: alerts
@@ -52,345 +52,345 @@ frames:
       alerts: [{band: Laser, laser_r0: 2, arrow: 2, front: 31, rear: 32}, {band: Ka, mhz: 35442, arrow: 1, front: 8, rear: 0}]
   - name: laser alert, r0 00
     model: Redline 360c
-    source: snoop 18:47:25.330
+    source: snoop
     hex: "F5 06 A9 00 00 38 5F 20"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 0, front: 31, rear: 32}]}
   - name: Ka, front arrow, strength in r3
     model: Max 360c Mk II
-    source: snoop 19:35:08.914
+    source: snoop
     hex: "F5 06 A9 2C 08 32 23 00"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 33836, arrow: 1, front: 3, rear: 0}]}
   - name: Ka, rear arrow, strength in r4
     model: Max 360c Mk II
-    source: snoop 19:29:56.650
+    source: snoop
     hex: "F5 06 A9 67 07 32 40 17"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 33767, arrow: 2, front: 0, rear: 23}]}
   - name: K alert
     model: Max 360c Mk II
-    source: snoop 19:25:41.584
+    source: snoop
     hex: "F5 06 A9 57 3C 29 51 17"
     expect: {type: alerts, form: long, alerts: [{band: K, mhz: 24151}]}
   - name: all clear
     model: Redline 360c
-    source: snoop 17:09:03.304
+    source: snoop
     hex: "F5 01 A9"
     expect: {type: alerts, form: long, alerts: []}
 
   # ---- status and combined status
   - name: status, not muted
     model: Redline 360c
-    source: snoop 17:09:05.405
+    source: snoop
     hex: "F5 02 99 03"
     expect: {type: status, status: 3, muted: false}
   - name: status, muted
     model: Redline 360c
-    source: snoop 17:09:34.030
+    source: snoop
     hex: "F5 02 99 07"
     expect: {type: status, status: 7, muted: true}
   - name: combined status, one Ka record
     model: Max 4
-    source: snoop 18:12:38.090
+    source: snoop
     hex: "F5 07 99 03 82 74 0E 32 1E"
     expect: {type: status, status: 3, form: short, alerts: [{band: Ka, mhz: 34676, strength: 30}]}
   - name: combined status, no alerts
     model: Max 4
-    source: snoop 18:11:18.019
+    source: snoop
     hex: "F5 03 99 03 82"
     expect: {type: status, status: 3, alerts: []}
   - name: combined status, no alerts
     model: Redline 360c
-    source: snoop 17:11:17.967
+    source: snoop
     hex: "F5 03 99 03 A9"
     expect: {type: status, status: 3, form: long, alerts: []}
   - name: combined status, muted, one Ka record
     model: Redline 360c
-    source: snoop 17:09:47.491
+    source: snoop
     hex: "F5 08 99 07 A9 75 0E 32 50 14"
     expect: {type: status, status: 7, muted: true, alerts: [{band: Ka, mhz: 34677, rear: 20}]}
   - name: combined status, one K record
     model: Max 360c Mk II
-    source: snoop 19:25:49.984
+    source: snoop
     hex: "F5 08 99 03 A9 57 3C 29 20 00"
     expect: {type: status, status: 3, alerts: [{band: K, mhz: 24151, arrow: 1, front: 0, rear: 0}]}
 
   # ---- mute and buttons
   - name: mute echo
     model: Redline 360c
-    source: snoop 17:09:33.989
+    source: snoop
     hex: "F5 02 9E 01"
     expect: {type: mute_echo, muted: true}
   - name: unmute echo (the Redline 360c stays muted)
     model: Redline 360c
-    source: snoop 17:09:44.699
+    source: snoop
     hex: "F5 02 9E 00"
     expect: {type: mute_echo, muted: false}
   - name: mute button pressed
     model: Redline 360c
-    source: snoop 19:27:07.830
+    source: snoop
     hex: "F5 02 80 01"
     expect: {type: button, value: 1}
 
   # ---- identity and capabilities
   - name: model reply
     model: Redline 360c
-    source: snoop 17:09:05.613
+    source: snoop
     hex: "F5 0F 95 00 52 45 44 4C 49 4E 45 20 33 36 30 63 00"
     expect: {type: model, family: 0, name: REDLINE 360c}
   - name: model reply
     model: Max 4
-    source: snoop 18:11:02.353
+    source: snoop
     hex: "F5 08 95 00 4D 41 58 20 34 00"
     expect: {type: model, family: 0, name: MAX 4}
   - name: model reply
     model: Max 360c Mk II
-    source: snoop 19:00:36.183
+    source: snoop
     hex: "F5 10 95 00 4D 41 58 20 33 36 30 63 20 4D 4B 49 49 00"
     expect: {type: model, family: 0, name: MAX 360c MKII}
   - name: version reply, no trailing 00
     model: Redline 360c
-    source: snoop 17:09:08.311
+    source: snoop
     hex: "F5 0E 92 40 34 2E 30 36 38 57 33 2E 32 31 33 39"
     expect: {type: version, version: 4.068W3.2139}
   - name: version reply, no trailing 00
     model: Max 4
-    source: snoop 18:11:04.485
+    source: snoop
     hex: "F5 0E 92 40 31 30 2E 30 35 30 5C 33 2E 30 30 36"
     expect: {type: version, version: '10.050\3.006'}
   - name: version reply, no trailing 00
     model: Max 360c Mk II
-    source: snoop 19:00:37.353
+    source: snoop
     hex: "F5 0E 92 40 31 2E 30 36 36 58 34 2E 31 39 36 35"
     expect: {type: version, version: 1.066X4.1965}
   - name: GPS fitted
     model: Redline 360c
-    source: snoop 17:09:08.249
+    source: snoop
     hex: "F5 02 81 01"
     expect: {type: gps_fitted, gps: true}
   - name: display capabilities
     model: Redline 360c
-    source: snoop 17:09:08.406
+    source: snoop
     hex: "F5 02 A8 07"
     expect: {type: display_caps, value: 7}
   - name: unsupported command, D1
     model: Max 4
-    source: snoop 18:11:09.110
+    source: snoop
     hex: "F5 02 F0 D1"
     expect: {type: unsupported, request: D1}
 
   # ---- login state and after the login
   - name: login state 01 before the last answer
     model: Redline 360c
-    source: snoop 17:09:02.103
+    source: snoop
     hex: "F5 02 A3 01"
     expect: {type: login_state, accepted: false, value: 1}
   - name: login accepted
     model: Redline 360c
-    source: snoop 17:09:02.250
+    source: snoop
     hex: "F5 02 A3 00"
     expect: {type: login_state, accepted: true}
   - name: A6 after the login
     model: Redline 360c
-    source: snoop 17:09:02.250
+    source: snoop
     hex: "F5 02 A6 01"
     expect: {type: speed_request, data: "01"}
   - name: A7 after the login
     model: Max 4
-    source: snoop 18:11:00.255
+    source: snoop
     hex: "F5 01 A7"
     expect: {type: speed_request, data: ""}
 
   # ---- settings, band block, markers, K filters
   - name: all settings
     model: Redline 360c
-    source: snoop 17:09:05.822
+    source: snoop
     hex: "F5 2B 8A 01 00 02 04 04 00 06 07 1B 01 07 03 08 03 09 03 0A 00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01"
     expect:
       type: settings
       settings: {"01": 0, "02": 4, "04": 0, "06": 7, "1B": 1, "07": 3, "08": 3, "09": 3, "0A": 0, "0D": 0, "0E": 0, "0F": 1, "10": 1, "13": 0, "14": 0, "15": 0, "16": 1, "17": 1, "1A": 1, "1C": 0, "23": 1}
   - name: all settings
     model: Max 4
-    source: snoop 18:11:02.478
+    source: snoop
     hex: "F5 29 8A 01 00 02 03 04 00 06 02 07 03 08 03 09 03 0A 00 0D 04 0E 00 0F 01 10 01 13 23 14 00 15 00 16 03 17 01 1A 01 23 01 2A 01"
     expect:
       type: settings
       settings: {"01": 0, "02": 3, "04": 0, "06": 2, "07": 3, "08": 3, "09": 3, "0A": 0, "0D": 4, "0E": 0, "0F": 1, "10": 1, "13": 35, "14": 0, "15": 0, "16": 3, "17": 1, "1A": 1, "23": 1, "2A": 1}
   - name: one setting confirmed after a write (display color Green)
     model: Redline 360c
-    source: snoop 17:12:07.949
+    source: snoop
     hex: "F5 03 8A 16 02"
     expect: {type: settings, settings: {"16": 2}}
   - name: setting info, sensitivity
     model: Redline 360c
-    source: snoop 17:09:06.568
+    source: snoop
     hex: "F5 06 8B 01 00 01 05 06"
     expect: {type: setting_info, setting: "01", allowed: [0, 1, 5, 6]}
   - name: setting info, meter mode in menu order
     model: Redline 360c
-    source: snoop 17:09:06.929
+    source: snoop
     hex: "F5 0A 8B 06 00 04 05 02 06 07 08 03"
     expect: {type: setting_info, setting: "06", allowed: [0, 4, 5, 2, 6, 7, 8, 3]}
   - name: setting info, cruise alert (min, max, step)
     model: Redline 360c
-    source: snoop 17:09:07.529
+    source: snoop
     hex: "F5 05 8B 13 14 A0 05"
     expect: {type: setting_info, setting: "13", allowed: [20, 160, 5]}
   - name: band block
     model: Redline 360c
-    source: snoop 17:09:08.879
+    source: snoop
     hex: "F5 07 8C 20 02 3A 79 00 00"
     expect: {type: band_block, block: "20 02 3A 79 00 00"}
   - name: band block
     model: Max 4
-    source: snoop 18:11:04.877
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 00 00"
     expect: {type: band_block, block: "22 02 3A 79 00 00"}
   - name: band block
     model: Max 360c Mk II
-    source: snoop 19:00:39.124
+    source: snoop
     hex: "F5 07 8C 22 02 12 79 00 00"
     expect: {type: band_block, block: "22 02 12 79 00 00"}
   - name: supported band mask
     model: Redline 360c
-    source: snoop 17:09:08.639
+    source: snoop
     hex: "F5 07 8F 2F 02 7F 7F 06 02"
     expect: {type: band_mask, block: "2F 02 7F 7F 06 02"}
   - name: marker bits
     model: Redline 360c
-    source: snoop 17:09:08.886
+    source: snoop
     hex: "F5 03 97 1B 01"
     expect: {type: markers, m1: 27, m2: 1}
   - name: supported marker mask
     model: Redline 360c
-    source: snoop 17:09:08.821
+    source: snoop
     hex: "F5 03 9B 1B 21"
     expect: {type: marker_mask, m1: 27, m2: 33}
   - name: all K filter values
     model: Redline 360c
-    source: snoop 17:09:09.539
+    source: snoop
     hex: "F5 09 AC 02 01 03 01 05 01 06 00"
     expect: {type: k_filters, values: {"02": 1, "03": 1, "05": 1, "06": 0}}
   - name: one K filter confirmed after a write (K filter off)
     model: Redline 360c
-    source: snoop 17:16:47.310
+    source: snoop
     hex: "F5 03 AC 02 00"
     expect: {type: k_filters, values: {"02": 0}}
   - name: K filter range
     model: Redline 360c
-    source: snoop 17:09:09.749
+    source: snoop
     hex: "F5 05 AE 02 00 00 01"
     expect: {type: k_filter_range, id: "02", range: [0, 0, 1]}
 
   # ---- Redline Ci 360c, 2026-12-14
   - name: laser, real LTI TruSpeed S, r1 08
     model: Redline Ci 360c
-    source: ci-devtrace 09:29:01.528
+    source: ci-devtrace
     hex: "F5 06 A9 01 08 38 3F 00"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 1, laser_r1: 8, arrow: 1, front: 31, rear: 0, bit5: true}]}
   - name: laser, first frame of the morning real LTI TruSpeed S, r1 0A
     model: Redline Ci 360c
-    source: ci-devtrace 08:56:35.844
+    source: ci-devtrace
     hex: "F5 06 A9 01 0A 38 3F 00"
     expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 10}]}
   - name: laser, tester PL3/PL4/ProLite+ by shot order, r1 16
     model: Redline Ci 360c
-    source: ci-devtrace 09:30:12.864
+    source: ci-devtrace
     hex: "F5 06 A9 01 16 38 3F 00"
     expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 22}]}
   - name: laser, tester PL2/Laser Atlanta by shot order, r1 18
     model: Redline Ci 360c
-    source: ci-devtrace 09:30:27.234
+    source: ci-devtrace
     hex: "F5 06 A9 01 18 38 3F 00"
     expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 24}]}
   - name: laser, tester Stalker/StalkerLR by shot order, r1 1E
     model: Redline Ci 360c
-    source: ci-devtrace 09:31:05.606
+    source: ci-devtrace
     hex: "F5 06 A9 01 1E 38 3F 00"
     expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 30}]}
   - name: laser, tester LRB/Marksman by shot order, r1 20
     model: Redline Ci 360c
-    source: ci-devtrace 09:31:36.056
+    source: ci-devtrace
     hex: "F5 06 A9 01 20 38 3F 00"
     expect: {type: alerts, alerts: [{band: Laser, laser_r0: 1, laser_r1: 32}]}
   - name: live K, rear arrow, strength in r4, bit 5 set
     model: Redline Ci 360c
-    source: ci-devtrace 08:43:12.640
+    source: ci-devtrace
     hex: "F5 06 A9 3B 3C 29 40 0D"
     expect: {type: alerts, alerts: [{band: K, mhz: 24123, arrow: 2, front: 0, rear: 13, bit5: true}]}
   - name: locked-out K, bit 5 clear
     model: Redline Ci 360c
-    source: ci-devtrace 08:46:11.488
+    source: ci-devtrace
     hex: "F5 06 A9 19 3C 09 01 00"
     expect: {type: alerts, alerts: [{band: K, mhz: 24089, arrow: 0, front: 1, rear: 0, bit5: false}]}
   - name: three locked-out K records in one frame
     model: Redline Ci 360c
-    source: ci-devtrace 09:49:32.433
+    source: ci-devtrace
     hex: "F5 10 A9 53 3C 09 00 08 3B 3C 09 05 00 29 3C 09 00 00"
     expect:
       type: alerts
       alerts: [{band: K, mhz: 24147, front: 0, rear: 8, bit5: false}, {band: K, mhz: 24123, front: 5, rear: 0, bit5: false}, {band: K, mhz: 24105, bit5: false}]
   - name: combined status with a locked-out K
     model: Redline Ci 360c
-    source: ci-devtrace 08:46:23.514
+    source: ci-devtrace
     hex: "F5 08 99 0B A9 19 3C 09 00 00"
     expect: {type: status, status: 11, muted: false, form: long, alerts: [{band: K, mhz: 24089, bit5: false}]}
   - name: combined status with laser
     model: Redline Ci 360c
-    source: ci-devtrace 09:29:54.294
+    source: ci-devtrace
     hex: "F5 08 99 0B A9 01 08 38 3F 00"
     expect: {type: status, status: 11, alerts: [{band: Laser, laser_r1: 8}]}
   - name: model
     model: Redline Ci 360c
-    source: ci-devtrace 09:28:40.828
+    source: ci-devtrace
     hex: "F5 12 95 00 52 45 44 4C 49 4E 45 20 43 69 20 33 36 30 63 00"
     expect: {type: model, family: 0, name: "REDLINE Ci 360c"}
   - name: full settings dump, shifter 09 = 01
     model: Redline Ci 360c
-    source: ci-devtrace 08:44:09.406
+    source: ci-devtrace
     hex: "F5 2B 8A 01 05 02 03 04 00 06 07 1B 02 07 03 08 03 09 01 0A 00 0D 00 0E 00 0F 01 10 01 13 2D 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01"
     expect: {type: settings, settings: {"01": 5, "09": 1, "0E": 0, "17": 1}}
-  - {name: shifter write echoed, Shift, model: Redline Ci 360c, source: ci-devtrace 09:31:49.225, hex: "F5 03 8A 09 02", expect: {type: settings, settings: {"09": 2}}}
-  - {name: shifter write echoed, Shift 4 s, model: Redline Ci 360c, source: ci-devtrace 09:32:35.215, hex: "F5 03 8A 09 03", expect: {type: settings, settings: {"09": 3}}}
-  - {name: keypad push, sensitivity 01, model: Redline Ci 360c, source: ci-devtrace 09:48:41.752, hex: "F5 03 8A 01 01", expect: {type: settings, settings: {"01": 1}}}
-  - {name: keypad push, sensitivity 06, model: Redline Ci 360c, source: ci-devtrace 09:48:42.503, hex: "F5 03 8A 01 06", expect: {type: settings, settings: {"01": 6}}}
-  - {name: keypad push, sensitivity 05, model: Redline Ci 360c, source: ci-devtrace 09:48:43.459, hex: "F5 03 8A 01 05", expect: {type: settings, settings: {"01": 5}}}
-  - {name: shifter allowed values, model: Redline Ci 360c, source: ci-devtrace 09:28:49.107, hex: "F5 09 8B 09 00 01 02 03 04 05 06", expect: {type: setting_info, setting: "09", allowed: [0, 1, 2, 3, 4, 5, 6]}}
-  - {name: sensitivity allowed values, model: Redline Ci 360c, source: ci-devtrace 08:44:10.517, hex: "F5 06 8B 01 00 01 05 06", expect: {type: setting_info, setting: "01", allowed: [0, 1, 5, 6]}}
+  - {name: shifter write echoed, Shift, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 8A 09 02", expect: {type: settings, settings: {"09": 2}}}
+  - {name: shifter write echoed, Shift 4 s, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 8A 09 03", expect: {type: settings, settings: {"09": 3}}}
+  - {name: keypad push, sensitivity 01, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 8A 01 01", expect: {type: settings, settings: {"01": 1}}}
+  - {name: keypad push, sensitivity 06, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 8A 01 06", expect: {type: settings, settings: {"01": 6}}}
+  - {name: keypad push, sensitivity 05, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 8A 01 05", expect: {type: settings, settings: {"01": 5}}}
+  - {name: shifter allowed values, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 09 8B 09 00 01 02 03 04 05 06", expect: {type: setting_info, setting: "09", allowed: [0, 1, 2, 3, 4, 5, 6]}}
+  - {name: sensitivity allowed values, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 06 8B 01 00 01 05 06", expect: {type: setting_info, setting: "01", allowed: [0, 1, 5, 6]}}
   - name: band block before the keypad change
     model: Redline Ci 360c
-    source: ci-devtrace 08:49:48.800
+    source: ci-devtrace
     hex: "F5 07 8C 02 02 3A 79 00 00"
     expect: {type: band_block, bits: {x: false, k: true, laser: false, tsr: true, multaradar: 0, mesta_fusion: false}}
   - name: band block after X, MultaRadar CD and CT, and Mesta Fusion on
     model: Redline Ci 360c
-    source: ci-devtrace 08:50:03.200
+    source: ci-devtrace
     hex: "F5 07 8C 03 02 3A 79 06 02"
     expect: {type: band_block, block: "03 02 3A 79 06 02", bits: {x: true, k: true, multaradar: 6, mesta_fusion: true}}
-  - {name: supported band mask, model: Redline Ci 360c, source: ci-devtrace 08:36:31.448, hex: "F5 07 8F 0F 02 7F 7F 06 02", expect: {type: band_mask, block: "0F 02 7F 7F 06 02"}}
+  - {name: supported band mask, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 07 8F 0F 02 7F 7F 06 02", expect: {type: band_mask, block: "0F 02 7F 7F 06 02"}}
 
   # ---- Redline Ci 360c, 2026-12-15
   - name: two live X records and a K locked out
     model: Redline Ci 360c
-    source: ci-devtrace 2026-12-15 16:25:43.228
+    source: ci-devtrace 2026-12-15
     hex: "F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A"
     expect:
       type: alerts
       alerts: [{band: X, mhz: 10511, arrow: 1, front: 3, rear: 0, bit5: true}, {band: X, mhz: 10525, arrow: 1, front: 0, rear: 0, bit5: true}, {band: K, mhz: 24174, arrow: 0, front: 0, rear: 10, bit5: false}]
   - name: muted by its own button
     model: Redline Ci 360c
-    source: ci-devtrace 2026-12-15 15:53:04.002
+    source: ci-devtrace 2026-12-15
     hex: "F5 02 99 0F"
     expect: {type: status, status: 15, muted: true}
-  - {name: keypad push, sensitivity 00, model: Redline Ci 360c, source: ci-devtrace 2026-12-15 16:20:19.855, hex: "F5 03 8A 01 00", expect: {type: settings, settings: {"01": 0}}}
+  - {name: keypad push, sensitivity 00, model: Redline Ci 360c, source: ci-devtrace 2026-12-15, hex: "F5 03 8A 01 00", expect: {type: settings, settings: {"01": 0}}}
 
   # ---- replies whose meaning is open
   - name: 85 after the login
     model: Max 4
-    source: snoop 18:11:04.611
+    source: snoop
     hex: "F5 02 85 0A"
     expect: {type: other, data: "0A"}
   - name: AB after the login
     model: Redline 360c
-    source: snoop 17:09:08.582
+    source: snoop
     hex: "F5 02 AB 00"
     expect: {type: other, data: "00"}
 
@@ -398,225 +398,225 @@ frames:
   # ---- Max 360c Mk II settings sweep in the official app, 2026-12-14 (local time, UTC-8)
   - name: over speed limit alert 25 Over confirmed
     model: Max 360c Mk II
-    source: snoop 15:37:53.719 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 1C 07"
     expect: {type: settings, settings: {"1C": 7}}
   - name: meter mode Expert Meter / Threat Display Front/Rear confirmed
     model: Max 360c Mk II
-    source: snoop 15:33:33.950 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 06 08"
     expect: {type: settings, settings: {"06": 8}}
   - name: marker bits after Air Patrol on
     model: Max 360c Mk II
-    source: snoop 15:38:46.044 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 97 1B 21"
     expect: {type: markers, m1: 27, m2: 33}
   - name: marker bits after Other off
     model: Max 360c Mk II
-    source: snoop 15:38:59.723 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 97 0B 01"
     expect: {type: markers, m1: 11, m2: 1}
   - name: Ka Notch on confirmed
     model: Max 360c Mk II
-    source: snoop 15:57:27.539 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 AC 06 01"
     expect: {type: k_filters, values: {"06": 1}}
   - name: band block, Ka-Band SuperWide on, Narrow bits kept
     model: Max 360c Mk II
-    source: snoop 16:07:38.539 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 26 02 12 79 00 00"
     expect: {type: band_block, block: "26 02 12 79 00 00", bits: {ka_superwide: true, k: true, laser: true, ka_narrow: [2, 5, 8]}}
   - name: band block, TSR off
     model: Max 360c Mk II
-    source: snoop 16:07:25.069 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 00 12 79 00 00"
     expect: {type: band_block, block: "22 00 12 79 00 00", bits: {tsr: false, ka_superwide: false}}
   - name: band block, Ka-Band Narrow 6 on
     model: Max 360c Mk II
-    source: snoop 16:13:21.290 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 32 79 00 00"
     expect: {type: band_block, block: "22 02 32 79 00 00", bits: {ka_narrow: [2, 5, 6, 8]}}
   - name: band block, MultaRadar CD on
     model: Max 360c Mk II
-    source: snoop 16:13:58.614 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 12 79 02 00"
     expect: {type: band_block, block: "22 02 12 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: band block, MultaRadar CT on
     model: Max 360c Mk II
-    source: snoop 16:14:15.235 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 12 79 04 00"
     expect: {type: band_block, block: "22 02 12 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
   - name: band block, Mesta Fusion on
     model: Max 360c Mk II
-    source: snoop 16:14:31.973 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 12 79 00 02"
     expect: {type: band_block, block: "22 02 12 79 00 02", bits: {mesta_fusion: true}}
   # ---- Redline 360c recheck and Max 4 second sweep in the official app, 2026-12-14 (local time, UTC-8)
   - name: band block, K-Band off (as read before the recheck)
     model: Redline 360c
-    source: snoop 18:09:40.596 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 20 02 3A 79 00 00"
     expect: {type: band_block, block: "20 02 3A 79 00 00", bits: {k: false, x: false, laser: true, tsr: true, ka_narrow: [2, 4, 5, 6, 8], k_narrow: [1, 2, 3, 4]}}
   - name: band block, K-Band on
     model: Redline 360c
-    source: snoop 18:31:15.125 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 00 00"
     expect: {type: band_block, block: "22 02 3A 79 00 00", bits: {k: true}}
   - name: band block, MultaRadar CD on
     model: Redline 360c
-    source: snoop 18:32:52.325 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 02 00"
     expect: {type: band_block, block: "22 02 3A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: band block, MultaRadar CT on
     model: Redline 360c
-    source: snoop 18:33:44.765 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 04 00"
     expect: {type: band_block, block: "22 02 3A 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
   - name: band block, Mesta Fusion on
     model: Redline 360c
-    source: snoop 18:32:03.063 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 00 02"
     expect: {type: band_block, block: "22 02 3A 79 00 02", bits: {mesta_fusion: true}}
   - name: Ka Notch on confirmed
     model: Redline 360c
-    source: snoop 18:30:11.018 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 AC 06 01"
     expect: {type: k_filters, values: {"06": 1}}
   - name: Display Actual Speed off confirmed
     model: Redline 360c
-    source: snoop 18:23:44.766 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 17 00"
     expect: {type: settings, settings: {"17": 0}}
   - name: Shifts Shift 4 Seconds confirmed
     model: Redline 360c
-    source: snoop 18:27:02.376 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 09 03"
     expect: {type: settings, settings: {"09": 3}}
   - name: Over Speed Limit Alert 25 Over confirmed
     model: Redline 360c
-    source: snoop 18:22:31.866 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 1C 07"
     expect: {type: settings, settings: {"1C": 7}}
   - name: band block, Ka-Band SuperWide on, Narrow bits kept
     model: Max 4
-    source: snoop 16:54:38.905 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 26 02 3A 79 00 00"
     expect: {type: band_block, block: "26 02 3A 79 00 00", bits: {ka_superwide: true, ka_narrow: [2, 4, 5, 6, 8]}}
   - name: band block, Ka-Band Narrow 1 on
     model: Max 4
-    source: snoop 16:59:02.490 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3B 79 00 00"
     expect: {type: band_block, block: "22 02 3B 79 00 00", bits: {ka_narrow: [1, 2, 4, 5, 6, 8]}}
   - name: band block, MultaRadar CD on
     model: Max 4
-    source: snoop 17:01:25.017 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 02 00"
     expect: {type: band_block, block: "22 02 3A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: band block, MultaRadar CT on
     model: Max 4
-    source: snoop 17:01:41.244 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 04 00"
     expect: {type: band_block, block: "22 02 3A 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
   - name: band block, Mesta Fusion on
     model: Max 4
-    source: snoop 17:01:59.278 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 07 8C 22 02 3A 79 00 02"
     expect: {type: band_block, block: "22 02 3A 79 00 02", bits: {mesta_fusion: true}}
   - name: K Notch Filter off confirmed
     model: Max 4
-    source: snoop 16:48:15.026 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 2A 00"
     expect: {type: settings, settings: {"2A": 0}}
   - name: Meter Mode Expert Meter / Threat Display confirmed
     model: Max 4
-    source: snoop 16:40:17.365 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 8A 06 01"
     expect: {type: settings, settings: {"06": 1}}
 
   # ---- MaxCam 360c, official app connect and reads, 2026-12-14 (local time, UTC-8). Not swept
   - name: model reply
     model: MaxCam 360c
-    source: snoop 23:00:28.203 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 15 95 00 45 53 43 4F 52 54 20 4D 41 58 63 61 6D 20 33 36 30 63 00"
     expect: {type: model, family: 0, name: ESCORT MAXcam 360c}
   - name: version reply
     model: MaxCam 360c
-    source: snoop 23:00:30.825 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 18 92 40 45 53 43 4F 52 54 20 4D 41 58 63 61 6D 20 33 36 30 63 52 32 33 00"
     expect: {type: version, version: ESCORT MAXcam 360cR23}
   - name: all settings, 21 pairs
     model: MaxCam 360c
-    source: snoop 23:00:28.411 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 2B 8A 01 00 02 04 04 00 06 06 07 03 08 03 09 04 0A 00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 03 17 01 1A 01 1B 01 1C 00 23 00"
     expect: {type: settings, settings: {"01": 0, "02": 4, "06": 6, "16": 3, "1C": 0, "23": 0}}
   - name: meter mode allowed values, no 05 or 07
     model: MaxCam 360c
-    source: snoop 23:00:30.548 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 08 8B 06 00 04 02 06 08 03"
     expect: {type: setting_info, setting: "06", allowed: [0, 4, 2, 6, 8, 3]}
   - name: interface mode allowed values
     model: MaxCam 360c
-    source: snoop 23:00:32.197 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 04 8B 23 00 01"
     expect: {type: setting_info, setting: "23", allowed: [0, 1]}
   - name: cruise alert range
     model: MaxCam 360c
-    source: snoop 23:00:31.537 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 05 8B 13 14 A0 05"
     expect: {type: setting_info, setting: "13", allowed: [20, 160, 5]}
   - name: band block, five bytes
     model: MaxCam 360c
-    source: snoop 23:00:32.465 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 06 8C 22 02 3A 39 00"
     expect: {type: band_block, block: "22 02 3A 39 00"}
   - name: supported band mask, five bytes
     model: MaxCam 360c
-    source: snoop 23:00:32.346 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 06 8F 27 02 7F 7F 06"
     expect: {type: band_mask, block: "27 02 7F 7F 06"}
   - name: marker bits
     model: MaxCam 360c
-    source: snoop 23:00:32.525 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 97 1B 01"
     expect: {type: markers, m1: 27, m2: 1}
   - name: supported marker mask
     model: MaxCam 360c
-    source: snoop 23:00:32.404 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 03 9B 1B 21"
     expect: {type: marker_mask, m1: 27, m2: 33}
   - name: K filter values
     model: MaxCam 360c
-    source: snoop 23:00:36.125 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 09 AC 02 01 03 01 05 01 06 00"
     expect: {type: k_filters, values: {"02": 1, "03": 1, "05": 1, "06": 0}}
   - name: K filter range, Ka Notch
     model: MaxCam 360c
-    source: snoop 23:00:36.485 (2026-12-14)
+    source: snoop (2026-12-14)
     hex: "F5 05 AE 06 00 00 01"
     expect: {type: k_filter_range, id: "06", range: [0, 0, 1]}
 
 streams:
   - name: login accepted and four more frames in one notification
     model: Redline 360c
-    source: snoop 17:09:02.250
+    source: snoop
     notifications:
       - "F5 02 A3 00 F5 01 A9 F5 03 8A 01 00 F5 02 A6 01 F5 01 A7"
     expect_cmds: ["A3", "A9", "8A", "A6", "A7"]
   - name: mute echo and a two-record alert in one notification
     model: Redline 360c
-    source: snoop 17:09:33.989
+    source: snoop
     notifications:
       - "F5 02 9E 01 F5 0B A9 75 0E 32 4E 11 1C 0F 32 40 00"
     expect_cmds: ["9E", "A9"]
   - name: status and a combined status in one notification
     model: Max 4
-    source: snoop 18:12:38.090
+    source: snoop
     notifications:
       - "F5 02 99 03 F5 07 99 03 82 74 0E 32 1E"
     expect_cmds: ["99", "99"]
   - name: all settings split at 20 bytes
     model: Redline 360c
-    source: snoop 17:09:05.822, cut at 20 bytes to test buffering
+    source: snoop, cut at 20 bytes to test buffering
     notifications:
       - "F5 2B 8A 01 00 02 04 04 00 06 07 1B 01 07 03 08 03 09 03 0A"
       - "00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 01 17 01 1A"
@@ -626,58 +626,58 @@ streams:
 # Client frames as the official app sent them. Tests check that frame() builds the same bytes.
   - name: login accepted, locked-out K, and A6 01 in one notification
     model: Redline Ci 360c
-    source: ci-devtrace 08:46:46.700
+    source: ci-devtrace
     notifications: ["F5 02 A3 00 F5 06 A9 19 3C 09 00 00 F5 02 A6 01"]
     expect_cmds: ["A3", "A9", "A6"]
   - name: status and combined status with laser in one notification
     model: Redline Ci 360c
-    source: ci-devtrace 09:29:54.294
+    source: ci-devtrace
     notifications: ["F5 02 99 0B F5 08 99 0B A9 01 08 38 3F 00"]
     expect_cmds: ["99", "99"]
   - name: one query answered twice, morning drive
     model: Redline Ci 360c
-    source: ci-devtrace 08:44:10.517 and 08:44:10.597
+    source: ci-devtrace and
     notifications: ["F5 06 8B 01 00 01 05 06", "F5 06 8B 01 00 01 05 06"]
     expect_cmds: ["8B", "8B"]
 client_frames:
-  - {name: status request, model: Redline 360c, source: snoop 17:09:05.105, hex: "F5 01 94", cmd: "94", data: []}
-  - {name: model request, model: Redline 360c, source: snoop 17:09:05.410, hex: "F5 01 91", cmd: "91", data: []}
-  - {name: version request, model: Redline 360c, source: snoop 17:09:08.143, hex: "F5 01 89", cmd: "89", data: []}
-  - {name: GPS request, model: Redline 360c, source: snoop 17:09:08.041, hex: "F5 01 97", cmd: "97", data: []}
-  - {name: display capabilities request, model: Redline 360c, source: snoop 17:09:08.193, hex: "F5 01 AC", cmd: "AC", data: []}
-  - {name: login state, model: Redline 360c, source: snoop 17:09:01.951, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
-  - {name: login state, model: Max 4, source: snoop 18:11:02.097, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
-  - {name: login state, model: Max 360c Mk II, source: snoop 19:00:29.141, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
-  - {name: login state, model: MaxCam 360c, source: snoop 23:00:23.650 (2026-12-14), hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
-  - {name: read all K filters, model: MaxCam 360c, source: snoop 23:00:36.030 (2026-12-14), hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
-  - {name: read one K filter range, model: MaxCam 360c, source: snoop 23:00:36.405 (2026-12-14), hex: "F5 02 D3 06", cmd: "D3", data: ["06"]}
-  - {name: read all settings, model: Redline 360c, source: snoop 17:09:05.619, hex: "F5 02 84 00", cmd: "84", data: ["00"]}
-  - {name: setting info request, model: Redline 360c, source: snoop 17:09:06.363, hex: "F5 02 82 01", cmd: "82", data: ["01"]}
-  - {name: display color Green, model: Redline 360c, source: snoop 17:12:07.736, hex: "F5 03 83 16 02", cmd: "83", data: ["16", "02"]}
-  - {name: read band block, model: Redline 360c, source: snoop 17:09:08.611, hex: "F5 01 86", cmd: "86", data: []}
-  - {name: band block write, X off, model: Redline 360c, source: snoop 17:14:21.536, hex: "F5 07 85 00 02 3A 79 00 00", cmd: "85", data: ["00", "02", "3A", "79", "00", "00"]}
-  - {name: marker write, model: Redline 360c, source: snoop 17:18:14.012, hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
-  - {name: K filter off, model: Redline 360c, source: snoop 17:16:47.064, hex: "F5 03 D0 02 00", cmd: "D0", data: ["02", "00"]}
-  - {name: read all K filters, model: Redline 360c, source: snoop 17:09:09.368, hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
-  - {name: K filter range request, model: Redline 360c, source: snoop 17:09:09.544, hex: "F5 02 D3 02", cmd: "D3", data: ["02"]}
-  - {name: mute, model: Redline 360c, source: snoop 17:09:33.831, hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
-  - {name: unmute, model: Redline 360c, source: snoop 17:09:44.525, hex: "F5 02 9E 00", cmd: "9E", data: ["00"]}
-  - {name: speed limit, model: Redline 360c, source: snoop 17:09:06.235, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
-  - {name: over-speed data, model: Redline 360c, source: snoop 17:09:08.886, hex: "F5 02 AB 00", cmd: "AB", data: ["00"]}
-  - {name: shifter Shift, model: Redline Ci 360c, source: ci-devtrace 09:31:49.058, hex: "F5 03 83 09 02", cmd: "83", data: ["09", "02"]}
-  - {name: shifter Shift 4 s, model: Redline Ci 360c, source: ci-devtrace 09:32:35.026, hex: "F5 03 83 09 03", cmd: "83", data: ["09", "03"]}
-  - {name: speed limit 35 mph, model: Redline Ci 360c, source: ci-devtrace 08:46:25.152, hex: "F5 03 A9 23 00", cmd: "A9", data: ["23", "00"]}
-  - {name: speed limit 30 mph, model: Redline Ci 360c, source: ci-devtrace 09:42:23.951, hex: "F5 03 A9 1E 00", cmd: "A9", data: ["1E", "00"]}
-  - {name: no speed limit, model: Redline Ci 360c, source: ci-devtrace 09:36:18.613, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
-  - {name: cruise alert on as the official app sends it (20 mph), model: Max 360c Mk II, source: snoop 15:44:39.934 (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
-  - {name: cruise alert step down as the official app sends it (turns it off), model: Max 360c Mk II, source: snoop 15:44:10.925 (2026-12-14), hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
-  - {name: Ka Notch on, model: Max 360c Mk II, source: snoop 15:57:27.286 (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
-  - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop 15:38:45.906 (2026-12-14), hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
-  - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop 16:07:38.383 (2026-12-14), hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
-  - {name: "K-Band on, the tap the app did not show", model: Redline 360c, source: snoop 18:14:13.575 (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 00", cmd: "85", data: ["22", "02", "3A", "79", "00", "00"]}
-  - {name: Mesta Fusion on, model: Redline 360c, source: snoop 18:32:02.900 (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 02", cmd: "85", data: ["22", "02", "3A", "79", "00", "02"]}
-  - {name: Ka Notch on, model: Redline 360c, source: snoop 18:30:10.801 (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
-  - {name: K Notch Filter off, model: Max 4, source: snoop 16:48:14.904 (2026-12-14), hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
-  - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop 17:05:55.387 (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
-  - {name: lock out the alert on screen, model: Redline 360c, source: snoop 15:12:26 (2026-12-15, phone local time), hex: "F5 01 80", cmd: "80", data: []}
-  - {name: unlock it, model: Redline 360c, source: snoop 15:12:52 (2026-12-15, phone local time), hex: "F5 01 81", cmd: "81", data: []}
+  - {name: status request, model: Redline 360c, source: snoop, hex: "F5 01 94", cmd: "94", data: []}
+  - {name: model request, model: Redline 360c, source: snoop, hex: "F5 01 91", cmd: "91", data: []}
+  - {name: version request, model: Redline 360c, source: snoop, hex: "F5 01 89", cmd: "89", data: []}
+  - {name: GPS request, model: Redline 360c, source: snoop, hex: "F5 01 97", cmd: "97", data: []}
+  - {name: display capabilities request, model: Redline 360c, source: snoop, hex: "F5 01 AC", cmd: "AC", data: []}
+  - {name: login state, model: Redline 360c, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: login state, model: Max 4, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: login state, model: Max 360c Mk II, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: login state, model: MaxCam 360c, source: snoop (2026-12-14), hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: read all K filters, model: MaxCam 360c, source: snoop (2026-12-14), hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
+  - {name: read one K filter range, model: MaxCam 360c, source: snoop (2026-12-14), hex: "F5 02 D3 06", cmd: "D3", data: ["06"]}
+  - {name: read all settings, model: Redline 360c, source: snoop, hex: "F5 02 84 00", cmd: "84", data: ["00"]}
+  - {name: setting info request, model: Redline 360c, source: snoop, hex: "F5 02 82 01", cmd: "82", data: ["01"]}
+  - {name: display color Green, model: Redline 360c, source: snoop, hex: "F5 03 83 16 02", cmd: "83", data: ["16", "02"]}
+  - {name: read band block, model: Redline 360c, source: snoop, hex: "F5 01 86", cmd: "86", data: []}
+  - {name: band block write, X off, model: Redline 360c, source: snoop, hex: "F5 07 85 00 02 3A 79 00 00", cmd: "85", data: ["00", "02", "3A", "79", "00", "00"]}
+  - {name: marker write, model: Redline 360c, source: snoop, hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
+  - {name: K filter off, model: Redline 360c, source: snoop, hex: "F5 03 D0 02 00", cmd: "D0", data: ["02", "00"]}
+  - {name: read all K filters, model: Redline 360c, source: snoop, hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
+  - {name: K filter range request, model: Redline 360c, source: snoop, hex: "F5 02 D3 02", cmd: "D3", data: ["02"]}
+  - {name: mute, model: Redline 360c, source: snoop, hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
+  - {name: unmute, model: Redline 360c, source: snoop, hex: "F5 02 9E 00", cmd: "9E", data: ["00"]}
+  - {name: speed limit, model: Redline 360c, source: snoop, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
+  - {name: over-speed data, model: Redline 360c, source: snoop, hex: "F5 02 AB 00", cmd: "AB", data: ["00"]}
+  - {name: shifter Shift, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 83 09 02", cmd: "83", data: ["09", "02"]}
+  - {name: shifter Shift 4 s, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 83 09 03", cmd: "83", data: ["09", "03"]}
+  - {name: speed limit 35 mph, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 A9 23 00", cmd: "A9", data: ["23", "00"]}
+  - {name: speed limit 30 mph, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 A9 1E 00", cmd: "A9", data: ["1E", "00"]}
+  - {name: no speed limit, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
+  - {name: cruise alert on as the official app sends it (20 mph), model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
+  - {name: cruise alert step down as the official app sends it (turns it off), model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
+  - {name: Ka Notch on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
+  - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
+  - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
+  - {name: "K-Band on, the tap the app did not show", model: Redline 360c, source: snoop (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 00", cmd: "85", data: ["22", "02", "3A", "79", "00", "00"]}
+  - {name: Mesta Fusion on, model: Redline 360c, source: snoop (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 02", cmd: "85", data: ["22", "02", "3A", "79", "00", "02"]}
+  - {name: Ka Notch on, model: Redline 360c, source: snoop (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
+  - {name: K Notch Filter off, model: Max 4, source: snoop (2026-12-14), hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
+  - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
+  - {name: lock out the alert on screen, model: Redline 360c, source: snoop (2026-12-15, phone local time), hex: "F5 01 80", cmd: "80", data: []}
+  - {name: unlock it, model: Redline 360c, source: snoop (2026-12-15, phone local time), hex: "F5 01 81", cmd: "81", data: []}

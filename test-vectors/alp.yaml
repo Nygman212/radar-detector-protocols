@@ -9,42 +9,42 @@ decoder: clients/alp/decoder.py
 
 frames:
   # ---- laser, real gun
-  - {name: laser front, real LTI TruSpeed S, model: ALP, source: devtrace 09:24:53.663, hex: "90 06 0E 24", expect: {type: laser, direction: front, gun: "0E", gun_source: real, gun_name: LTI TruSpeed S}}
-  - {name: laser rear, real LTI TruSpeed S, model: ALP, source: devtrace 09:25:05.424, hex: "90 07 0E 25", expect: {type: laser, direction: rear, gun: "0E", gun_source: real}}
+  - {name: laser front, real LTI TruSpeed S, model: ALP, source: devtrace, hex: "90 06 0E 24", expect: {type: laser, direction: front, gun: "0E", gun_source: real, gun_name: LTI TruSpeed S}}
+  - {name: laser rear, real LTI TruSpeed S, model: ALP, source: devtrace, hex: "90 07 0E 25", expect: {type: laser, direction: rear, gun: "0E", gun_source: real}}
   # ---- laser, tester buttons
-  - {name: laser front, tester TruSpeed/TruCam, model: ALP, source: devtrace 09:25:21.562, hex: "90 06 0A 20", expect: {type: laser, direction: front, gun: "0A", gun_source: tester}}
-  - {name: laser front, tester PL3/PL4/ProLite+, model: ALP, source: devtrace 09:25:29.994, hex: "90 06 04 1A", expect: {type: laser, direction: front, gun: "04", gun_source: tester}}
-  - {name: laser front, tester PL2/Laser Atlanta, model: ALP, source: devtrace 09:25:37.645, hex: "90 06 1F 35", expect: {type: laser, direction: front, gun: "1F", gun_source: tester}}
-  - {name: laser front, tester Stalker/StalkerLR, model: ALP, source: devtrace 09:25:45.235, hex: "90 06 12 28", expect: {type: laser, direction: front, gun: "12", gun_source: tester}}
-  - {name: laser front, tester LRB/Marksman, model: ALP, source: devtrace 09:25:53.032, hex: "90 06 01 17", expect: {type: laser, direction: front, gun: "01", gun_source: tester}}
-  - {name: laser rear, tester TruSpeed/TruCam, model: ALP, source: devtrace 09:26:01.462, hex: "90 07 0A 21", expect: {type: laser, direction: rear, gun: "0A"}}
-  - {name: laser rear, tester PL3/PL4/ProLite+, model: ALP, source: devtrace 09:26:10.524, hex: "90 07 04 1B", expect: {type: laser, direction: rear, gun: "04"}}
-  - {name: laser rear, tester PL2/Laser Atlanta, model: ALP, source: devtrace 09:26:19.944, hex: "90 07 1F 36", expect: {type: laser, direction: rear, gun: "1F"}}
-  - {name: laser rear, tester Stalker/StalkerLR, model: ALP, source: devtrace 09:26:29.453, hex: "90 07 12 29", expect: {type: laser, direction: rear, gun: "12"}}
-  - {name: laser rear, tester LRB/Marksman, model: ALP, source: devtrace 09:26:37.464, hex: "90 07 01 18", expect: {type: laser, direction: rear, gun: "01"}}
+  - {name: laser front, tester TruSpeed/TruCam, model: ALP, source: devtrace, hex: "90 06 0A 20", expect: {type: laser, direction: front, gun: "0A", gun_source: tester}}
+  - {name: laser front, tester PL3/PL4/ProLite+, model: ALP, source: devtrace, hex: "90 06 04 1A", expect: {type: laser, direction: front, gun: "04", gun_source: tester}}
+  - {name: laser front, tester PL2/Laser Atlanta, model: ALP, source: devtrace, hex: "90 06 1F 35", expect: {type: laser, direction: front, gun: "1F", gun_source: tester}}
+  - {name: laser front, tester Stalker/StalkerLR, model: ALP, source: devtrace, hex: "90 06 12 28", expect: {type: laser, direction: front, gun: "12", gun_source: tester}}
+  - {name: laser front, tester LRB/Marksman, model: ALP, source: devtrace, hex: "90 06 01 17", expect: {type: laser, direction: front, gun: "01", gun_source: tester}}
+  - {name: laser rear, tester TruSpeed/TruCam, model: ALP, source: devtrace, hex: "90 07 0A 21", expect: {type: laser, direction: rear, gun: "0A"}}
+  - {name: laser rear, tester PL3/PL4/ProLite+, model: ALP, source: devtrace, hex: "90 07 04 1B", expect: {type: laser, direction: rear, gun: "04"}}
+  - {name: laser rear, tester PL2/Laser Atlanta, model: ALP, source: devtrace, hex: "90 07 1F 36", expect: {type: laser, direction: rear, gun: "1F"}}
+  - {name: laser rear, tester Stalker/StalkerLR, model: ALP, source: devtrace, hex: "90 07 12 29", expect: {type: laser, direction: rear, gun: "12"}}
+  - {name: laser rear, tester LRB/Marksman, model: ALP, source: devtrace, hex: "90 07 01 18", expect: {type: laser, direction: rear, gun: "01"}}
   # ---- profile
-  - {name: profile C at start up, model: ALP, source: devtrace 09:24:27.415, hex: "90 11 02 23", expect: {type: profile, profile: C}}
-  - {name: profile A after a step, model: ALP, source: devtrace 09:24:41.305, hex: "90 11 00 21", expect: {type: profile, profile: A}}
-  - {name: profile B after a step, model: ALP, source: devtrace 09:24:43.643, hex: "90 11 01 22", expect: {type: profile, profile: B}}
-  - {name: profile value in B, model: ALP, source: devtrace 09:24:43.675, hex: "90 0D 02 1F", expect: {type: status_other, kind: "0D", value: 2}}
-  - {name: profile value in A, model: ALP, source: devtrace 09:24:41.308, hex: "90 0D 7F 1C", expect: {type: status_other, kind: "0D", value: 127}}
-  - {name: profile block 05 in A, model: ALP, source: devtrace 09:24:41.311, hex: "92 0A 05 04 00 25", expect: {type: profile_block, data: "05 04 00"}}
-  - {name: profile block 05 in C, model: ALP, source: devtrace 09:24:45.715, hex: "92 0A 05 0A 00 2B", expect: {type: profile_block, data: "05 0A 00"}}
-  - {name: profile block 16, model: ALP, source: devtrace 09:24:41.309, hex: "92 0A 16 01 00 33", expect: {type: profile_block, data: "16 01 00"}}
-  - {name: start up block 32, model: ALP, source: devtrace 09:24:27.421, hex: "92 32 2D 50 01 42", expect: {type: profile_block, kind: "32"}}
+  - {name: profile C at start up, model: ALP, source: devtrace, hex: "90 11 02 23", expect: {type: profile, profile: C}}
+  - {name: profile A after a step, model: ALP, source: devtrace, hex: "90 11 00 21", expect: {type: profile, profile: A}}
+  - {name: profile B after a step, model: ALP, source: devtrace, hex: "90 11 01 22", expect: {type: profile, profile: B}}
+  - {name: profile value in B, model: ALP, source: devtrace, hex: "90 0D 02 1F", expect: {type: status_other, kind: "0D", value: 2}}
+  - {name: profile value in A, model: ALP, source: devtrace, hex: "90 0D 7F 1C", expect: {type: status_other, kind: "0D", value: 127}}
+  - {name: profile block 05 in A, model: ALP, source: devtrace, hex: "92 0A 05 04 00 25", expect: {type: profile_block, data: "05 04 00"}}
+  - {name: profile block 05 in C, model: ALP, source: devtrace, hex: "92 0A 05 0A 00 2B", expect: {type: profile_block, data: "05 0A 00"}}
+  - {name: profile block 16, model: ALP, source: devtrace, hex: "92 0A 16 01 00 33", expect: {type: profile_block, data: "16 01 00"}}
+  - {name: start up block 32, model: ALP, source: devtrace, hex: "92 32 2D 50 01 42", expect: {type: profile_block, kind: "32"}}
   # ---- status
-  - {name: idle status, model: ALP, source: devtrace 09:24:40.103, hex: "90 03 00 13", expect: {type: idle, value: 0}}
-  - {name: short status after a profile step, model: ALP, source: devtrace 09:24:41.312, hex: "90 02 00 12", expect: {type: status_other, kind: "02", value: 0}}
-  - {name: ready after the PIN, model: ALP, source: devtrace 09:24:20.422, hex: "91 01 00 00 12", expect: {type: ready, data: "00 00"}}
-  - {name: accept frame on 7fa88583, model: ALP, source: devtrace 09:24:20.169, char: status, hex: "10 01 06", expect: {type: status_char, value: "10 01 06"}}
+  - {name: idle status, model: ALP, source: devtrace, hex: "90 03 00 13", expect: {type: idle, value: 0}}
+  - {name: short status after a profile step, model: ALP, source: devtrace, hex: "90 02 00 12", expect: {type: status_other, kind: "02", value: 0}}
+  - {name: ready after the PIN, model: ALP, source: devtrace, hex: "91 01 00 00 12", expect: {type: ready, data: "00 00"}}
+  - {name: accept frame on 7fa88583, model: ALP, source: devtrace, char: status, hex: "10 01 06", expect: {type: status_char, value: "10 01 06"}}
   # ---- phone frames, decoded too
-  - {name: next profile, model: ALP, source: devtrace 09:24:40.798, hex: "E0 0D 00 6D", expect: {type: profile_step}}
-  - {name: periodic frame, model: ALP, source: devtrace 09:24:21.207, hex: "E0 01 00 61", expect: {type: periodic}}
+  - {name: next profile, model: ALP, source: devtrace, hex: "E0 0D 00 6D", expect: {type: profile_step}}
+  - {name: periodic frame, model: ALP, source: devtrace, hex: "E0 01 00 61", expect: {type: periodic}}
 
 streams:
   - name: reply to one profile step, one frame per notification
     model: ALP
-    source: devtrace 09:24:41.305 to 09:24:41.312
+    source: devtrace to
     notifications:
       - "90 11 00 21"
       - "90 11 00 21"
@@ -55,7 +55,7 @@ streams:
     expect_cmds: ["90", "90", "90", "92", "92", "90"]
   - name: end of a front shot, idle status back, rear shot starts
     model: ALP
-    source: devtrace 09:25:03.473 to 09:25:05.633
+    source: devtrace to
     notifications:
       - "90 06 0E 24"
       - "90 06 0E 24"
@@ -67,6 +67,6 @@ streams:
     expect_cmds: ["90", "90", "90", "90", "90", "90", "90"]
 
 client_frames:
-  - {name: next profile, model: ALP, source: devtrace 09:24:40.798, hex: "E0 0D 00 6D", cmd: "E0", data: ["0D", "00"]}
-  - {name: periodic frame, model: ALP, source: devtrace 09:24:21.207, hex: "E0 01 00 61", cmd: "E0", data: ["01", "00"]}
-  - {name: start request, model: ALP, source: devtrace 09:24:20.427, hex: "04 05 09 12", cmd: "04", data: ["05", "09"]}
+  - {name: next profile, model: ALP, source: devtrace, hex: "E0 0D 00 6D", cmd: "E0", data: ["0D", "00"]}
+  - {name: periodic frame, model: ALP, source: devtrace, hex: "E0 01 00 61", cmd: "E0", data: ["01", "00"]}
+  - {name: start request, model: ALP, source: devtrace, hex: "04 05 09 12", cmd: "04", data: ["05", "09"]}

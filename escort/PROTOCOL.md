@@ -416,7 +416,7 @@ F5 03 83 16 02
             02   Green. Redline 360c, official app. Reply F5 03 8A 16 02
 F5 03 83 09 02
          09      laser shifter mode
-            02   Shift. Redline Ci 360c, 09:31:49.058. Reply F5 03 8A 09 02 167 ms later, sent once
+            02   Shift. Redline Ci 360c. Reply F5 03 8A 09 02 167 ms later, sent once
 ```
 
 #### `86` Read band block (Verified)
@@ -584,7 +584,7 @@ F5 03 A9 00 00      speed limit. Redline 360c, Max 4, and Max 360c Mk II, offici
 F5 02 AB 00         over-speed data
 F5 03 A9 23 00
          23         35 mph
-            00      only 00 seen. Redline Ci 360c, third-party client, 08:46:25.152
+            00      only 00 seen. Redline Ci 360c, third-party client
 ```
 
 - `AA`: no captured example yet on an Escort model. The Cobra page has one.
@@ -670,7 +670,7 @@ F5 02 A6 01
          01   Redline 360c, Max 4, and Max 360c Mk II, official app
 F5 01 A7      same models
 F5 02 A3 00 F5 06 A9 19 3C 09 00 00 F5 02 A6 01
-                                    F5 02 A6 01   Redline Ci 360c, in one notification with A3 00 and an alert, 08:46:46.700
+                                    F5 02 A6 01   Redline Ci 360c, in one notification with A3 00 and an alert
 ```
 
 - On the Max 4 they stop once the client sends `A9` and `AB` about once a second. Verified.
@@ -809,13 +809,13 @@ F5 2B 8A 01 00 02 04 04 00 06 07 1B 01 07 03 08 03 09 03 0A 00 0D 00 0E 00 0F 01
 - **Redline Ci 360c keypad pushes.** Each step of a setting on the Ci's own keypad sent a one-pair `8A` about 1 s apart, right after a button frame `80 01`. Verified. On 2026-12-15 four sensitivity steps came with only one `80 01`, 3.1 s before the first push, and none with the steps. So a client can't count on an `80 01` per step. Verified. A client must merge a one-pair `8A` into what it has, not treat it as a full dump.
 
 ```text
-F5 02 80 01        keypad press, 09:48:38.902
-F5 03 8A 01 01     sensitivity 01, 09:48:41.752
-F5 03 8A 01 06     sensitivity 06, 09:48:42.503
-F5 03 8A 01 05     sensitivity 05, 09:48:43.459. Redline Ci 360c
+F5 02 80 01        keypad press
+F5 03 8A 01 01     sensitivity 01, +2.85 s after the press
+F5 03 8A 01 06     sensitivity 06, +3.60 s
+F5 03 8A 01 05     sensitivity 05, +4.56 s. Redline Ci 360c
 ```
 
-- In an earlier keypad visit the Ci instead pushed a full `8A`, then `8C` and `97`, when its menu closed (08:46:19.128, 08:50:03.111). Verified. Which pattern follows which keypad action is open.
+- In an earlier keypad visit the Ci instead pushed a full `8A`, then `8C` and `97`, when its menu closed, twice. Verified. Which pattern follows which keypad action is open.
 
 #### `8B` Setting info (Verified)
 
@@ -1034,11 +1034,11 @@ Detector to phone, on each press of the Redline 360c's or Redline Ci 360c's mute
 F5 02 80 01
          01   mute button. Redline 360c, official app, during laser
 F5 02 80 01
-         01   mute button. Redline Ci 360c, 15:53:03.999, during laser. F5 02 99 0F came 3 ms later
+         01   mute button. Redline Ci 360c, 2026-12-15, during laser. F5 02 99 0F came 3 ms later
 ```
 
 - Take the mute state from the next `99`, not from counting `80 01`. See Mute.
-- **Redline Ci 360c.** Six presses on 2026-12-15 each sent one `F5 02 80 01` (15:53:03.999, 15:54:55.600, 15:56:27.151, 16:19:41.124, 16:19:41.908, 16:20:16.800). Verified. The frame is the same for every press. What the press did shows only in `99` and the alert records: two muted a live alert, two in a row unlocked one locked-out K, and two with no alert showing changed nothing. Verified. See Mute and Locked-out signals.
+- **Redline Ci 360c.** Six presses on 2026-12-15 each sent one `F5 02 80 01` (one during laser). Verified. The frame is the same for every press. What the press did shows only in `99` and the alert records: two muted a live alert, two in a row unlocked one locked-out K, and two with no alert showing changed nothing. Verified. See Mute and Locked-out signals.
 
 #### `F0` Unsupported command (Verified, Max 4)
 
@@ -1088,8 +1088,8 @@ Alerting or not, the detector sends status followed by its full alert list in on
 F5 07 99 03 82 74 0E 32 1E      Max 4, status 03, one Ka record
 F5 03 99 03 82                  Max 4, status 03, no alerts
 F5 03 99 03 A9                  Redline 360c or Max 360c Mk II, status 03, no alerts
-F5 08 99 0B A9 19 3C 09 00 00   Redline Ci 360c, status 0B, one locked-out K, 08:46:23.514
-F5 08 99 0B A9 01 08 38 3F 00   Redline Ci 360c, status 0B, laser, 09:29:54.294
+F5 08 99 0B A9 19 3C 09 00 00   Redline Ci 360c, status 0B, one locked-out K
+F5 08 99 0B A9 01 08 38 3F 00   Redline Ci 360c, status 0B, laser
 ```
 
 On the Redline Ci 360c the laser one came in the same notification as a plain `F5 02 99 0B`, in place of that second's `A9` reply. Verified.
@@ -1163,7 +1163,7 @@ F5 06 A9 19 3C 09 01 00
          19 3C             frequency 24089 MHz
                09          band: (0x09 & 0x1F) >> 2 = 2, K. Bit 5 clear: locked out
                   01       no arrow, front strength 1
-                     00    rear strength 0. Redline Ci 360c, 08:46:11.488
+                     00    rear strength 0. Redline Ci 360c
 ```
 - **Bit 6 (`0x40`), photo radar:** the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. The table is Inferred. **Seen on a real signal on the Redline Ci 360c**, 2026-12-15: 121 records with band byte `61` (bits 6 and 5 set, index 0) at 24.076, 24.086, and 24.156 GHz, which the third-party client showed as MRCD. Verified as bytes. That they were MultaRadar CD sources is Inferred, since nobody checked the site.
 
@@ -1171,10 +1171,10 @@ F5 06 A9 19 3C 09 01 00
 F5 06 A9 5C 3C 61 49 20
          5C 3C             frequency 24156 MHz
                61          bit 6 set, index 0: MultaRadar CD by the second table. Bit 5 set: live
-                  49 20    r3, r4. Redline Ci 360c, 15:53:33
+                  49 20    r3, r4. Redline Ci 360c, 2026-12-15
 ```
 
-- **An `AE` body can arrive inside an `A9` frame.** The Ci sent `F5 06 A9 AE 05 00 00 01` three times (15:45:55 to 15:46:18) and `F5 0B A9 6E 3C 09 00 00 AE 02 00 00 01` once, on 2026-12-15. Verified as bytes. The frequency packs 7 bits into each of r0 and r1, so an r0 of `AE` doesn't fit a record. That these are `AE` K filter range bodies is Inferred. Skip any `A9` record whose r0 or r1 has bit 7 set, and don't show it as an alert. One client decoded it as an X alert at 0.686 GHz, which is how a missing guard shows up.
+- **An `AE` body can arrive inside an `A9` frame.** The Ci sent `F5 06 A9 AE 05 00 00 01` three times and `F5 0B A9 6E 3C 09 00 00 AE 02 00 00 01` once, on 2026-12-15. Verified as bytes. The frequency packs 7 bits into each of r0 and r1, so an r0 of `AE` doesn't fit a record. That these are `AE` K filter range bodies is Inferred. Skip any `A9` record whose r0 or r1 has bit 7 set, and don't show it as an alert. One client decoded it as an X alert at 0.686 GHz, which is how a missing guard shows up.
 - **Bits 0 and 1** are the top two bits of the frequency. Inferred.
 
 ### Frequency
@@ -1203,21 +1203,21 @@ F5 06 A9 01 08 38 3F 00
             08             r1, gun ID: the real LTI TruSpeed S
                38          laser, bit 5 set
                   3F       arrow 1 (front), strength 31
-                     00    r4. Redline Ci 360c, 09:29:01.528
+                     00    r4. Redline Ci 360c
 ```
 
-| r1 | Source | Kind | Frames | First frame |
-|---|---|---|---|---|
-| `08` | LTI TruSpeed S | real gun | 17 in Receive, 2 in Shift, 14 on the morning drive | 09:29:01.528 |
-| `08` | TruSpeed/TruCam button | tester | 11 | 09:29:50.096 |
-| `16` | PL3/PL4/ProLite+ button | tester | 2 | 09:30:12.864 |
-| `18` | PL2/Laser Atlanta button | tester | 12 | 09:30:27.234 |
-| `1E` | Stalker/StalkerLR button | tester | 14 | 09:31:05.606 |
-| `20` | LRB/100/200/Compact/Marksman button | tester | 3 | 09:31:36.056 |
+| r1 | Source | Kind | Frames |
+|---|---|---|---|
+| `08` | LTI TruSpeed S | real gun | 17 in Receive, 2 in Shift, 14 on the morning drive |
+| `08` | TruSpeed/TruCam button | tester | 11 |
+| `16` | PL3/PL4/ProLite+ button | tester | 2 |
+| `18` | PL2/Laser Atlanta button | tester | 12 |
+| `1E` | Stalker/StalkerLR button | tester | 14 |
+| `20` | LRB/100/200/Compact/Marksman button | tester | 3 |
 
 - **The source names are by shot order only.** They come from the order the shots were fired, not yet checked against the name the Ci showed on its screen. Inferred.
 - The real LTI TruSpeed S and the tester's TruSpeed/TruCam button gave the same `08` on the Ci. Verified. The ALP laser jammer, shot in the same session, told them apart. See [the ALP page](../alp/PROTOCOL.md#gun-ids).
-- The first frame of the morning's real LTI TruSpeed S shot had r1 `0A`, and the next 14 had `08` (08:56:35.844 and 08:56:36.653). Verified. Why is open.
+- The first frame of the morning's real LTI TruSpeed S shot had r1 `0A`, and the next 14 had `08` on the Ci's morning drive. Verified. Why is open.
 - Read as `r0 | r1 << 7`, the values would be 1025 to 4097, which isn't a plausible pulse rate. Inferred.
 
 ### Direction
@@ -1236,11 +1236,11 @@ F5 06 A9 01 08 38 3F 00
 - **Max 4 and Max 360c Mk II:** mute and unmute haven't been tested.
 - The detector's own buttons override the client. Wait for the echo or status before showing a change. Verified.
 - **Redline 360c mute button.** Each press sends `F5 02 80 01`, and the next `99` shows the new state: `07` muted, `03` unmuted, within about 0.1 to 0.4 s. Verified. Take the mute state from `99`, not from counting `80 01` events. A burst of `80 01` can arrive faster than a person presses. Verified.
-- **Redline Ci 360c mute button.** On a live alert a press sent `80 01`, and `F5 02 99 0F` followed 3 ms and 22 ms later (laser at 15:53:04, and a radar alert at 24.076 GHz at 15:54:55, on 2026-12-15). Status went `0B` to `0F`, bit 2 set. The phone sent no `9E` or other mute frame. Verified, 2 of 2.
-- **When the Ci's mute ends.** Status stayed `0F` through a 12.6 s all clear (15:55:25 to 15:55:36) and through the alerts that came back after it. It went back to `0B` 7.3 s after the last all clear began in one case (15:55:57.332 to 15:56:04.651) and 22.6 s after in the other (15:53:10.212 to 15:53:32.827). Verified as times. What ends it is open, question 152.
-- **A Ci press with no alert showing changed nothing.** Status stayed `0B` and no alert record changed (15:56:27.151 and 16:20:16.800). Verified, 2 of 2.
+- **Redline Ci 360c mute button.** On a live alert a press sent `80 01`, and `F5 02 99 0F` followed 3 ms and 22 ms later (one during laser and one on a radar alert at 24.076 GHz, on 2026-12-15). Status went `0B` to `0F`, bit 2 set. The phone sent no `9E` or other mute frame. Verified, 2 of 2.
+- **When the Ci's mute ends.** Status stayed `0F` through a 12.6 s all clear and through the alerts that came back after it. It went back to `0B` 7.3 s after the last all clear began in one case and 22.6 s after in the other. Verified as times. What ends it is open, question 152.
+- **A Ci press with no alert showing changed nothing.** Status stayed `0B` and no alert record changed. Verified, 2 of 2.
 - **A Ci press on a locked-out alert unlocks it, not mutes it.** Status stayed `0B`. See Locked-out signals under Redline Ci 360c. Verified, 1 of 1.
-- **No low speed mute in the Ci's `99`.** With alerts live at 2.6 to 6.6 mph by the phone's GPS (15:54:44 to 15:54:54), status stayed `0B` until the mute button press. Verified. Whether the Ci's own low speed mute was on isn't known, since its setting names are Inferred.
+- **No low speed mute in the Ci's `99`.** With alerts live at 2.6 to 6.6 mph by the phone's GPS, status stayed `0B` until the mute button press. Verified. Whether the Ci's own low speed mute was on isn't known, since its setting names are Inferred.
 - No per-alert mute flag in the alert records has been found.
 
 ## Several detectors at once
@@ -1360,7 +1360,7 @@ Sensitivity is confirmed with two identical `8A` frames on the Redline 360c and 
 
   The mode names for `02` and `03` are the client's menu labels and match the Redline 360c and Max 4 maps. Inferred for the Ci. What the Ci does in `03` (stop shifting after 4 s) wasn't captured. The band block didn't change with `09`: b1 stayed `02` with `09` at `01` and at `03`. Verified.
 - **`01` sensitivity.** `8B 01` allows `00 01 05 06`, as on the Redline 360c. Verified. Values seen from the keypad: `01`, `06`, and `05`, each pushed as a one-pair `8A`, while stepping from Auto to Highway. Our own notes say the Ci was on Auto before and Highway after, which matches `00` and `05` in the Redline 360c map. Verified for `00` and `05`. `01` AutoNoX and `06` AutoLoK are Inferred from the map.
-- **`01` on 2026-12-15.** A full read showed `05` (16:20:11.850). Stepping on the keypad from Highway all the way round back to Highway pushed `8A 01 00`, then `01`, `06`, and `05` (16:20:19.855 to 16:20:26.756), 1.7 to 2.8 s apart, with no read from the phone. Verified. So the keypad order is `05`, `00`, `01`, `06`, `05`, which fits the 2026-12-14 steps. Nothing in the bytes names `01` or `06`, so those names stay Inferred. Question 151.
+- **`01` on 2026-12-15.** A full read showed `05`. Stepping on the keypad from Highway all the way round back to Highway pushed `8A 01 00`, then `01`, `06`, and `05`, 1.7 to 2.8 s apart, with no read from the phone. Verified. So the keypad order is `05`, `00`, `01`, `06`, `05`, which fits the 2026-12-14 steps. Nothing in the bytes names `01` or `06`, so those names stay Inferred. Question 151.
 - **`0E` units** read `00` (Imperial) in every dump. **`17`** read `01`. Verified as values.
 
 ### MaxCam 360c
@@ -1502,8 +1502,8 @@ F5 07 85 22 02 3A 79 00 02      Mesta Fusion on. Redline 360c, official app, 202
 **Redline Ci 360c, six bytes.** Same layout. We turned on X, MultaRadar CD, MultaRadar CT, and Mesta Fusion on the Ci's keypad, all in one menu visit. The Ci pushed the new block when the menu closed. Verified:
 
 ```text
-F5 07 8C 02 02 3A 79 00 00      before, 08:49:48.800
-F5 07 8C 03 02 3A 79 06 02      after, 08:50:03.200. Redline Ci 360c
+F5 07 8C 02 02 3A 79 00 00      before
+F5 07 8C 03 02 3A 79 06 02      after, about 14 s later. Redline Ci 360c
          03                     b0 bit 0 (01) set: X on
                      06         b4 bits 1 and 2 (02, 04) set: MultaRadar CD and CT on
                         02      b5 bit 1 (02) set: Mesta Fusion on
@@ -1547,7 +1547,7 @@ F5 07 85 22 02 12 79 00 02      Mesta Fusion on. Max 360c Mk II, official app
 
 ## Redline Ci 360c
 
-Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. Three more logs from the same client on 2026-12-15 (about 20, 18, and 2 minutes, from 15:44, 16:05, and 16:24 Pacific) add the mute button, lockouts the Ci made itself, and two X records at once. A later export of the third log, running to about 17:13, adds a lockout made with the Ci's own button. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
+Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. Three more logs from the same client on 2026-12-15 (about 20, 18, and 2 minutes) add the mute button, lockouts the Ci made itself, and two X records at once. A later export of the third log, running a little longer, adds a lockout made with the Ci's own button. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
 
 A laser shot in Shift mode, then a link drop. Frames from the parked laser test.
 
@@ -1576,24 +1576,24 @@ sequenceDiagram
 These are observations from three runs. The cause is open.
 
 - **Every Ci session ended in a drop**, iOS CBError 6 ("The connection has timed out unexpectedly"). 27 drops in 21 minutes, 12 in 5.8 minutes, and 30 in 22.6 minutes. Median sessions were 34.4, 17.7, and 19.7 s. The shortest was 1.1 s and the longest 409.8 s. Typical sessions lasted about 15 to 60 s, and many were shorter. Verified.
-- **About 1 s of silence first.** Notifications and write responses stopped 0.4 to 2.2 s before iOS ended the link, about 1 s in most cases (for example the last notification at 09:36:20.065 and the drop at 09:36:21.007). Verified.
-- **Parked too.** 12 drops came while parked, with no alert, no speed limit (`A9 00 00`), and the phone app in the background (09:34:58 to 09:40:26). So motion, laser, and a limit value are not needed for a drop. Verified.
+- **About 1 s of silence first.** Notifications and write responses stopped 0.4 to 2.2 s before iOS ended the link, about 1 s in most cases (for example a last notification 0.94 s before the drop). Verified.
+- **Parked too.** 12 drops came while parked, with no alert, no speed limit (`A9 00 00`), and the phone app in the background. So motion, laser, and a limit value are not needed for a drop. Verified.
 - Drops came at every stage: during the settings reads, in steady state, during laser, and right after a keypad menu visit. No one client frame lined up with them. Verified.
 - The first reconnect after a drop sometimes failed with CBError 15 ("Failed to encrypt the connection"), 4 times in all. The next try worked without pairing again. Verified.
-- **2026-12-15.** The first log had 7 drops in about 20 minutes: 4 in its first 1.5 minutes (15:44:42 to 15:46:04), then sessions of 674, 113, and 169 s. 674 s is the longest Ci session seen so far. The second log had 56 drops in 18 minutes, about 3 a minute, median session 5.2 s. The third had 6 drops in under 2 minutes. All were CBError 6. No CBError 15 this time. Verified.
+- **2026-12-15.** The first log had 7 drops in about 20 minutes: 4 in its first 1.5 minutes, then sessions of 674, 113, and 169 s. 674 s is the longest Ci session seen so far. The second log had 56 drops in 18 minutes, about 3 a minute, median session 5.2 s. The third had 6 drops in under 2 minutes. All were CBError 6. No CBError 15 this time. Verified.
 - That the Ci's radio or firmware stalls and iOS's short supervision timeout then ends the link is one reading. Inferred. A capture of the official app on the same Ci would tell whether the drops follow the Ci or the client.
 - **2026-12-16, a 10 minute drive.** 24 drops, all CBError 6, 14 with the app in the foreground and 10 in the background. 9 came within 5 s of connecting, 2 of them during setup. 4 connects failed with CBError 15. Verified, a third-party iPhone client's log.
 - **The silence before a drop is short.** The Ci's notifications normally came a median 613 ms apart (90% within 1051 ms). Before each drop they just stopped, and the shortest silence before a drop was 738 ms. Write responses over 200 ms rose from 7.9% to 18.4% in the last 3 s before drops. Verified from the same log. A link supervision timeout of about 0.75 to 1 s, set by the Ci, fits that. Inferred. Apple recommends 2 to 6 s, and an iOS app can't change it.
 - **The client's writes didn't explain it.** 645 writes, all with response, one at a time. The `A9` speed reply was the last write before 18 of 24 drops, which matches its 63% share of all writes. Verified.
-- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified, 2026-12-16 13:10:55. Keep a pending lockout or unlock across the drop, send it again after the reconnect only if the same signal is live, and give up after a set time. Inferred.
+- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified, 2026-12-16. Keep a pending lockout or unlock across the drop, send it again after the reconnect only if the same signal is live, and give up after a set time. Inferred.
 
 ### Doubled replies (observation)
 
 On the morning drive the Ci sent every query reply twice, 30 to 300 ms apart, in separate notifications. 396 `82` requests got 792 `8B` replies, and `95`, `92`, `8A`, `8C`, and the rest were doubled the same way. `A9` speed replies were not. Verified. In the two later runs every reply came once (145 `8B` for 145 `82`). Verified. Why it happened is open. A client that counts replies, or treats the reply after an `83` write as its confirmation, must allow for a second copy.
 
 ```text
-F5 06 8B 01 00 01 05 06      08:44:10.517
-F5 06 8B 01 00 01 05 06      08:44:10.597, the same reply again. Redline Ci 360c
+F5 06 8B 01 00 01 05 06
+F5 06 8B 01 00 01 05 06      +0.08 s, the same reply again. Redline Ci 360c
 ```
 
 ### Locked-out signals
@@ -1602,46 +1602,46 @@ F5 06 8B 01 00 01 05 06      08:44:10.597, the same reply again. Redline Ci 360c
 - **Unlock with the Ci's own button, 2026-12-15.** A K at 24.070 GHz came locked out. Two mute button presses 0.78 s apart each sent `80 01`. After the first nothing changed. 0.30 s after the second the record came back with bit 5 set and its arrow bits back. Status stayed `0B`. The phone sent only its once-a-second `A9` speed frame in that time, no `80`, `81`, or `9E`. Verified, 1 of 1. This fits the manual's "Unlock?" then a second press. The "Unlock?" step itself sends nothing but the `80 01`. Verified.
 
 ```text
-F5 06 A9 06 3C 09 00 09    16:19:40.473, locked out
-F5 02 80 01                16:19:41.124, first press
-F5 06 A9 06 3C 09 00 04    16:19:41.524, still locked out
-F5 02 80 01                16:19:41.908, second press
-F5 06 A9 06 3C 29 40 0D    16:19:42.208, bit 5 set: unlocked, rear arrow
-F5 02 99 0B                16:19:42.275, status unchanged
+F5 06 A9 06 3C 09 00 09    locked out
+F5 02 80 01                +0.65 s, first press
+F5 06 A9 06 3C 09 00 04    +1.05 s, still locked out
+F5 02 80 01                +1.44 s, second press
+F5 06 A9 06 3C 29 40 0D    +1.74 s, bit 5 set: unlocked, rear arrow
+F5 02 99 0B                +1.80 s, status unchanged
 ```
 
 - **Lock with the Ci's own button, 2026-12-15.** With K 24.102 GHz live and K 24.174 GHz locked out in the same `A9`, two mute button presses 0.57 s apart each sent `80 01`. 4.22 s after the second, the first record (24.102) lost bit 5 and its arrow bits. Status stayed `0F`, since an earlier press had muted. The phone sent only its once-a-second `A9` speed frame. Verified, 1 of 1. The record that changed was the first unlocked one, as with the Redline 360c's `80`.
 
 ```text
-F5 0B A9 26 3C 29 40 06 6E 3C 09 00 0D    17:01:59.519, 24.102 live, 24.174 locked
-F5 02 80 01                               17:01:59.618, first press
-F5 02 80 01                               17:02:00.185, second press
-F5 0B A9 26 3C 09 00 05 6E 3C 09 00 00    17:02:04.409, 24.102 locked out
+F5 0B A9 26 3C 29 40 06 6E 3C 09 00 0D    24.102 live, 24.174 locked
+F5 02 80 01                               +0.10 s, first press
+F5 02 80 01                               +0.67 s, second press
+F5 0B A9 26 3C 09 00 05 6E 3C 09 00 00    +4.89 s, 24.102 locked out
 ```
 
 - **Compared with the Redline 360c.** There the phone sent `80` or `81` and no button frame came (see `80` Lock out, `81` Unlock). Here the button frame came and the phone sent nothing. Both show the result only as band byte bit 5 changing in the next record. Verified.
-- **The Ci locks out signals by itself.** A K at 24.247 GHz came live at 16:07:48.833 and was locked out at 16:07:54.235. No button frame came, and the phone sent only reads and its `A9` speed frame. Verified, 1 of 1. The pattern matches the Redline 360c in 0.10.12: band byte `29` live, `09` locked out, and the arrow bits cleared. Verified. That the Ci did it because it had learned a repeat false alert is Inferred.
+- **The Ci locks out signals by itself.** A K at 24.247 GHz came live and was locked out 5.4 s later. No button frame came, and the phone sent only reads and its `A9` speed frame. Verified, 1 of 1. The pattern matches the Redline 360c in 0.10.12: band byte `29` live, `09` locked out, and the arrow bits cleared. Verified. That the Ci did it because it had learned a repeat false alert is Inferred.
 
 ```text
-F5 06 A9 37 3D 29 40 00    16:07:53.307, live, rear arrow
-F5 06 A9 37 3D 09 00 0A    16:07:54.235, locked out by the Ci, no phone write
+F5 06 A9 37 3D 29 40 00    live, rear arrow
+F5 06 A9 37 3D 09 00 0A    +0.93 s, locked out by the Ci, no phone write
 ```
 
-- **Locked out on first sight, live later.** A K at 24.089 GHz first showed at 15:53:34.177 already locked out (`19 3C 09 01 00`), on a link that had been up since 15:46, with no press or phone write that could have locked it. Verified. So the lockout was stored before that log. Inferred. 61 s later, after the car had moved, the same frequency came back live (`19 3C 29 22 00`, 15:54:44.220) with no unlock, for 28 records. Verified. That the Ci's lockouts are tied to a place is Inferred, as its manual's GPS filtering suggests.
+- **Locked out on first sight, live later.** A K at 24.089 GHz first showed already locked out (`19 3C 09 01 00`), on a link that had been up for several minutes, with no press or phone write that could have locked it. Verified. So the lockout was stored before that log. Inferred. 61 s later, after the car had moved, the same frequency came back live (`19 3C 29 22 00`) with no unlock, for 28 records. Verified. That the Ci's lockouts are tied to a place is Inferred, as its manual's GPS filtering suggests.
 - On the second drive, locked-out K records from six frequencies (24.095 to 24.147 GHz) started 1.05 s after the sensitivity went from Auto to Highway on the keypad, with none in the 30 s before. Verified for the timing. The car was also closing on the sources then, so whether the sensitivity change caused it is open.
 
 ### Two X records (observation)
 
-On 2026-12-15 the Ci sent two X records and a locked-out K in one frame, in seven frames in a row from 16:25:43.228 to 16:25:49.496. Verified.
+On 2026-12-15 the Ci sent two X records and a locked-out K in one frame, in seven frames in a row over about 6 s. Verified.
 
 ```text
 F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A
          0F 52 20 23 00                                  X 10511 MHz, bit 5 set, r3 23: arrow 1, front 3
                         1D 52 20 20 00                   X 10525 MHz, arrow 1, front 0
-                                       6E 3C 09 00 0A    K 24174 MHz, bit 5 clear: locked out, rear 10. 16:25:43.228
+                                       6E 3C 09 00 0A    K 24174 MHz, bit 5 clear: locked out, rear 10
 ```
 
-- Both X records had arrow 1 (front, per public notes, Inferred), front strength 0 to 6, and r4 `00`. Verified. 10525 came alone a second earlier (`F5 06 A9 1D 52 20 23 00`, 16:25:42.178) and stayed after 10511 ended, to 16:25:52.649. Verified.
+- Both X records had arrow 1 (front, per public notes, Inferred), front strength 0 to 6, and r4 `00`. Verified. 10525 came alone a second earlier (`F5 06 A9 1D 52 20 23 00`) and stayed after 10511 ended, for 3 s more. Verified.
 - The two are 14 MHz apart. Why the Ci sent two X records is open, question 150.
 
 ## Common client mistakes

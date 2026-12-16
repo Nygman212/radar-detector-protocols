@@ -128,11 +128,11 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 - **The Ci locks and unlocks with a double press of its own mute button**, and the phone sends nothing. **Verified**: unlock, two presses 0.78 s apart, flipped 0.30 s after the second. Lock, two presses 0.57 s apart, the first unlocked record (24.102 GHz) flipped 4.22 s after the second. Both 2026-12-15, 1 of 1 each. The only sign is the `80 01` presses and the band byte change.
 
 ```text
-F5 0B A9 26 3C 29 40 06  6E 3C 09 00 0D    17:01:59.519, 24.102 live, 24.174 locked
-F5 02 80 01                                17:01:59.618, first press
-F5 02 80 01                                17:02:00.185, second press
-F5 0B A9 26 3C 29 40 00  6E 3C 09 00 00    17:02:03.721, still live
-F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline Ci 360c
+F5 0B A9 26 3C 29 40 06  6E 3C 09 00 0D    24.102 live, 24.174 locked
+F5 02 80 01                                first press, +0.10 s
+F5 02 80 01                                second press, +0.67 s
+F5 0B A9 26 3C 29 40 00  6E 3C 09 00 00    still live, +4.20 s
+F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 360c
 ```
 
 - **The Ci locks out signals by itself.** **Verified**: a K at 24.247 GHz went `29` to `09` 5.4 s after it first showed, with no press and no phone write. That it learned a repeat false alert is Inferred.
@@ -189,7 +189,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline 
 - **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945, 2026-12-16. Take laser from display data.
 - **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. **Verified**.
 - **The DS1 laser record has no gun number.** Field 5 is `00.0000`, where a Uniden puts a gun number. **Verified**: `1,00,LASER,5,0,00.0000,0,1&0&0&0`, 2026-12-16. Show plain "Laser". A client that read it as a Uniden gun ID showed "Laser ID 00".
-- **Take Valentine One radar band and arrows from the `43` row, not from display data.** The display's band bits are the union of every alert: with one K and two Ka rows it lit K and Ka together, and laser added front and rear to rear-only radar rows. **Verified**: Gen1, 2026-12-16 10:44:31.
+- **Take Valentine One radar band and arrows from the `43` row, not from display data.** The display's band bits are the union of every alert: with one K and two Ka rows it lit K and Ka together, and laser added front and rear to rear-only radar rows. **Verified**: Gen1 V3.8945, 2026-12-16.
 - **An empty Valentine One table is the all clear.** Count 0 came at idle, during mode changes, and during laser. **Verified**: Gen1. A client that counted it as an alert drew a bogey count of 0 over the mode letter.
 
 ### Strength and direction

@@ -183,20 +183,20 @@ BTreqMUTE:1
           1   mute. R4W during K 24.201, then RDrespACK and BTdnGDEND:1=1. Next alert shows mute 2
 ```
 
-Our R4 (UI firmware 143) on 2026-12-15, a Ka alert muted and unmuted from the official app, Laser TP Off. Times are UTC:
+Our R4 (UI firmware 143) on 2026-12-15, a Ka alert muted and unmuted from the official app, Laser TP Off. The left column is seconds from the first line:
 
 ```text
-06:04:50.288  alert  1,00,KA,5,126,34.6760,0,1&0&0&0     Ka, field 7 = 1, not muted
-06:04:51.498  tx     BTreqMUTE:1                          mute
-06:04:51.561  rx     RDrespACK
-06:04:51.562  rx     RDrptMUTE:1=1                        mute done. No BTdnGDEND
++0.000        alert  1,00,KA,5,126,34.6760,0,1&0&0&0     Ka, field 7 = 1, not muted
++1.210        tx     BTreqMUTE:1                          mute
++1.273        rx     RDrespACK
++1.274        rx     RDrptMUTE:1=1                        mute done. No BTdnGDEND
                      (no alert or telemetry notifications for about 2 s)
-06:04:53.568  alert  0&0&0&0                              all clear
-06:05:03.965  alert  1,00,KA,5,125,34.6760,0,1&0&0&0     next Ka, field 7 = 1
-06:05:04.144  alert  1,00,KA,5,126,34.6760,0,2&0&0&0     field 7 = 2 with no command. The R4 kept the mute
-06:05:06.221  tx     BTreqMUTE:0                          unmute
-06:05:06.265  rx     RDrespACK
-06:05:06.284  rx     RDrptMUTE:0=1                        unmute done
++3.280        alert  0&0&0&0                              all clear
++13.677       alert  1,00,KA,5,125,34.6760,0,1&0&0&0     next Ka, field 7 = 1
++13.856       alert  1,00,KA,5,126,34.6760,0,2&0&0&0     field 7 = 2 with no command. The R4 kept the mute
++15.933       tx     BTreqMUTE:0                          unmute
++15.977       rx     RDrespACK
++15.996       rx     RDrptMUTE:0=1                        unmute done
 ```
 
 - `1` and `0`: Verified on R4W, R8W, R9W, the R4, and the R8.
@@ -245,7 +245,7 @@ Phone to detector. Replies on an R8W with UI firmware 144: `RDrespACK`, then a S
 ```text
 BTreqSETC:21=2
           21      index 21, Laser TP Mode
-             2    Receive Mode. R8W with jammers, 10:41:16
+             2    Receive Mode. R8W with jammers
 then:
   +0.08 s  RDrespACK
   +0.20 s  Settings 1 notify, byte 21 now 02
@@ -255,7 +255,7 @@ then:
 - The official app sent 389 `BTreqSETC` writes in one sweep of the R8W menu. Every one got `RDrespACK`, then `BTdnSDSTR:1` 0.22 to 0.29 s after the write. Verified.
 - When the value changed, a Settings 1 notification came between the two, 0.15 to 0.20 s after the write (387 times). Writing the value the byte already held (`BTreqSETC:90=100`, twice) got `RDrespACK` and `BTdnSDSTR:1` with no notification. Verified.
 - `RDrptSETC` never came from the R8W. Verified.
-- A second R8W session on 2026-12-15 (UI firmware 144, 15:33 to 16:10 Pacific) gave the same pattern for 92 of 92 writes: `RDrespACK` (+35 to +101 ms), Settings 1 (+143 to +212 ms), then `BTdnSDSTR:1` (+221 to +342 ms). No `RDrptSETC`, and no Settings 1 notification without a write. Verified. See R8W re-sweep.
+- A second R8W session on 2026-12-15 (UI firmware 144) gave the same pattern for 92 of 92 writes: `RDrespACK` (+35 to +101 ms), Settings 1 (+143 to +212 ms), then `BTdnSDSTR:1` (+221 to +342 ms). No `RDrptSETC`, and no Settings 1 notification without a write. Verified. See R8W re-sweep.
 - The R4 got 401 `BTreqSETC` writes from the official app in one sweep on 2026-12-14. Every one got `RDrespACK` (0.02 to 0.11 s), a Settings 1 notification (0.14 to 0.33 s), then `RDrptSETC:1` (0.20 to 0.36 s). No `BTdnSDSTR`. Verified.
 - The R8 (UI firmware 145) got 329 `BTreqSETC` writes from the official app in one sweep on 2026-12-15. Every one got `RDrespACK` (0.02 to 0.09 s), a Settings 1 notification (0.15 to 0.23 s), then `RDrptSETC:1` (0.23 to 0.30 s), in that order. No `BTdnSDSTR`. Verified. The R4 and R8 both read `113` in the last field of the module versions string, the BT/Wi-Fi field on the R8W, and they answer the same way.
 - On 2026-12-14 the R8's one write, `BTreqSETC:0=0`, got `RDrespACK` and the Settings 1 notification, then no `RDrptSETC` in the 56 s before the link dropped. On 2026-12-15 `BTreqSETC:0=1` got all three replies. Why the first one had no `RDrptSETC` I don't know.
@@ -263,7 +263,7 @@ then:
 ```text
 BTreqSETC:68=1
           68      index 68, Speed Unit
-             1    km/h. R4, 20:30:05
+             1    km/h. R4
 then:
   +0.08 s  RDrespACK
   +0.18 s  Settings 1 notify: byte 68 00 -> 01, and the detector converted three speeds:
@@ -383,35 +383,35 @@ Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, in three sessi
 - **Where the gun comes from.** Field 5 was `1` in all 942 records. No string the R4 sent over Bluetooth carried a gun name. If the R4 shows or speaks a name such as LTI 20/20 with Laser Gun ID On, it doesn't send that name to the phone in anything we've captured. Field 5 is the only gun information. The R8 sent `2` for a different gun, so it is a gun number (see Laser on the R8). Mapping its numbers to guns is question 70.
 
 ```text
-08:32:16.996  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Pulse mode, armed (field 8 0), jamming (field 1 02)
-08:32:22.065  alert  1,01,LASER,5,0,1,0,1,0&0&0&0      5.07 s later: on time over, still armed, not jamming
-08:32:25.995  alert  0&0&0&0                            all clear
-08:33:02.746  rx     Settings 1, byte 21 -> 00          Constant, no app write
-08:33:05.954  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Constant, jamming
-08:33:08.232  rx     RDrptMUTE:4=1                      unprompted, mute pressed on the R4
-08:33:08.267  rx     Settings 1, byte 21 -> 02          Receive
-08:33:08.355  alert  1,02,LASER,5,0,1,0,1,-1&0&0&0     field 8 first
-08:33:09.013  alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     then field 1
++0.000        alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Pulse mode, armed (field 8 0), jamming (field 1 02)
++5.069        alert  1,01,LASER,5,0,1,0,1,0&0&0&0      5.07 s later: on time over, still armed, not jamming
++8.999        alert  0&0&0&0                            all clear
++45.750       rx     Settings 1, byte 21 -> 00          Constant, no app write
++48.958       alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Constant, jamming
++51.236       rx     RDrptMUTE:4=1                      unprompted, mute pressed on the R4
++51.271       rx     Settings 1, byte 21 -> 02          Receive
++51.359       alert  1,02,LASER,5,0,1,0,1,-1&0&0&0     field 8 first
++52.017       alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     then field 1
 ```
 
 ##### Which jammer head saw the laser (Verified, R4)
 
-Our R4 (UI firmware 143) on 2026-12-15, iPhone app log that records every raw detector string, 11:05 to 11:06 Pacific. Laser TP On, Pulse mode, TP1 set to Front Rx (Settings 1 byte 22 `00`) and TP2 set to Rear Rx (byte 23 `02`), TP3 to TP6 Off (`04`). One jammer head was connected at a time, and we fired at one head per shot.
+Our R4 (UI firmware 143) on 2026-12-15, iPhone app log that records every raw detector string. Laser TP On, Pulse mode, TP1 set to Front Rx (Settings 1 byte 22 `00`) and TP2 set to Rear Rx (byte 23 `02`), TP3 to TP6 Off (`04`). One jammer head was connected at a time, and we fired at one head per shot.
 
 | Shot | Head fired at | Record |
 |---|---|---|
-| 1, 11:05:31 | TP1, front | `1,02,LASER,5,0,1,0,1,0&0&0&0` |
-| 2, 11:05:55 | TP2, rear | `1,01,LASER,5,0,1,0,1,0&0&0&0` |
-| 3, 11:06:20 | TP2, rear | `1,02,LASER,5,0,1,0,1,0&0&0&0` |
+| 1 | TP1, front | `1,02,LASER,5,0,1,0,1,0&0&0&0` |
+| 2 | TP2, rear | `1,01,LASER,5,0,1,0,1,0&0&0&0` |
+| 3 | TP2, rear | `1,02,LASER,5,0,1,0,1,0&0&0&0` |
 
-- **No field says which head saw the laser.** Fields 6 (direction) and 8 (jammer state) were `0` in all three shots, whether the front head or the rear head was hit. Fields 1 and 2 differ only because of Pulse timing (see above): shot 2 started 24 s after shot 1, inside the 30 s off time, so it started at `01`. A client can read the head setup from Settings 1 bytes 22 to 27 but not which head fired. Seen once for three shots. It matches an earlier session, where a single head set up as rear still gave field 6 `0` and field 8 `0` (10:59 Pacific).
-- **Response `15005991`** sent `00 00` about once a second during all of this, 535 notifications across the 10:55 and 11:05 logs, and never anything else, including during laser shots and the front, rear, and mode changes. It carries no jammer link or head information that we can see.
+- **No field says which head saw the laser.** Fields 6 (direction) and 8 (jammer state) were `0` in all three shots, whether the front head or the rear head was hit. Fields 1 and 2 differ only because of Pulse timing (see above): shot 2 started 24 s after shot 1, inside the 30 s off time, so it started at `01`. A client can read the head setup from Settings 1 bytes 22 to 27 but not which head fired. Seen once for three shots. It matches an earlier session, where a single head set up as rear still gave field 6 `0` and field 8 `0`.
+- **Response `15005991`** sent `00 00` about once a second during all of this, 535 notifications across both logs, and never anything else, including during laser shots and the front, rear, and mode changes. It carries no jammer link or head information that we can see.
 - **R-Tach shows a plain laser alert with no direction** with the same setup, per the tester's report of the app screen. Seen once.
-- Settings 1 byte 21 went to `02` (Receive) at 11:06:00 with `RDrptMUTE:4=1` and back to `01` with `RDrptMUTE:3=1` at 11:06:14, both unprompted. The tester meant shot 2 to be in receive mode, but the R4 reported the switch 5 s after that shot began, and shot 2's field 8 was `0`, not `-1`. So we don't know whether the shot was fired before the mode switch took effect or whether receive mode only shows up in field 8 under other conditions (question 145).
+- Settings 1 byte 21 went to `02` (Receive) with `RDrptMUTE:4=1` and back to `01` with `RDrptMUTE:3=1` 14 s later, both unprompted. The tester meant shot 2 to be in receive mode, but the R4 reported the switch 5 s after that shot began, and shot 2's field 8 was `0`, not `-1`. So we don't know whether the shot was fired before the mode switch took effect or whether receive mode only shows up in field 8 under other conditions (question 145).
 
 #### Laser on the R8 (Verified, R8)
 
-Our R8 (UI firmware 145) on 2026-12-15, Laser TP Off and the laser jammers unplugged, after a power cycle. Two sources: the official Android app with an HCI snoop log (64 laser records, 10:22:12 to 10:22:50 Pacific) and an iPhone app log that records each raw detector string (41 records, 10:23:58 to 10:24:19). 105 R8 laser records in all.
+Our R8 (UI firmware 145) on 2026-12-15, Laser TP Off and the laser jammers unplugged, after a power cycle. Two sources: the official Android app with an HCI snoop log (64 laser records) and an iPhone app log that records each raw detector string (41 records). 105 R8 laser records in all.
 
 ```text
 1,01,LASER,8,0,1,0,1&0&0&0
@@ -431,7 +431,7 @@ Our R8 (UI firmware 145) on 2026-12-15, Laser TP Off and the laser jammers unplu
 - Field 6 was `0` in 105 of 105. The R8 sends `F`, `S`, and `R` for radar but no direction for laser. Verified.
 - Eight fields, no field 8, in 105 of 105, the same as the R4 with Laser TP Off. Verified.
 - Field 7 was `1` or `2`. It went to `2` on an app mute and on the R8's own mute button. See Mute on the R8.
-- **Field 5 is a gun number.** It was `1` in 85 records and `2` in 20. In the iPhone log, `1` came while an LTI 20/20 fired (21 records, 10:23:58 to 10:24:01) and `2` while a Stalker fired (20 records, 10:24:12 to 10:24:19), by my notes. The 64 snoop records were all `1`. So the R8 sends a different number for a different gun. Verified. Which gun each number means is Seen once:
+- **Field 5 is a gun number.** It was `1` in 85 records and `2` in 20. In the iPhone log, `1` came while an LTI 20/20 fired (21 records) and `2` while a Stalker fired (20 records), by my notes. The 64 snoop records were all `1`. So the R8 sends a different number for a different gun. Verified. Which gun each number means is Seen once:
 
 | Field 5 | Gun on the R8 | Tag |
 |---|---|---|
@@ -484,7 +484,7 @@ Without a fix:
 - heading: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`.
 - Without a fix the first three GPS values are `0,0,0` placeholders. Show "no data," not 0 mph.
 - `SPEEDCAM`: no captured example yet.
-- On the R8 on 2026-12-15, field 6 was `D` in all 13 notifications while Dim was Auto (`BTreqSETC:102=5` at 08:45:16 to `102=4` at 08:45:30) and `N` in the other 7,339, including with Dim set to Off, Dark, Dimmer, Dim, and Bright. Seen once. That field 6 follows Dim Auto is a lead for question 67, Inferred.
+- On the R8 on 2026-12-15, field 6 was `D` in all 13 notifications while Dim was Auto (`BTreqSETC:102=5` to `102=4`, 14 s) and `N` in the other 7,339, including with Dim set to Off, Dark, Dimmer, Dim, and Bright. Seen once. That field 6 follows Dim Auto is a lead for question 67, Inferred.
 - On the R8, field 4 read `0` in the first telemetry after 196 of 329 `BTreqSETC` writes, and only once at any other time in 2 hours. Verified. That the scan count restarts when a setting changes is Inferred.
 - Speed and altitude can spike right after status goes from `D` to `C`. Skip the first readings. Inferred.
 - On the R9W's own screen, altitude follows the speed unit: feet with mph, meters with km/h, per the [R9W manual](https://uniden.info/download/ompdf/R9Wom.pdf#page=46). Documented by the manufacturer. Whether telemetry field 2 switches with it is open, question 68.
@@ -707,7 +707,7 @@ R8W                                                    model
                 107                                    Sound DB
                     20261110                           GPS DB
                              116                       Keypad
-                                 124                   Laser I/F, the jammer interface. R8W with laser jammers, 12:10
+                                 124                   Laser I/F, the jammer interface. R8W with laser jammers
                                      126               BT/Wi-Fi
                                          999/999/999   open
 ```
@@ -727,15 +727,15 @@ R4                                          model
                               999           field 6, Keypad on the R8W
 R8/145/113/126/107/20261110/116/124/113     R8, same handle, 2026-12-14
 R8/145/113/126/107/20261110/999/000/113     same R8, 2026-12-15
-R8/145/113/126/107/20261110/999/999/113     same R8, 2026-12-15 10:22, after a power cycle with the jammers unplugged
-R8/145/113/126/107/20261110/999/124/113     same R8, 2026-12-15 10:30, jammers reseated, Laser TP On
+R8/145/113/126/107/20261110/999/999/113     same R8, 2026-12-15, after a power cycle with the jammers unplugged
+R8/145/113/126/107/20261110/999/124/113     same R8, 2026-12-15, jammers reseated, Laser TP On
 ```
 
 - Field names on the R4 and R8 are Inferred from the R8W order. No Firmware Updates screen was checked for them.
 - Both read `124` in field 7 with no jammers known to be fitted on 2026-12-14, and the R4 reads `999` in field 6. What field 7 means on a model with no jammers I don't know yet (question 108).
 - Our R8 read `116/124` in fields 6 and 7 on 2026-12-14 and `999/000` on 2026-12-15, twice each day. Its Settings 1 table was the same both days except byte 0, so it's the same unit. Verified. Why the two fields changed I don't know yet (question 140).
-- After a power cycle with the laser jammers unplugged on 2026-12-15, field 7 read `999`, three reads on the Android connection at 10:22 and one on the iPhone connection at 10:23. So `999` may mean no jammer interface. Seen once (questions 108 and 140).
-- With the jammers reseated, field 7 read `124` again, twice on the Android connection at 10:30 on 2026-12-15, and the official app showed the Laser rows. See Laser jammer settings on the R8. Seen once.
+- After a power cycle with the laser jammers unplugged on 2026-12-15, field 7 read `999`, three reads on the Android connection and one on the iPhone connection. So `999` may mean no jammer interface. Seen once (questions 108 and 140).
+- With the jammers reseated, field 7 read `124` again, twice on the Android connection on 2026-12-15, and the official app showed the Laser rows. See Laser jammer settings on the R8. Seen once.
 
 ## R9W front and rear duplicates
 
@@ -776,28 +776,28 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 
 ### Mute on the R8 (Verified, R8)
 
-Our R8 (UI firmware 145) on 2026-12-15, no jammers, from the official Android app's snoop log (Pacific):
+Our R8 (UI firmware 145) on 2026-12-15, no jammers, from the official Android app's snoop log, seconds from the first line:
 
 ```text
-10:22:27.589  alert  1,01,LASER,8,0,1,0,1&0&0&0      laser, gun 1, not muted
-10:22:28.756  tx     BTreqMUTE:1
-10:22:28.786  rx     RDrespACK                       +30 ms
-10:22:28.809  rx     RDrptMUTE:1=1                   +53 ms
++0.000        alert  1,01,LASER,8,0,1,0,1&0&0&0      laser, gun 1, not muted
++1.167        tx     BTreqMUTE:1
++1.197        rx     RDrespACK                       +30 ms
++1.220        rx     RDrptMUTE:1=1                   +53 ms
                      (no alert notifications for 2.04 s)
-10:22:30.847  alert  0&0&0&0                         all clear
-10:22:30.849  alert  1,01,LASER,8,0,1,0,2&0&0&0      2 ms later, same gun, still muted
-10:22:32.134  tx     BTreqMUTE:0
-10:22:32.166  rx     RDrespACK                       +32 ms
-10:22:32.186  rx     RDrptMUTE:0=1                   +52 ms
-10:22:34.250  alert  1,01,LASER,8,0,1,0,1&0&0&0      not muted
-10:22:46.818  alert  1,01,LASER,8,0,1,0,1&0&0&0      after a 2.39 s pause
-10:22:46.929  alert  1,01,LASER,8,0,1,0,2&0&0&0      muted on the R8's button. Nothing on Response
-10:22:49.914  alert  1,01,LASER,8,0,1,0,2&0&0&0      after a 2.42 s pause
-10:22:50.028  alert  1,01,LASER,8,0,1,0,1&0&0&0      unmuted on the R8's button. Nothing on Response
++3.258        alert  0&0&0&0                         all clear
++3.260        alert  1,01,LASER,8,0,1,0,2&0&0&0      2 ms later, same gun, still muted
++4.545        tx     BTreqMUTE:0
++4.577        rx     RDrespACK                       +32 ms
++4.597        rx     RDrptMUTE:0=1                   +52 ms
++6.661        alert  1,01,LASER,8,0,1,0,1&0&0&0      not muted
++19.229       alert  1,01,LASER,8,0,1,0,1&0&0&0      after a 2.39 s pause
++19.340       alert  1,01,LASER,8,0,1,0,2&0&0&0      muted on the R8's button. Nothing on Response
++22.325       alert  1,01,LASER,8,0,1,0,2&0&0&0      after a 2.42 s pause
++22.439       alert  1,01,LASER,8,0,1,0,1&0&0&0      unmuted on the R8's button. Nothing on Response
 ```
 
 - App mute and unmute: `RDrespACK`, then `RDrptMUTE:1=1` or `:0=1`, 11 of 11 across the snoop log and an iPhone app log, on K, Ka, and laser. Field 7 went to `2` and back to `1`. Verified. Timing is under `BTreqMUTE`.
-- **A laser mute survives an all clear.** After both laser app mutes, the first alert notification after the 2 s pause was `0&0&0&0`, and the next, 2 ms later in the snoop log and 57 ms later in the iPhone log (10:24:18.496 and 10:24:18.553), was the same gun with field 7 `2`. Seen twice, 2 of 2 laser app mutes. Both gaps are far shorter than the 0.11 to 0.16 s between laser records, so it looks like the same shot coming back after the pause, not a new one. None of the 8 K and Ka app mutes and unmutes, and not the one laser unmute, sent an all clear after the pause.
+- **A laser mute survives an all clear.** After both laser app mutes, the first alert notification after the 2 s pause was `0&0&0&0`, and the next, 2 ms later in the snoop log and 57 ms later in the iPhone log, was the same gun with field 7 `2`. Seen twice, 2 of 2 laser app mutes. Both gaps are far shorter than the 0.11 to 0.16 s between laser records, so it looks like the same shot coming back after the pause, not a new one. None of the 8 K and Ka app mutes and unmutes, and not the one laser unmute, sent an all clear after the pause.
 - The R4 showed a different carry-over: a Ka at the same frequency, about 10 s after an app mute had cleared, came in at `1` and went to `2` within 0.2 s. Seen once. Either way, read field 7.
 - **Front-panel mute sends nothing on Response.** The R8's own button muted and unmuted K, Ka, and laser, 6 of 6 presses, with no `RDrptMUTE` or anything else on Response. Field 7 changed in the alert records. Verified. The R4 behaves the same on K. The R4's unprompted `RDrptMUTE:4=1` comes only when its button disarms armed jammers, which this R8 didn't have, so laser isn't a like-for-like comparison yet.
 - Each of those 6 presses came with a 2.39 to 2.68 s pause in alert notifications, and field 7 changed in the second record after the pause, 6 of 6. No press times were noted, so that the press starts the pause is Inferred.
@@ -808,7 +808,7 @@ Our R8 (UI firmware 145) on 2026-12-15, no jammers, from the official Android ap
 - `BTreqSETC:<n>=<v>` writes one setting. The detector answers `RDrespACK`, notifies the new Settings 1 table if the value changed, then sends `BTdnSDSTR:1` (R8W) or `RDrptSETC:1` (R4 and R8). Verified on the R8W, R4, and R8.
 - The R4 and R8 use the same indices, bytes, and value codes as the R8W wherever we have both. Verified by writes on both. See Settings on the R4 and R8, and Settings on the R8.
 - The detector doesn't notify menu changes made on its buttons. Re-read Settings 1. Verified. One exception seen on the R4: Laser TP Mode changed on its own menu or buttons sent a Settings 1 notification three times on 2026-12-15, and once it didn't. See Jammer receive mode on the R4.
-- The R8 did notify menu changes made on its own buttons on 2026-12-15, 4 of 4 with no app write: Volume (byte 101) `01` to `00` at 10:19:52.124 and back to `01` 0.68 s later, and Laser TP On and Off (see Laser TP on the R8 with no jammers). Seen in one session. Re-read Settings 1 anyway if you need a value.
+- The R8 did notify menu changes made on its own buttons on 2026-12-15, 4 of 4 with no app write: Volume (byte 101) `01` to `00` and back to `01` 0.68 s later, and Laser TP On and Off (see Laser TP on the R8 with no jammers). Seen in one session. Re-read Settings 1 anyway if you need a value.
 - The official app reads Settings 1 once on connect and keeps its own copy after that. Verified.
 
 **Never send these numbers to a Radenso DS1.** On a DS1, index 53 deletes all user marks and index 1 is voice. See `../radenso-ds1/PROTOCOL.md`.
@@ -912,7 +912,7 @@ Still not written to the R8W with a snoop log running (question 105): K Block2 F
 
 ### R8W re-sweep (Verified, R8W)
 
-How this was mapped: on 2026-12-15 (15:33 to 16:10 Pacific) the official app walked our R8W (UI firmware 144) through the rows the first sweep missed, one value at a time, and put each back. Same method as the first sweep. 88 timed notes and 92 `BTreqSETC` writes. Every note matched one write within -0.2 to +0.7 s, and every write got `RDrespACK`, a Settings 1 notification, then `BTdnSDSTR:1`. The four writes with no note were index 0 (see below). Each write changed the expected byte and, except for City Mode and Speed Unit, nothing else.
+How this was mapped: on 2026-12-15 the official app walked our R8W (UI firmware 144) through the rows the first sweep missed, one value at a time, and put each back. Same method as the first sweep. 88 timed notes and 92 `BTreqSETC` writes. Every note matched one write within -0.2 to +0.7 s, and every write got `RDrespACK`, a Settings 1 notification, then `BTdnSDSTR:1`. The four writes with no note were index 0 (see below). Each write changed the expected byte and, except for City Mode and Speed Unit, nothing else.
 
 | Setting | Command | Index | Byte | Values written |
 |---|---|---|---|---|
@@ -938,7 +938,7 @@ How this was mapped: on 2026-12-15 (15:33 to 16:10 Pacific) the official app wal
 ```text
 BTreqSETC:178=0
           178     Rear Ka Band Balance, Settings 1 byte 194
-              0   30%. R8W, 15:52:49.770
+              0   30%. R8W
 then:
   +0.06 s  RDrespACK
   +0.16 s  Settings 1 notify, byte 194 07 -> 00
@@ -950,9 +950,9 @@ Side effects the detector made on its own, seen in the same notification as the 
 - **City Mode City** (`BTreqSETC:1=1`) lowered six K filter modes: K Block1 Level 3.5 to 0.5 (byte 141 `0A` to `04`), K Block2 Level 2.5 to 0.5 (147), User K Block1 to 3 Level 2.0 to 0.5 (159, 165, 171), and User K Block4 Level 4.0 to 1.0 (177, `0B` to `05`). K Block3 (Mute) and User K Block5 (Off) didn't move. **Advanced** (`1=3`), the next write, put all six back. Highway and Auto changed nothing else. Same as the R8.
 - **Speed Unit km/h** (`68=1`) rewrote four bytes: byte 5 Auto City Mode Speed 50 to 80, byte 11 Red Light Camera Quiet Ride 60 to 100, byte 87 Quiet Ride 35 to 60, and byte 90 Limit Speed 100 to 160. **mph** (`68=0`) put back 50, 60, 35, and 100. Byte 90 hadn't been seen converting before. The R4 and R8 notes list only bytes 5, 11, and 87, and I didn't check whether Limit Speed was Off (`0`) during those switches. Quiet Ride started at 35 here, so the 40 to 35 drift seen on the R4 and R8 didn't come up.
 
-**Index 0 on the R8W.** The app wrote `BTreqSETC:0=0` at 15:36:21 and `0=1` at 15:37:22 while our helper read the Basic and Expert tabs. Then it wrote `0=0` at 15:40:43, 10 s before the helper's first Basic row (15:40:53), and `0=1` at 15:48:58, 10 s before its first Expert row (15:49:08). All 29 Basic changes came between those two writes and all 59 Expert changes after the second, with no other index 0 write. Each write changed byte 0 only. This fits "0 Basic, 1 Expert", but no tab tap was timed, so it stays Inferred (question 133).
+**Index 0 on the R8W.** The app wrote `BTreqSETC:0=0` and `0=1` 61 s apart while our helper read the Basic and Expert tabs. Then it wrote `0=0` 10 s before the helper's first Basic row, and `0=1` 10 s before its first Expert row. All 29 Basic changes came between those two writes and all 59 Expert changes after the second, with no other index 0 write. Each write changed byte 0 only. This fits "0 Basic, 1 Expert", but no tab tap was timed, so it stays Inferred (question 133).
 
-**Restore check.** The last Settings 1 notification (16:08:22.402) matched the read at connect (15:33:19.478) in all 240 bytes, byte 0 included (`01`). The byte of every row walked also matched the app's screen before the sweep.
+**Restore check.** The last Settings 1 notification matched the read at connect in all 240 bytes, byte 0 included (`01`). The byte of every row walked also matched the app's screen before the sweep.
 
 ### Settings on the R4 and R8 (Verified, R4)
 
@@ -989,7 +989,7 @@ Side effects the detector made on its own, seen in the same notification as the 
 
 What the R4 lacks, by Settings 1 bytes that read `ff` and rows the app doesn't show: arrow colors (54 to 58), Rear K Mute Mode (79), the filter direction bytes, and bytes 193 to 195 (Rear X, K, and Ka Band Balance by the index plus 16 rule, Inferred). Bytes 61, 62, 72, 73 (MRCD and Gatso color and tone) hold values but the R4 app shows no rows for them. Verified for the bytes. That the R4 lacks the features is Inferred from the app.
 
-**Index 0.** The R4 got `BTreqSETC:0=0` at 20:19:58 and `0=1` at 20:20:58, then `0=0` at 22:47:18 and `0=1` at 22:48:20, each changing byte 0 and nothing else. The R8 got `0=0` at 20:15:19. None matched a menu change. Each pair came while our helper read the Basic tab and then the Expert tab, so "0 Basic, 1 Expert" is the lead. Inferred only, because the helper logged no tab times (question 133).
+**Index 0.** The R4 got `BTreqSETC:0=0` and `0=1` 60 s apart, then `0=0` and `0=1` 62 s apart later, each changing byte 0 and nothing else. The R8 got `0=0` once. None matched a menu change. Each pair came while our helper read the Basic tab and then the Expert tab, so "0 Basic, 1 Expert" is the lead. Inferred only, because the helper logged no tab times (question 133).
 
 **R8 read check (UI firmware 145).** On 2026-12-14 the R8 connected for 6.5 minutes. The official app read Settings 1 twice and wrote only index 0. Every value on the app's Basic tab matched its Settings 1 byte under the map above: City Mode Advanced (`03`), X Band Off, K and Ka Band On, MRCD and Gatso Off, Speed Camera Alarm On at 1000 ft, Red Light Camera On, Red Light Camera Quiet Ride 60 mph, POI Passchime Off, Quiet Ride 40 mph, Limit Speed Off, Volume 3, Voice Off, Ka Frequency Voice On, Auto Mute Alert Level 4, Auto Mute Volume 2, Quiet Ride Beep Volume 0, Display Mode Mode Display, Scan Icon Off, Left Display Speed, Alert Display Mode #1, and Dim Bright. Verified as a read. The 2026-12-15 sweep then wrote them, see Settings on the R8.
 
@@ -1028,7 +1028,7 @@ New on the R8, not written on any Uniden before. All Verified:
 | 179 | 195 | Rear X Band Balance | same, every value written |
 
 - The Rear Band Balance order is K, Ka, X, not X, K, Ka. Verified.
-- **X Band Sensitivity** is index 2, byte 2, and **K Band Sensitivity** index 3, byte 3, with the Ka codes: `0` 30% to `7` 100%. Verified in a later session on 2026-12-15 (10:47 to 10:51 Pacific). X was walked through all eight values and back to 70% (`04`). K got 30% to 90% (`00` to `03`, `05`, `06`), each changing byte 3 only. Its last two writes, 100% and back to 70%, came after the snoop log ended, so `07` on byte 3 is Inferred from X and Ka.
+- **X Band Sensitivity** is index 2, byte 2, and **K Band Sensitivity** index 3, byte 3, with the Ka codes: `0` 30% to `7` 100%. Verified in a later session on 2026-12-15. X was walked through all eight values and back to 70% (`04`). K got 30% to 90% (`00` to `03`, `05`, `06`), each changing byte 3 only. Its last two writes, 100% and back to 70%, came after the snoop log ended, so `07` on byte 3 is Inferred from X and Ka.
 - K Block1 and 2 Filter Operate Mode were written with two values each (Level 3.5 and 4.0, Level 2.5 and 3.0), the codes the R4 gave. Ka Block1 and 2 mode got Off and Weak only.
 - Not written: K Scan Range, K Block3 and User K Block1 to 4 mode, every filter frequency, and the Reset rows.
 
@@ -1040,29 +1040,29 @@ Side effects the detector made on its own, seen in the same notification as the 
 
 What the R8 app doesn't show, though the R4 or R8W app does: Auto City Mode Speed, Auto Dim Mode, Bright and Dim Brightness Set, MRCD and Gatso color and tone rows, Quiet Ride MRCD, Memory Quota, and the whole Laser section (Laser TP, Laser Gun ID, Laser Gun ID Voice, and the jammer rows). Bytes 5, 56, 57, 61, 62, 72, 73, 81, 83, 85, and 88 hold values all the same. Verified for the bytes. The Laser rows did show later the same day, once the jammers were reseated. See Laser jammer settings on the R8.
 
-**Index 0 on the R8.** Byte 0 read `00` at connect on 2026-12-15, the value the app wrote at the end of the 2026-12-14 session, so it's stored on the detector. The app wrote `BTreqSETC:0=1` at 06:50:43, after our helper read both tabs at 06:49:31 and before the first Expert change at 06:55:43. It changed byte 0 only. No tab tap was timed, so "0 Basic, 1 Expert" stays Inferred (question 133).
+**Index 0 on the R8.** Byte 0 read `00` at connect on 2026-12-15, the value the app wrote at the end of the 2026-12-14 session, so it's stored on the detector. The app wrote `BTreqSETC:0=1` after our helper read both tabs and before the first Expert change. It changed byte 0 only. No tab tap was timed, so "0 Basic, 1 Expert" stays Inferred (question 133).
 
 ```text
 BTreqSETC:177=5
           177     Rear K Band Balance, Settings 1 byte 193
-              5   80%. R8, 07:05:18
+              5   80%. R8
 then:
   +0.03 s  RDrespACK
   +0.20 s  Settings 1 notify, byte 193 now 05
   +0.26 s  RDrptSETC:1
 ```
 
-Alerts seen during the sweep, parked. A K signal at 24.151 to 24.153 GHz came in twice (07:59 and 08:33) while Rear K Mute Mode was On:
+Alerts seen during the sweep, parked. A K signal at 24.151 to 24.153 GHz came in twice while Rear K Mute Mode was On:
 
 ```text
 1,00,K,7,131,24.1510,R,1&0&0&0    first frame, rear, not muted
 1,00,K,7,131,24.1510,R,2&0&0&0    same second, field 7 = 2 with no command sent
-1,00,K,8,164,24.1520,S,1&0&0&0    08:33:49, direction side, field 7 back to 1
+1,00,K,8,164,24.1520,S,1&0&0&0    direction side, field 7 back to 1
 ```
 
 - The R8 sends `R` and `S` in field 6. Verified.
 - With no app command, rear frames went to `2` within a second and stayed there almost every time, and side frames were mostly `1`. That fits Rear K Mute Mode muting rear K. Inferred, nobody watched the detector's screen (question 141).
-- On 2026-12-15 a rear K frame went from `1` to `2` in 0.53 s with no command while Rear K Mute Mode was On (10:18:41). After `BTreqSETC:79=0` (Off) at 10:19:07, every rear K frame that no app had muted stayed `1`, 12 of 12 (9 in the snoop log, 3 in an iPhone app log). Still Inferred, the screen wasn't recorded.
+- On 2026-12-15 a rear K frame went from `1` to `2` in 0.53 s with no command while Rear K Mute Mode was On. After `BTreqSETC:79=0` (Off), every rear K frame that no app had muted stayed `1`, 12 of 12 (9 in the snoop log, 3 in an iPhone app log). Still Inferred, the screen wasn't recorded.
 
 ## Laser jammer settings (Verified, R8W)
 
@@ -1090,7 +1090,7 @@ An R8W with Uniden laser jammers connected. The official app shows the jammer co
 ```text
 BTreqSETC:20=0
           20      Laser TP
-             0    Off. R8W with jammers, 10:40:12
+             0    Off. R8W with jammers
 then:
   +0.08 s  RDrespACK
   +0.18 s  Settings 1 notify:
@@ -1104,7 +1104,7 @@ then:
 ```text
 BTreqSETC:174=0
           174     Power Button Rx Mode, Settings 1 byte 190
-              0   Toggle. Byte 190 went 05 (30sec) to 00. R8W, 11:39:48
+              0   Toggle. Byte 190 went 05 (30sec) to 00. R8W
 ```
 
 ### Laser jammer settings on the R4 (Verified, R4)
@@ -1135,7 +1135,7 @@ Each write got `RDrespACK`, then Settings 1, then `RDrptSETC:1`.
 ```text
 BTreqSETC:20=1
           20      Laser TP
-             1    On. R4, 22:14:31
+             1    On. R4
 then:
   +0.04 s  RDrespACK
   +0.19 s  Settings 1 notify:
@@ -1158,45 +1158,45 @@ Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, the official a
 - In Pulse mode (5 s on time) the gun fired long enough that the jammers stopped jamming by ear. Field 8 stayed `0`, byte 21 stayed `01`, and nothing came on Response, but field 1 went from `02` to `01` at the 5 s mark. That's the R4's only report of Pulse mode's automatic disarm. Verified, see Laser on the R4.
 
 ```text
-06:10:20.481  alert  1,02,LASER,5,0,1,0,1,0&0&0&0      laser gun 1, Constant, field 8 = 0 armed
-06:10:22.318  rx     RDrptMUTE:4=1                        unprompted, mute pressed on the R4
-06:10:22.339  rx     Settings 1, byte 21  00 -> 02        Receive
-06:10:34.335  alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     field 8 = -1 receive only
-06:11:26.975  rx     RDrptMUTE:3=1                        unprompted, mode put back on the R4. No Settings 1 this time
-06:11:36.498  tx     BTreqMUTE:1                          app mute during laser
++0.000        alert  1,02,LASER,5,0,1,0,1,0&0&0&0      laser gun 1, Constant, field 8 = 0 armed
++1.837        rx     RDrptMUTE:4=1                        unprompted, mute pressed on the R4
++1.858        rx     Settings 1, byte 21  00 -> 02        Receive
++13.854       alert  1,01,LASER,5,0,1,0,1,-1&0&0&0     field 8 = -1 receive only
++66.494       rx     RDrptMUTE:3=1                        unprompted, mode put back on the R4. No Settings 1 this time
++76.017       tx     BTreqMUTE:1                          app mute during laser
                      RDrespACK, RDrptMUTE:1=1             field 7 -> 2, field 8 stays 0
-06:11:43.781  tx     BTreqMUTE:0                          app unmute
++83.300       tx     BTreqMUTE:0                          app unmute
                      RDrespACK, RDrptMUTE:0=1             field 7 -> 1
-06:12:09.944  rx     Settings 1, byte 21  02 -> 01        Pulse set on the R4's menu, no app write
-06:12:44.270  tx     BTreqMUTE:4                          jammers to receive only
++109.463      rx     Settings 1, byte 21  02 -> 01        Pulse set on the R4's menu, no app write
++143.789      tx     BTreqMUTE:4                          jammers to receive only
                      RDrespACK                            no RDrptMUTE
                      Settings 1, byte 21  01 -> 02        next laser record field 8 = -1
-06:13:28.062  tx     BTreqMUTE:3                          jammers back
++187.581      tx     BTreqMUTE:3                          jammers back
                      RDrespACK                            no RDrptMUTE
                      Settings 1, byte 21  02 -> 01        Pulse again, field 8 -> 0
-06:13:32      tx     BTreqMUTE:4                          byte 21 -> 02
-06:13:36      tx     BTreqMUTE:3                          byte 21 -> 01
-06:13:39      tx     BTreqMUTE:4                          byte 21 -> 02
++192          tx     BTreqMUTE:4                          byte 21 -> 02
++196          tx     BTreqMUTE:3                          byte 21 -> 01
++199          tx     BTreqMUTE:4                          byte 21 -> 02
 ```
 
 On the R8 the Laser TP byte read `00` and the jammer bytes `ff`, the same as the R4 with Laser TP Off. Byte 19 (Laser Gun ID) read `01` and byte 138 (Laser Gun ID Voice) `00`. On 2026-12-15 the official app's Expert tab showed a Laser heading with no rows under it, not even the Laser TP switch, so the app couldn't turn the jammer settings on for this R8. Later that day, with the jammers reseated, it showed the Laser rows and the R8's jammer indices were Verified. See Laser jammer settings on the R8.
 
 ### Laser TP on the R8 with no jammers (Seen once, R8)
 
-On 2026-12-15 Laser TP was turned On and later Off on the R8's own menu, since the app showed no Laser rows then. With Laser TP On, a laser shot put "laser interface disconnected" on the R8's screen and gave no laser alert, by my notes. Then the R8 was power cycled with the jammers unplugged, and laser alerts came through as normal. From the official Android app's snoop log (Pacific):
+On 2026-12-15 Laser TP was turned On and later Off on the R8's own menu, since the app showed no Laser rows then. With Laser TP On, a laser shot put "laser interface disconnected" on the R8's screen and gave no laser alert, by my notes. Then the R8 was power cycled with the jammers unplugged, and laser alerts came through as normal. From the official Android app's snoop log, seconds from the first line:
 
 ```text
-10:18:12.664  Settings 1 notify   byte 20 00 -> 01, Laser TP On. Bytes 21 to 27, 139, 140, 190 to 192 from ff to values. No app write
-10:20:34.727  alert  0&0&0&0      all clear with no alert before it
-10:21:41.443  alert  0&0&0&0      the same again
-10:21:47.444  Settings 1 notify   byte 20 01 -> 00, Laser TP Off. The same bytes back to ff. No app write
++0.000        Settings 1 notify   byte 20 00 -> 01, Laser TP On. Bytes 21 to 27, 139, 140, 190 to 192 from ff to values. No app write
++142.063      alert  0&0&0&0      all clear with no alert before it
++208.779      alert  0&0&0&0      the same again
++214.780      Settings 1 notify   byte 20 01 -> 00, Laser TP Off. The same bytes back to ff. No app write
               (power cycle, jammers unplugged, new connection)
-10:22:08.880  0x2A28 read         R8/145/113/126/107/20261110/999/999/113
-10:22:09.448  Settings 1 read     byte 18 ff -> 01, byte 20 00 -> ff
-10:22:12.973  alert  1,01,LASER,8,0,1,0,1&0&0&0    first laser alert
++236.216      0x2A28 read         R8/145/113/126/107/20261110/999/999/113
++236.784      Settings 1 read     byte 18 ff -> 01, byte 20 00 -> ff
++240.309      alert  1,01,LASER,8,0,1,0,1&0&0&0    first laser alert
 ```
 
-- The 10:18:12 notification is the first Settings 1 value since 09:09, compared against the table from then. No app write came in between.
+- This notification is the first Settings 1 value since the earlier session, compared against the table from then. No app write came in between.
 - While Laser TP was On, the R8 sent no laser record, nothing on Response, and no change in telemetry. The only alert traffic was two `0&0&0&0` notifications with no alert before them. That they mark the shots is Inferred: the times fit, but no shot times were noted.
 - So nothing we've captured carries the jammer link state, and the screen's "laser interface disconnected" has no Bluetooth message of its own. Open, question 143.
 - After the power cycle, byte 20 (Laser TP) read `ff` where it had read `00`, and byte 18 read `01` where it had read `ff`. Byte 18 isn't in the map and is `ff` on the R8W. Seen once (question 144).
@@ -1204,7 +1204,7 @@ On 2026-12-15 Laser TP was turned On and later Off on the R8's own menu, since t
 
 ### Laser jammer settings on the R8 (Verified, R8)
 
-Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser jammers were reseated. The official app on Android with the snoop log on. At connect Settings 1 read Laser TP On (byte 20 `01`) and Constant Mode, and the app's Expert tab showed Laser rows. The sweep helper listed Laser Gun ID, Laser Gun ID Voice, Laser TP, Laser TP Mode, Laser TP1 to TP6 Setting, Power Button Rx Mode, and Any Button Rx Mode. Every one of them except Laser Gun ID and the Laser TP switch was walked through every value and put back.
+Our R8 (UI firmware 145) on 2026-12-15, after the laser jammers were reseated. The official app on Android with the snoop log on. At connect Settings 1 read Laser TP On (byte 20 `01`) and Constant Mode, and the app's Expert tab showed Laser rows. The sweep helper listed Laser Gun ID, Laser Gun ID Voice, Laser TP, Laser TP Mode, Laser TP1 to TP6 Setting, Power Button Rx Mode, and Any Button Rx Mode. Every one of them except Laser Gun ID and the Laser TP switch was walked through every value and put back.
 
 43 `BTreqSETC` writes for the Laser rows and 43 timed notes, each note matched to one write within 1 s. Every write got `RDrespACK`, then a Settings 1 notification that changed only the byte below, then `RDrptSETC:1`. Verified.
 
@@ -1225,7 +1225,7 @@ Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser 
 ```text
 BTreqSETC:21=2
           21      Laser TP Mode, Settings 1 byte 21
-             2    Receive Mode. R8, 10:33:27
+             2    Receive Mode. R8
 then:
   +0.03 s  RDrespACK
   +0.18 s  Settings 1 notify, byte 21 01 -> 02

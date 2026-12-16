@@ -128,10 +128,10 @@ Phone to ALP, on `7fa87482`. Reply: a 2-byte notification on the same characteri
 | 0 | 2 | PIN | 2 bytes for the PIN we used. Encoding not documented here |
 
 ```text
-XX XX      PIN write, withheld. 09:24:20.075
+XX XX      PIN write, withheld
 ```
 
-- **A wrong PIN is rejected fast.** The reply came 81 ms after the wrong PIN (09:24:10.634 to 09:24:10.715) and 96 ms after the right one. The two replies differ.
+- **A wrong PIN is rejected fast.** The reply came 81 ms after the wrong PIN and 96 ms after the right one. The two replies differ.
 - **After a wrong PIN the link stays up** and the ALP sends nothing else. The right PIN 9.4 s later was accepted at once. One wrong try caused no lockout and no delay. What several wrong tries do is open.
 - With the accepting reply the ALP also sends `10 01 06` on `7fa88583`, 2 ms earlier.
 
@@ -149,7 +149,7 @@ Phone to ALP, once, 5 ms after `91 01`. The ALP sent `9B 06` 58 ms later.
 ```text
 04 05 09 12
 04 05 09      meaning open
-         12   ck: 04 + 05 + 09 = 12. 09:24:20.427
+         12   ck: 04 + 05 + 09 = 12
 ```
 
 - Whether the ALP needs it before it streams is open.
@@ -168,7 +168,7 @@ Phone to ALP, every 2.0 s for the whole session. No direct reply.
 ```text
 E0 01 00 61
 E0 01 00      meaning open
-         61   ck: E0 + 01 + 00 = E1, AND 7F = 61. 09:24:21.207, first one
+         61   ck: E0 + 01 + 00 = E1, AND 7F = 61, first one
 ```
 
 - The ALP kept streaming for 2.6 minutes with this every 2 s. Whether it needs it, and how long it can stop, is open.
@@ -187,10 +187,10 @@ Phone to ALP. Steps to the next profile. It carries no profile number. Reply: `9
 ```text
 E0 0D 00 6D
 E0 0D 00      next profile
-         6D   ck. 09:24:40.798, C to A. Reply 90 11 00 21 at 09:24:41.305
+         6D   ck. C to A. Reply 90 11 00 21 about 0.5 s later
 ```
 
-- Three writes moved the ALP from C to A, to B, and back to C (09:24:40.798, 09:24:43.116, 09:24:45.219).
+- Three writes moved the ALP from C to A, to B, and back to C.
 
 ### ALP to phone
 
@@ -213,7 +213,7 @@ ALP to phone, on `7fa88583`, once, 2 ms before the accepting PIN reply. Not sent
 | 0 | 3 | value | `10 01 06`. No checksum. Meaning open |
 
 ```text
-10 01 06      09:24:20.169. A version number is one guess, open
+10 01 06      A version number is one guess, open
 ```
 
 #### `91 01` Ready (Verified)
@@ -231,7 +231,7 @@ ALP to phone, once, 0.25 s after the PIN is accepted. The first frame on the dat
 91 01 00 00 12
 91 01            ready after the PIN
       00 00      meaning open
-            12   ck. 09:24:20.422
+            12   ck
 ```
 
 #### `9B 06` Identity (Verified as sent)
@@ -246,7 +246,7 @@ ALP to phone, three copies within 0.1 s, 58 ms after `04 05 09 12`.
 | 9 | 5 | data | meaning open |
 | 14 | 1 | ck | |
 
-Example withheld. First copy at 09:24:20.485.
+Example withheld.
 
 #### `97 05` Start up block (Verified as sent)
 
@@ -259,7 +259,7 @@ ALP to phone, three copies within 0.1 s, about 2 s after the PIN.
 | 2 | 8 | data | meaning open. Withheld until we know it isn't per-unit |
 | 10 | 1 | ck | |
 
-Example withheld. First copy at 09:24:22.344.
+Example withheld.
 
 #### `90 03` Idle status (Verified)
 
@@ -276,7 +276,7 @@ ALP to phone, about every 0.81 s (median of 72) while no laser is seen.
 90 03 00 13
 90 03         idle status
       00      the only value seen
-         13   ck. 09:24:40.103
+         13   ck
 ```
 
 - It stops during laser and comes back 1 to 180 ms after the last laser frame. That is the only sign a laser event ended.
@@ -294,7 +294,7 @@ ALP to phone, three times in 2.2 s at start up, then once after each profile cha
 | 3 | 1 | ck | `12` |
 
 ```text
-90 02 00 12      09:24:41.312, after the step to profile A. Meaning open
+90 02 00 12      After the step to profile A. Meaning open
 ```
 
 - Don't treat it as a lasting state change until its meaning is known.
@@ -314,15 +314,15 @@ ALP to phone, twice within 30 ms, about 0.5 s after each `E0 0D 00 6D`. Also sen
 90 11 00 21
 90 11         profile
       00      A
-         21   ck. 09:24:41.305, after the first step from C
+         21   ck, after the first step from C
 ```
 
 | Step | Sent | Reply |
 |---|---|---|
-| start up | none | `90 11 02 23` at 09:24:27.415, C |
-| 1 | 09:24:40.798 | `90 11 00 21` at 09:24:41.305, A |
-| 2 | 09:24:43.116 | `90 11 01 22` at 09:24:43.643, B |
-| 3 | 09:24:45.219 | `90 11 02 23` at 09:24:45.684, C |
+| start up | none | `90 11 02 23`, C |
+| 1 | first write | `90 11 00 21`, A |
+| 2 | second write | `90 11 01 22`, B |
+| 3 | third write | `90 11 02 23`, C |
 
 - The letters come from the order of the taps and the client's labels, not from the ALP's own indicator. That `00`, `01`, `02` are A, B, C is Verified for the values and the order. A look at the ALP's own indicator would close it.
 
@@ -341,7 +341,7 @@ ALP to phone, right after each `90 11`.
 90 0D 02 1F
 90 0D         profile value
       02      profile B
-         1F   ck. 09:24:43.675
+         1F   ck
 ```
 
 #### `92 0A` and `92 32` Profile blocks (Verified as sent)
@@ -360,7 +360,7 @@ ALP to phone, at start up and after each profile change. Six bytes each.
 92 0A               profile block
       05            sub-field, changes with the profile
          0A 00      0A in C. 04 in A and B
-               2B   ck. 09:24:45.715, after the step to C
+               2B   ck, after the step to C
 ```
 
 | Frame | A | B | C |
@@ -369,7 +369,7 @@ ALP to phone, at start up and after each profile change. Six bytes each.
 | `92 0A 16` | `01 00` | `01 00` | `01 00` |
 | `92 0A 05` | `04 00` | `04 00` | `0A 00` |
 
-- `92 32 2D 50 01 42` came four times at start up only (09:24:27.421 to 09:24:27.594).
+- `92 32 2D 50 01 42` came four times at start up only.
 - These are probably per-profile settings. Inferred.
 
 #### `90 06`, `90 07` Laser (Verified)
@@ -392,7 +392,7 @@ ALP to phone, about every 0.21 s (209 ms median, 4.8 per second) for as long as 
 90            hdr
    06         front
       0E      LTI TruSpeed S, real gun
-         24   ck: 90 + 06 + 0E = A4, AND 7F = 24. 09:24:53.663, first frame of shot 1
+         24   ck: 90 + 06 + 0E = A4, AND 7F = 24, first frame of shot 1
 ```
 
 - All six front shots were `06` and all six rear shots were `07`. 232 front frames and 242 rear frames in all.
@@ -424,17 +424,17 @@ Twelve shots on 2026-12-14, each front then rear. A real LTI TruSpeed S, then fi
 
 | `gun` | Source | Front frame | Rear frame | Frames (front, rear) | Shots |
 |---|---|---|---|---|---|
-| `0E` | LTI TruSpeed S | `90 06 0E 24` | `90 07 0E 25` | 51, 47 | 1 at 09:24:53.663, 2 at 09:25:05.424 |
+| `0E` | LTI TruSpeed S | `90 06 0E 24` | `90 07 0E 25` | 51, 47 | shots 1 and 2 |
 
 ### Tester buttons (Verified for the button)
 
-| `gun` | Tester button | Front frame | Rear frame | Frames (front, rear) | Front shot | Rear shot |
-|---|---|---|---|---|---|---|
-| `0A` | TruSpeed/TruCam | `90 06 0A 20` | `90 07 0A 21` | 39, 43 | 09:25:21.562 | 09:26:01.462 |
-| `04` | PL3/PL4/ProLite+ | `90 06 04 1A` | `90 07 04 1B` | 35, 35 | 09:25:29.994 | 09:26:10.524 |
-| `1F` | PL2/Laser Atlanta | `90 06 1F 35` | `90 07 1F 36` | 36, 45 | 09:25:37.645 | 09:26:19.944 |
-| `12` | Stalker/StalkerLR | `90 06 12 28` | `90 07 12 29` | 37, 38 | 09:25:45.235 | 09:26:29.453 |
-| `01` | LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` | 34, 34 | 09:25:53.032 | 09:26:37.464 |
+| `gun` | Tester button | Front frame | Rear frame | Frames (front, rear) |
+|---|---|---|---|---|
+| `0A` | TruSpeed/TruCam | `90 06 0A 20` | `90 07 0A 21` | 39, 43 |
+| `04` | PL3/PL4/ProLite+ | `90 06 04 1A` | `90 07 04 1B` | 35, 35 |
+| `1F` | PL2/Laser Atlanta | `90 06 1F 35` | `90 07 1F 36` | 36, 45 |
+| `12` | Stalker/StalkerLR | `90 06 12 28` | `90 07 12 29` | 37, 38 |
+| `01` | LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` | 34, 34 |
 
 - The button to ID mapping comes from the order the buttons were pressed, the same order front and rear, with 0.6 to 2.6 s gaps between buttons. Verified for these buttons on this tester.
 - Whether a real gun of each family gives the same ID is Inferred, and only the LTI TruSpeed S has been checked.

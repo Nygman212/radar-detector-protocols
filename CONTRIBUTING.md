@@ -56,6 +56,7 @@ Step-by-step instructions for Android, nRF Connect, and iOS are in `CAPTURING.md
 
 - Plain English, American spelling, short sentences.
 - No semicolons and no em dashes.
+- Give the capture date and the firmware or app version, not the time of day. Keep durations and protocol timing a developer needs, like "acks in about 60 ms".
 - Every fact gets one tag: Verified (seen working on a real detector), Inferred (from patterns or published sources), or Documented by the manufacturer (stated in the maker's own manual, support page, or spec). No evidence details after the tag. Put the source link in the sentence before it.
 - Things I don't know yet go in `OPEN-QUESTIONS.md`, with the test that would answer them.
 - Keep `PROTOCOL.md` and `opcodes.yaml` in step.

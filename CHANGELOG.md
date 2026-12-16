@@ -2,9 +2,18 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.2 (2026-12-16)
+
+A documentation pass. The docs now give the capture date and the firmware or app version, not the time of day, because developers need what we know and not when we captured it. No byte values, tables, or test vector data changed.
+
+- Removed clock times of our sessions from every page, the changelog, and the `source:` labels in the test vectors. Where a time anchored evidence it now names the date and the firmware or app version.
+- Kept durations and protocol timing, like acks in about 60 ms and resend intervals. Trace excerpts that had a clock column now show seconds from the first line.
+- TMG page: now says plainly that it is partial, early captures from one CPU with no heads connected, and lists what is verified so far.
+- `CONTRIBUTING.md`: new style rule, give the capture date and the firmware or app version, not the time of day.
+
 ## 0.11.1 (2026-12-16)
 
-A pass over the repo against bugs found in three third-party clients on 2026-12-16 (a dash display, an Android app, and an iPhone app), each with a Radenso DS1, a Valentine One Gen1, or a Redline Ci 360c. For each bug we checked whether the fact a developer needed was missing, unclear, hard to find, or wrong here, and fixed the page. New facts come from the Gen1 capture already on disk and from the iPhone client's raw logs of our DS1 (12:10 to 12:12 Pacific) and our Ci on a drive (13:03 to 13:14).
+A pass over the repo against bugs found in three third-party clients on 2026-12-16 (a dash display, an Android app, and an iPhone app), each with a Radenso DS1, a Valentine One Gen1, or a Redline Ci 360c. For each bug we checked whether the fact a developer needed was missing, unclear, hard to find, or wrong here, and fixed the page. New facts come from the Gen1 capture already on disk and from the iPhone client's raw logs of our DS1 and our Ci on a drive.
 
 - Radenso DS1, corrected: mute writes are not always silent. The iPhone client got `RDrespACK` and then `RDrptMUTE:<arg>=1` on Response after 3 of 3 mute and unmute writes. The display earlier the same day got none. Verified. Question 166 asks why. Lockout and setting writes still got no reply.
 - Radenso DS1: an unbonded DS1 refuses the first notify write with ATT error 15 and drops the link 4 ms later, 4 times in 9 s. Verified. Clients should show connected only once alerts can flow.
@@ -17,7 +26,7 @@ A pass over the repo against bugs found in three third-party clients on 2026-12-
 
 ## 0.11.0 (2026-12-16)
 
-Three of our own devices on 2026-12-16, parked, Pacific time: the Radenso DS1 from 07:40 to 09:25 (an Android HCI snoop log of Radenso's app, then a third-party display's logs), a Valentine One Gen1 through a V1connection LE module from 10:40 to 11:33 (an Android HCI snoop log of V1connection), and a TMG laser jammer from 10:08 to 10:18 (an Android HCI snoop log of TMG Defender Lite).
+Three of our own devices on 2026-12-16, parked: the Radenso DS1 (an Android HCI snoop log of Radenso's app, then a third-party display's logs), a Valentine One Gen1 through a V1connection LE module (an Android HCI snoop log of V1connection), and a TMG laser jammer (an Android HCI snoop log of TMG Defender Lite).
 
 - Radenso DS1: `BTreqMMEM:1,<f>` and `:0,<f>` lock out and unlock K and Ka. Verified, 4 clean lock and unlock cycles on K plus 2 more K lockouts, and 2 cycles on Ka. `<f>` is alert field 5 with the dot removed and the last digit dropped. A 1 MHz mismatch was accepted. Without a GPS fix the DS1 ignores the command, and its own double press is two single presses. Stored lockouts survive a power cycle and apply again once the fix returns.
 - Radenso DS1: alert field 7 states Verified: `1` audible, `2` muted, `3` locked out, `4` auto lockout. A button lockout applies on the next pass. A mute sent to a locked-out slot is kept and shows as `2` after the unlock.
@@ -44,7 +53,7 @@ Three of our own devices on 2026-12-16, parked, Pacific time: the Radenso DS1 fr
 
 ## 0.10.14 (2026-12-15)
 
-Our Redline Ci 360c on 2026-12-15, three logs from a third-party iPhone client that records every raw detector frame, 15:44 to 16:26 Pacific. Every claim below was checked against the raw notification hex.
+Our Redline Ci 360c on 2026-12-15, three logs from a third-party iPhone client that records every raw detector frame. Every claim below was checked against the raw notification hex.
 
 - Redline Ci 360c mute button: each press sends `F5 02 80 01`, 6 of 6. On a live alert, `99` went `0B` to `0F` 3 and 22 ms later, and the phone sent no mute frame. Verified, 2 of 2. A press with no alert changed nothing, 2 of 2. Status went back to `0B` 7.3 s and 22.6 s after the alerts cleared, and held through a 12.6 s all clear. With alerts live at 2.6 to 6.6 mph, status stayed `0B`, so no low speed mute showed in `99`. Verified.
 - Redline Ci 360c own-button unlock: two presses on a locked-out K at 24.070 GHz, and 0.30 s after the second the record got bit 5 back. Status stayed `0B` and the phone sent no `80`, `81`, or `9E`. Verified, 1 of 1. The Redline 360c in 0.10.12 was the other way round: the phone sent `80` or `81` and no button frame came.
@@ -58,7 +67,7 @@ Our Redline Ci 360c on 2026-12-15, three logs from a third-party iPhone client t
 
 ## 0.10.13 (2026-12-15)
 
-Our R8W (UI firmware 144) on 2026-12-15, 15:33 to 16:10 Pacific. The official Android app with an HCI snoop log re-walked the rows the first R8W sweep missed. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
+Our R8W (UI firmware 144) on 2026-12-15. The official Android app with an HCI snoop log re-walked the rows the first R8W sweep missed. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
 
 - New section, R8W re-sweep. Written and Verified on the R8W: City Mode (1), Auto City Mode Speed (5), Speed Unit (68), X, K, and Ka Band (15 to 17), K POP, MRCD, Gatso, Ka POP (28 to 31), K and Ka Band Filter and TSF (32 to 34), Ka Frequency Voice (14), Rear K, Ka, and X Band Balance (177 to 179, bytes 193 to 195, every value), K Block1 and 3 mode (141, 149, bytes 141, 153), and K Block1 to 3 direction (142, 146, 150, bytes 142, 148, 154). Same indices, bytes, and codes as the R4 and R8. No differences.
 - 92 `BTreqSETC` writes and 88 timed notes. All 88 notes matched a write within -0.2 to +0.7 s. All 92 writes got `RDrespACK` (+35 to +101 ms), Settings 1 (+143 to +212 ms), then `BTdnSDSTR:1` (+221 to +342 ms). No `RDrptSETC`. The four writes with no note were index 0.
@@ -79,7 +88,7 @@ Our Redline 360c, R8, and R4W on 2026-12-15, outdoors, with the Bench Logger app
 
 ## 0.10.11 (2026-12-15)
 
-Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser jammers were reseated. The official Android app with an HCI snoop log walked the Laser rows, then X and K Band Sensitivity. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
+Our R8 (UI firmware 145) on 2026-12-15, after the laser jammers were reseated. The official Android app with an HCI snoop log walked the Laser rows, then X and K Band Sensitivity. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
 
 - New section, Laser jammer settings on the R8. With the jammers reseated the R8 read Laser TP On at connect and the app showed the Laser rows. Laser TP Mode (21), Laser TP1 to TP6 Setting (22 to 27, all five values on all six), Laser Gun ID Voice (138), Power Button Rx Mode (174, byte 190), and Any Button Rx Mode (175, byte 191) use the same indices, bytes, and codes as the R4 and R8W. 43 of 43 writes. No differences and no side effects. Verified.
 - X Band Sensitivity is index 2 and K Band Sensitivity index 3, with the Ka codes, `0` 30% to `7` 100%. X got every value. K got 30% to 90%, because its last two writes came after the snoop log ended. Verified on the R8.
@@ -95,7 +104,7 @@ Our R8 (UI firmware 145) on 2026-12-15, 10:30 to 10:52 Pacific, after the laser 
 
 ## 0.10.10 (2026-12-15)
 
-Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, two iPhone app logs that record every raw detector string, 10:55 to 11:06 Pacific. Settings 1 changed for TP1 Front Rx and TP2 Rear Rx between the sessions.
+Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, two iPhone app logs that record every raw detector string. Settings 1 changed for TP1 Front Rx and TP2 Rear Rx between the sessions.
 
 - New section under Laser on the R4, Which jammer head saw the laser. With TP1 set to Front Rx and TP2 to Rear Rx, shots at the front head and at the rear head gave the same field 6 and field 8 (`0`), and an earlier single head set up as rear did too. No laser record says which head saw it. Verified for three shots, and consistent with the earlier session. Clients should not draw a front or rear arrow for Uniden laser from field 6 `0`. R-Tach shows no direction either. Seen once.
 - Response `15005991` sent only `00 00`, 535 notifications, through every laser shot and head change. No jammer link or head data there. Verified across two logs.
@@ -104,7 +113,7 @@ Our R4 (UI firmware 143) with Uniden laser jammers on 2026-12-15, two iPhone app
 
 ## 0.10.9 (2026-12-15)
 
-Our R8 (UI firmware 145), parked, on 2026-12-15: the official Android app with an HCI snoop log from 10:16 Pacific, then an iPhone app log that records every raw detector string, 10:23 to 10:24. Laser TP was tried On with no working jammer link, then the R8 was power cycled with the jammers unplugged.
+Our R8 (UI firmware 145), parked, on 2026-12-15: the official Android app with an HCI snoop log, then an iPhone app log that records every raw detector string. Laser TP was tried On with no working jammer link, then the R8 was power cycled with the jammers unplugged.
 
 - Uniden R8 mute and unmute: `BTreqMUTE:1` and `:0` get `RDrespACK`, then `RDrptMUTE:1=1` or `:0=1`, as notifications on Response `5987b4ef`. Never `BTdnGDEND`. Verified, 11 of 11 (8 in the snoop log, 3 in the iPhone log) on K, Ka, and laser. `RDrespACK` +30 to +54 ms, `RDrptMUTE` +37 to +69 ms after the write. Then no alert notifications for 2.03 to 2.10 s, as on the R4. This was the lead in question 80.
 - The R8's own mute button sends nothing on Response. Verified, 6 of 6 presses on K, Ka, and laser. Field 7 changes in the alert records, after a 2.39 to 2.68 s pause in notifications.

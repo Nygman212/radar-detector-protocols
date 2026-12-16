@@ -88,8 +88,8 @@ Then match each mark to the frames around it, looking a few seconds before the m
 ## What a good excerpt looks like
 
 ```text
-12:00:00.120  app -> detector  write 0x22  F5 02 9E 01
-12:00:00.231  detector -> app  notify 0x24 F5 02 9E 01
++0.000  app -> detector  write 0x22  F5 02 9E 01
++0.111  detector -> app  notify 0x24 F5 02 9E 01
 ```
 
 Then say what you saw and heard: "Ka alert on screen, tone stopped" or "no change." Send it with the **Capture report** issue template. See `CONTRIBUTING.md` for the rest.
