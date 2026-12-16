@@ -1,6 +1,6 @@
 # Radar detector protocols
 
-How Bluetooth LE radar detectors, and one laser jammer, talk to apps and displays. Written for developers who want to build their own app, display, or integration for a detector they own. For each detector it covers:
+How Bluetooth LE radar detectors, and two laser jammers, talk to apps and displays. One jammer, the TMG, uses classic Bluetooth instead of LE. Written for developers who want to build their own app, display, or integration for a detector they own. For each detector it covers:
 
 - **Connecting:** how to find it, which services to use, pairing, and any login it needs.
 - **Reading alerts:** band, frequency, signal strength, direction, laser details, and mute or lockout state.
@@ -22,6 +22,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 |---|---|---|
 | Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app sweeps of the R8W and R4. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
+| Valentine One Gen1 | [`valentine-one/GEN1.md`](valentine-one/GEN1.md) | Through a V1connection LE module, firmware V3.8945. Same ESP packets. Laser shows only in display data, never in the alert table. Mode letters, region bits, and mute confirmed. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, marker, and K filter maps are confirmed, with band labels from the official app. No unmute. Lockout and unlock (`80`, `81`) confirmed. Direction is Inferred. Laser `r0` is open. |
 | Escort Max 360c Mk II | [`escort/`](escort/PROTOCOL.md) | Same layout and pre-login step as the Redline 360c. Services, identity, Ka and K alerts, and every setting, band, marker, and K filter write confirmed with the official app. Direction is Inferred. Mute is open. |
 | Escort Redline Ci 360c | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol as the Redline 360c, tested through a third-party client. Laser gun ID in r1, the laser shifter setting, locked-out alerts, band bits, keypad setting pushes, and the speed limit in mph are confirmed. Mute and lockout with its own button confirmed. Every session so far ended in a link drop, cause open. App mute is open. |
@@ -29,8 +30,9 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts, and the full settings, band, and marker maps with writes are confirmed. Mute and lockout are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, all 17 settings, markers, and the band block are confirmed. |
 | Cobra RAD 490i | [`cobra/`](cobra/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts with pulse rate, mute, the settings map with writes, and the band bits are confirmed. No GPS. Sends family byte `00`, so identify it by name or service. Unmute and lockout are open. |
-| Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. Laser alerts, mute, and unmute confirmed. Poll alerts and telemetry. Radar alert text is open. |
+| Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. K, Ka, and laser alerts, mute, unmute, lockout, and unlock confirmed. Lockout needs a GPS fix. No reply text. Poll alerts and telemetry. |
 | AntiLaser Priority (ALP) | [`alp/`](alp/PROTOCOL.md) | A laser jammer, not a detector. Short binary frames with a 7-bit checksum behind a PIN. Laser front and rear with a gun ID, and profile A, B, C confirmed. PIN bytes withheld. Disarm, jam states, park mode, and settings are open. |
+| TMG | [`tmg/`](tmg/PROTOCOL.md) | A laser jammer. Early and partial. Classic Bluetooth serial, not LE. Pairing, the firmware banner, the heartbeat, and the app's frames are confirmed. The unit ignored every command on our bench, so what the commands do is open. |
 | Escort M2 dash cam | [`escort/M2.md`](escort/M2.md) | Not a detector. Its own `AA 55` frames over BLE. Framing, 19 settings, the Wi-Fi access point switch, driver ID, and SD card commands confirmed. |
 
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
@@ -43,6 +45,7 @@ Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).
 CONCEPTS.md                shared ideas: connection, pairing, framing, checksums, login
 CLIENT-GUIDE.md            client behavior: connecting, mute, lockout, alerts, settings, testing
 <brand>/PROTOCOL.md        the detector page, for people
+valentine-one/GEN1.md      the Valentine One Gen1 through a V1connection LE
 <brand>/opcodes.yaml       the same facts, for code
 clients/<brand>/           reference client.py and decoder.py for each brand
 clients/escort/m2.py       decoder for the Escort M2 dash cam
@@ -141,7 +144,7 @@ Corrections are just as welcome as new captures. If your detector disagrees with
 
 ## Not affiliated
 
-Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort, Cobra, Cedar Electronics, or AntiLaser Priority. Product names are trademarks of their owners. The Valentine One folder works in connection with Valentine's ESP Serial Protocol, which belongs to Valentine Research, Inc.
+Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort, Cobra, Cedar Electronics, AntiLaser Priority, or the makers of TMG. Product names are trademarks of their owners. The Valentine One folder works in connection with Valentine's ESP Serial Protocol, which belongs to Valentine Research, Inc.
 
 ## License
 

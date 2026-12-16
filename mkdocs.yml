@@ -51,8 +51,10 @@ nav:
       - Uniden: uniden/PROTOCOL.md
       - Radenso DS1: radenso-ds1/PROTOCOL.md
       - Valentine One: valentine-one/PROTOCOL.md
+      - Valentine One Gen1: valentine-one/GEN1.md
   - Laser jammers:
       - AntiLaser Priority (ALP): alp/PROTOCOL.md
+      - TMG (partial): tmg/PROTOCOL.md
   - Coverage: COVERAGE.md
   - Open questions: OPEN-QUESTIONS.md
   - Capturing: CAPTURING.md

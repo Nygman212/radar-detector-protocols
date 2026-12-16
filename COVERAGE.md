@@ -17,9 +17,11 @@ Every page uses the reference format: direction, byte table, and a captured exam
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
 | Uniden | 19 | 16 | 2 | 1 | all five models | 88 values, 27 commands, 64 setting offsets |
-| Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
+| Radenso DS1 | 7 | 6 | 1 | 0 | DS1 | 13 values, 7 commands |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
+| Valentine One Gen1 | 12 | 11 | 1 | 0 | none tested | 10 frames |
 | ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
+| TMG | 8 | 8 | 0 | 0 | none (partial, no command acted on) | none yet |
 
 The gaps are listed under "Messages with no captured example yet" in `OPEN-QUESTIONS.md`.
 
@@ -51,18 +53,19 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.
 - The original R9 (non-W) hasn't been tested.
 
-## Valentine One Gen2
+## Valentine One
 
-| Feature | Status |
-|---|---|
-| Connect | Verified |
-| Alerts | Verified |
-| Direction | Verified |
-| Photo radar | Inferred |
-| Mute | Verified |
-| Unmute | Verified |
-| Lockout | n/a, apps do it |
-| Settings | Inferred |
+| Feature | Gen2 (V4.1039) | Gen1 (V3.8945) through a V1connection LE |
+|---|---|---|
+| Connect | Verified | Verified with V1connection. Pairing open |
+| Alerts | Verified | Verified for K and Ka in the alert table. Laser only in display data |
+| Direction | Verified | Verified |
+| Photo radar | Inferred | Open |
+| Mute | Verified | Verified (button and `reqMuteOn`) |
+| Unmute | Verified | Verified with `reqMuteOff` from a third-party display. V1connection can't |
+| Lockout | n/a, apps do it | n/a, apps do it (Inferred) |
+| Mode | Verified (aux1) | Verified (idle letter, USA and Euro) |
+| Settings | Inferred | Region bit Verified (user byte 2 bit 1). Writes round trip. Other bits Inferred |
 
 ## Escort
 
@@ -123,14 +126,14 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
 | Feature | Status |
 |---|---|
 | Connect | Verified |
-| Alerts | Verified for laser. Radar text open |
-| Direction | Open |
-| Telemetry | Verified, poll only |
+| Alerts | Verified for K, Ka (`KA`), and laser. X open |
+| Direction | n/a. Always `0`, the DS1 has no arrows (Verified) |
+| Telemetry | Verified, poll only. GPS status `C` and `D` Verified |
 | Photo radar | Open |
-| Mute | Verified |
+| Mute | Verified, field 7 `2`. No reply text |
 | Unmute | Verified |
-| Lockout | Open |
-| Settings | Read Verified (81 bytes). Layout Inferred, from Radenso's published code |
+| Lockout | Verified (`BTreqMMEM` with a GPS fix, K and Ka, field 7 `3`, kept across a power cycle). Ignored without a fix |
+| Settings | Read Verified (81 bytes). One write Verified (byte 69). Bytes 0 and 69 Verified, the rest Inferred, from Radenso's published code |
 
 ## AntiLaser Priority (ALP)
 
@@ -148,3 +151,16 @@ A laser jammer, not a radar detector. One control unit, parked, through a third-
 | Park mode | Open |
 | Settings | Open. Per-profile frames seen, meaning open |
 | Firmware version | Open |
+
+## TMG laser jammer
+
+Early and partial. A laser jammer on classic Bluetooth, not LE. One control unit with no heads connected. Details in `tmg/PROTOCOL.md`.
+
+| Feature | Status |
+|---|---|
+| Connect | Verified (Serial Port Profile, name `LD`, PIN `1234`) |
+| Firmware version | Verified (banner at connect) |
+| Heartbeat | Verified (`C` about once a second). Meaning open |
+| App commands | Bytes Verified. Effect open: the unit ignored all of them |
+| Laser, jam state, gun ID | Open |
+| Settings | Open |

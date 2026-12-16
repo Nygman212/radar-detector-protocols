@@ -2,6 +2,23 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.0 (2026-12-16)
+
+Three of our own devices on 2026-12-16, parked, Pacific time: the Radenso DS1 from 07:40 to 09:25 (an Android HCI snoop log of Radenso's app, then a third-party display's logs), a Valentine One Gen1 through a V1connection LE module from 10:40 to 11:33 (an Android HCI snoop log of V1connection), and a TMG laser jammer from 10:08 to 10:18 (an Android HCI snoop log of TMG Defender Lite).
+
+- Radenso DS1: `BTreqMMEM:1,<f>` and `:0,<f>` lock out and unlock K and Ka. Verified, 4 clean lock and unlock cycles on K plus 2 more K lockouts, and 2 cycles on Ka. `<f>` is alert field 5 with the dot removed and the last digit dropped. A 1 MHz mismatch was accepted. Without a GPS fix the DS1 ignores the command, and its own double press is two single presses. Stored lockouts survive a power cycle and apply again once the fix returns.
+- Radenso DS1: alert field 7 states Verified: `1` audible, `2` muted, `3` locked out, `4` auto lockout. A button lockout applies on the next pass. A mute sent to a locked-out slot is kept and shows as `2` after the unlock.
+- Radenso DS1: no reply text to `BTreqMUTE`, `BTreqMMEM`, or `BTreqSETC`, with Response subscribed. Timing on a 1 s poll: mute within 3 s, unmute about 2 s, lockout 2 to 4 s, unlock 3 to 6 s.
+- Radenso DS1: radar alert text. Band `KA` in capitals, direction always `0` (no arrows), strength `5` or `4`. Telemetry with a GPS fix, status `C`.
+- Radenso DS1: first `BTreqSETC` write Verified, `69=1` (lockout bands all). Ka lockouts worked after it. Settings 1 byte 0 (`0` Auto, `1` Custom) Verified from a menu change. The Settings table now has a Status column.
+- Radenso DS1: Radenso's app got alert notifications about five a second. A third-party display using the same subscribe order got none. Question 83 narrowed.
+- New page, `valentine-one/GEN1.md`: the Valentine One Gen1 (V3.8945) through a V1connection LE module. Laser shows only in display data, never in the alert table. Idle mode letters `A`, `l`, `L`, `U`, `u`, `C`, `c`. aux0 bit 4 Euro, bit 5 custom sweeps, bit 3 clear while the main display is off. `reqChangeMode` `01` and `02` mean K on and K off in Euro. User byte 2 bit 1 is the region. Alert rows addressed to the app, not broadcast. `reqMuteOn` not echoed. V1connection's unmute sends `reqMuteOn`, and its profile write starts with `reqFactoryDefault` (`14`). The module advertises `V1C-LE-` and four hex digits.
+- New page, `tmg/PROTOCOL.md`, early and partial: a laser jammer on classic Bluetooth with the Serial Port Profile. Name `LD`, PIN `1234`, RFCOMM channel 1, the firmware banner, the `C` heartbeat, and the app's `JMTR#`, `JMTW#`, `SLTW#`, and `AA` button frames. The control unit ignored every command, with no heads connected and its update light blinking.
+- `opcodes.yaml` for the DS1 and Valentine One brought up to date, and a new one for the TMG.
+- Test vectors: 8 DS1 values and 7 DS1 commands, and 10 Valentine One Gen1 frames, exact strings from the captures. `clients/radenso-ds1/decoder.py` decodes byte 69 as `lockout_bands`.
+- `README.md`, `CONCEPTS.md`, `CLIENT-GUIDE.md`, `COVERAGE.md`, and the docs site nav cover the new pages. The DS1 lines that said every command gets `RDrespACK` are fixed.
+- `OPEN-QUESTIONS.md`: 84, 87, and 88 answered. 83, 91, and 103 narrowed. New: 153 to 155 and 164 (DS1), 156 to 158 and 165 (Valentine One Gen1), and 159 to 163 (TMG).
+
 ## 0.10.15 (2026-12-15)
 
 - New page, `CLIENT-GUIDE.md`, "Building a client: behavior that the byte tables do not tell you". Linked from the README and the docs site. Grouped by connecting, mute, lockout, alerts, settings, and test method. Each line is tagged Verified or Inferred with its evidence.

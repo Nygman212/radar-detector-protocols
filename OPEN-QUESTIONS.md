@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, 148 and 149 in 0.10.12, and 150 to 152 in 0.10.14. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, 148 and 149 in 0.10.12, 150 to 152 in 0.10.14, and 153 to 165 in 0.11.0. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -197,27 +197,30 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 
 ## Radenso DS1
 
-83. **Does subscribing to Response first make alerts notify?** **How to answer:** subscribe to Response, then Settings 1, then Alerts, and log whether alerts notify.
-84. **Radar alert text.** **How to answer:** log one K and one Ka slot, with direction, front and rear.
+83. **Does subscribing to Response first make alerts notify?** **Narrowed in 0.11.0:** Radenso's app got alert notifications about five a second on 2026-12-16, after enabling notify on four characteristics. A third-party display that subscribed to Response, then Settings 1, then Alerts got none the same day and had to poll. So the order alone isn't it. I don't know yet what the app does differently. Its MTU request of 256 is one lead. **How to answer:** a snoop log of a third-party client that copies the app's MTU request and its exact notify writes, in order, and logs whether alerts notify.
+84. **Radar alert text.** **Answered in 0.11.0:** K and Ka slots logged on 2026-12-16, for example `1,00,K,5,102,24.1510,0,1&0&0&0` and `1,00,KA,5,94,34.6760,0,1&0&0&0`. Band text `KA` is in capitals and direction is always `0`, because the DS1 has no arrows. Verified. X is still open.
 85. **Does low speed mute explain the self-muting?** **How to answer:** write `0` to byte 3, hold a steady alert, and log field 7.
 86. **Display color byte 30.** One unit read Red while its screen looked Blue. **How to answer:** change the display color in the menu and diff Settings 1.
-87. **Lockout with `BTreqMMEM`, and mute states 3 to 6.** **How to answer:** send `BTreqMMEM:1,<f>` on a K alert, check the next pass, then remove it.
-88. **A first confirmed `BTreqSETC` write.** **How to answer:** write a harmless byte such as 65 (volume), read Settings 1 back, and restore it. Never 47, 53, or 54.
+87. **Lockout with `BTreqMMEM`, and mute states 3 to 6.** **Answered in 0.11.0:** `BTreqMMEM:1,<f>` and `:0,<f>` lock and unlock K and Ka with a GPS fix and are ignored without one, with no reply text. Field 7 reads `1` audible, `2` muted, `3` locked out, and `4` auto lockout. No `5` or `6` was seen. Verified on 2026-12-16. See Mute and lockout on the DS1 page.
+88. **A first confirmed `BTreqSETC` write.** **Answered in 0.11.0:** `BTreqSETC:69=1` changed byte 69 from `00` to `01` within 1 s and nothing else, with no reply text. Verified. Every other offset is still Inferred. Never test 47, 53, or 54.
 89. **Bytes 64 and 66, and the units of lockout limit and red-light auto mute.** **Lead:** the [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=8) gives the lockout radius as No Limit, 50, 100, 150, or 200 miles, and [page 9](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=9) gives red-light auto mute as Off, 55 to 70 mph in steps of 5, or 90 to 110 km/h in steps of 10. That settles the display units. The [Radenso Nexus source](https://github.com/nolimits-enterprises/RadensoNexus/blob/e04a49cbef5914ad6d0e56f7930687170752b9f6/app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java) writes the speed itself in both modes but labels both mph. The stored scale on a real DS1 and bytes 64 and 66 are still open. **How to answer:** one-change diffs from the DS1 menu, in mph and in km/h.
 90. **Pairing-mode advertising marker.** **How to answer:** a scan while the DS1 is in pairing mode.
-91. **Telemetry with a GPS fix, real voltage, and a camera warning.** **How to answer:** log telemetry while driving past a known camera.
+91. **Telemetry with a GPS fix, real voltage, and a camera warning.** **Narrowed in 0.11.0:** with a fix, telemetry read `00.0&0&NE,2,314,C&0&16`, status `C`. Voltage still read `00.0`, and no camera warning has been seen. **How to answer:** log telemetry while driving past a known camera, and once with a meter on the DS1's power lead.
 92. **Photo radar alerts (MRCD, Gatso).** **How to answer:** enable both and log alerts at a known site.
 93. **Why polled reads stall.** **How to answer:** poll one characteristic at a time with no overlap and time how long it runs.
-103. **Does Settings 1 notify on a menu change?** Two 81-byte values 0.4 s apart differed only at byte 65 (volume 2 to 1), but the log doesn't show how the volume was changed. **Lead:** an R8W notifies the whole Settings 1 table after every `BTreqSETC` that changes a value, so the volume change was likely a write. **How to answer:** subscribe to Settings 1, change the volume on the DS1's own menu, and log any notification.
+103. **Does Settings 1 notify on a menu change?** Two 81-byte values 0.4 s apart differed only at byte 65 (volume 2 to 1), but the log doesn't show how the volume was changed. **Lead:** an R8W notifies the whole Settings 1 table after every `BTreqSETC` that changes a value, so the volume change was likely a write. **Lead (0.11.0):** on 2026-12-16 a third-party display with notify on for Settings 1 logged no notification after `BTreqSETC:69=1` and saw the change on a read. That display also got no alert notifications (question 83), so its subscription may be the problem. **How to answer:** subscribe to Settings 1, change the volume on the DS1's own menu, and log any notification.
+
+153. **Can the DS1 lock out Ka with lockout bands set to K and X?** On 2026-12-16 Ka lockouts worked after `BTreqSETC:69=1` (all bands). None was tried with byte 69 at `0` first. Radenso's app names `0` "K and X only". **How to answer:** with byte 69 at `0` and a GPS fix, send `BTreqMMEM:1,<f>` on a Ka alert and double press the mute button, and log field 7 for both.
+154. **How close must the `BTreqMMEM` frequency be?** A Ka reading 34.676 GHz was locked and unlocked with `34677`. One unlock with `24153`, sent 2 s after a lock with `24154`, left the slot at `3`, but the timing overlapped. Radenso's app has a lockout window setting at byte 75 (10, 15, or 20 MHz), Inferred. **How to answer:** lock with the exact code, then unlock with codes 2, 5, 10, and 20 MHz away, one at a time, waiting 10 s between, and repeat with byte 75 at each value.
+155. **Why did an announced auto lockout not apply?** On 2026-12-16 the DS1 said it had auto locked a K at 24.113 GHz, but kept alerting, and every read for 46 s was field 7 `1`, never `4`. Seen once. **How to answer:** let the DS1 learn the same source again with the screen recorded, and log field 7 through the announcement.
+164. **Can a client read the stored lockouts?** Nothing on Bluetooth showed a stored lockout while no signal was present. Field 7 is the only sign, and only during an alert. **How to answer:** diff Settings 1, Settings 2, and POI before and after a lockout and after deleting it, and log the Response characteristic during both.
 
 ### Radenso DS1 messages with no captured example yet
 
-Only idle telemetry, an all clear, and Settings 1 reads are on disk.
+Alerts, telemetry, Settings 1, and the mute, lockout, and setting commands are on disk since 0.11.0.
 
-- **Any active alert slot**, including the laser alert the page shows. Question 84.
-- **`BTreqMUTE:1` and `:0` on a DS1, and the replies.** **How to answer:** mute and unmute a live alert from a client and log the command, `RDrespACK`, and `BTdnGDEND`.
-- **`BTreqSETC`.** Question 88.
-- **`BTreqMMEM`.** Question 87.
+- **The laser alert the page shows.** It was seen, but the log isn't on disk. **How to answer:** log one laser shot.
+- **`RDrespACK` and `RDrespNAK`.** The DS1 sent no reply text to mute, lockout, or a setting write on 2026-12-16. **How to answer:** send a command the DS1 should refuse, such as `BTreqSETC:65=99`, with Response subscribed, and log anything that comes back. Restore it after.
 
 ## Valentine One Gen2
 
@@ -238,6 +241,30 @@ The page has real frames for `01`, `41`, `02`, `31`, and `43`, and the request e
 - **`42` reqStopAlertData.**
 - **`11` reqUserBytes, `12` respUserBytes, and `13` reqWriteUserBytes.** Question 96.
 - **`62` reqBatteryVoltage and `63` respBatteryVoltage.** A display sent `62` thousands of times and logged no `63`. The scale is documented, the capture is still wanted. Question 97.
+
+## Valentine One Gen1 through a V1connection LE
+
+Everything here comes from one parked session with our own Gen1 (V3.8945) on 2026-12-16, through V1connection.
+
+156. **Why didn't the V1C LE advertise at first?** For 10 minutes on 2026-12-16 the module plugged into the Gen1 gave no scan hits. After it was moved to a Gen2 and back, it advertised and worked. **How to answer:** power the Gen1 with the module plugged in, then plug the module into a powered Gen1, and scan for 2 minutes each, noting the module's light.
+157. **Who do `43` alert rows go to?** They went to `D6` (the app, ID 6) in two sessions and to `D4` in a third, though the app still sent as ID 6. The Gen2 sent them to `D8`. **How to answer:** log a session where a client sends `reqStartAlertData` as ID 4, then one as ID 6, and note the destination of the rows.
+158. **What aux0 bits 1 and 2 mean on the Gen1.** Bit 2 was set in every display packet except 42 right after power up, which read `3B` (bits 0, 1, 3, 4, and 5). Bit 3 was clear only while the main display was off. **How to answer:** log display data through a power up, a main display off and on, and a volume change.
+165. **Does the V1C LE need pairing, and which service does it advertise?** The 2026-12-16 log has the ESP frames but not the advertising or the GATT discovery. **How to answer:** scan for the module, note its advertised services, connect from a client with no bond, and log every security prompt.
+
+### Valentine One Gen1 messages with no captured example yet
+
+- **`35` reqMuteOff.** V1connection never sends it. A third-party display's `reqMuteOff` unmuted a Ka, but its bytes weren't logged. **How to answer:** send `AA DA E4 35 01 9E AB` from a client during a muted alert and log the next display packet.
+- **`36` reqChangeMode `03` in Euro.** **How to answer:** send it in Euro and log the idle letter.
+
+## TMG laser jammer
+
+Everything here comes from one bench session on 2026-12-16 with our own TMG control unit, no heads connected, and its update light blinking red. If you own a TMG with heads, any capture helps.
+
+159. **Does the TMG act on any command?** The control unit ignored every button frame, both slider writes, and `JMTR#` in two sessions and after a power cycle. No heads were connected, the update light blinked red, and the firmware was `JMGB240304`. Any of those could be the reason. **How to answer:** an Android HCI snoop log of TMG Defender Lite with heads connected and no update light, tapping each button once with the time noted, and saying what changed on the unit.
+160. **Does the TMG report laser or jamming over Bluetooth?** Nothing but the banner and `C` came from it, but no laser was fired and no heads were connected. **How to answer:** the same log with heads connected while a laser gun or tester shoots the front and the rear.
+161. **What do `JMTW#<n>` and `SLTW#<nn>` set, and does `JMTR#` ever get an answer?** Values seen: `JMTW#` 3, 6, 9, and `SLTW#` 30, 45, 60, 80, 90. **How to answer:** move each slider to its ends with heads connected, note the app's labels and units, and log any reply.
+162. **What the `C` heartbeat means.** It came about once a second, sometimes with CR LF, and a bare CR LF came about every 40 s. **How to answer:** log it with heads connected, during laser, and in each mode, and see whether it ever changes.
+163. **Is the PIN `1234` on every TMG, and can it be changed?** Ours accepted `1234` and refused `0000`. **How to answer:** a pairing attempt on a second unit, and a look through the app's settings for a PIN option.
 
 ## AntiLaser Priority (ALP)
 

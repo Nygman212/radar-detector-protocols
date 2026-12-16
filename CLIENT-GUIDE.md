@@ -51,7 +51,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 
 - **A button press isn't a mute.** On the Ci, all 6 own-button presses sent `F5 02 80 01`, but only 2 muted. **Verified**: Ci, 2026-12-15. Status `99` went `0B` to `0F` 3 and 22 ms after the 2 presses on live alerts. Two more presses unlocked a locked-out K instead, and 2 with no alert changed nothing.
 - **A mute can end long after the alert does.** The Ci's own-button mute held through a 12.6 s all clear and ended 7.3 s and 22.6 s after the alerts cleared. **Verified**: Ci status `99`, 2026-12-15. What ends it is question 152.
-- **So show "muted" only while the status byte or the alert record says so.** Escort and Cobra: status `99` bit 2 and the `9E` echo. Uniden: field 7 of each record. Valentine One: the soft mute and MUTE LED bits. **Verified**: see [Confirming a command](CONCEPTS.md#confirming-a-command).
+- **So show "muted" only while the status byte or the alert record says so.** Escort and Cobra: status `99` bit 2 and the `9E` echo. Uniden and the DS1: field 7 of each record. Valentine One: the soft mute and MUTE LED bits. **Verified**: see [Confirming a command](CONCEPTS.md#confirming-a-command).
 - **Status bit 2 isn't always right on Escort and Cobra.** A display mute the Cobra obeyed left `99` at `0B`, and the MaxCam 360c's bit could stay set into the next alert. **Verified**: Cobra and MaxCam 360c bench logs. Use the `9E` echo together with status.
 - **Don't count `80 01` events to work out mute state.** A burst can arrive faster than a person presses. **Verified**: Redline 360c.
 - **A Uniden mute can carry over.** The R8 kept a laser mute across an all clear, and the R4 muted a returning Ka at the same frequency by itself. **Verified**: R8, 2 of 2 laser app mutes. R4 seen once. Don't reset your mute flag on `0&0&0&0`.
@@ -68,9 +68,12 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Cobra RAD 490i | Verified | Echoed, effect open | echo in 80 to 130 ms |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |
 | Uniden R4W, R8W, R9W | Verified | Inferred | `BTdnGDEND` |
-| Radenso DS1, Valentine One | Verified | Verified | see their pages |
+| Radenso DS1 | Verified | Verified | field 7, no reply text |
+| Valentine One Gen2 | Verified | Verified | see its page |
+| Valentine One Gen1 | Verified | Verified with `reqMuteOff`. V1connection sends `reqMuteOn` for unmute | see its page |
 
 - One third-party client sends app mute only on the Redline 360c, MaxCam 360c, and RAD 700i, and refuses it on the Ci. That's the client's choice, not a refusal by the detector. **Verified**: its log shows the refusal, and no mute frame was sent.
+- **Don't mute a locked-out DS1 alert.** `BTreqMUTE:1` on a slot reading `3` changed nothing visible, but after the unlock the slot read `2`, muted, until `BTreqMUTE:0`. **Verified**: DS1, 2026-12-16.
 - **Never retry a mute on a locked-out alert.** On the Ci, the RAD 700i, and per the manuals the MaxCam 360c, a press on a locked-out alert starts an unlock, and a second one removes the saved point. **Verified**: Ci unlock on 2026-12-15, and RAD 700i.
 
 ### Uniden mute values
@@ -101,6 +104,7 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 - **Escort and Cobra report a lockout as band byte bit 5 clear in the alert record.** Bit 5 set is live, clear is locked out. **Verified**: Redline 360c (`29` to `09`, 4 of 4) and Ci (`29` and `09` on many records). On the Cobra the same bit marks a suppressed alert.
 - **A locked-out record keeps coming.** Show it as locked out, or hide it, but keep reading it. **Verified**: the Ci sent up to three locked-out records in one `A9`, with strengths but no arrow bits.
 - **Uniden reports a lockout as mute value `3`.** A returning locked-out signal reads `1`, then `3` about 0.3 s later. **Verified**: R9W and R4W. Don't sound the alert in that 0.3 s. **Inferred**: it's the same signal.
+- **The DS1 uses `3` too, and `4` for a lockout it learned itself.** A returning locked-out K read `1`, then `3` within 0.2 s. An auto lockout showed `4` 0.2 to 0.6 s after the alert started. **Verified**: DS1, 2026-12-16.
 
 ### Escort `80` and `81`
 
@@ -124,6 +128,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline 
 - **The Ci locks out signals by itself.** **Verified**: a K at 24.247 GHz went `29` to `09` 5.4 s after it first showed, with no press and no phone write. That it learned a repeat false alert is Inferred.
 - **A locked-out signal can come back live after the car moves.** **Verified**: a K at 24.089 GHz showed locked out, then 61 s later, after the car had moved, came back live with no unlock, for 28 records. That Ci lockouts are tied to a place is Inferred.
 - **Uniden own-button lockouts send no reply**, only the field 7 change. **Verified**: R4W, 3 of 3.
+- **The DS1's own double press locks out on the next pass, and only with a GPS fix.** The current alert stays `1`, and the next time the source comes on it goes to `3`. Without a fix a double press is mute on, then mute off. Radenso's app sends nothing for either. **Verified**: DS1, 2026-12-16.
 - **So a client can't learn about a lockout from a command reply alone.** Watch every alert record. **Inferred**: from all of the above.
 
 ### Uniden `BTreqMMEM`
@@ -131,13 +136,16 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline 
 - **The frequency form works.** `BTreqMMEM:1,<f>` locks out and `BTreqMMEM:0,<f>` unlocks. **Verified**: R9W, R4W (4 of 4), and R8 (after a GPS fix). Some client code still calls this form unverified. The captures settle it for K.
 - **No GPS fix means a refusal, not an error.** **Verified**: R8 refused 4 of 4 with `RDrptMMEM:1=0,24201` before its fix and accepted after. The R4 refused 3 of 3 with no fix. Show "needs GPS" and don't retry in a loop.
 - **The reply style follows the model, not the command.** The R4 and R8 answer `RDrptMMEM`, and the R4W and R9W answer `BTdnSDEND`. **Verified**. Accept both.
-- **Build `<f>` from field 5**: remove the dot and drop the last digit. **Verified**: R9W.
+- **Build `<f>` from field 5**: remove the dot and drop the last digit. **Verified**: R9W and DS1.
+- **The DS1 takes the same form and needs a GPS fix too, but never answers.** Without a fix it ignored the lockout with no reply. With one, field 7 changed 2 to 6 s after the write on a 1 s poll. **Verified**: DS1, 2026-12-16. Watch field 7 for at least 6 s before calling it failed. **Inferred**.
+- **DS1 lockouts outlive a power cycle but wait for a GPS fix.** After power up with no fix a locked K read `1`, and `3` once the fix was back. **Verified**: DS1. Don't treat a `1` right after power up as a lost lockout.
 
 ### Which bands lock
 
 - **K locks out on every family we tried.** **Verified**: Escort, Cobra, and Uniden.
 - **MRCD locks out on the R9W.** **Verified**: a rear MRCD went `6` to `3` when locked by hand.
-- **X has no lockout capture on any model.** Ka, laser, and Gatso lockout rules come only from manuals. **Inferred**. A client that syncs its own lockouts to the detector should stick to X and K until captures say more.
+- **Ka locks out on the DS1** with lockout bands set to all (Settings 1 byte 69 = `1`). **Verified**: `BTreqMMEM` and the DS1's own button, 2026-12-16. With the default `0` it isn't known, question 153.
+- **X has no lockout capture on any model.** Laser and Gatso lockout rules come only from manuals. **Inferred**. A client that syncs its own lockouts to the detector should stick to K, and Ka only on a DS1 set to all bands, until captures say more.
 
 ### App lockouts and detector lockouts together
 
@@ -161,6 +169,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    17:02:04.409, 24.102 locked. Redline 
 - **Uniden laser strength is fixed.** `5` on the R4 (942 of 942) and `8` on the R8 (105 of 105). Don't draw a meter. **Verified**.
 - **The R4 and R8 laser records carry no direction.** The R4 gave the same fields whichever jammer head was hit. **Verified**: R4, 3 shots, and R8, 105 of 105 with direction `0`. The R9W does carry one. **Verified**.
 - **Escort short form `82` and Cobra laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
+- **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945, 2026-12-16. Take laser from display data.
 - **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. **Verified**.
 
 ### Strength and direction

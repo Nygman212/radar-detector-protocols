@@ -3,7 +3,7 @@
 # source: log file and line, or file and time. Paths are relative to the maintainers' capture folder.
 #   overnight/drivelog.txt: a third-party display reading the DS1, 2026-12-10
 #   live-1213/ds1-att.txt: Settings 1 notifications from an Android HCI log, 2026-12-13
-#   ds1-lockout-1216/ds1_att.tsv: alert notifications to Radenso's app, Android HCI log, 2026-12-16
+#   2026-12-16-ds1-lockout/ds1_att.tsv: alert notifications to Radenso's app, Android HCI log, 2026-12-16
 #   ds1-lockout-1216/live.log, live3.log: a third-party display reading and commanding the DS1, 2026-12-16
 # The DS1 sends no command reply, so there are none here. See OPEN-QUESTIONS.md.
 # char: the characteristic the value came from (alerts, telemetry, settings1).
@@ -48,25 +48,25 @@ frames:
     expect: {type: settings1, length: 81, values: {volume: 1, k_notch: 3}}
   - name: K alert, audible
     model: DS1
-    source: ds1-lockout-1216/ds1_att.tsv 07:40:21.071
+    source: 2026-12-16-ds1-lockout/ds1_att.tsv 07:40:21.071
     char: alerts
     text: "1,00,K,5,102,24.1510,0,1&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{slot: 0, id: "00", band: K, bars: 5, raw: 102, mhz: 24151, direction: null, mute: 1, muted: false}]}
   - name: K alert, auto lockout, field 7 = 4
     model: DS1
-    source: ds1-lockout-1216/ds1_att.tsv 07:40:21.670
+    source: 2026-12-16-ds1-lockout/ds1_att.tsv 07:40:21.670
     char: alerts
     text: "1,00,K,5,106,24.1510,0,4&0&0&0"
     expect: {type: alerts, alerts: [{band: K, mhz: 24151, mute: 4, muted: true}]}
   - name: K alert, muted with the DS1's button, field 7 = 2
     model: DS1
-    source: ds1-lockout-1216/ds1_att.tsv 07:41:14.689
+    source: 2026-12-16-ds1-lockout/ds1_att.tsv 07:41:14.689
     char: alerts
     text: "1,00,K,5,124,24.1520,0,2&0&0&0"
     expect: {type: alerts, alerts: [{band: K, mhz: 24152, mute: 2, muted: true}]}
   - name: K alert, locked out with a double press, field 7 = 3
     model: DS1
-    source: ds1-lockout-1216/ds1_att.tsv 07:41:53.212
+    source: 2026-12-16-ds1-lockout/ds1_att.tsv 07:41:53.212
     char: alerts
     text: "1,00,K,5,123,24.1530,0,3&0&0&0"
     expect: {type: alerts, alerts: [{band: K, mhz: 24153, mute: 3, muted: true}]}

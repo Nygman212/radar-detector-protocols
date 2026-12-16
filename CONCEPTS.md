@@ -17,7 +17,7 @@ Every detector on this site follows the same broad steps. What changes is how mu
 
 ## Connection
 
-All of these detectors use Bluetooth LE and hold one phone or client at a time.
+All of these detectors use Bluetooth LE and hold one phone or client at a time. A first-generation Valentine One needs a plug-in module for it. The TMG laser jammer is the exception: classic Bluetooth with the Serial Port Profile, see [its page](tmg/PROTOCOL.md).
 
 - **Advertising.** Some stop advertising while a client holds the link (Valentine One, Cobra RAD 700i Inferred). Close phone apps before you test a client.
 - **Filter on the service, not only the name.** Names are short and some are shared. The Escort M2 dash cam advertises the Cobra service id but isn't a detector, so a Cobra client also has to skip a device named `M2`.
@@ -42,6 +42,8 @@ Pairing makes the keys. Bonding stores them, so the next connect can encrypt wit
 | Cobra RAD 490i | open | the official app logged in with no pairing |
 | Uniden, Radenso DS1 | yes | "Just Works", only while the detector's pairing menu is on |
 | Valentine One Gen2 | no | |
+| Valentine One Gen1, V1connection LE | open | |
+| TMG laser jammer | yes | classic Bluetooth legacy PIN, `1234` on ours |
 
 - A write that needs a bond and doesn't have one fails with ATT error `05` (Insufficient Authentication) or `0F` (Insufficient Encryption). Pair, then try again.
 - **Stale bonds are the most common failure.** If one side deleted the bond and the other didn't, the link comes up and then dies. Delete the bond on your side and pair again. The brand pages list each model's symptoms.
@@ -57,6 +59,7 @@ How a stream of bytes turns into messages.
 | Valentine One ESP | `AA` | 1 byte, counts payload and checksum | 8-bit sum | `AB` |
 | Uniden, Radenso DS1 | text | none | none | none |
 | ALP laser jammer | header byte, bit 7 set | none, fixed by the header | 7-bit sum | none |
+| TMG laser jammer | text, or `AA` for a button | none | none. A button frame repeats its code inverted | CR LF |
 
 ### Escort and Cobra `F5` frames (Verified)
 
@@ -127,7 +130,7 @@ F5 02 9E 01
 - **Escort and Cobra `F5`:** no checksum. A wrong length is the only error you can catch, so check that the command byte has bit 7 set and the length fits.
 - **Valentine One ESP:** low 8 bits of the sum of every byte from `AA` to the last payload byte. Drop one byte and resync when it doesn't match.
 - **Escort M2:** plain 16-bit sum of the command and data, little-endian.
-- **Uniden and Radenso DS1:** none. Every command gets `RDrespACK` or `RDrespNAK`.
+- **Uniden and Radenso DS1:** none. Every Uniden command gets `RDrespACK` or `RDrespNAK`. The DS1 sent no reply text at all. Verified.
 - **ALP:** the last byte is the sum of every earlier byte, AND `7F`. Every other byte after the header is below `80`. Verified. See [the ALP page](alp/PROTOCOL.md#framing-on-the-data-characteristic-verified).
 
 ## Login and authentication
@@ -141,6 +144,7 @@ Some detectors want proof that the client is an approved app before they'll take
 | Uniden, Radenso DS1 | none | the bond is the only gate |
 | Valentine One | none | |
 | ALP laser jammer | a PIN | the ALP sends nothing until it gets one. PIN bytes withheld |
+| TMG laser jammer | none past pairing | the pairing PIN is the only gate |
 
 ### Escort and Cobra login (Verified)
 
@@ -167,7 +171,7 @@ Brand differences:
 Don't trust a write until the detector answers.
 
 - **Echo.** Escort and Cobra echo mute frames (`9E`) and answer setting writes with the new value (`8A`). The Valentine One echoes your own requests back with your origin, so ignore frames from your own ID.
-- **Done reply.** Uniden and the DS1 answer `RDrespACK` or `RDrespNAK`, then `BTdnGDEND` or `BTdnSDEND` with `1` done or `0` refused. The Uniden R4 sends `RDrptMUTE` and `RDrptMMEM` instead, the R8 sends `RDrptMUTE`, and the R4 and R8 end a setting change with `RDrptSETC:1`. **All of these arrive only as notifications on the Response characteristic `5987b4ef`, so turn on notify for it before the first command.** Without it the commands still work and you never see a reply. Verified on the R4.
+- **Done reply.** Uniden answers `RDrespACK` or `RDrespNAK`, then `BTdnGDEND` or `BTdnSDEND` with `1` done or `0` refused. The DS1 sends nothing back for mute, lockout, or a setting write, so read the alert slot or Settings 1. Verified, 2026-12-16. The Uniden R4 sends `RDrptMUTE` and `RDrptMMEM` instead, the R8 sends `RDrptMUTE`, and the R4 and R8 end a setting change with `RDrptSETC:1`. **All of these arrive only as notifications on the Response characteristic `5987b4ef`, so turn on notify for it before the first command.** Without it the commands still work and you never see a reply. Verified on the R4.
 - **State.** The status byte or alert record shows the result, for example the Cobra band byte showing a lockout, Uniden alert field 7, or the Valentine One's soft mute and MUTE LED bits.
 - **No reply at all.** The M2 dash cam doesn't confirm a setting write beyond the ATT Write Response. Read the value back.
 - **The detector's own buttons win.** Wait for the echo or the status before you show a change.
@@ -181,6 +185,7 @@ Don't trust a write until the detector answers.
 ## Where to go next
 
 - [Escort](escort/PROTOCOL.md), [Cobra](cobra/PROTOCOL.md), [Uniden](uniden/PROTOCOL.md), [Radenso DS1](radenso-ds1/PROTOCOL.md), [Valentine One](valentine-one/PROTOCOL.md).
-- Laser jammer: [AntiLaser Priority (ALP)](alp/PROTOCOL.md).
+- Valentine One Gen1 through a module: [Valentine One Gen1](valentine-one/GEN1.md).
+- Laser jammers: [AntiLaser Priority (ALP)](alp/PROTOCOL.md), [TMG (partial)](tmg/PROTOCOL.md).
 - Reference code and test vectors: see the [README](README.md#quick-start).
 - What I don't know yet, including messages with no captured example yet: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
