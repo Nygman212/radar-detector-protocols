@@ -2,6 +2,19 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.13 (2026-12-15)
+
+Our R8W (UI firmware 144) on 2026-12-15, 15:33 to 16:10 Pacific. The official Android app with an HCI snoop log re-walked the rows the first R8W sweep missed. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
+
+- New section, R8W re-sweep. Written and Verified on the R8W: City Mode (1), Auto City Mode Speed (5), Speed Unit (68), X, K, and Ka Band (15 to 17), K POP, MRCD, Gatso, Ka POP (28 to 31), K and Ka Band Filter and TSF (32 to 34), Ka Frequency Voice (14), Rear K, Ka, and X Band Balance (177 to 179, bytes 193 to 195, every value), K Block1 and 3 mode (141, 149, bytes 141, 153), and K Block1 to 3 direction (142, 146, 150, bytes 142, 148, 154). Same indices, bytes, and codes as the R4 and R8. No differences.
+- 92 `BTreqSETC` writes and 88 timed notes. All 88 notes matched a write within -0.2 to +0.7 s. All 92 writes got `RDrespACK` (+35 to +101 ms), Settings 1 (+143 to +212 ms), then `BTdnSDSTR:1` (+221 to +342 ms). No `RDrptSETC`. The four writes with no note were index 0.
+- Side effects, Verified: City Mode City lowered six K filter modes to Level 0.5 and 1.0, as on the R8, and Advanced put them back. Speed Unit km/h converted bytes 5, 11, 87, and also byte 90 (Limit Speed 100 to 160). mph put all four back.
+- Restore check: the last Settings 1 notification matched the read at connect in all 240 bytes.
+- `clients/uniden/decoder.py`: the R8W view now decodes bytes 5, 15 to 17, 28 to 34, 68, and 193 to 195.
+- `opcodes.yaml`: the R8W is listed on the rows above. Settings map rows added to `uniden/PROTOCOL.md`.
+- 3 Settings 1 values, 4 client frames, and 21 index rows in `test-vectors/uniden.yaml`, exact strings from the capture.
+- `OPEN-QUESTIONS.md`: 105 narrowed. Still open on the R8W: K Block2 Filter Operate Mode, Auto Mute Memory, Limit Speed, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, and Laser Gun ID Voice. New lead on 133: index 0 was written `0` before the Basic rows and `1` before the Expert rows.
+
 ## 0.10.12 (2026-12-15)
 
 Our Redline 360c, R8, and R4W on 2026-12-15, outdoors, with the Bench Logger app on an Android phone (Bluetooth log of the official apps).

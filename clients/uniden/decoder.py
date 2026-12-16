@@ -109,6 +109,7 @@ ARROW_COLORS = {0: "Red", 1: "Blue", 2: "Green", 3: "Orange", 4: "Yellow", 5: "W
 BAND_COLORS = {0: "Signal", 1: "Red", 2: "Blue", 3: "Green", 4: "Orange", 5: "Yellow", 6: "White", 7: "Violet", 8: "Arrow"}
 TP_PORT = {0: "Front Rx", 1: "Front Tx", 2: "Rear Rx", 3: "Rear Tx", 4: "Off"}
 FILTER_DIRECTION = {0: "Front", 1: "Rear", 2: "Side"}
+BALANCE = {i: "%d%%" % (30 + 10 * i) for i in range(8)}  # 0 is 30%, 7 is 100%
 
 # Settings 1 byte offset -> (name, value labels). R8W, UI firmware 144. Every entry was
 # written by the official app with BTreqSETC and seen to change this byte in the Settings 1
@@ -167,6 +168,14 @@ SETTINGS1_R8W = {
     192: ("laser_rx_mode_tone", "tone"),
     196: ("auto_mute_alert_level", None),  # 0 Off
     197: ("alert_temporary_volume", ON_OFF),
+    # Written on the R8W in the 2026-12-15 re-sweep (question 105).
+    5: ("auto_city_mode_speed", None),  # in the current speed unit
+    15: ("x_band", ON_OFF), 16: ("k_band", ON_OFF), 17: ("ka_band", ON_OFF),
+    28: ("k_pop", ON_OFF), 29: ("mrcd", ON_OFF), 30: ("gatso", ON_OFF), 31: ("ka_pop", ON_OFF),
+    32: ("k_band_filter", ON_OFF), 33: ("ka_band_filter", ON_OFF), 34: ("tsf", ON_OFF),
+    68: ("speed_unit", {0: "mph", 1: "km/h"}),
+    193: ("rear_k_band_balance", BALANCE), 194: ("rear_ka_band_balance", BALANCE),
+    195: ("rear_x_band_balance", BALANCE),
 }
 
 

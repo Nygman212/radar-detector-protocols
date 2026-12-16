@@ -372,6 +372,24 @@ frames:
     char: settings1
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 00 00 01 04 02 04 04 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 00 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {power_button_rx_mode: 30sec, any_button_rx_mode: "On", laser_rx_mode_tone: 5}}
+  - name: Settings 1 notify after BTreqSETC:1=1, City Mode City on the R8W, six K filter modes lowered
+    model: R8W
+    source: snoop-1215d btsnoop, 15:41:45.194
+    char: settings1
+    hex: "00 01 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 04 02 5E 7E 5E 9B 04 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 04 02 5D FA 5E 19 04 02 5E 55 5E 5B 04 02 5E 5D 5E 62 05 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, sensitivity: 1, r8w: {sensitivity: City, auto_city_mode_speed: 50, speed_unit: mph, x_band: "Off", k_band: "On", ka_band: "On", tsf: "On", rear_k_band_balance: 70%, rear_ka_band_balance: 100%, rear_x_band_balance: 70%}, filters: {k_block1: {mode: 4, mode_label: Level 0.5}, k_block2: {mode: 4, mode_label: Level 0.5}, k_block3: {mode: 3, mode_label: Mute}, user_k_block4: {mode: 5, mode_label: Level 1.0}, user_k_block5: {mode: 0, mode_label: "Off"}}}
+  - name: Settings 1 notify after BTreqSETC:68=1, Speed Unit km/h on the R8W, four speeds converted
+    model: R8W
+    source: snoop-1215d btsnoop, 15:46:22.544
+    char: settings1
+    hex: "00 02 04 04 07 50 FF 01 01 00 01 64 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 01 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 3C 01 00 A0 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r8w: {speed_unit: km/h, auto_city_mode_speed: 80, red_light_camera_quiet_ride_mph: 100, quiet_ride_mph: 60}, r4: {limit_speed_mph: 160}}
+  - name: Settings 1 notify after BTreqSETC:177=5, Rear K Band Balance 80% on the R8W
+    model: R8W
+    source: snoop-1215d btsnoop, 15:50:59.202
+    char: settings1
+    hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 05 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
+    expect: {type: settings1, r8w: {rear_k_band_balance: 80%, rear_ka_band_balance: 100%, rear_x_band_balance: 70%, k_pop: "Off", ka_pop: "Off", mrcd: "On", gatso: "On", k_band_filter: "On", ka_band_filter: "Off"}}
 
   # ---- responses
   - name: command accepted
@@ -579,6 +597,10 @@ client_frames:
   - {name: Laser TP5 Front Tx, model: R8, source: "snoop-1215c btsnoop 10:41:55.681", text: "BTreqSETC:26=1", code: SETC, args: "26=1"}
   - {name: Rear K Band Balance 80%, model: R8, source: snoop-1215b btsnoop 07:05:18, text: "BTreqSETC:177=5", code: SETC, args: "177=5"}
   - {name: K Block1 Filter Direction Front, model: R8, source: snoop-1215b btsnoop 07:16:55, text: "BTreqSETC:142=0", code: SETC, args: "142=0"}
+  - {name: City Mode City, model: R8W, source: "snoop-1215d btsnoop 15:41:45.029", text: "BTreqSETC:1=1", code: SETC, args: "1=1"}
+  - {name: Auto City Mode Speed 10 mph, model: R8W, source: "snoop-1215d btsnoop 15:43:30.785", text: "BTreqSETC:5=10", code: SETC, args: "5=10"}
+  - {name: Rear Ka Band Balance 30%, model: R8W, source: "snoop-1215d btsnoop 15:52:49.770", text: "BTreqSETC:178=0", code: SETC, args: "178=0"}
+  - {name: K Block3 Filter Operate Mode Level 0.5, model: R8W, source: "snoop-1215d btsnoop 16:05:36.224", text: "BTreqSETC:149=4", code: SETC, args: "149=4"}
 
 # BTreqSETC index -> the Settings 1 byte that changed in the notification after it.
 # Every row is a write the official app sent to our R8W (UI 144) and the byte we saw change.
@@ -630,3 +652,25 @@ setc_offsets:
   - {index: 3, offset: 3, source: "R8 10:50:32 K Band Sensitivity 30%"}
   - {index: 26, offset: 26, source: "R8 10:41:55 Laser TP5 Front Tx"}
   - {index: 174, offset: 190, source: "R8 10:46:14 Power Button Rx Mode 30sec"}
+  # R8W, UI firmware 144, snoop-1215d, 2026-12-15 re-sweep (question 105). First R8W writes for these indices.
+  - {index: 1, offset: 1, source: "R8W 15:41:45 City Mode City"}
+  - {index: 5, offset: 5, source: "R8W 15:43:30 Auto City Mode Speed 10 mph"}
+  - {index: 68, offset: 68, source: "R8W 15:46:22 Speed Unit km/h"}
+  - {index: 15, offset: 15, source: "R8W 15:46:50 X Band On"}
+  - {index: 16, offset: 16, source: "R8W 15:47:04 K Band Off"}
+  - {index: 17, offset: 17, source: "R8W 15:47:19 Ka Band Off"}
+  - {index: 28, offset: 28, source: "R8W 15:58:06 K POP On"}
+  - {index: 29, offset: 29, source: "R8W 15:47:38 MRCD Off"}
+  - {index: 30, offset: 30, source: "R8W 15:47:53 Gatso Off"}
+  - {index: 31, offset: 31, source: "R8W 15:58:54 Ka POP On"}
+  - {index: 32, offset: 32, source: "R8W 15:59:09 K Band Filter Off"}
+  - {index: 33, offset: 33, source: "R8W 15:59:23 Ka Band Filter On"}
+  - {index: 34, offset: 34, source: "R8W 15:59:42 TSF Off"}
+  - {index: 141, offset: 141, source: "R8W 16:01:31 K Block1 mode Level 4.0"}
+  - {index: 142, offset: 142, source: "R8W 16:02:28 K Block1 direction Front"}
+  - {index: 146, offset: 148, source: "R8W 16:03:44 K Block2 direction Front"}
+  - {index: 149, offset: 153, source: "R8W 16:05:36 K Block3 mode Level 0.5"}
+  - {index: 150, offset: 154, source: "R8W 16:06:32 K Block3 direction Front"}
+  - {index: 177, offset: 193, source: "R8W 15:50:05 Rear K Band Balance 30%"}
+  - {index: 178, offset: 194, source: "R8W 15:52:49 Rear Ka Band Balance 30%"}
+  - {index: 179, offset: 195, source: "R8W 15:55:27 Rear X Band Balance 30%"}

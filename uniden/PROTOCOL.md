@@ -255,6 +255,7 @@ then:
 - The official app sent 389 `BTreqSETC` writes in one sweep of the R8W menu. Every one got `RDrespACK`, then `BTdnSDSTR:1` 0.22 to 0.29 s after the write. Verified.
 - When the value changed, a Settings 1 notification came between the two, 0.15 to 0.20 s after the write (387 times). Writing the value the byte already held (`BTreqSETC:90=100`, twice) got `RDrespACK` and `BTdnSDSTR:1` with no notification. Verified.
 - `RDrptSETC` never came from the R8W. Verified.
+- A second R8W session on 2026-12-15 (UI firmware 144, 15:33 to 16:10 Pacific) gave the same pattern for 92 of 92 writes: `RDrespACK` (+35 to +101 ms), Settings 1 (+143 to +212 ms), then `BTdnSDSTR:1` (+221 to +342 ms). No `RDrptSETC`, and no Settings 1 notification without a write. Verified. See R8W re-sweep.
 - The R4 got 401 `BTreqSETC` writes from the official app in one sweep on 2026-12-14. Every one got `RDrespACK` (0.02 to 0.11 s), a Settings 1 notification (0.14 to 0.33 s), then `RDrptSETC:1` (0.20 to 0.36 s). No `BTdnSDSTR`. Verified.
 - The R8 (UI firmware 145) got 329 `BTreqSETC` writes from the official app in one sweep on 2026-12-15. Every one got `RDrespACK` (0.02 to 0.09 s), a Settings 1 notification (0.15 to 0.23 s), then `RDrptSETC:1` (0.23 to 0.30 s), in that order. No `BTdnSDSTR`. Verified. The R4 and R8 both read `113` in the last field of the module versions string, the BT/Wi-Fi field on the R8W, and they answer the same way.
 - On 2026-12-14 the R8's one write, `BTreqSETC:0=0`, got `RDrespACK` and the Settings 1 notification, then no `RDrptSETC` in the 56 s before the link dropped. On 2026-12-15 `BTreqSETC:0=1` got all three replies. Why the first one had no `RDrptSETC` I don't know.
@@ -817,8 +818,8 @@ Our R8 (UI firmware 145) on 2026-12-15, no jammers, from the official Android ap
 How this was mapped: on 2026-12-14 the official app walked our R8W (UI firmware 144, laser jammers connected) through every menu item it could change, one value at a time, and put each back. An Android HCI snoop log caught every `BTreqSETC` write. Each write was matched to a timed note of the menu change, and to the one byte that changed in the Settings 1 notification that followed. Every value below was written and seen in Settings 1 unless the row says otherwise.
 
 - Index 0 to 140: the index is the Settings 1 byte offset. Verified for every index in the table.
-- Index 141 to 172: eight K filter blocks, four indices each (mode, direction, minimum, maximum). In Settings 1 each block takes six bytes, because the two frequencies are 16-bit. So block `k` (0 for K Block1, 7 for User K Block5) has mode at index `141 + 4k` and byte `141 + 6k`. Verified for the mode and direction of User K Block1 to 5 on the R8W, for the mode of K Block1 to 3 (indices 141, 145, 149, bytes 141, 147, 153) and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 (indices 142, 146, 150, bytes 142, 148, 154) on the R8. The frequency indices are Inferred, and their value format I don't know yet (question 105).
-- Index 173 to 181: byte = index + 16. Verified for 174, 175, 176, 180, and 181, and for 177, 178, and 179 on the R8.
+- Index 141 to 172: eight K filter blocks, four indices each (mode, direction, minimum, maximum). In Settings 1 each block takes six bytes, because the two frequencies are 16-bit. So block `k` (0 for K Block1, 7 for User K Block5) has mode at index `141 + 4k` and byte `141 + 6k`. Verified for the mode and direction of User K Block1 to 5 on the R8W, for the mode of K Block1 to 3 (indices 141, 145, 149, bytes 141, 147, 153) and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 (indices 142, 146, 150, bytes 142, 148, 154) on the R8. On the R8W, K Block1 and 3 mode and K Block1 to 3 direction were written in the 2026-12-15 re-sweep. K Block2 mode (index 145) wasn't. The frequency indices are Inferred, and their value format I don't know yet (question 105).
+- Index 173 to 181: byte = index + 16. Verified for 174, 175, 176, 180, and 181, and for 177, 178, and 179 on the R8 and the R8W.
 - Index 208 to 215: Ka Block1 and 2, four indices each, bytes 228 and 234. Verified for mode and direction.
 - Index 182 to 207 and bytes 198 to 227: nothing seen. I don't know yet what they hold.
 
@@ -828,8 +829,9 @@ Names are the official app's menu labels. Values are the numbers sent and stored
 
 | Index | Byte | Setting | Values |
 |---|---|---|---|
-| 0 | 0 | I don't know yet. Written `0` then `1` twice with no menu change noted. Reads `01`. Also seen on the R4 and R8, see Settings on the R4 and R8 and Settings on the R8 (question 133) | |
-| 1 | 1 | City Mode (sensitivity) | `0` Highway, `1` City, `2` Auto, `3` Advanced. Verified in the 2026-12-10 session. Reads `02` with Auto on screen |
+| 0 | 0 | I don't know yet. Written `0` then `1` twice with no menu change noted. Reads `01`. Also seen on the R4 and R8, see Settings on the R4 and R8 and Settings on the R8. Lead from the R8W re-sweep below (question 133) | |
+| 1 | 1 | City Mode (sensitivity) | `0` Highway, `1` City, `2` Auto, `3` Advanced. Verified in the 2026-12-10 session, and every value written again in the 2026-12-15 re-sweep. Reads `02` with Auto on screen. City also lowers six K filter modes, see R8W re-sweep |
+| 5 | 5 | Auto City Mode Speed | the number in the current speed unit. 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 mph written |
 | 7 | 7 | GPS | `0` Off, `1` On. Off also moved Left Display (byte 66) from Speed + Compass to Voltage, and On moved it back |
 | 8 | 8 | Speed Camera Alarm | `0` Off, `1` On |
 | 9 | 9 | Speed Camera Alarm Range | `0` 1000 ft/300 m, `1` 2000 ft/600 m, `2` 2500 ft/760 m, `3` 3000 ft/900 m, `4` Auto |
@@ -838,7 +840,10 @@ Names are the official app's menu labels. Values are the numbers sent and stored
 | 12 | 12 | POI Passchime | `0` Off, `1` On |
 | 13 | 13 | Voice | `0` Off, `1` On |
 | 14 | 14 | Ka Frequency Voice | `0` Off, `1` On |
+| 15, 16, 17 | 15, 16, 17 | X Band, K Band, Ka Band | `0` Off, `1` On |
 | 20 to 27 | 20 to 27 | Laser TP, Laser TP Mode, Laser TP1 to TP6 Setting | See Laser jammer settings |
+| 28, 29, 30, 31 | 28 to 31 | K POP, MRCD, Gatso, Ka POP | `0` Off, `1` On |
+| 32, 33, 34 | 32, 33, 34 | K Band Filter, Ka Band Filter, TSF | `0` Off, `1` On |
 | 37 | 37 | K Scan Range | `0` Wide, `1` Narrow, `2` Extended |
 | 38 | 38 | Ka Scan Range | `0` Wide, `1` Narrow, `2` Segmentation |
 | 39 to 47 | 39 to 47 | Ka Seg1 to Ka Seg9 | `0` Off, `1` On. Seg1 33.399 to 33.705 GHz at 39, up to Seg9 35.613 to 35.701 GHz at 47 |
@@ -853,6 +858,7 @@ Names are the official app's menu labels. Values are the numbers sent and stored
 | 65 | 65 | Scan Icon | `0` Off, `1` On |
 | 66 | 66 | Left Display | `0` Speed, `1` Speed + Compass, `2` Compass, `3` Voltage, `4` Altitude |
 | 67 | 67 | Alert Display Mode | `0` Alert Display #1, `1` #2, `2` #3 |
+| 68 | 68 | Speed Unit | `0` mph, `1` km/h. The detector converts the stored speeds, see R8W re-sweep |
 | 69 | 69 | X Band Tone | tone number minus 1. Tone 1 and 2 seen |
 | 70 | 70 | K Band Tone | tone number minus 1. Tone 2 and 3 seen |
 | 71 | 71 | K Bogey Tone | `0` to `4` Tone 1 to 5, `5` Off |
@@ -871,6 +877,9 @@ Names are the official app's menu labels. Values are the numbers sent and stored
 | 101 | 101 | Volume | level, `0` to `8` |
 | 102 | 102 | Dim | `0` Off, `1` Dark, `2` Dimmer, `3` Dim, `4` Bright, `5` Auto |
 | 139, 140 | 139, 140 | Laser Pulse Mode On and Off Time Set | See Laser jammer settings |
+| 141, 142 | 141, 142 | K Block1 Filter Operate Mode, Direction | mode and direction codes below. Mode Level 3.5 and 4.0 written. Every direction written |
+| 145, 146 | 147, 148 | K Block2 Filter Operate Mode, Direction | Every direction written. Mode not written on the R8W (question 105) |
+| 149, 150 | 153, 154 | K Block3 Filter Operate Mode, Direction | Mode Mute and Level 0.5 written. Every direction written |
 | 153, 154 | 159, 160 | User K Block1 Filter Operate Mode, Direction | mode and direction codes below |
 | 157, 158 | 165, 166 | User K Block2 Filter Operate Mode, Direction | same |
 | 161, 162 | 171, 172 | User K Block3 Filter Operate Mode, Direction | same |
@@ -878,6 +887,9 @@ Names are the official app's menu labels. Values are the numbers sent and stored
 | 169, 170 | 183, 184 | User K Block5 Filter Operate Mode, Direction | same |
 | 174, 175 | 190, 191 | Power Button Rx Mode, Any Button Rx Mode | See Laser jammer settings |
 | 176 | 192 | Laser Rx Mode Tone | `0` to `11` Tone 1 to 12 |
+| 177 | 193 | Rear K Band Balance | `0` 30%, `1` 40%, `2` 50%, `3` 60%, `4` 70%, `5` 80%, `6` 90%, `7` 100%. Every value written |
+| 178 | 194 | Rear Ka Band Balance | same codes, every value written |
+| 179 | 195 | Rear X Band Balance | same codes, every value written |
 | 180 | 196 | Auto Mute Alert Level | `0` Off, `1` to `8` Level 1 to 8 |
 | 181 | 197 | Alert Temporary Volume | `0` Off, `1` On |
 | 208, 209 | 228, 229 | Ka Block1 Filter Operate Mode, Direction | mode and direction codes below |
@@ -887,7 +899,7 @@ Filter records in Settings 1 (bytes 141 to 188 and 228 to 239), six bytes each:
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
-| 0 | 1 | operate mode | K blocks: `0` Off, `1` Weak, `2` Max, `3` Mute, then Level 0.5 to 8.0 as `3 + 2 × level` (Level 2.0 is `7`, Level 4.5 is `12`). Ka blocks: `0` Off, `1` Weak, `2` Mute, then Level 0.5 to 3.5 as `2 + 2 × level`. Verified on the R4 for every K code from `0` to `13` (Level 5.0) and every Ka code from `0` to `9` (Level 3.5), and on the R8W for Off, Weak, Mute, and Levels 2.0, 2.5, 3.5, 4.0, 4.5 on K |
+| 0 | 1 | operate mode | K blocks: `0` Off, `1` Weak, `2` Max, `3` Mute, then Level 0.5 to 8.0 as `3 + 2 × level` (Level 2.0 is `7`, Level 4.5 is `12`). Ka blocks: `0` Off, `1` Weak, `2` Mute, then Level 0.5 to 3.5 as `2 + 2 × level`. Verified on the R4 for every K code from `0` to `13` (Level 5.0) and every Ka code from `0` to `9` (Level 3.5), and on the R8W for Off, Weak, Mute, and Levels 0.5, 2.0, 2.5, 3.5, 4.0, 4.5 on K |
 | 1 | 1 | direction | `0` Front, `1` Rear, `2` Side |
 | 2 | 2 | minimum | MHz, big-endian. `5E 7E` is 24190, K Block1 Minimum Frequency 24.190 GHz on screen |
 | 4 | 2 | maximum | MHz, big-endian |
@@ -896,7 +908,51 @@ Filter records in Settings 1 (bytes 141 to 188 and 228 to 239), six bytes each:
 - The R8W's Ka blocks' menu lists Off, Weak, Mute, -P, then levels. Only `0` Off and `1` Weak were written there. The R4's Ka menu had no -P item, and its codes are in the table. The R8W's -P code I don't know yet (question 105).
 - On the R4 the K and Ka filter direction bytes read `ff`. The R4 app shows no direction rows. Verified.
 
-Not written to the R8W while the snoop log was running (question 105): Auto Mute Memory, Auto City Mode Speed, Speed Unit, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, Laser Gun ID Voice, Rear X, K, and Ka Band Balance, X, K, and Ka Band, K POP, Ka POP, MRCD, Gatso, K and Ka Band Filter, TSF, K Block1 to 3 mode and direction, every filter frequency, and Memory Quota. The R4 has since given the index for most of them (next section). On the R8W those indices are Inferred from the R4 until written there.
+Still not written to the R8W with a snoop log running (question 105): K Block2 Filter Operate Mode, Auto Mute Memory, Limit Speed (only `100` over `100`), Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, Laser Gun ID Voice, every filter frequency, and Memory Quota. The R4 and R8 give the index for most of them (next sections). On the R8W those indices stay Inferred until written there.
+
+### R8W re-sweep (Verified, R8W)
+
+How this was mapped: on 2026-12-15 (15:33 to 16:10 Pacific) the official app walked our R8W (UI firmware 144) through the rows the first sweep missed, one value at a time, and put each back. Same method as the first sweep. 88 timed notes and 92 `BTreqSETC` writes. Every note matched one write within -0.2 to +0.7 s, and every write got `RDrespACK`, a Settings 1 notification, then `BTdnSDSTR:1`. The four writes with no note were index 0 (see below). Each write changed the expected byte and, except for City Mode and Speed Unit, nothing else.
+
+| Setting | Command | Index | Byte | Values written |
+|---|---|---|---|---|
+| City Mode | `BTreqSETC:1=0` | 1 | 1 | `0` Highway, `1` City, `3` Advanced, `2` Auto |
+| Auto City Mode Speed | `BTreqSETC:5=10` | 5 | 5 | mph as a number: 10, 15, 20, 25, 30, 35, 40, 45, 55, 60, then 50 |
+| Speed Unit | `BTreqSETC:68=1` | 68 | 68 | `1` km/h, `0` mph |
+| X Band, K Band, Ka Band | `BTreqSETC:15=1` | 15, 16, 17 | 15, 16, 17 | `0` Off, `1` On, each written from both app tabs |
+| K POP, MRCD, Gatso, Ka POP | `BTreqSETC:28=1` | 28, 29, 30, 31 | 28 to 31 | `0` Off, `1` On |
+| K Band Filter, Ka Band Filter, TSF | `BTreqSETC:32=0` | 32, 33, 34 | 32, 33, 34 | `0` Off, `1` On |
+| Ka Frequency Voice | `BTreqSETC:14=0` | 14 | 14 | `0` Off, `1` On, from both app tabs |
+| Rear K Band Balance | `BTreqSETC:177=0` | 177 | 193 | `0` 30% to `7` 100%, every value |
+| Rear Ka Band Balance | `BTreqSETC:178=0` | 178 | 194 | `0` 30% to `7` 100%, every value |
+| Rear X Band Balance | `BTreqSETC:179=0` | 179 | 195 | `0` 30% to `7` 100%, every value |
+| K Block1 Filter Operate Mode | `BTreqSETC:141=11` | 141 | 141 | `10` Level 3.5, `11` Level 4.0 |
+| K Block1 Filter Direction | `BTreqSETC:142=0` | 142 | 142 | `0` Front, `1` Rear, `2` Side |
+| K Block2 Filter Direction | `BTreqSETC:146=0` | 146 | 148 | `0` Front, `1` Rear, `2` Side |
+| K Block3 Filter Operate Mode | `BTreqSETC:149=4` | 149 | 153 | `3` Mute, `4` Level 0.5 |
+| K Block3 Filter Direction | `BTreqSETC:150=0` | 150 | 154 | `0` Front, `1` Rear, `2` Side |
+
+- Every index, byte, and code matches the R4 and the R8. No differences.
+- The Rear Band Balance order is K, Ka, X on the R8W too.
+
+```text
+BTreqSETC:178=0
+          178     Rear Ka Band Balance, Settings 1 byte 194
+              0   30%. R8W, 15:52:49.770
+then:
+  +0.06 s  RDrespACK
+  +0.16 s  Settings 1 notify, byte 194 07 -> 00
+  +0.29 s  BTdnSDSTR:1
+```
+
+Side effects the detector made on its own, seen in the same notification as the write. Verified:
+
+- **City Mode City** (`BTreqSETC:1=1`) lowered six K filter modes: K Block1 Level 3.5 to 0.5 (byte 141 `0A` to `04`), K Block2 Level 2.5 to 0.5 (147), User K Block1 to 3 Level 2.0 to 0.5 (159, 165, 171), and User K Block4 Level 4.0 to 1.0 (177, `0B` to `05`). K Block3 (Mute) and User K Block5 (Off) didn't move. **Advanced** (`1=3`), the next write, put all six back. Highway and Auto changed nothing else. Same as the R8.
+- **Speed Unit km/h** (`68=1`) rewrote four bytes: byte 5 Auto City Mode Speed 50 to 80, byte 11 Red Light Camera Quiet Ride 60 to 100, byte 87 Quiet Ride 35 to 60, and byte 90 Limit Speed 100 to 160. **mph** (`68=0`) put back 50, 60, 35, and 100. Byte 90 hadn't been seen converting before. The R4 and R8 notes list only bytes 5, 11, and 87, and I didn't check whether Limit Speed was Off (`0`) during those switches. Quiet Ride started at 35 here, so the 40 to 35 drift seen on the R4 and R8 didn't come up.
+
+**Index 0 on the R8W.** The app wrote `BTreqSETC:0=0` at 15:36:21 and `0=1` at 15:37:22 while our helper read the Basic and Expert tabs. Then it wrote `0=0` at 15:40:43, 10 s before the helper's first Basic row (15:40:53), and `0=1` at 15:48:58, 10 s before its first Expert row (15:49:08). All 29 Basic changes came between those two writes and all 59 Expert changes after the second, with no other index 0 write. Each write changed byte 0 only. This fits "0 Basic, 1 Expert", but no tab tap was timed, so it stays Inferred (question 133).
+
+**Restore check.** The last Settings 1 notification (16:08:22.402) matched the read at connect (15:33:19.478) in all 240 bytes, byte 0 included (`01`). The byte of every row walked also matched the app's screen before the sweep.
 
 ### Settings on the R4 and R8 (Verified, R4)
 
@@ -952,7 +1008,7 @@ How the three compare:
 | Telemetry notify | about once a second | about once a second, both sessions | about once a second |
 | Laser TP (byte 20) at connect | `00` Off | `00` Off, `01` On with the jammers reseated | `01` On |
 | Laser rows in the app | Laser TP switch, the rest with it On | none with no working jammer link. With the jammers reseated, see Laser jammer settings on the R8 | all, with jammers connected |
-| City Mode City, K Block1 and User K Block4 | Level 2.0 and 2.5 | Level 0.5 and 1.0 | not checked |
+| City Mode City, K Block1 and User K Block4 | Level 2.0 and 2.5 | Level 0.5 and 1.0 | Level 0.5 and 1.0 |
 | Filter direction, arrows, Rear K Mute | `ff` | values | values |
 
 ### Settings on the R8 (Verified, R8)

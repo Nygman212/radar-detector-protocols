@@ -16,7 +16,7 @@ Every page uses the reference format: direction, byte table, and a captured exam
 | Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 113 frames, 7 streams, 39 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
-| Uniden | 19 | 16 | 2 | 1 | all five models | 85 values, 23 commands, 43 setting offsets |
+| Uniden | 19 | 16 | 2 | 1 | all five models | 88 values, 27 commands, 64 setting offsets |
 | Radenso DS1 | 7 | 3 | 4 | 0 | DS1 | 5 values |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
 | ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
@@ -35,7 +35,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Mute | Verified | Verified | Verified | Verified | Verified |
 | Unmute | Verified | Inferred | Verified | Inferred | Inferred |
 | Lockout | Refused with no GPS fix (Verified), open with a fix | Inferred | Inferred | Inferred | Verified |
-| Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab, then 57 more with the jammers reseated, laser jammer settings included) | Verified (85 settings, laser jammer settings included) | Inferred |
+| Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab, then 57 more with the jammers reseated, laser jammer settings included) | Verified (85 settings, then 20 more in a 2026-12-15 re-sweep, laser jammer settings included) | Inferred |
 
 - Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4 and R8. Which other models exactly is Inferred.
 - The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 answers mute and unmute with `RDrptMUTE` too, 11 of 11, and its own mute button sends nothing on Response, 6 of 6. Verified. R8 lockout is open.

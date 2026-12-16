@@ -49,7 +49,7 @@ commands:
   - {id: "BTreqMUTE:3", direction: client_to_detector, name: jammers previous mode, replies: ["RDrespACK", "BTdnGDEND:3=1"], risk: reversible, status: verified, models: [R4W, R4], replies_r4: ["RDrespACK", "settings1 notify, byte 21 back to the mode before"], note: "the R4 sends no RDrptMUTE for it"}
   - {id: "BTreqMMEM:1,<f>", direction: client_to_detector, name: lock out frequency, replies: ["RDrespACK", "BTdnSDEND:1=1,<f>"], risk: persistent, status: verified, models: [R9W], replies_r4: ["RDrespACK", "RDrptMMEM:1=<r>,<f>"], note: "<f> = field 5 without the dot, last digit dropped. The R4 with no GPS fix answered RDrptMMEM:1=0,24151, refused"}
   - {id: "BTreqMMEM:0,<f>", direction: client_to_detector, name: remove lockout, replies: ["RDrespACK", "BTdnSDEND:0=1,<f>"], risk: persistent, status: verified, models: [R9W]}
-  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "settings1 notify (only if the value changed)", "BTdnSDSTR:1 on the R8W, RDrptSETC:1 on the R4 and R8"], risk: risky, status: verified, models: [R8W, R4, R8], note: "389 writes on R8W UI 144, 401 on R4 UI 143, 329 and then 57 on R8 UI 145 (2026-12-15), index map under settings1 below. Never send Uniden numbers to a DS1: DS1 53 deletes all user marks, 54 deletes all GPS lockouts"}
+  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "settings1 notify (only if the value changed)", "BTdnSDSTR:1 on the R8W, RDrptSETC:1 on the R4 and R8"], risk: risky, status: verified, models: [R8W, R4, R8], note: "389 and then 92 writes on R8W UI 144, 401 on R4 UI 143, 329 and then 57 on R8 UI 145 (2026-12-15), index map under settings1 below. Never send Uniden numbers to a DS1: DS1 53 deletes all user marks, 54 deletes all GPS lockouts"}
   # BTreqGURL, BTreqGWURL and BTreqGWAP are listed as read-only queries a client may meet. Update and Wi-Fi setup flows are out of scope.
   - {id: "BTreqGURL", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, models: [R8W], note: "the R4 and R8 sent no reply"}
   - {id: "BTreqGWURL:", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, models: [R8W]}
@@ -119,14 +119,14 @@ alert_record:
 # Verified rows were written by the official app and seen to change that byte in the Settings 1 notification.
 settings1_index_map:
   - {index: "0-140", offset: same as index, status: verified}
-  - {index: "141-172", offset: "141 + 6k + j (mode, direction), 4 indices per filter block k, 6 bytes per block", status: verified, note: "verified for mode and direction of User K Block1 to 5 on the R8W, for the mode of K Block1 to 3 and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 on the R8. Frequency indices inferred, value format open"}
-  - {index: "173-181", offset: index + 16, status: verified, note: "verified for 174, 175, 176, 180, 181, and 177 to 179 on the R8"}
+  - {index: "141-172", offset: "141 + 6k + j (mode, direction), 4 indices per filter block k, 6 bytes per block", status: verified, note: "verified for mode and direction of User K Block1 to 5 on the R8W, for the mode of K Block1 to 3 and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 on the R8 and R8W. R8W K Block1 and 3 mode written 2026-12-15, K Block2 mode not. Frequency indices inferred, value format open"}
+  - {index: "173-181", offset: index + 16, status: verified, note: "verified for 174, 175, 176, 180, 181, and 177 to 179 on the R8 and R8W"}
   - {index: "208-215", offset: "228 + 6k + j", status: verified, note: "Ka Block1 and 2. Verified for mode and direction"}
   - {index: "182-207", offset: open, status: open}
 
 settings1:
-  - {index: 0, offset: 0, name: open, status: open, note: "written 0 then 1 with no menu change noted on the R8W and R4, 0 on the R8 on 2026-12-14 and 1 on 2026-12-15. Stored: the R8 read 00 at the next connect. Usually reads 01. Lead: the writes line up with the Basic and Expert tab taps (inferred)"}
-  - {index: 1, offset: 1, name: City Mode (sensitivity), values: {"0": Highway, "1": City, "2": Auto, "3": Advanced}, status: verified, models: [R8W, R4, R8]}
+  - {index: 0, offset: 0, name: open, status: open, note: "written 0 then 1 with no menu change noted on the R8W and R4, 0 on the R8 on 2026-12-14 and 1 on 2026-12-15. Stored: the R8 read 00 at the next connect. Usually reads 01. Lead: the writes line up with the Basic and Expert tab taps (inferred). R8W 2026-12-15: 0 written 10 s before the first Basic row and 1 written 10 s before the first Expert row"}
+  - {index: 1, offset: 1, name: City Mode (sensitivity), values: {"0": Highway, "1": City, "2": Auto, "3": Advanced}, status: verified, models: [R8W, R4, R8], note: "City lowers six K filter modes, Advanced or Auto restores them. R8W lowered them to Level 0.5 and 1.0 like the R8"}
   - {index: 7, offset: 7, name: GPS, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4, R8], note: "Off also sets byte 66 Left Display to Voltage. On restores it"}
   - {index: 8, offset: 8, name: Speed Camera Alarm, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4, R8]}
   - {index: 9, offset: 9, name: Speed Camera Alarm Range, values: {"0": 1000ft/300m, "1": 2000ft/600m, "2": 2500ft/760m, "3": 3000ft/900m, "4": Auto}, status: verified, models: [R8W, R4, R8]}
@@ -168,7 +168,7 @@ settings1:
   - {index: 139, offset: 139, name: Laser Pulse Mode On Time Set, group: laser jammer, format: "seconds minus 3, 0-7 = 3-10 s", status: verified, models: [R8W, R4]}
   - {index: 140, offset: 140, name: Laser Pulse Mode Off Time Set, group: laser jammer, values: {"0": 30 s, "1": 40 s, "2": 50 s, "3": 60 s}, status: verified, models: [R8W, R4]}
   - {index: "153, 157, 161, 165, 169", offset: "159, 165, 171, 177, 183", name: User K Block1 to 5 Filter Operate Mode, values: {"0": "Off", "1": Weak, "2": Max, "3": Mute, "3 + 2 x level": Level 0.5 to 8.0}, status: verified, models: [R8W, R4], note: "every code from 0 to 13 (Level 5.0) written on the R4, 2 Max included. R8: User K Block5 Off and Weak written"}
-  - {index: "141, 145, 149", offset: "141, 147, 153", name: K Block1 to 3 Filter Operate Mode, values: {"0": "Off", "1": Weak, "2": Max, "3": Mute, "3 + 2 x level": Level 0.5 to 5.0}, status: verified, models: [R4], note_r8: "R8: K Block1 Level 3.5 and 4.0, K Block2 Level 2.5 and 3.0 written"}
+  - {index: "141, 145, 149", offset: "141, 147, 153", name: K Block1 to 3 Filter Operate Mode, values: {"0": "Off", "1": Weak, "2": Max, "3": Mute, "3 + 2 x level": Level 0.5 to 5.0}, status: verified, models: [R4], note_r8: "R8: K Block1 Level 3.5 and 4.0, K Block2 Level 2.5 and 3.0 written", note_r8w: "R8W: K Block1 Level 3.5 and 4.0, K Block3 Mute and Level 0.5 written. K Block2 mode not written"}
   - {index: "154, 158, 162, 166, 170", offset: "160, 166, 172, 178, 184", name: User K Block1 to 5 Filter Direction, values: {"0": Front, "1": Rear, "2": Side}, status: verified, models: [R8W, R8]}
   - {index: 174, offset: 190, name: Power Button Rx Mode, group: laser jammer, values: {"0": Toggle, "1": 10sec, "2": 15sec, "3": 20sec, "4": 25sec, "5": 30sec}, status: verified, models: [R8W, R4, R8]}
   - {index: 175, offset: 191, name: Any Button Rx Mode, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4, R8]}
@@ -179,12 +179,12 @@ settings1:
   - {index: "209, 213", offset: "229, 235", name: Ka Block1 and 2 Filter Direction, values: {"0": Front, "1": Rear, "2": Side}, status: verified, models: [R8W, R8]}
 
   # R4 (UI firmware 143), 2026-12-14. Written by the official app and seen in the Settings 1 notification.
-  - {index: 5, offset: 5, name: Auto City Mode Speed, format: "number in the current speed unit", seen: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60], status: verified, models: [R4]}
-  - {index: "15, 16, 17", offset: same, name: "X Band, K Band, Ka Band", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8]}
-  - {index: "28, 29, 30, 31", offset: same, name: "K POP, MRCD, Gatso, Ka POP", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8]}
-  - {index: "32, 33, 34", offset: same, name: "K Band Filter, Ka Band Filter, TSF", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8]}
+  - {index: 5, offset: 5, name: Auto City Mode Speed, format: "number in the current speed unit", seen: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60], status: verified, models: [R4, R8W]}
+  - {index: "15, 16, 17", offset: same, name: "X Band, K Band, Ka Band", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8, R8W]}
+  - {index: "28, 29, 30, 31", offset: same, name: "K POP, MRCD, Gatso, Ka POP", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8, R8W]}
+  - {index: "32, 33, 34", offset: same, name: "K Band Filter, Ka Band Filter, TSF", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8, R8W]}
   - {index: 50, offset: 50, name: Auto Mute Memory, values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8]}
-  - {index: 68, offset: 68, name: Speed Unit, values: {"0": mph, "1": km/h}, status: verified, models: [R4, R8], note: "the detector converts bytes 5, 11 and 87. 40 mph Quiet Ride came back as 35 after km/h and back"}
+  - {index: 68, offset: 68, name: Speed Unit, values: {"0": mph, "1": km/h}, status: verified, models: [R4, R8, R8W], note: "the detector converts bytes 5, 11 and 87, and on the R8W byte 90 Limit Speed too (100 to 160 and back). 40 mph Quiet Ride came back as 35 after km/h and back"}
   - {index: 81, offset: 81, name: Auto Dim Mode, values: {"0": Sensor, "1": Time}, status: verified, models: [R4]}
   - {index: 83, offset: 83, name: Bright Brightness Set, values: {"0": Dimmer, "1": Dim, "2": Bright}, status: verified, models: [R4]}
   - {index: 85, offset: 85, name: Dim Brightness Set, values: {"0": "Off", "1": Dark, "2": Dimmer, "3": Dim, "4": Bright}, status: verified, models: [R4]}
@@ -197,10 +197,10 @@ settings1:
   # Not written on any Uniden before.
   - {index: 4, offset: 4, name: Ka Band Sensitivity, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8]}
   - {index: "2, 3", offset: same, name: "X Band Sensitivity, K Band Sensitivity", values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8], note: "X every value. K 30% to 90%, its 100% write came after the snoop log ended"}
-  - {index: "142, 146, 150", offset: "142, 148, 154", name: K Block1 to 3 Filter Direction, values: {"0": Front, "1": Rear, "2": Side}, status: verified, models: [R8]}
-  - {index: 177, offset: 193, name: Rear K Band Balance, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8]}
-  - {index: 178, offset: 194, name: Rear Ka Band Balance, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8]}
-  - {index: 179, offset: 195, name: Rear X Band Balance, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8]}
+  - {index: "142, 146, 150", offset: "142, 148, 154", name: K Block1 to 3 Filter Direction, values: {"0": Front, "1": Rear, "2": Side}, status: verified, models: [R8, R8W]}
+  - {index: 177, offset: 193, name: Rear K Band Balance, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8, R8W]}
+  - {index: 178, offset: 194, name: Rear Ka Band Balance, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8, R8W]}
+  - {index: 179, offset: 195, name: Rear X Band Balance, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8, R8W]}
 
 settings1_filter_record:
   size: 6
