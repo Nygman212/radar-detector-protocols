@@ -3,7 +3,8 @@
 The DS1 sends the same text as a Uniden R-series detector, so this module reuses
 clients/uniden/decoder.py and adds the DS1's own 81-byte Settings 1 layout.
 Pure Python, no Bluetooth. See radenso-ds1/PROTOCOL.md. Every Settings 1 name
-below is Inferred there, from Radenso's GPL-3.0 app.
+below is Inferred there, from Radenso's GPL-3.0 app, except mode (0) and
+lockout_bands (69), which are Verified.
 """
 import importlib.util
 from pathlib import Path
@@ -26,7 +27,7 @@ lockout_freq = uniden.lockout_freq
 SETTINGS1 = {
     0: "mode", 1: "voice", 2: "frequency_display", 3: "low_speed_mute", 4: "overspeed_warning",
     29: "brightness", 30: "display_color", 43: "gps", 45: "auto_lockout", 55: "region",
-    59: "units", 61: "auto_mute", 65: "volume", 67: "k_notch", 72: "mrcd_low_speed_mute",
+    59: "units", 61: "auto_mute", 65: "volume", 67: "k_notch", 69: "lockout_bands", 72: "mrcd_low_speed_mute",
     79: "ka_low_speed_mute", 80: "auto_mute_all_bands",
 }
 

@@ -3,7 +3,9 @@
 # source: log file and line, or file and time. Paths are relative to the maintainers' capture folder.
 #   overnight/drivelog.txt: a third-party display reading the DS1, 2026-12-10
 #   live-1213/ds1-att.txt: Settings 1 notifications from an Android HCI log, 2026-12-13
-# No DS1 alert, mute, or command reply is on disk yet. See OPEN-QUESTIONS.md.
+#   ds1-lockout-1216/ds1_att.tsv: alert notifications to Radenso's app, Android HCI log, 2026-12-16
+#   ds1-lockout-1216/live.log, live3.log: a third-party display reading and commanding the DS1, 2026-12-16
+# The DS1 sends no command reply, so there are none here. See OPEN-QUESTIONS.md.
 # char: the characteristic the value came from (alerts, telemetry, settings1).
 # expect: fields the decoder in clients/radenso-ds1/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
@@ -44,3 +46,63 @@ frames:
     char: settings1
     hex: "01 00 01 28 00 01 01 00 01 00 00 00 05 01 01 02 01 00 01 00 01 01 01 00 01 00 00 01 01 01 00 01 00 05 07 06 04 03 04 02 04 03 01 01 00 01 00 00 01 01 01 00 37 00 00 00 04 01 00 00 00 01 02 04 00 01 00 03 00 00 01 00 28 01 00 00 0F 00 00 00 00"
     expect: {type: settings1, length: 81, values: {volume: 1, k_notch: 3}}
+  - name: K alert, audible
+    model: DS1
+    source: ds1-lockout-1216/ds1_att.tsv 07:40:21.071
+    char: alerts
+    text: "1,00,K,5,102,24.1510,0,1&0&0&0"
+    expect: {type: alerts, slots: 4, alerts: [{slot: 0, id: "00", band: K, bars: 5, raw: 102, mhz: 24151, direction: null, mute: 1, muted: false}]}
+  - name: K alert, auto lockout, field 7 = 4
+    model: DS1
+    source: ds1-lockout-1216/ds1_att.tsv 07:40:21.670
+    char: alerts
+    text: "1,00,K,5,106,24.1510,0,4&0&0&0"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24151, mute: 4, muted: true}]}
+  - name: K alert, muted with the DS1's button, field 7 = 2
+    model: DS1
+    source: ds1-lockout-1216/ds1_att.tsv 07:41:14.689
+    char: alerts
+    text: "1,00,K,5,124,24.1520,0,2&0&0&0"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24152, mute: 2, muted: true}]}
+  - name: K alert, locked out with a double press, field 7 = 3
+    model: DS1
+    source: ds1-lockout-1216/ds1_att.tsv 07:41:53.212
+    char: alerts
+    text: "1,00,K,5,123,24.1530,0,3&0&0&0"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24153, mute: 3, muted: true}]}
+  - name: Ka alert, band text KA
+    model: DS1
+    source: ds1-lockout-1216/live3.log 09:24:51
+    char: alerts
+    text: "1,00,KA,5,94,34.6760,0,1&0&0&0"
+    expect: {type: alerts, alerts: [{band: KA, bars: 5, raw: 94, mhz: 34676, direction: null, mute: 1, muted: false}]}
+  - name: Ka alert, locked out with BTreqMMEM
+    model: DS1
+    source: ds1-lockout-1216/live3.log 09:24:54
+    char: alerts
+    text: "1,00,KA,5,116,34.6760,0,3&0&0&0"
+    expect: {type: alerts, alerts: [{band: KA, mhz: 34676, mute: 3, muted: true}]}
+  - name: telemetry with a GPS fix
+    model: DS1
+    source: ds1-lockout-1216/live3.log 09:18:07
+    char: telemetry
+    text: "00.0&0&NE,2,314,C&0&16"
+    expect: {type: telemetry, fields: 5, voltage: 0.0, gps: {fix: true, heading: NE, speed: 2, altitude: 314}, warning: "0", scan: 16}
+  - name: Settings 1 in Auto mode
+    model: DS1
+    source: ds1-lockout-1216/live.log 08:14:18
+    char: settings1
+    hex: "00 00 01 00 00 01 01 00 01 00 00 00 05 01 01 02 01 00 01 00 01 01 01 00 01 00 00 01 01 01 00 01 00 05 07 06 04 03 04 02 04 03 01 01 00 01 00 00 01 01 01 00 37 00 00 00 04 01 00 00 00 01 02 04 00 01 00 03 00 00 01 00 28 01 00 00 0F 00 00 00 00"
+    expect:
+      type: settings1
+      length: 81
+      values: {mode: 0, low_speed_mute: 0, gps: 1, auto_lockout: 1, volume: 1, k_notch: 3, lockout_bands: 0, mrcd_low_speed_mute: 40}
+
+client_frames:
+  - {name: mute, model: DS1, source: ds1-lockout-1216/live.log 08:19:10, text: "BTreqMUTE:1", code: MUTE, args: "1"}
+  - {name: unmute, model: DS1, source: ds1-lockout-1216/live.log 08:19:15, text: "BTreqMUTE:0", code: MUTE, args: "0"}
+  - {name: lock out K 24.153, model: DS1, source: ds1-lockout-1216/live3.log 09:05:21, text: "BTreqMMEM:1,24153", code: MMEM, args: "1,24153"}
+  - {name: unlock K 24.153, model: DS1, source: ds1-lockout-1216/live3.log 09:05:28, text: "BTreqMMEM:0,24153", code: MMEM, args: "0,24153"}
+  - {name: lock out Ka 34.676, model: DS1, source: ds1-lockout-1216/live3.log 09:24:52, text: "BTreqMMEM:1,34676", code: MMEM, args: "1,34676"}
+  - {name: unlock Ka 34.676, model: DS1, source: ds1-lockout-1216/live3.log 09:24:57, text: "BTreqMMEM:0,34676", code: MMEM, args: "0,34676"}
+  - {name: lockout bands all, model: DS1, source: ds1-lockout-1216/live3.log 09:18:14, text: "BTreqSETC:69=1", code: SETC, args: "69=1"}

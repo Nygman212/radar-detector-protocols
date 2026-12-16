@@ -22,7 +22,7 @@ gatt:
   status: verified
   differences:
     - {characteristic: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, note: "never notifies, poll about once a second", status: verified}
-    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "often no notification during live alerts, poll about once a second", status: verified}
+    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "notified about 5 a second to Radenso's app on 2026-12-16. A third-party display subscribed in the same order got none. Poll about once a second unless notifications arrive", status: verified}
     - {characteristic: data characteristics, note: "all list read, write-without-response, notify", status: verified}
   device_information:
     manufacturer: ATTOWAVE
@@ -35,14 +35,14 @@ gatt:
     steps: ["MTU 256", "notify Response 5987b4ef", "notify and read Settings 1", "notify Alerts only on its alert screen", "never telemetry"]
     one_gatt_operation_at_a_time: true
     status: inferred
-    note: "whether this makes alert notifications reliable is open"
+    note: "Radenso's app got alert notifications with this order. A third-party display that used it got none. Why is open, question 83"
 
 commands:
-  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, note: "the DS1 may change its own mute state (inferred, likely low speed or auto mute, bytes 3, 61, 72, 79). Show what it reports, do not re-send to hold a mute. Radenso's app never sends it"}
-  - {id: "BTreqMUTE:0", name: unmute, risk: reversible, status: verified}
-  - {id: "BTreqMMEM:1,<f>", name: lock out, risk: persistent, status: open}
-  - {id: "BTreqMMEM:0,<f>", name: remove lockout, risk: persistent, status: open}
-  - {id: "BTreqSETC:<n>=<v>", name: change setting, format: "<n> = Settings 1 byte offset, decimal. <v> decimal. No terminator", risk: risky, status: inferred, note: "not yet tried on a DS1. Never send Uniden numbers: Uniden 53 is display color, DS1 53 deletes all user marks"}
+  - {id: "BTreqMUTE:1", name: mute, risk: reversible, status: verified, reply: none, result: "alert field 7 goes 1 to 2, seen within 3 s on a 1 s poll", note: "works without a GPS fix. Do not send on a locked-out slot (3): the DS1 keeps the mute and the slot reads 2 after an unlock. The DS1 may change its own mute state (inferred, likely low speed or auto mute, bytes 3, 61, 72, 79). Show what it reports, do not re-send to hold a mute. Radenso's app never sends it"}
+  - {id: "BTreqMUTE:0", name: unmute, risk: reversible, status: verified, reply: none, result: "alert field 7 goes 2 to 1, seen within about 2 s"}
+  - {id: "BTreqMMEM:1,<f>", name: lock out, risk: persistent, status: verified, reply: none, format: "<f> = alert field 5 with the dot removed and the last digit dropped, 24.1520 -> 24152", example: "BTreqMMEM:1,24152", result: "alert field 7 goes 1 to 3, seen 2 to 4 s after the write on a 1 s poll", needs: "GPS fix (telemetry status C). Without one it is ignored with no reply", note: "verified on K and Ka. Ka needed Settings 1 byte 69 = 1. A 1 MHz mismatch was accepted. Stored lockouts survive a power cycle and apply again once the fix returns. Radenso's app never sends it"}
+  - {id: "BTreqMMEM:0,<f>", name: remove lockout, risk: persistent, status: verified, reply: none, example: "BTreqMMEM:0,24152", result: "alert field 7 goes 3 to 1, seen 3 to 6 s after the write on a 1 s poll", needs: "GPS fix"}
+  - {id: "BTreqSETC:<n>=<v>", name: change setting, format: "<n> = Settings 1 byte offset, decimal. <v> decimal. No terminator", example: "BTreqSETC:69=1", reply: none, risk: risky, status: verified, note: "verified with one write, 69=1 (lockout bands all), which changed byte 69 within 1 s and nothing else. Other offsets inferred. Never send Uniden numbers: Uniden 53 is display color, DS1 53 deletes all user marks"}
   - {id: "BTreqUMRK, BTreqRLCD, BTreqSPDD, BTreqRNSD", name: defined but never sent by Radenso's app, risk: risky, status: open, note: "formats open. Do not send"}
   - {id: "BTdn...", name: firmware update flow, risk: risky, status: inferred, note: "never send any BTdn string to a DS1. Out of scope"}
 
@@ -50,36 +50,43 @@ telemetry:
   separator: "&"
   field_count: 5
   example: "00.0&0&0,0,0,D&0&14"
+  example_with_fix: "00.0&0&NE,2,314,C&0&16"
   fields:
     - {index: 0, name: voltage, status: verified, note: "00.0 seen with no vehicle power reading"}
     - {index: 1, name: camera warning, status: verified, note: "only 0 seen"}
-    - {index: 2, name: gps, status: verified, note: "only no-fix seen"}
+    - {index: 2, name: gps, status: verified, note: "heading,speed,altitude,status. Status C fix, D no fix, both verified. Heading, speed, altitude inferred from Uniden"}
     - {index: 3, name: warning, note: "0 seen. OVERSPEED or LOWBATT in Radenso's code", status: inferred}
-    - {index: 4, name: scan count, note: "0 or 12 to 14 seen", status: inferred}
+    - {index: 4, name: scan count, note: "0 to 16 seen", status: inferred}
   library_layout: {tokens: [voltage, poi_type, poi_distance, poi_limit, heading, speed, altitude, gps_status, warning, scan_count], split_on: "& and ,", status: inferred, note: "an idle DS1 sent 8 tokens, no POI distance or limit, decimal voltage"}
 
 alert_record:
   format_same_as: uniden
-  example: "1,00,LASER,5,0,00.0000,0,1&0&0&0"
+  example: "1,00,K,5,102,24.1510,0,1&0&0&0"
+  examples: ["1,00,LASER,5,0,00.0000,0,1&0&0&0", "1,00,KA,5,116,34.6760,0,3&0&0&0"]
   differences:
-    - {field: 1, note: "laser alert id is 00, not 01", status: verified}
-    - {field: 5, note: "00.0000 for laser, no gun number", status: verified}
-    - {field: 6, note: "0 on laser", status: verified}
-    - {field: 7, note: "2 when muted on the DS1", status: verified}
+    - {field: 1, note: "alert id is 00 on K, Ka, and laser, not 01", status: verified}
+    - {field: 3, note: "5 on almost every record, 4 on a few", status: verified}
+    - {field: 5, note: "GHz with four decimals, last digit 0. 00.0000 for laser, no gun number", status: verified}
+    - {field: 6, note: "always 0. The DS1 has no arrows", status: verified}
+  field_7:
+    status: verified
+    values: {"1": audible, "2": muted (button single press or BTreqMUTE:1), "3": locked out (button double press with GPS, or BTreqMMEM:1), "4": auto lockout (learned, shows 0.2 to 0.6 s after the alert starts)}
+    note: "a button lockout applies on the next pass. A double press on an auto-locked signal unlocks it, 4 to 1"
   mute_rule: {audible: "1", muted: "any other value", status: inferred}
   field_1: {parse: decimal, status: inferred}
-  types_known_to_radenso_app: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], compare: case-insensitive, status: inferred, note: "the DS1 sends LASER"}
-  radar: {seen: "Ka alerts arrive, slot text not yet logged", status: open}
+  types_known_to_radenso_app: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], compare: case-insensitive, status: inferred}
+  types_seen: {list: [K, KA, LASER], status: verified, note: "KA in capitals. MRCD not seen from a DS1 yet"}
 
 settings1:
   length: {value: 81, status: verified}
-  write_index: {rule: "BTreqSETC n = byte offset", status: inferred}
-  layout_status: inferred
+  write_index: {rule: "BTreqSETC n = byte offset", status: verified, note: "one write, 69=1"}
+  notify_after_write: {status: verified, note: "no Settings 1 notification was logged after BTreqSETC:69=1 with notify on. The change was seen on a read"}
+  layout_status: "inferred, except bytes 0 and 69 (verified)"
   layout_source: "Radenso's published GPL app code"
-  layout_note: "none tested by write on a DS1. Actions are one-shot, read back 0, and cannot be undone"
+  layout_note: "only byte 69 tested by write on a DS1. Actions are one-shot, read back 0, and cannot be undone"
   retracted: {offset: 53, old_claim: "frame color, matches Uniden", reason: "53 is an action that reads 0, which is Blue in Uniden's map. Display color is byte 30. One unit read byte 30 = 0 (Red) while it looked Blue, conflict open"}
   bytes:
-    - {offset: 0, name: mode, values: {"0": Auto/City, "1": Custom}}
+    - {offset: 0, name: mode, values: {"0": Auto, "1": Custom}, status: verified, note: "changed 01 to 00 when the DS1's menu went Custom to Auto. Radenso's app calls 0 Auto City"}
     - {offset: 1, name: voice, values: bool, note: "Uniden's sensitivity byte. Explains Custom reading as Highway"}
     - {offset: 2, name: frequency display, values: bool}
     - {offset: 3, name: low speed mute, values: "0 off, else speed in the unit's units"}
@@ -131,7 +138,7 @@ settings1:
     - {offset: 66, name: open, status: open}
     - {offset: 67, name: K notch, values: {"0": Off, "1": Block weak, "2": Block all, "3": Mute all}}
     - {offset: 68, name: K notch display, values: bool}
-    - {offset: 69, name: lockout bands, values: {"0": K and X, "1": All}}
+    - {offset: 69, name: lockout bands, values: {"0": K and X, "1": All}, status: verified, note: "BTreqSETC:69=1 set it. Ka lockouts worked after. That Ka fails with 0 is inferred"}
     - {offset: 70, name: Ka frequency voice, values: bool}
     - {offset: 71, name: alert priority by signal, values: bool}
     - {offset: 72, name: MRCD low speed mute, values: "0 off, else speed"}

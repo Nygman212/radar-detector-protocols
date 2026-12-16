@@ -27,9 +27,11 @@ During a firmware update, raw image data is written to Settings 1. Never write r
 - Bluetooth LE, one connection at a time, "Just Works" bonding in the DS1's pairing mode, no app-level login. Verified.
 - GATT layout identical to Uniden. Verified.
 - **Telemetry must be polled.** It never notifies. Verified.
-- **Alerts often aren't notified, so poll them too.** Verified. Radenso's app subscribes to Response first, which may fix this. Inferred.
-- Laser alerts, mute, and unmute work. Verified. Radar alert text hasn't been logged yet.
-- Settings 1 is 81 bytes, not 240. Verified. Its layout is the DS1's own. Inferred.
+- **Alerts may not notify for your client, so poll them too.** Radenso's app got alert notifications about five a second. A third-party display that subscribed in the same order got none and had to poll. Verified, 2026-12-16. Why they differ is question 83.
+- K, Ka, and laser alerts, mute, unmute, lockout, and unlock work. Verified. The DS1 has no arrows, so radar alerts carry direction `0`.
+- **Lockout needs a GPS fix.** Without one the DS1 ignores `BTreqMMEM` and its own double press, with no error. Verified.
+- **The DS1 sends no reply text** to `BTreqMUTE`, `BTreqMMEM`, or `BTreqSETC`. The result shows only in the alert slots or Settings 1. Verified.
+- Settings 1 is 81 bytes, not 240. Verified. Its layout is the DS1's own. Bytes 0 and 69 Verified, the rest Inferred.
 
 ## Finding the detector
 
@@ -66,7 +68,7 @@ Data service `18424398-7cbc-11e9-8f9e-2a86e4085a59`:
 - Settings 1 `2d86686a-53dc-25b3-0c4a-f0e10c8dee20`. 81 bytes. See Settings.
 - Settings 2 `5a87b4ef-3bfa-76a8-e642-92933c31434f`. Radenso's app reads it and discards it. Inferred.
 - POI `15005991-b131-3396-014c-664c9867b917`. Radenso's app also discards it. Inferred.
-- Alerts `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. Often no notification during live alerts. Poll once a second.
+- Alerts `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. Notified about five times a second to Radenso's app on 2026-12-16. A third-party display got no notifications in the same week. Poll once a second unless notifications arrive. Verified.
 - Telemetry `6c290d2e-1c03-aca1-ab48-a9b908bae79e`. Lists notify but never notifies. Poll once a second.
 
 Command service `1842467c-7cbc-11e9-8f9e-2a86e4085a59`:
@@ -82,7 +84,7 @@ Device Information:
 
 ## Main flow
 
-Connect, subscribe, poll for alerts, and mute. No login. The first half comes from a third-party display's log on 2026-12-10 (`overnight/drivelog.txt` lines 28 to 46). No DS1 alert or mute is on disk yet, so the last three steps show the formats, not captured strings.
+Connect, subscribe, poll for alerts, lock out, and unlock. No login. Every string is from a third-party display's log of our DS1 on 2026-12-16, 09:02 to 09:05 Pacific, parked with a GPS fix and a K source on the bench.
 
 ```mermaid
 sequenceDiagram
@@ -90,20 +92,19 @@ sequenceDiagram
     participant D as DS1
     P->>D: Connect, pair (Just Works) in DS1 pairing mode
     P->>D: Read the revision string, it starts DS1/
-    P->>D: Notify on Telemetry and Alerts
+    P->>D: Notify on Response, Settings 1, then Alerts
     P->>D: Read Telemetry
-    D-->>P: 00.0&0&0,0,0,D&0&12
-    P->>D: Read Alerts
-    D-->>P: 0&0&0&0, all clear
-    Note over P,D: No notifications in 4 s, so poll
+    D-->>P: 00.0&0&S,2,377,C&0&16, GPS fix
+    Note over P,D: No alert notifications came, so poll
     loop About once a second, one read at a time
-        P->>D: Read Telemetry
-        D-->>P: 00.0&0&0,0,0,D&0&13
+        P->>D: Read Alerts
+        D-->>P: 1,00,K,5,97,24.1530,0,1&0&0&0
     end
-    Note over P,D: Not captured on a DS1 yet
-    D-->>P: Alerts: an active slot, field 7 = 1
-    P->>D: Command: BTreqMUTE:1
-    D-->>P: Alerts: the same slot, field 7 not 1
+    P->>D: Command: BTreqMMEM:1,24153
+    Note over P,D: No reply text
+    D-->>P: Alerts: 1,00,K,5,112,24.1530,0,3&0&0&0, 3 s later
+    P->>D: Command: BTreqMMEM:0,24153
+    D-->>P: Alerts: 1,00,K,5,111,24.1530,0,1&0&0&0, 3 s later
 ```
 
 ## Message reference
@@ -112,13 +113,13 @@ Same text formats as Uniden. The byte tables are on [`../uniden/PROTOCOL.md`](..
 
 | Message | Name | Direction | Captured example |
 |---|---|---|---|
-| `BTreqMUTE:1`, `:0` | Mute, unmute | phone to detector | No captured example yet on a DS1 |
-| `BTreqSETC:<n>=<v>` | Change a setting | phone to detector | No captured example yet |
-| `BTreqMMEM:1,<f>`, `:0,<f>` | Lock out, unlock | phone to detector | No captured example yet. Not tried |
-| Alerts value | Alert snapshot | detector to phone | `0&0&0&0` |
-| Telemetry value | Telemetry | detector to phone | `00.0&0&0,0,0,D&0&12` |
-| Settings 1 value | Settings table, 81 bytes | detector to phone | `01 00 01 28 00 01 01 00 ...` |
-| `RDrespACK`, `RDrespNAK` | Command accepted, refused | detector to phone | No captured example yet on a DS1 |
+| `BTreqMUTE:1`, `:0` | Mute, unmute | phone to detector | `BTreqMUTE:1` |
+| `BTreqSETC:<n>=<v>` | Change a setting | phone to detector | `BTreqSETC:69=1` |
+| `BTreqMMEM:1,<f>`, `:0,<f>` | Lock out, unlock | phone to detector | `BTreqMMEM:1,24152` |
+| Alerts value | Alert snapshot | detector to phone | `1,00,K,5,102,24.1510,0,1&0&0&0` |
+| Telemetry value | Telemetry | detector to phone | `00.0&0&NE,2,314,C&0&16` |
+| Settings 1 value | Settings table, 81 bytes | detector to phone | `00 00 01 00 00 01 01 00 ...` |
+| `RDrespACK`, `RDrespNAK` | Command accepted, refused | detector to phone | None sent. Verified for mute, lockout, and a setting write |
 
 ### Phone to detector
 
@@ -133,11 +134,48 @@ Phone to detector, on Command `2c86686a`. Same layout as Uniden.
 | 9 | 1 | separator | `:` |
 | 10 | 1 | arg | `1` mute, `0` unmute |
 
-No captured example yet on a DS1. The Uniden page has R-series examples.
+```text
+BTreqMUTE:1     sent 08:19:10 on a live K at 24.153. The next alert read with the slot, 08:19:13, had field 7 = 2
+BTreqMUTE:0     sent 08:19:15. Field 7 read 1 at 08:19:17. DS1, 2026-12-16, no GPS fix
+```
 
 - Radenso's app never sends it. It works anyway. Verified.
+- No reply text comes on Response or anywhere else. Verified, with Response subscribed. Read field 7 of the alert slot for the result.
+- The change showed on the next one or two polled reads, within 3 s of the write. Verified, 1 s polling. How fast the DS1 itself acts isn't known.
+- Mute works without a GPS fix. Verified.
+- A mute outlives a short dropout. A muted K that read `0&0&0&0` once came back still muted (`2`). Verified.
+- **Don't mute a locked-out signal.** `BTreqMUTE:1` on a slot reading `3` changed nothing you can see, but the DS1 kept the mute. After the unlock the slot read `2`, not `1`, until `BTreqMUTE:0`. Verified, 2026-12-16.
 
-#### `BTreqSETC` Change a setting (Inferred)
+#### `BTreqMMEM` Lock out and unlock (Verified)
+
+Phone to detector. **Persistent**: the lockout is stored in the detector and survives a power cycle. Same layout as Uniden.
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 5 | prefix | `BTreq` |
+| 5 | 4 | code | `MMEM` |
+| 9 | 1 | separator | `:` |
+| 10 | 1 | action | `1` lock out, `0` unlock |
+| 11 | 1 | separator | `,` |
+| 12 | 5 | frequency | MHz, decimal, five digits. Alert field 5 with the dot removed and the last digit dropped: `24.1520` gives `24152`, `34.6760` gives `34676` |
+
+```text
+BTreqMMEM:1,24153   K at 24.153. The DS1 said "Lockout stored"
+BTreqMMEM:0,24153   unlock. The DS1 said "Delete completed"
+BTreqMMEM:1,34676   Ka at 34.676, with lockout bands set to all (byte 69 = 1)
+BTreqMMEM:0,34676   unlock. DS1, 2026-12-16, GPS fix
+```
+
+- **It needs a GPS fix.** With telemetry GPS status `D`, `BTreqMMEM:1,24152` on a live K changed nothing and got no reply. Verified, 2026-12-16 08:20. With a fix it worked every time we tried: K, 4 clean lock and unlock cycles on 24.153 plus single rounds on 24.151 and 24.152, and Ka, 2 cycles. Verified.
+- **No reply text.** Field 7 of the alert slot shows the result: `1` to `3` for a lockout and `3` to `1` for an unlock. The same `3` as a lockout made with the DS1's own button. Verified.
+- On a 1 s poll the lockout showed 2 to 4 s after the write and the unlock 3 to 6 s after. Verified. Don't treat a slot that still reads the old value 1 s later as a failure.
+- **A 1 MHz mismatch is accepted.** A Ka reading 34.676 was locked with `34677` and unlocked with `34677`. Verified. How wide the match is, and whether it follows the lockout window setting (byte 75), is question 154.
+- Lock, unlock, and lock again within 20 s all worked. Verified.
+- **Stored lockouts survive a power cycle but wait for a GPS fix.** A K locked at 24.151 read `1` on the first pass after power up with no fix, and `3` on the next pass once the fix was back. Verified.
+- **Ka locked only after byte 69 was set to `1`** (lockout bands all). Verified that it works with `1`. That a Ka lockout fails with `0` (K and X only) is Inferred from the name in Radenso's app. Not tried.
+- Radenso's app never sends `BTreqMMEM`. Verified, see Lockouts made on the DS1.
+
+#### `BTreqSETC` Change a setting (Verified for byte 69)
 
 Phone to detector. **Risky**, see Safety first.
 
@@ -150,7 +188,12 @@ Phone to detector. **Risky**, see Safety first.
 | | 1 | separator | `=` |
 | | n | v | new value, decimal, no terminator |
 
-No captured example yet.
+```text
+BTreqSETC:69=1    lockout bands to all. Settings 1 byte 69 read 00 before and 01 within 1 s. DS1, 2026-12-16
+```
+
+- The format and the byte offset as `<n>` are Verified with this one write. Every other offset is still Inferred.
+- No reply text came, and no Settings 1 notification was logged, with both subscribed. The change was seen on a Settings 1 read. Verified, 1 of 1.
 
 #### Commands Radenso's app doesn't send (Inferred)
 
@@ -161,27 +204,46 @@ No captured example yet.
 
 #### Alert snapshot (Verified)
 
-Detector to phone, on Alerts `6eb675ab`. Read it about once a second, because notifications often don't come. Same slots as Uniden, four slots.
+Detector to phone, on Alerts `6eb675ab`. Read it about once a second unless you see notifications arrive. Same slots as Uniden, four slots. Fields count from 0, so the mute field is field 7, the eighth.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | field 0 | 1 | active | `1` |
-| field 1 | 2 | alert ID | `00` for laser too. Uniden sends `01`. Parsed as decimal by Radenso's code, Inferred |
-| field 2 | text | band | `LASER` seen. `X`, `K`, `KA`, `POP`, `MRCD`, `MRCT`, `GT3`, `GT4` Inferred. Compare case-insensitively |
-| field 3 | 1 | bars | strength |
-| field 4 | text | raw | finer signal |
-| field 5 | text | frequency | GHz. `00.0000` for laser, not a gun number |
-| field 6 | 1 | direction | `0` on laser. `F`, `S`, `R` Inferred |
-| field 7 | 1 | mute | `1` audible. **Every other value means muted** |
+| field 1 | 2 | alert ID | `00` on K, Ka, and laser. Uniden sends `01`. Parsed as decimal by Radenso's code, Inferred |
+| field 2 | text | band | `K`, `KA` (capitals), and `LASER` seen. `X`, `POP`, `MRCD`, `MRCT`, `GT3`, `GT4` Inferred. Compare case-insensitively |
+| field 3 | 1 | bars | `5` on almost every record, `4` on a few K and Ka records |
+| field 4 | text | raw | finer signal, 59 to 126 seen on a close bench source |
+| field 5 | text | frequency | GHz with four decimals, last digit `0`: `24.1520`, `34.6760`. `00.0000` for laser |
+| field 6 | 1 | direction | always `0`. The DS1 has no arrows. Verified on K and Ka |
+| field 7 | 1 | mute and lockout | `1` audible, `2` muted, `3` locked out (by GPS, from the button or `BTreqMMEM`), `4` auto lockout (learned by the DS1). See Mute and lockout |
 
 ```text
-0&0&0&0
-0         slot 0 empty
-  0 0 0   slots 1 to 3 empty. DS1, all clear, read at connect
+1,00,K,5,102,24.1510,0,1&0&0&0
+1                                  slot 0 active
+  00                               alert ID
+     K                             band
+       5                           bars
+         102                       raw
+             24.1510               24.151 GHz
+                     0             no direction
+                       1           audible
+                         0 0 0     slots 1 to 3 empty. DS1, Radenso's app, 2026-12-16 07:40:21
+```
+
+The four field 7 states as the DS1 sent them:
+
+```text
+1,00,K,5,102,24.1510,0,1&0&0&0     1 audible, 07:40:21.071
+1,00,K,5,106,24.1510,0,4&0&0&0     4 auto lockout, 0.6 s later, 07:40:21.670
+1,00,K,5,124,24.1520,0,2&0&0&0     2 muted with the DS1's mute button, 07:41:14.689
+1,00,K,5,123,24.1530,0,3&0&0&0     3 locked out with a double press, next pass, 07:41:53.212
+1,00,KA,5,116,34.6760,0,3&0&0&0    Ka, 3 locked out with BTreqMMEM:1,34676, 09:24:54
+0&0&0&0                            all clear
 ```
 
 - Show an alert you can't parse as a generic alert rather than dropping it.
 - A laser alert was seen as `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Verified, but the log isn't on disk, so it isn't in the test vectors.
+- `MRCD` hasn't been seen from a DS1. It's in Radenso's code and in the band enables (byte 7). Inferred. Question 92.
 
 #### Telemetry (Verified)
 
@@ -191,9 +253,9 @@ Detector to phone, a read of Telemetry `6c290d2e`. Never notifies. Five `&` fiel
 |---|---|---|---|
 | field 0 | text | voltage | `00.0` seen |
 | field 1 | text | camera warning | `0` seen. Radenso's code splits it on `,` into POI type, distance, and limit, Inferred |
-| field 2 | text | GPS | `heading,speed,altitude,status`. `0,0,0,D` without a fix |
+| field 2 | text | GPS | `heading,speed,altitude,status`. Status `C` is a fix, `D` no fix. `0,0,0,D` without a fix |
 | field 3 | text | warning | `0` seen. `OVERSPEED` or `LOWBATT` Inferred |
-| field 4 | text | scan | 0, or 12 to 14. A scan count is Inferred |
+| field 4 | text | scan | 0 to 16 seen. A scan count is Inferred |
 
 ```text
 00.0&0&0,0,0,D&0&12
@@ -204,16 +266,29 @@ Detector to phone, a read of Telemetry `6c290d2e`. Never notifies. Five `&` fiel
                  12    scan. DS1, read at connect
 ```
 
+With a GPS fix:
+
+```text
+00.0&0&NE,2,314,C&0&16
+       NE              heading, compass point
+          2            speed. Parked, so GPS drift (0 to 7 seen)
+            314        altitude
+                C      GPS fix. DS1, 2026-12-16 09:18:07
+```
+
+- Status `C` and `D` are Verified: `D` at power up, `C` once the fix came, and lockouts followed it (see `BTreqMMEM`). Heading, speed, and altitude are Inferred from the Uniden layout. The speed and altitude units aren't checked.
+- Voltage read `00.0` in every sample so far. Verified as sent.
+
 - Radenso's code splits telemetry on `&` and `,` into ten tokens: voltage, POI type (`0`, `USERMARK`, `SPEEDCAM`, `REDLIGHT`), POI distance, POI limit, heading, speed, altitude, GPS status (`C` is a fix), warning, and scan count. Inferred.
 - Accept fewer fields than Uniden. Treat anything unreadable as unknown, not zero.
 
-#### Settings 1 (Verified length, layout Inferred)
+#### Settings 1 (Verified length, bytes 0 and 69 Verified, the rest Inferred)
 
 Detector to phone, a read or notification of Settings 1 `2d86686a`. 81 bytes, one byte per setting. See Settings for every offset.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
-| 0 | 1 | mode | `0` Auto/City, `1` Custom |
+| 0 | 1 | mode | `0` Auto, `1` Custom. Verified |
 | 1 | 1 | voice | `0`, `1` |
 | 3 | 1 | low speed mute | `0` off, else a speed |
 | 30 | 1 | display color | `0` Red ... `7` Amber |
@@ -238,76 +313,113 @@ byte 72: 28        MRCD low speed mute at 40. DS1, Android HCI log
 - A second Settings 1 value 0.4 s later differed only at byte 65: volume `02` to `01`. Verified. How the volume was changed isn't in the log. That the change came as a Settings 1 notification is Inferred from the 81-byte length on that handle.
 - This unit had low speed mute at 40, auto mute on, and K notch set to Mute all. That fits the DS1 changing its own mute state with no input, see Mute and lockout. Inferred.
 
+The same DS1 in Auto mode, read by a third-party display on 2026-12-16 08:14:18, right after the mode was changed from Custom to Auto on the DS1's own menu:
+
+```text
+00 00 01 00 00 01 01 00 01 00 00 00 05 01 01 02 01 00 01 00 01 01 01 00 01 00 00 01 01 01 00 01 00 05 07 06 04 03 04 02 04
+03 01 01 00 01 00 00 01 01 01 00 37 00 00 00 04 01 00 00 00 01 02 04 00 01 00 03 00 00 01 00 28 01 00 00 0F 00 00 00 00
+00                 byte 0: mode Auto. It read 01 (Custom) before the menu change
+         00        byte 3: low speed mute off
+               01 01 00 01 00 00 00    bytes 5 to 11: Laser, Ka, K on. MRCD, X, POP Ka, POP K off. Names Inferred
+byte 43: 01        GPS on
+byte 45: 01        auto lockout on
+byte 69: 00        lockout bands K and X only. Set to 01 later with BTreqSETC:69=1
+```
+
 ## Mute and lockout
 
-- `BTreqMUTE:1` and `BTreqMUTE:0` work. Verified.
+- `BTreqMUTE:1` and `BTreqMUTE:0` work, with or without a GPS fix. Verified.
+- `BTreqMMEM:1,<f>` and `:0,<f>` work with a GPS fix, on K and Ka. Verified. See `BTreqMMEM` above.
+- **Field 7 is the only report.** No reply text comes for any of these, and nothing on Bluetooth shows a stored lockout while no signal is present. Verified.
+
+### Field 7 states (Verified)
+
+| Value | Meaning | How it got there |
+|---|---|---|
+| `1` | audible | |
+| `2` | muted | a single press of the DS1's mute button, or `BTreqMUTE:1` |
+| `3` | locked out | a double press with a GPS fix, or `BTreqMMEM:1,<f>` |
+| `4` | auto lockout | learned by the DS1. Showed 0.2 to 0.6 s after the alert started |
+
+- Treat every value but `1` as not audible. Radenso's app does the same. Inferred.
+- A double press on an auto-locked signal unlocked it: `4` to `1` during the alert. Verified, Radenso's app session 2026-12-16 07:40 to 07:42, with the DS1's own buttons.
+- **A lockout made with the button takes effect on the next pass, not the current one.** The alert after "Lockout stored" stayed `1`. The next time the source came on it went `1` to `3` within 0.2 s. Verified. A remote `BTreqMMEM:1` changed the current alert in 2 to 4 s.
+- **Without a GPS fix a double press is two single presses**: mute on, then mute off. No lockout and no error. Verified by ear, and the 1 s poll read `1` throughout.
+- Once the DS1 announced an auto lockout on a K at 24.113 GHz but kept alerting, and every read stayed `1`, never `4`. Verified, seen once. Why is question 155.
+
+### Lockouts made on the DS1
+
+- Radenso's app sent no writes while the DS1's own buttons muted, locked, and unlocked. The results came only as field 7 changes in alert notifications. Verified, 2026-12-16.
+
+### Self-muting
+
 - **The DS1 can change its own mute state.** It reported an alert unmuted after a manual mute, with no input. Verified. The likely cause is its own speed and auto muting, which with no GPS speed can apply to every alert. Inferred.
   - Low speed mute: byte 3 (general), byte 72 (MRCD), byte 79 (Ka). `0` is off, otherwise a speed.
   - Auto mute: byte 61, with start at 62, volume at 63, all bands at 80.
   - K notch value `3` at byte 67 is Mute all.
 - Show the mute state the DS1 reports. Don't keep re-sending `BTreqMUTE:1` to hold a mute.
-- Lockout settings sit at bytes 45, 46, 69, 75, and 78. Inferred. Per-alert lockout with `BTreqMMEM` hasn't been tried.
+- Lockout settings sit at bytes 45, 46, 69, 75, and 78. Byte 69 Verified, the rest Inferred.
 
 ## Settings
 
-- `BTreqSETC:<n>=<v>` uses the byte offset below as `<n>`. Inferred.
-- Uniden's sensitivity byte (1) doesn't line up. A DS1 set to Custom read as Highway with the Uniden layout. Verified. In the DS1 layout byte 0 is mode and byte 1 is voice. Inferred.
+- `BTreqSETC:<n>=<v>` uses the byte offset below as `<n>`. Verified with `BTreqSETC:69=1`, which changed byte 69 and nothing else.
+- Uniden's sensitivity byte (1) doesn't line up. A DS1 set to Custom read as Highway with the Uniden layout. Verified. In the DS1 layout byte 0 is mode (Verified) and byte 1 is voice (Inferred).
 - Display color is byte 30, not 53. Inferred. One unit read `0` (Red in this map) while its screen looked Blue, so check before relying on it.
 
-Settings 1 layout. Every row Inferred. **Action** rows are one-shot writes, not stored values. They read back `0` and can't be undone.
+Settings 1 layout. The Status column says how each row is known. **Verified** rows were changed on a real DS1 and seen in Settings 1. **Read** rows are Inferred names whose values in our Auto read above fit the name, without a one-change test. Everything else is Inferred from Radenso's app. **Action** rows are one-shot writes, not stored values. They read back `0` and can't be undone.
 
-| Byte | Setting | Values |
-|---|---|---|
-| 0 | Mode | 0 Auto/City, 1 Custom |
-| 1 | Voice | 0/1 |
-| 2 | Frequency display | 0/1 |
-| 3 | Low speed mute | 0 off, else speed in the unit's units |
-| 4 | Overspeed warning | 0 off, else speed |
-| 5 to 11 | Laser, Ka, MRCD, K, X, POP Ka, POP K | 0/1 each |
-| 12, 13, 14 | Ka, K, X sensitivity | integer |
-| 15, 16 | Ka width, K width | 0 Wide, 1 Narrow, 2 Segment |
-| 17 to 25 | Ka segments 1 to 9 | 0/1 each |
-| 26, 27, 28 | Ka filter, K filter, TSR filter | 0/1 |
-| 29 | Brightness | 0 Auto, 1 Bright, 2 Dim, 3 Dimmer |
-| 30 to 35 | Color: display, laser, Ka, MRCD, K, X | 0 Red, 1 Blue, 2 White, 3 Gray, 4 Pink, 5 Purple, 6 Green, 7 Amber |
-| 36 | Idle display | 0 Scan, 1 Time, 2 Smart, 3 Dark, 4 Speed |
-| 37 | Sub display | 0 Off, 1 Speed, 2 Compass, 3 Speed and Compass, 4 Altitude |
-| 38 to 42 | Tone: laser, Ka, MRCD, K, X | tone number minus 1 (tones 1 to 10) |
-| 43 | GPS | 0/1 |
-| 44 | GPS signal announce | 0/1 |
-| 45 | Auto lockout | 0/1 |
-| 46 | Lockout limit | value times 50, 0 is no limit. See below the table |
-| 47 | **Action: set home** | write 1. Risky |
-| 48, 49, 50 | Red light camera, speed camera, red light and speed camera | 0/1 |
-| 51 | Alert distance | 0 Auto, 1 Short, 2 Medium, 3 Long |
-| 52 | Red light camera auto mute | 0 to 200. See below the table |
-| 53 | **Action: delete all user marks** | write 1. Risky. Uniden's 53 is display color |
-| 54 | **Action: delete all GPS lockouts** | write 1. Risky |
-| 55 | Region | 0 US, 1 Canada, 2 Australia |
-| 56 | GMT offset | 0 to 24 |
-| 57, 58 | DST, 24-hour clock | 0/1 |
-| 59 | Units | 0 mph, 1 km/h |
-| 60 | Auto power off | value times 15 minutes |
-| 61 | Auto mute | 0/1 |
-| 62 | Auto mute start | value plus 1 (1 to 3) |
-| 63 | Auto mute volume | value times 10 (0 to 50) |
-| 64 | Open | |
-| 65 | Volume | 0 to 9 |
-| 66 | Open | |
-| 67 | K notch | 0 Off, 1 Block weak, 2 Block all, 3 Mute all |
-| 68 | K notch display | 0/1 |
-| 69 | Lockout bands | 0 K and X, 1 All |
-| 70 | Ka frequency voice | 0/1 |
-| 71 | Alert priority by signal | 0/1 |
-| 72 | MRCD low speed mute | 0 off, else speed |
-| 73 | Bogey tone | 0 to 3, or 255 |
-| 74 | Gatso | 0/1 |
-| 75 | Lockout window | 0 is 10 MHz, 1 is 15 MHz, 2 is 20 MHz |
-| 76 | Auto speed | speed |
-| 77 | Red speed chime | 0/1 |
-| 78 | Auto learn or unlearn lockout | 0/1 |
-| 79 | Ka low speed mute | 0 off, else speed |
-| 80 | Auto mute all bands | 0/1 |
+| Byte | Setting | Values | Status |
+|---|---|---|---|
+| 0 | Mode | 0 Auto, 1 Custom. Radenso's app says "Auto City" | Verified, menu Custom to Auto changed it `01` to `00` |
+| 1 | Voice | 0/1 | Inferred |
+| 2 | Frequency display | 0/1 | Inferred |
+| 3 | Low speed mute | 0 off, else speed in the unit's units | Inferred |
+| 4 | Overspeed warning | 0 off, else speed | Inferred |
+| 5 to 11 | Laser, Ka, MRCD, K, X, POP Ka, POP K | 0/1 each | Read |
+| 12, 13, 14 | Ka, K, X sensitivity | integer | Inferred |
+| 15, 16 | Ka width, K width | 0 Wide, 1 Narrow, 2 Segment | Inferred |
+| 17 to 25 | Ka segments 1 to 9 | 0/1 each | Inferred |
+| 26, 27, 28 | Ka filter, K filter, TSR filter | 0/1 | Inferred |
+| 29 | Brightness | 0 Auto, 1 Bright, 2 Dim, 3 Dimmer | Inferred |
+| 30 to 35 | Color: display, laser, Ka, MRCD, K, X | 0 Red, 1 Blue, 2 White, 3 Gray, 4 Pink, 5 Purple, 6 Green, 7 Amber | Inferred |
+| 36 | Idle display | 0 Scan, 1 Time, 2 Smart, 3 Dark, 4 Speed | Inferred |
+| 37 | Sub display | 0 Off, 1 Speed, 2 Compass, 3 Speed and Compass, 4 Altitude | Inferred |
+| 38 to 42 | Tone: laser, Ka, MRCD, K, X | tone number minus 1 (tones 1 to 10) | Inferred |
+| 43 | GPS | 0/1 | Read |
+| 44 | GPS signal announce | 0/1 | Inferred |
+| 45 | Auto lockout | 0/1 | Read |
+| 46 | Lockout limit | value times 50, 0 is no limit. See below the table | Inferred |
+| 47 | **Action: set home** | write 1. Risky | Inferred |
+| 48, 49, 50 | Red light camera, speed camera, red light and speed camera | 0/1 | Inferred |
+| 51 | Alert distance | 0 Auto, 1 Short, 2 Medium, 3 Long | Inferred |
+| 52 | Red light camera auto mute | 0 to 200. See below the table | Inferred |
+| 53 | **Action: delete all user marks** | write 1. Risky. Uniden's 53 is display color | Inferred |
+| 54 | **Action: delete all GPS lockouts** | write 1. Risky | Inferred |
+| 55 | Region | 0 US, 1 Canada, 2 Australia | Inferred |
+| 56 | GMT offset | 0 to 24 | Inferred |
+| 57, 58 | DST, 24-hour clock | 0/1 | Inferred |
+| 59 | Units | 0 mph, 1 km/h | Inferred |
+| 60 | Auto power off | value times 15 minutes | Inferred |
+| 61 | Auto mute | 0/1 | Inferred |
+| 62 | Auto mute start | value plus 1 (1 to 3) | Inferred |
+| 63 | Auto mute volume | value times 10 (0 to 50) | Inferred |
+| 64 | Open | | Inferred |
+| 65 | Volume | 0 to 9 | Inferred. Changed `02` to `01` once, cause not logged |
+| 66 | Open | | Inferred |
+| 67 | K notch | 0 Off, 1 Block weak, 2 Block all, 3 Mute all | Inferred |
+| 68 | K notch display | 0/1 | Inferred |
+| 69 | Lockout bands | 0 K and X, 1 All | Verified, written `1`. Ka lockouts worked after |
+| 70 | Ka frequency voice | 0/1 | Inferred |
+| 71 | Alert priority by signal | 0/1 | Inferred |
+| 72 | MRCD low speed mute | 0 off, else speed | Inferred |
+| 73 | Bogey tone | 0 to 3, or 255 | Inferred |
+| 74 | Gatso | 0/1 | Inferred |
+| 75 | Lockout window | 0 is 10 MHz, 1 is 15 MHz, 2 is 20 MHz | Inferred |
+| 76 | Auto speed | speed | Inferred |
+| 77 | Red speed chime | 0/1 | Inferred |
+| 78 | Auto learn or unlearn lockout | 0/1 | Inferred |
+| 79 | Ka low speed mute | 0 off, else speed | Inferred |
+| 80 | Auto mute all bands | 0/1 | Inferred |
 
 - **Lockout limit (46).** The [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=8) offers a home auto lockout radius of No Limit, 50, 100, 150, or 200 miles. Documented by the manufacturer. That fits value times 50 with 0 as no limit. Whether the unit changes in km/h mode is open, question 89.
 - **Red light camera auto mute (52).** The [DS1 manual](https://cdn.shopify.com/s/files/1/0181/3771/files/Radenso_DS1_User_Manual_v1.2.pdf#page=9) offers Off, 55 to 70 mph in steps of 5, or 90 to 110 km/h in steps of 10. Documented by the manufacturer. The display units follow the Units setting. Radenso Nexus (`app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java` in the [public source](https://github.com/nolimits-enterprises/RadensoNexus/blob/e04a49cbef5914ad6d0e56f7930687170752b9f6/app/src/main/java/com/noLimits/TheiaNexus/DS1cam.java)) writes the speed itself for both, but labels both mph. Inferred. The stored scale on a real DS1 is open, question 89.
