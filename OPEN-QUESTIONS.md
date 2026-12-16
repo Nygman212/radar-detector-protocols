@@ -6,11 +6,11 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, 148 and 149 in 0.10.12, 150 to 152 in 0.10.14, and 153 to 165 in 0.11.0. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, 148 and 149 in 0.10.12, 150 to 152 in 0.10.14, 153 to 165 in 0.11.0, 166 and 167 in 0.11.1, and 168 to 171 in 0.11.3. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
-## Shared Escort `F5` protocol (Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4, Cobra RAD 700i, Cobra RAD 490i)
+## Shared Escort `F5` protocol (Redline 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, Cobra RAD 700i, Cobra RAD 490i)
 
 1. **Does the frequency rule hold for K and X?** Only one Ka source has been checked against a reference. **Lead:** the Max 4 K sample `57 3C 29` and the RAD 490i K sample `59 3C 29` decode to 24,151 and 24,153 MHz with the rule. That's an arithmetic check, not a reference. X has no sample at all. **How to answer:** log one K and one X source with a second detector or a known gun beside it, and compare.
 2. **Photo radar records.** Band byte bit 6 (MultaRadar, Gatso) was seen on a real signal on the Redline Ci 360c on 2026-12-15: band byte `61` at 24.076, 24.086, and 24.156 GHz. Which source sent it wasn't checked, and no Gatso, VG-2, or Robot record has been seen, nor any bit 6 record in `82`. **How to answer:** enable MultaRadar in the band settings and log alert records at a known photo radar site, noting the site.
@@ -19,7 +19,7 @@ A **Lead** is a pointer from a public source (a manual, a support page, a publis
 5. **What `AE`, `AD`, `AF`, and `8F` mean.** The official app sends `AE` after alerts end and `AD` near the end of some alerts. **How to answer:** a capture of the official app with every tap and alert timed, so each frame lines up with an action.
 6. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam 360c, Max 4, or Cobra, logging the `82` frames.
 7. **More than one bonded phone.** **How to answer:** bond two phones, then connect each in turn and note whether the first still works.
-8. **Untested Escort models.** Max 360, Max 360c, and Max 360 Mk II. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. The Redline Ci 360c was tested in 0.10.0 through a third-party client. Its own questions are under Escort Redline Ci 360c.
+8. **Untested Escort models.** Max 360 and Max 360c. The Max 360 Mk II was tested in 0.11.3. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. The Redline Ci 360c was tested in 0.10.0 through a third-party client. Its own questions are under Escort Redline Ci 360c.
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
 10. **Which detector does the official app follow when several are connected?** Pop-ups, mute, and `AE` went to one detector, the first one connected. **How to answer:** connect the Max 4 alone and trigger Ka and laser. Then connect the Max 4 first and a Cobra second and repeat, noting which alerts pop up.
 100. **What `F5 02 A3 01` means.** The Redline 360c and Max 360c Mk II sent it after `A5`, with a new `A1`, before the final `A3 00`. "Not logged in yet" is Inferred. **How to answer:** log a full login from the official app on the Max 4 and a Cobra, and note whether `A3 01` ever appears without a following `A1`.
@@ -51,10 +51,17 @@ The Escort page gives a real hex example for every message except these. Login b
 
 ## Escort Max 360c Mk II
 
-22. **Front and rear in r3 and r4.** **Lead:** the Max 360c Mk II's r4 value `2D` on a K alert fits two readings: full-byte strength 45, or five-bit strength 13 with bit 5 set as a flag. **How to answer:** one Ka or K source in front, then behind, 30 seconds each, with times, logging every `A9` record. For a record like `2D`, keep its r3 partner byte, and film the arrow and meter in sync.
+22. **Front and rear in r3 and r4.** **Lead:** the Max 360c Mk II's r4 value `2D` on a K alert fits two readings: full-byte strength 45, or five-bit strength 13 with bit 5 set as a flag. **Lead (0.11.3):** on the Max 360 Mk II, Ka records with arrow 0 carried r4 `3E` and `3C` (five-bit strength 30 and 28, bit 5 set) while a Ka source sat to the side, which fits the flag reading. What the flag means is open. **How to answer:** one Ka or K source in front, then behind, 30 seconds each, with times, logging every `A9` record. For a record like `2D`, keep its r3 partner byte, and film the arrow and meter in sync.
 23. **Mute, unmute, and lockout.** **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
 24. **Laser records.** **How to answer:** a laser gun, logging `A9`, and check whether r0 behaves as on the Redline 360c.
 25. **Setting writes.** The map matches the Redline 360c's by `82` reads only. **How to answer:** change one setting in the official app and log the `83` write and `8A` echo.
+
+## Escort Max 360 Mk II
+
+168. **What `84` carries with a GPS fix.** With no fix, `80` was refused with `F5 02 84 01`. **How to answer:** with a fix, send `80` on a live K and log the reply and the band byte, and repeat with three top button presses.
+169. **What `b5e22dec` is for on the Max 360 Mk II.** The official app never writes it. **How to answer:** read its properties and descriptors only. Don't write to it.
+170. **Do the K-Band Narrow bits still filter K here?** b3 bits 3 to 6 (`78`, on at factory) have no row on the Max 360 Mk II's Band Settings page, where the Redline 360c shows them as K-Band Narrow 1 to 4. **How to answer:** clear one at a time with a raw `85` write and watch a K source at the matching frequency. Write back the original block after.
+171. **Bytes of Ka Narrow 7 to 10 on the Max 360c Mk II.** The 2026-12-14 UI sweep toggled all four under their labels, but the writes weren't decoded. They are expected to be b2 bit 6 and b3 bits 0 to 2, as on the Max 360 Mk II (Inferred). **How to answer:** toggle each once with the snoop log on and read the `85` writes.
 
 ## Escort Redline Ci 360c
 

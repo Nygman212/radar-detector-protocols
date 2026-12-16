@@ -69,23 +69,23 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 
 ## Escort
 
-| Feature | Redline 360c | Redline Ci 360c | Max 360c Mk II | MaxCam 360c | Max 4 |
-|---|---|---|---|---|---|
-| Connect and login | Verified with the official app (`A5` is `F5 02 A5 00`). Third-party client open (pre-login step) | Verified with a third-party client. Official app not captured. Every session ended in a CBError 6 drop, cause open | Verified with the official app. Third-party client open (pre-login step) | Verified | Verified |
-| Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), K, laser | Verified (`A9`), Ka, K | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
-| Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4) | Open | n/a (Inferred) |
-| Photo radar | Open | Band bit 6 seen (Verified as bytes) | Open | Open | Open |
-| Mute | Verified. Button state in `99` | Own button Verified (state in `99`). App mute Open | Open | Verified | Open |
-| Unmute | Verified none | Open | Open | Open | Open |
-| Lockout | Verified (`80` and `81` from the official app, band bit 5) | Verified (band bit 5 clear, own-button unlock, lockouts it makes itself). `80` and `81` Inferred | Inferred | Inferred | Inferred |
-| Settings | Verified (full map). Names of `04`, `08`, `10` Inferred | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (all 21 numbers and `8B` lists read from the official app, sensitivity write). Names Inferred, not swept | Verified (full map, writes, swept twice) |
-| Band block | Verified, labels from the official app. X-Band by elimination, Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Verified as read (5 bytes and mask). Bit labels Inferred | Verified (full map, writes) |
-| Speed limit `A9` | Verified as sent (`00 00` only) | Verified in mph | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) |
-| Laser gun ID | n/a. r0 type field open | Verified (r1). Names by shot order, Inferred | Open | n/a | n/a |
-| Jam state over BLE | n/a | Open (not seen in two Shift-mode frames) | n/a | n/a | n/a |
-| Dash cam | n/a | n/a | n/a | `AA 55` channel Verified (M2 framing, reads only). Setting names open | n/a |
+| Feature | Redline 360c | Redline Ci 360c | Max 360c Mk II | Max 360 Mk II | MaxCam 360c | Max 4 |
+|---|---|---|---|---|---|---|
+| Connect and login | Verified with the official app (`A5` is `F5 02 A5 00`). Third-party client open (pre-login step) | Verified with a third-party client. Official app not captured. Every session ended in a CBError 6 drop, cause open | Verified with the official app. Third-party client open (pre-login step) | Verified with the official app. No pre-login step. LE Legacy pairing. Third-party client not tried | Verified | Verified |
+| Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), K, laser | Verified (`A9`), Ka, K | Verified (`A9`), Ka, K, laser | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
+| Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4). Laser direction not in the bytes (Verified) | Open | n/a (Inferred) |
+| Photo radar | Open | Band bit 6 seen (Verified as bytes) | Open | Open | Open | Open |
+| Mute | Verified. Button state in `99` | Own button Verified (state in `99`). App mute Open | Open | Verified. Button press mutes (`80 01`, state in `99`) | Verified | Open |
+| Unmute | Verified none | Open | Open | Verified none | Open | Open |
+| Lockout | Verified (`80` and `81` from the official app, band bit 5) | Verified (band bit 5 clear, own-button unlock, lockouts it makes itself). `80` and `81` Inferred | Inferred | `80` refused with `84 01` without GPS (Verified). Successful lockout open | Inferred | Inferred |
+| Settings | Verified (full map). Names of `04`, `08`, `10` Inferred | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (full map, writes, factory defaults) | Verified (all 21 numbers and `8B` lists read from the official app, sensitivity write). Names Inferred, not swept | Verified (full map, writes, swept twice) |
+| Band block | Verified, labels from the official app. X-Band by elimination, Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Verified (full map, writes, Ka Narrow 1 to 10) | Verified as read (5 bytes and mask). Bit labels Inferred | Verified (full map, writes) |
+| Speed limit `A9` | Verified as sent (`00 00` only) | Verified in mph | Verified as sent (`00 00` only) | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) |
+| Laser gun ID | n/a. r0 type field open | Verified (r1). Names by shot order, Inferred | Open | None sent (Verified) | n/a | n/a |
+| Jam state over BLE | n/a | Open (not seen in two Shift-mode frames) | n/a | n/a | n/a | n/a |
+| Dash cam | n/a | n/a | n/a | n/a | `AA 55` channel Verified (M2 framing, reads only). Setting names open | n/a |
 
-Not tested: Max 360, Max 360c, Max 360 Mk II. Whether they use the Escort protocol is open.
+Not tested: Max 360, Max 360c. Whether they use the Escort protocol is open.
 
 ## Escort M2 dash cam
 

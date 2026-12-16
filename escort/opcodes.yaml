@@ -1,9 +1,9 @@
-# Escort (Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4), machine-readable. The M2 dash cam is at the end.
+# Escort (Redline 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4), machine-readable. The M2 dash cam is at the end.
 # The Cobra RAD 700i and RAD 490i share the framing and login. Its entries are in cobra/opcodes.yaml.
 # The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
-# Names: prose spelling Redline 360c, Max 360c Mk II, MaxCam 360c, Redline Ci 360c, and Max 4. Plain Redline is a different, older detector. Quoted over-the-air strings keep the detector's own spelling.
+# Names: prose spelling Redline 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Redline Ci 360c, and Max 4. Plain Redline is a different, older detector. Quoted over-the-air strings keep the detector's own spelling.
 # Setting numbers are hex.
 schema_version: 2
 family: escort
@@ -11,15 +11,17 @@ models:
   - {name: Redline 360c, family_byte: "00", alert_form: A9, unmute: false, status: verified}
   - {name: MaxCam 360c, family_byte: "00", alert_form: "82", unmute: open, status: verified, note: "settings, band block, markers, and K filters read by the official app on 2026-12-14 on an unencrypted link. Not swept"}
   - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "every setting, band switch, marker switch, and K filter written from the official app under its label (2026-12-14). Same settings numbers and band layout as the Redline 360c"}
+  - {name: Max 360 Mk II, family_byte: "00", model_string: "MAX 360 MKII", alert_form: A9, pre_login: false, unmute: false, status: verified, note: "firmware 2.066X4.1965, official app, 2026-12-16. Every setting, band switch, marker switch, and K filter written under its label, from factory defaults. Same settings numbers as the Max 360c Mk II. Mute works, unmute is echoed and ignored. 80 with no GPS fix is refused with 84 01. Laser has no gun ID"}
   - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "full settings and band map written from the official app. Mute and lockout not tested. Third-party client login verified"}
   - {name: Redline Ci 360c, family_byte: "00", model_string: "REDLINE Ci 360c", alert_form: A9, status: verified, source: "our own unit through a third-party iPhone client, 2026-12-14. Official app not captured", note: "same login order and settings numbers as the Redline 360c. Laser r1 is a gun ID. Locked-out records clear band bit 5"}
-  - {name: "Max 360, Max 360c, Max 360 Mk II", status: open, note: "not tested"}
+  - {name: "Max 360, Max 360c", status: open, note: "not tested"}
 transport: ble
-encryption: required (bonded) on the Redline 360c, Max 360c Mk II, and Max 4. The MaxCam 360c answered the official app on an unencrypted link (verified, 2026-12-14)
+encryption: required (bonded) on the Redline 360c, Max 360c Mk II, Max 360 Mk II, and Max 4. The MaxCam 360c answered the official app on an unencrypted link (verified, 2026-12-14)
 pre_login:
   models: [Redline 360c, Max 360c Mk II]
   note: "The official app performs an extra step before the login on the Redline 360c and the Max 360c Mk II. Details are withheld for now while we follow up with the manufacturer."
   maxcam_360c: {seen: "the official app performed the same step before A3 on 2026-12-14", needed: false, note: "a third-party client logged in without it", status: verified}
+  max_360_mkii: {needed: false, note: "no account characteristics (ded to df2) on this model", status: verified}
   without_it: {seen: "a third-party client pairs and subscribes but gets no reply to A3 or 94", status: verified, step_required: inferred}
 
 advertising:
@@ -28,6 +30,7 @@ advertising:
   - {model: MaxCam 360c, name: "MAXcam360", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344, c46b558b-8dbb-46a8-a991-d0b6ea0ddd60], status: verified}
   - {model: Max 4, name: "MAX 4", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], address_type: public, status: verified}
   - {model: Max 360c Mk II, name: "MAX 360c MKII", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, address_type: public, status: verified}
+  - {model: Max 360 Mk II, name: "MAX 360 MKII", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified}
   - {model: Redline Ci 360c, name: "REDLINE Ci 360c", services: open, status: verified}
 
 not_a_detector:
@@ -73,11 +76,13 @@ device_information:
   Redline 360c: {manufacturer: "ESCORT, Inc.", model: RL360CV2, pnp: {vendor: "0x22E3", product: "0x005C", version: "0x0100"}, status: verified}
   Max 4: {manufacturer: "ESCORT, Inc.", model: MAX4, software_revision: "1.0", pnp: {vendor: "0x22E3", product: "0x0061", version: "0x0100"}, status: verified}
   Max 360c Mk II: {manufacturer: "ESCORT, Inc.", model: MAX360CM2, software_revision: "6.43", pnp: {vendor: "0x22E3", product: "0x0059", version: "0x0100"}, status: verified}
+  Max 360 Mk II: {manufacturer: "ESCORT Inc.", model: EM362, firmware_revision: "1.0", pnp: {source: "01", vendor: "0x000D", product: "0x0000", version: "0x0110"}, status: verified}
   MaxCam 360c: {manufacturer: "ESCORT, Inc.", model: MXC360C, software_revision: "1.15", pnp: {vendor: "0x22E3", product: "0x0053", version: "0x0100"}, status: verified}
 
 pairing:
   Max 4: {before_pairing: "write to b5e22dea fails with ATT error 05", method: "Just Works, Secure Connections", status: verified}
   Max 360c Mk II: {before_pairing: "writes fail with ATT error 05", method: "Just Works, Secure Connections, detector NoInputNoOutput", status: verified}
+  Max 360 Mk II: {before_pairing: "first write refused with ATT error 05, which starts pairing", method: "Just Works, LE Legacy pairing, bonding, no Secure Connections, detector NoInputNoOutput", att_mtu: 23, status: verified}
   MaxCam 360c: {note: "the first pairing after a reconnect can fail, a retry 2 s later works", status: verified, security_request: "sends an SMP Security Request (bond, SC, no MITM) right after the link comes up (verified, 2026-12-14)", unencrypted: "after the phone answered Pairing Failed 09, the official app logged in and read everything on the unencrypted link (verified)"}
   Redline 360c: {stale_bond: "encryption request gets no answer, link drops after about 5 s. Delete the bond and pair again", status: verified}
   Redline Ci 360c:
@@ -106,7 +111,7 @@ framing:
   status: verified
 
 requests:
-  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c, Max 4], note: "not tried. Verified on the Cobra, see cobra/opcodes.yaml"}
+  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c, Max 4], note: "not tried. Verified on the Cobra, see cobra/opcodes.yaml. Max 360 Mk II with no GPS fix: refused with F5 02 84 01 (verified, 2026-12-16)"}
   - {cmd: "81", name: unlock, frame: "F5 01 81", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c, Max 4], note: "not tried. Verified on the Cobra, see cobra/opcodes.yaml"}
   - {cmd: "82", name: setting info, frame: "F5 02 82 <n>", reply: "8B", risk: read-only, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "ignored before login. Numbers and values differ per model", example_redline_ci_360c: "F5 03 83 09 02, reply F5 03 8A 09 02 in 167 ms"}
@@ -129,6 +134,7 @@ requests:
       MaxCam 360c: {mute: "F5 02 9E 01 (verified)", unmute: "9E 00 is echoed, effect open"}
       Max 4: {mute: open, unmute: open}
       Max 360c Mk II: {mute: open, unmute: open}
+      Max 360 Mk II: {mute: "F5 02 9E 01 (verified, 2026-12-16)", unmute: "none. 9E 00 is echoed twice and ignored, status stays 07 (verified)", button: "top button sends 80 01, first press mutes, more presses change nothing (verified)"}
     echo: "same frame. Redline 360c about 0.2 s, MaxCam 360c 0.3 to 0.7 s"
   - {cmd: "A0", name: model number, risk: read-only, status: inferred}
   - {cmd: "A3", name: login challenge, data_len: 10, risk: risky, status: verified, note: "always finish the login. A Redline 360c refused a client for over ten minutes after a session with none"}
@@ -151,6 +157,7 @@ requests:
 replies:
   - {cmd: "80", name: front button event, example: "F5 02 80 01", models: [Redline 360c], status: verified, note: "mute button press. Take mute state from the next 99, not by counting 80 01. Bursts faster than a person can press were seen"}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", status: verified}
+  - {cmd: "84", name: lockout refused, example: "F5 02 84 01", models: [Max 360 Mk II], status: verified, meaning_status: inferred, note: "answered the official app's 80 about 130 ms later with no GPS fix, band byte stayed 29. That 01 means no GPS fix is inferred. What a successful 84 looks like is open (question 168)"}
   - {cmd: "82", name: alert list short, record_len: 4, status: verified, models: [MaxCam 360c, Max 4], note: "the Cobra uses it too"}
   - {cmd: "8A", name: settings, format: "pairs of number, value", status: verified, note: "full dump after 84 00 and after menu changes on the detector. Single pair after an 83 write", redline_ci_360c: {keypad_push: "one pair per keypad step, about 1 s apart, after 80 01. Example F5 03 8A 01 01 then 01 06 then 01 05", menu_close: "a full 8A, then 8C and 97, seen on another keypad visit", client_rule: "merge a one-pair 8A, do not treat it as a full dump", status: verified}}
   - {cmd: "8B", name: setting info, format: "<n> <allowed values in menu order>, or <n> <min> <max> <step> for speed settings", status: verified}
@@ -207,13 +214,16 @@ alert_record:
     cmd: "A9"
     bytes: [freq_lo, freq_hi, band, r3, r4]
     status: verified
-    models: [Redline 360c, Max 360c Mk II]
+    models: [Redline 360c, Max 360c Mk II, Max 360 Mk II]
     samples:
       - {bytes: "73 0E 32 5B 1F", band: Ka, model: Redline 360c}
       - {bytes: "57 3C 29 36 1F", band: K, model: Redline 360c}
       - {bytes: "00 00 38 5F 20", band: laser, model: Redline 360c}
       - {bytes: "2C 08 32 23 00", band: Ka, arrow: front, model: Max 360c Mk II}
       - {bytes: "67 07 32 40 17", band: Ka, arrow: rear, model: Max 360c Mk II}
+      - {bytes: "73 0E 32 5F 1F", band: Ka, arrow: rear, model: Max 360 Mk II}
+      - {bytes: "73 0E 32 1F 3E", band: Ka, arrow: none, note: "r4 bit 5 set", model: Max 360 Mk II}
+      - {bytes: "00 00 38 5F 20", band: laser, note: "no gun ID", model: Max 360 Mk II}
     r3: {status: inferred, layout: "bits 0-4 front antenna strength, bits 5-6 arrow (0 none, 1 front, 2 rear, 3 side)", note: "only 0, 1, 2 seen. Which way front points not confirmed"}
     r4: {status: inferred, meaning: "rear antenna strength", note: "00 when r3 is 2x. Reached 2D on K (verified): strength 45, or 13 plus a bit 5 flag, open (question 22). Redline 360c laser always 20"}
     laser_r0:
@@ -295,8 +305,16 @@ band_block:
     default: "22 02 12 79 00 00"
     status: verified
     verified: ["b0 0x01 X-Band", "b0 0x02 K-Band", "b0 0x04 Ka-Band SuperWide", "b0 0x08 POP", "b0 0x20 Laser", "b1 0x02 TSR", "b2 0x01 to 0x20 Ka-Band Narrow 1 to 6", "b4 0x02 MultaRadar CD", "b4 0x04 MultaRadar CT", "b5 0x02 Mesta Fusion"]
-    no_switch_in_app: "b2 bit 6 and b3. Kept as read"
+    no_switch_in_app: "b3 bits 3 to 6 (78). Kept as read"
+    ui_sweep_2026_12_14: "the Band Settings page listed Ka-Band Narrow 1 to 10 and each was toggled under its label (verified as app behavior). The bytes of Narrow 7 to 10 were not decoded. Expected b2 bit 6 and b3 bits 0 to 2 as on the Max 360 Mk II (inferred, question 171)"
     superwide: "the app hides the Narrow switches while SuperWide is on. The detector keeps the b2 Narrow bits (verified)"
+  max_360_mkii:
+    factory: "23 02 12 79 00 00"
+    status: verified
+    verified: ["b0 0x01 X-Band", "b0 0x02 K-Band", "b0 0x04 Ka-Band SuperWide", "b0 0x08 POP", "b0 0x20 Laser", "b1 0x02 TSR", "b2 0x01 to 0x40 Ka-Band Narrow 1 to 7", "b3 0x01 to 0x04 Ka-Band Narrow 8 to 10", "b4 0x02 MultaRadar CD", "b4 0x04 MultaRadar CT", "b5 0x02 Mesta Fusion"]
+    no_switch_in_app: "b3 bits 3 to 6 (78, on at factory), never written. No K-Band Narrow rows on this model's page"
+    superwide: "SuperWide on wrote b0 27 and kept b2 12 (verified)"
+    date: "2026-12-16, firmware 2.066X4.1965"
   maxcam_360c: {read: "F5 06 8C 22 02 3A 39 00", mask: "F5 06 8F 27 02 7F 7F 06", length: 5, status: verified, layout: "same as the Redline 360c's first five bytes (inferred)", mask_note: "no b0 bit 3 (POP elsewhere) and no b5 (Mesta Fusion elsewhere). No switch toggled"}
 
 settings:
@@ -394,6 +412,15 @@ settings:
       - {n: "23", name: interface mode, values: {"01": Mode 1, "02": Mode 2}}
     k_filter_group: {"02": K Filter, "03": K Notch, "05": K Notch 2, "06": Ka Notch, status: verified, note: "each toggled from the official app under its label, D0 write, AC echo"}
     marker_bits: {default: "1B 01", layout: "same as the Redline 360c", status: verified, note: "all six switches toggled under their labels"}
+  max_360_mkii:
+    numbers: "same as the Max 360c Mk II. Every option of every setting written from the official app and echoed with 8A (233 of 233, 2026-12-16, firmware 2.066X4.1965)"
+    status: verified
+    factory: {"15": "00 English", "1A": "01 Advanced", "0E": "00 Imperial", "0A": "01 On", "0D": "04 4 Hours", "23": "01 Mode 1", "02": "04 Auto", "16": "03 Blue", "06": "04 Standard Front/Rear 1 Signal", "1B": "01 Single", "04": "0A Full Word Scanning Bar", "17": "01 On", "14": "46 (70)", "1C": "01 At Limit", "13": "14 (20)", "0F": "01 On", "10": "01 On", "07": "03 Medium", "08": "00 Standard", "01": "00 Auto", "09": "02 Shift"}
+    factory_dump: "F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01 10 01 13 14 14 46 15 00 16 03 17 01 1A 01 1C 01 23 01"
+    factory_k_filters: {"02": "01 On", "03": "00 Off", "05": "00 Off", "06": "00 Off"}
+    factory_markers: "1B 01"
+    sensitivity_echo: "echoed twice, like the Redline 360c and Max 4"
+    step_down: "stepping cruise or over speed down wrote 00 every time (28 of 28 and 18 of 18), On wrote 14"
   max_4:
     status: verified
     names: "official app labels, each written and confirmed with the 8A echo"

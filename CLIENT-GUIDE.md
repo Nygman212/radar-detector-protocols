@@ -73,6 +73,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Escort Redline 360c | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop and third-party client |
 | Escort MaxCam 360c | Verified | Echoed, effect open | echo in 0.26 to 0.7 s, then `99` muted |
 | Escort Redline Ci 360c, Max 360c Mk II, Max 4 | Not tested | Not tested | |
+| Escort Max 360 Mk II | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop, 2026-12-16 |
 | Cobra RAD 700i | Verified | Verified | official app snoop |
 | Cobra RAD 490i | Verified | Echoed, effect open | echo in 80 to 130 ms |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |

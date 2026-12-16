@@ -38,6 +38,7 @@ Pairing makes the keys. Bonding stores them, so the next connect can encrypt wit
 | | Needs a bond | How |
 |---|---|---|
 | Escort Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4 | yes | "Just Works" with Secure Connections. Max 360c Mk II uses numeric comparison |
+| Escort Max 360 Mk II | yes | "Just Works" with LE Legacy pairing, no Secure Connections |
 | Cobra RAD 700i | yes | as Escort |
 | Cobra RAD 490i | open | the official app logged in with no pairing |
 | Uniden, Radenso DS1 | yes | "Just Works", only while the detector's pairing menu is on |

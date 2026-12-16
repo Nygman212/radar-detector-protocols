@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.3 (2026-12-16)
+
+The Escort Max 360 Mk II (non-Wi-Fi, model `EM362`, firmware `2.066X4.1965`) from our own unit and the official Android app, 2026-12-16. It was listed as untested.
+
+- Identity and GATT: name `MAX 360 MKII`, Device Information `EM362` and `ESCORT Inc.`, three characteristics in the detector service and no account characteristics, so no pre-login step. ATT MTU 23, so long frames arrive in pieces. LE Legacy pairing, where the 360c models use Secure Connections. Verified.
+- Settings: same numbers and allowed lists as the Max 360c Mk II. All 233 writes echoed. Factory defaults for every setting, the K filter group, markers, and the band block, with the factory `8A` dump. Verified.
+- Band block: full six-byte map with the app's labels, Ka Narrow 1 to 7 in b2 and 8 to 10 in b3. No K-Band Narrow rows on its page. Verified.
+- Alerts: Ka, K, and laser. Arrow codes in r3 fit 1 front, 2 rear, 3 side (Inferred). Laser records are `00 00 38 5F 20` with no gun ID and no direction. Verified.
+- Mute: `9E 01` mutes and `9E 00` is echoed and ignored, like the Redline 360c. The top button sends `80 01`. Verified.
+- Lockout: `80` with no GPS fix was refused with `F5 02 84 01`, 1 of 1. New message `84` in the reference. A successful lockout is still open.
+- Corrected, Max 360c Mk II: the page said the app shows six Ka Narrow switches. The 2026-12-14 UI sweep narration shows the Band Settings page listed Ka-Band Narrow 1 to 10 and each of Narrow 7 to 10 was toggled under its label. The decoded writes reached Narrow 1 to 6 only, so the bytes of 7 to 10 on that model are Inferred from the Max 360 Mk II. New question 171.
+- New questions 168 to 171, and a lead on question 22. Question 8 no longer lists the Max 360 Mk II.
+- `README.md`, `COVERAGE.md` (new Escort column), `CONCEPTS.md`, `CLIENT-GUIDE.md`, `escort/opcodes.yaml`, and 13 new test vectors in `test-vectors/escort.yaml`.
+
 ## 0.11.2 (2026-12-16)
 
 A documentation pass. The docs now give the capture date and the firmware or app version, not the time of day, because developers need what we know and not when we captured it. No byte values, tables, or test vector data changed.

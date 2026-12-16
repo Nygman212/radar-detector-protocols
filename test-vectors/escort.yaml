@@ -1,4 +1,4 @@
-# Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, and Max 4 test vectors.
+# Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, Max 360 Mk II, and Max 4 test vectors.
 # Every frame below was captured from a real detector. None are made up.
 # source: where the bytes came from. Times are UTC on 2026-12-13 unless marked.
 #   snoop = Android HCI log of the official app talking to the detector
@@ -8,6 +8,7 @@
 # Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
 # Non-F5 notifications from the Max 4 are left out too. Their meaning is open.
 # MaxCam 360c frames: from the official app connecting and reading on 2026-12-14 (no setting writes).
+# Max 360 Mk II frames: the official app, firmware 2.066X4.1965, 2026-12-16.
 # expect: fields the decoder in clients/escort/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
 brand: escort
@@ -394,6 +395,73 @@ frames:
     hex: "F5 02 AB 00"
     expect: {type: other, data: "00"}
 
+  # ---- Max 360 Mk II, official app, firmware 2.066X4.1965, 2026-12-16
+  - name: factory settings dump
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01 10 01 13 14 14 46 15 00 16 03 17 01 1A 01 1C 01 23 01"
+    expect: {type: settings, settings: {"01": 0, "02": 4, "04": 10, "06": 4, "0D": 4, "13": 20, "14": 70, "16": 3, "1B": 1, "23": 1}}
+  - name: factory band block
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 07 8C 23 02 12 79 00 00"
+    expect: {type: band_block, block: "23 02 12 79 00 00"}
+  - name: model string
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 0F 95 00 4D 41 58 20 33 36 30 20 4D 4B 49 49 00"
+    expect: {type: model, family: 0}
+  - name: version string
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 0E 92 40 32 2E 30 36 36 58 34 2E 31 39 36 35"
+    expect: {type: version, version: "2.066X4.1965"}
+  - name: Ka, arrow 2, front 31, rear 31
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 06 A9 73 0E 32 5F 1F"
+    expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34675, arrow: 2, front: 31, rear: 31}]}
+  - name: Ka, arrow 0, r4 bit 5 set
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 06 A9 73 0E 32 1F 3E"
+    expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34675, arrow: 0, front: 31, rear: 62}]}
+  - name: laser, no gun ID
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 06 A9 00 00 38 5F 20"
+    expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 0, laser_r1: 0, arrow: 2, front: 31, rear: 32}]}
+  - name: lockout refused with no GPS fix
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 02 84 01"
+    expect: {type: other, data: "01"}
+  - name: mute echo
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 02 9E 01"
+    expect: {type: mute_echo, muted: true}
+  - name: unmute echo, ignored by the detector
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 02 9E 00"
+    expect: {type: mute_echo, muted: false}
+  - name: status muted
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 02 99 07"
+    expect: {type: status, status: 7, muted: true}
+  - name: Ka-Band Narrow 7 on (b2 bit 6)
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 07 8C 23 02 52 79 00 00"
+    expect: {type: band_block, block: "23 02 52 79 00 00", bits: {ka_narrow: [2, 5, 7, 8]}}
+  - name: Ka-Band Narrow 10 on (b3 bit 2)
+    model: Max 360 Mk II
+    source: snoop (2026-12-16)
+    hex: "F5 07 8C 23 02 12 7D 00 00"
+    expect: {type: band_block, block: "23 02 12 7D 00 00", bits: {ka_narrow: [2, 5, 8, 10]}}
+
 # Notifications as they arrived, to test reassembly.
   # ---- Max 360c Mk II settings sweep in the official app, 2026-12-14 (local time, UTC-8)
   - name: over speed limit alert 25 Over confirmed
@@ -673,6 +741,8 @@ client_frames:
   - {name: cruise alert step down as the official app sends it (turns it off), model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
   - {name: Ka Notch on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
   - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
+  - {name: lock out, refused with no GPS fix, model: Max 360 Mk II, source: snoop (2026-12-16), hex: "F5 01 80", cmd: "80", data: []}
+  - {name: Ka-Band Narrow 10 on, model: Max 360 Mk II, source: snoop (2026-12-16), hex: "F5 07 85 23 02 12 7D 00 00", cmd: "85", data: ["23", "02", "12", "7D", "00", "00"]}
   - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
   - {name: "K-Band on, the tap the app did not show", model: Redline 360c, source: snoop (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 00", cmd: "85", data: ["22", "02", "3A", "79", "00", "00"]}
   - {name: Mesta Fusion on, model: Redline 360c, source: snoop (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 02", cmd: "85", data: ["22", "02", "3A", "79", "00", "02"]}
