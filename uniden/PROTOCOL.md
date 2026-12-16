@@ -22,7 +22,7 @@ Reference code: [`../clients/uniden/`](../clients/uniden/client.py). Test vector
 
 | Model | Name | Arrows | Slots | Telemetry |
 |---|---|---|---|---|
-| R4 | `R4@xx` | none (Inferred) | 4 | notifies about once a second |
+| R4 | `R4@xx` | none, one front-facing antenna like the R4W. Direction always `0` in our captures | 4 | notifies about once a second |
 | R4W | `R4W@xx` | none, direction always `0` | 4 | notifies about once a second |
 | R8 | `R8@xx` | front, side, rear | 4 | notifies about once a second on UI firmware 145. Poll if nothing arrives, see below |
 | R8W | `R8W@xx` | front, side, rear | 4 | notifies about once a second |
