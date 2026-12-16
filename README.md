@@ -12,6 +12,8 @@ How Bluetooth LE radar detectors, and one laser jammer, talk to apps and display
 
 New here? Read **[CONCEPTS.md](CONCEPTS.md)** first. It explains connection, pairing, framing, checksums, and the login once, with each brand's differences called out.
 
+Building an app or a display? Read **[CLIENT-GUIDE.md](CLIENT-GUIDE.md)** next. It covers the behavior the byte tables don't tell you: lost bonds, link drops, where mute and lockout state really come from, and how to leave settings as you found them.
+
 This is a first version with known gaps. Everything I know so far is in the detector pages. Everything I don't know yet is in **[OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)**, with the capture or test that would answer each one. If you own one of these detectors, that's the best place to help.
 
 ## Detectors
@@ -20,9 +22,9 @@ This is a first version with known gaps. Everything I know so far is in the dete
 |---|---|---|
 | Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app sweeps of the R8W and R4. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
-| Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, marker, and K filter maps are confirmed, with band labels from the official app. No unmute. Direction is Inferred. Laser `r0` and lockout are open. |
+| Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, marker, and K filter maps are confirmed, with band labels from the official app. No unmute. Lockout and unlock (`80`, `81`) confirmed. Direction is Inferred. Laser `r0` is open. |
 | Escort Max 360c Mk II | [`escort/`](escort/PROTOCOL.md) | Same layout and pre-login step as the Redline 360c. Services, identity, Ka and K alerts, and every setting, band, marker, and K filter write confirmed with the official app. Direction is Inferred. Mute is open. |
-| Escort Redline Ci 360c | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol as the Redline 360c, tested through a third-party client. Laser gun ID in r1, the laser shifter setting, locked-out alerts, band bits, keypad setting pushes, and the speed limit in mph are confirmed. Every session so far ended in a link drop, cause open. Mute is open. |
+| Escort Redline Ci 360c | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol as the Redline 360c, tested through a third-party client. Laser gun ID in r1, the laser shifter setting, locked-out alerts, band bits, keypad setting pushes, and the speed limit in mph are confirmed. Mute and lockout with its own button confirmed. Every session so far ended in a link drop, cause open. App mute is open. |
 | Escort MaxCam 360c | [`escort/`](escort/PROTOCOL.md) | Works end to end from a third-party client: login, alerts, mute, settings. Unmute and direction are open. The dash cam service carries the M2's `AA 55` channel, setting names open. |
 | Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts, and the full settings, band, and marker maps with writes are confirmed. Mute and lockout are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, all 17 settings, markers, and the band block are confirmed. |
@@ -39,6 +41,7 @@ Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).
 
 ```text
 CONCEPTS.md                shared ideas: connection, pairing, framing, checksums, login
+CLIENT-GUIDE.md            client behavior: connecting, mute, lockout, alerts, settings, testing
 <brand>/PROTOCOL.md        the detector page, for people
 <brand>/opcodes.yaml       the same facts, for code
 clients/<brand>/           reference client.py and decoder.py for each brand

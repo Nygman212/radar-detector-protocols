@@ -2,6 +2,16 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.10.15 (2026-12-15)
+
+- New page, `CLIENT-GUIDE.md`, "Building a client: behavior that the byte tables do not tell you". Linked from the README and the docs site. Grouped by connecting, mute, lockout, alerts, settings, and test method. Each line is tagged Verified or Inferred with its evidence.
+- Redline Ci 360c lockout with its own button: two presses 0.57 s apart, and 4.22 s after the second the first unlocked record (K 24.102 GHz) lost bit 5. The phone sent only `A9` speed frames. Verified, 1 of 1, from a later export of the third 2026-12-15 log.
+- Band byte bit 6 on a real signal: the Ci sent band byte `61` at 24.076, 24.086, and 24.156 GHz, 121 records on 2026-12-15. Verified as bytes. MultaRadar CD stays Inferred. Open question 2 updated.
+- New parser guard: the Ci sent an `AE` body inside an `A9` frame, 4 times. Skip any `A9` record whose r0 or r1 has bit 7 set.
+- Stale lines fixed. The Escort Lockout section said `80` and `81` were Inferred on the Redline 360c, Verified since 0.10.12. Band byte bit 5 said it was only ever seen set on the Redline 360c. The Uniden page said `BTreqMMEM` was Inferred on the R4W and R8, and that the R8 lockout reply was open, both Verified in 0.10.12. The R4W lockout notes called the mute field "field 8" where the table says field 7.
+- `COVERAGE.md`: Uniden lockout Verified on the R4W and R8, Escort lockout Verified on the Redline 360c, Ci own-button mute Verified, and Ci photo radar bit seen. README detector rows brought up to date.
+- `CAPTURING.md`: new section, Logging a session with marks.
+
 ## 0.10.14 (2026-12-15)
 
 Our Redline Ci 360c on 2026-12-15, three logs from a third-party iPhone client that records every raw detector frame, 15:44 to 16:26 Pacific. Every claim below was checked against the raw notification hex.

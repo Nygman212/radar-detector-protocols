@@ -71,6 +71,20 @@ Do every step, every time.
 
    The grep is a backstop, not a full check. It can't see account details, Wi-Fi names, or login bytes unless those words appear. Read the excerpt yourself too.
 
+## Logging a session with marks
+
+This is how we capture a bench session, with any snoop log or client log.
+
+1. Give the session a name and note the detector, its firmware, and the settings that matter (Quiet Ride, auto mute, GPS fix).
+2. Read the full settings table at the start.
+3. Add a mark, a timed note, at each action: "mute pressed on the detector", "laser fired", "K Band Sensitivity to 70%". Short labels are fine.
+4. For a setting sweep, change one row at a time and mark each change.
+5. Read the full settings table again at the end, and diff it against the start.
+6. When you stop, check that the log's last frame comes after your last mark. Logs can end early.
+7. Android snoop times are UTC. Convert them before you match them with your marks.
+
+Then match each mark to the frames around it, looking a few seconds before the mark too. See [CLIENT-GUIDE.md](CLIENT-GUIDE.md#test-method) for why each step matters.
+
 ## What a good excerpt looks like
 
 ```text

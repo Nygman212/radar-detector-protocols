@@ -227,7 +227,7 @@ BTreqMMEM:1,24200
 ```
 
 - The R4 (UI firmware 143) answers with `RDrptMMEM:<op>=<1|0>,<f>` instead of `BTdnSDEND`. On 2026-12-15 it got `BTreqMMEM:1,24151` three times and answered `RDrespACK` and `RDrptMMEM:1=0,24151` each time, so it refused the lockout. Verified. The R4 had no GPS fix. From my own use of the R4, lockouts don't work without one, so I read that as the reason. The reply doesn't say why. A lockout on the R4 with a fix is still open (question 80).
-- Inferred on the R4W, R8W, and R8.
+- Verified on the R4W and R8 too, see Lockouts on the R8 and R4W. Inferred on the R8W.
 
 #### `BTreqSETC` Change a setting (Verified, R8W, R4, R8)
 
@@ -589,8 +589,8 @@ Official-style `BTreqMMEM` from a phone, with and without a GPS fix, plus lockou
 
 - **R8 (UI firmware 145), `BTreqMMEM:1,24201`:** refused four times in a row before the detector had a GPS fix (`RDrptMMEM:1=0,24201`, each with `RDrespACK`). After the fix it was accepted (`RDrptMMEM:1=1,24201`), and so were an unlock (`BTreqMMEM:0,24201`, `RDrptMMEM:0=1,24201`) and a second lock and unlock pair. A refused lockout is a missing GPS fix here, not an error. Verified, 1 session.
 - **R4W, `BTreqMMEM:1,24201`:** answered `RDrespACK` then `BTdnSDEND:1=1,24201` (like the R9W, not like the R4 and R8). Unlock `BTreqMMEM:0,24201` answered `BTdnSDEND:0=1,24201`. Two lock and unlock pairs, 4 of 4 accepted. Verified.
-- **Alert field 8 follows it.** On the R4W, the K alert read `1` before the lock out, `3` (mute memory) while locked, and `1` or `6` after the unlock. `6` is Quiet Ride, which was on for the second test. A copy of the signal 1 kHz away (24.202) carried the same value. Verified.
-- **Lockouts with the detector's own mute button (R4W, Quiet Ride on):** no `BTreq` was sent, and field 8 changed `6` to `3` to `6`, so the lock and the unlock show up only in the alert records. Verified, 3 of 3.
+- **Alert field 7 (mute) follows it.** On the R4W, the K alert read `1` before the lock out, `3` (mute memory) while locked, and `1` or `6` after the unlock. `6` is Quiet Ride, which was on for the second test. A copy of the signal 1 kHz away (24.202) carried the same value. Verified.
+- **Lockouts with the detector's own mute button (R4W, Quiet Ride on):** no `BTreq` was sent, and field 7 changed `6` to `3` to `6`, so the lock and the unlock show up only in the alert records. Verified, 3 of 3.
 - **`BTreqSETC:87=0` and `87=40`** were written by the R4W's own app between lockout rounds. Both got `RDrespACK` and `BTdnSDSTR:1`. I don't know what setting 87 is.
 - **Not yet captured:** the R8's own-button lockout and unlock. The log ended before it. Open question 149.
 
@@ -771,7 +771,7 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 - Lockout frequency `<f>`: take field 5, remove the dot, drop the last digit. `24.1500` becomes `24150`. Verified on R9W.
 - Lockouts live in the detector. The detector and every client agree after a lockout with nothing stored on the phone. Verified.
 - K lockout is Verified. MRCD lockout is Verified on an R9W: a rear MRCD alert at 24.0790 went from Quiet Ride (`6`) to mute memory (`3`) when locked out by hand, `0&0&0&0&1,00,MRCD,4,28,24.0790,R,3,&0&0&0` (Dukes DevTrace 2026-12-14). X always lockable, Ka and MRCD lockable only with Mute Memory set to X, K, and Ka and GPS on, and no lockout for laser and Gatso are Inferred from the manual and menu.
-- The R4 on UI firmware 143 answers mutes with `RDrptMUTE:<arg>=<r>` and lockouts with `RDrptMMEM:<op>=<r>,<f>` instead of `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 on UI firmware 145 answers mutes with `RDrptMUTE` too. Verified. Its lockout reply is open. Some R8W firmware reportedly does the same. Inferred. Accept both.
+- The R4 on UI firmware 143 answers mutes with `RDrptMUTE:<arg>=<r>` and lockouts with `RDrptMMEM:<op>=<r>,<f>` instead of `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 on UI firmware 145 answers mutes with `RDrptMUTE` and lockouts with `RDrptMMEM` too. Verified. The R4W answers lockouts with `BTdnSDEND`. Verified. Some R8W firmware reportedly does the same. Inferred. Accept both.
 - The R4 refused a lockout with no GPS fix: `RDrptMMEM:1=0,24151`, three times out of three. Verified. That the missing fix is the reason is my reading from using the R4.
 
 ### Mute on the R8 (Verified, R8)

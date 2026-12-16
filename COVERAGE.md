@@ -34,11 +34,11 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Photo radar | Open | Open | Open | Verified (`MRCD` band text) | Open |
 | Mute | Verified | Verified | Verified | Verified | Verified |
 | Unmute | Verified | Inferred | Verified | Inferred | Inferred |
-| Lockout | Refused with no GPS fix (Verified), open with a fix | Inferred | Inferred | Inferred | Verified |
+| Lockout | Refused with no GPS fix (Verified), open with a fix | Verified (`BTdnSDEND`) | Verified (`RDrptMMEM`, refused until a GPS fix) | Inferred | Verified |
 | Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab, then 57 more with the jammers reseated, laser jammer settings included) | Verified (85 settings, then 20 more in a 2026-12-15 re-sweep, laser jammer settings included) | Inferred |
 
 - Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4 and R8. Which other models exactly is Inferred.
-- The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 answers mute and unmute with `RDrptMUTE` too, 11 of 11, and its own mute button sends nothing on Response, 6 of 6. Verified. R8 lockout is open.
+- The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 answers mute and unmute with `RDrptMUTE` too, 11 of 11, and its own mute button sends nothing on Response, 6 of 6. Verified. The R8 answers lockout and unlock with `RDrptMMEM` too, and refused 4 of 4 before it had a GPS fix. Verified. The R4W answers them with `BTdnSDEND`. Verified.
 - The R4 and R8 end each setting change with `RDrptSETC:1`, the R8W with `BTdnSDSTR:1`. Verified.
 - X, K, and Ka Band Sensitivity, Rear K, Ka, and X Band Balance, and K Block1 to 3 Filter Direction: Verified on the R8 only.
 - Laser jammer modes (`BTreqMUTE:3` and `:4`): Verified on the R4W and the R4 with jammers. On the R4 they change Settings 1 byte 21.
@@ -71,10 +71,10 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Connect and login | Verified with the official app (`A5` is `F5 02 A5 00`). Third-party client open (pre-login step) | Verified with a third-party client. Official app not captured. Every session ended in a CBError 6 drop, cause open | Verified with the official app. Third-party client open (pre-login step) | Verified | Verified |
 | Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), K, laser | Verified (`A9`), Ka, K | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
 | Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4) | Open | n/a (Inferred) |
-| Photo radar | Open | Open | Open | Open | Open |
-| Mute | Verified. Button state in `99` | Open | Open | Verified | Open |
+| Photo radar | Open | Band bit 6 seen (Verified as bytes) | Open | Open | Open |
+| Mute | Verified. Button state in `99` | Own button Verified (state in `99`). App mute Open | Open | Verified | Open |
 | Unmute | Verified none | Open | Open | Open | Open |
-| Lockout | Inferred | Locked-out alerts Verified (band bit 5 clear). `80` and `81` Inferred | Inferred | Inferred | Inferred |
+| Lockout | Verified (`80` and `81` from the official app, band bit 5) | Verified (band bit 5 clear, own-button unlock, lockouts it makes itself). `80` and `81` Inferred | Inferred | Inferred | Inferred |
 | Settings | Verified (full map). Names of `04`, `08`, `10` Inferred | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (all 21 numbers and `8B` lists read from the official app, sensitivity write). Names Inferred, not swept | Verified (full map, writes, swept twice) |
 | Band block | Verified, labels from the official app. X-Band by elimination, Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Verified as read (5 bytes and mask). Bit labels Inferred | Verified (full map, writes) |
 | Speed limit `A9` | Verified as sent (`00 00` only) | Verified in mph | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) |

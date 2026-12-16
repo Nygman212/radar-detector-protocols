@@ -1153,7 +1153,7 @@ F5 0B A9  02 00 38 5F 20  72 14 32 28 00      laser plus Ka 35.442 GHz
 
 `(r2 & 0x1F) >> 2` picks: 0 X, 1 Ku, 2 K, 4 Ka, 5 POP, 6 laser, 7 Strelka. The table is Inferred. `0x32` Ka, `0x29` K, and `0x38` laser are Verified on the Redline 360c, the Max 360c Mk II, the MaxCam 360c, the Max 4, and the Cobra models.
 
-- **Bit 5 (`0x20`):** on the Redline 360c and MaxCam 360c it has only been seen set. On the Cobra it marks a suppressed alert, see the Cobra page.
+- **Bit 5 (`0x20`):** set on a live signal. On the Redline 360c it clears when the signal is locked out, see `80` Lock out, `81` Unlock. On the MaxCam 360c it has only been seen set. On the Cobra it marks a suppressed alert, see the Cobra page.
 - **Redline Ci 360c: bit 5 clear marks a locked-out signal.** A K that we had locked out on the Ci came as `09`, bit 5 clear. A live K came as `29`, bit 5 set. Verified. Locked-out records carried no arrow bits, but r3 and r4 still carried front and rear strength, rear up to 11. Up to three locked-out records came in one `A9`. Verified.
 
 ```text
@@ -1163,7 +1163,16 @@ F5 06 A9 19 3C 09 01 00
                   01       no arrow, front strength 1
                      00    rear strength 0. Redline Ci 360c, 08:46:11.488
 ```
-- **Bit 6 (`0x40`), photo radar:** the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. Inferred. Not seen on a real signal.
+- **Bit 6 (`0x40`), photo radar:** the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. The table is Inferred. **Seen on a real signal on the Redline Ci 360c**, 2026-12-15: 121 records with band byte `61` (bits 6 and 5 set, index 0) at 24.076, 24.086, and 24.156 GHz, which the third-party client showed as MRCD. Verified as bytes. That they were MultaRadar CD sources is Inferred, since nobody checked the site.
+
+```text
+F5 06 A9 5C 3C 61 49 20
+         5C 3C             frequency 24156 MHz
+               61          bit 6 set, index 0: MultaRadar CD by the second table. Bit 5 set: live
+                  49 20    r3, r4. Redline Ci 360c, 15:53:33
+```
+
+- **An `AE` body can arrive inside an `A9` frame.** The Ci sent `F5 06 A9 AE 05 00 00 01` three times (15:45:55 to 15:46:18) and `F5 0B A9 6E 3C 09 00 00 AE 02 00 00 01` once, on 2026-12-15. Verified as bytes. The frequency packs 7 bits into each of r0 and r1, so an r0 of `AE` doesn't fit a record. That these are `AE` K filter range bodies is Inferred. Skip any `A9` record whose r0 or r1 has bit 7 set, and don't show it as an alert. One client decoded it as an X alert at 0.686 GHz, which is how a missing guard shows up.
 - **Bits 0 and 1** are the top two bits of the frequency. Inferred.
 
 ### Frequency
@@ -1239,7 +1248,8 @@ F5 06 A9 01 08 38 3F 00
 
 ## Lockout
 
-- Redline 360c, Max 360c Mk II, MaxCam 360c, and Max 4: `F5 01 80` lock out and `F5 01 81` unlock are Inferred. Not tried.
+- **Redline 360c:** `F5 01 80` locks out and `F5 01 81` unlocks. The official app sent them four times, no reply frame came, and band byte bit 5 flipped in the next record. Verified. See `80` Lock out, `81` Unlock.
+- Max 360c Mk II, MaxCam 360c, and Max 4: `80` and `81` are Inferred. Not tried.
 - They work on the Cobra RAD 700i. See the Cobra page.
 - Redline Ci 360c: unlocks with its own button and lockouts it made by itself show only in the alert records, band byte bit 5. See Locked-out signals under Redline Ci 360c.
 - The MaxCam 360c has its own TrueLock GPS filter. Three mute presses on an X, K, or laser alert lock it out, per the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13). Documented by the manufacturer. Whether `80` and `81` reach that store from a client is question 28.
@@ -1534,7 +1544,7 @@ F5 07 85 22 02 12 79 00 02      Mesta Fusion on. Max 360c Mk II, official app
 
 ## Redline Ci 360c
 
-Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. Three more logs from the same client on 2026-12-15 (about 20, 18, and 2 minutes, from 15:44, 16:05, and 16:24 Pacific) add the mute button, lockouts the Ci made itself, and two X records at once. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
+Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. Three more logs from the same client on 2026-12-15 (about 20, 18, and 2 minutes, from 15:44, 16:05, and 16:24 Pacific) add the mute button, lockouts the Ci made itself, and two X records at once. A later export of the third log, running to about 17:13, adds a lockout made with the Ci's own button. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
 
 A laser shot in Shift mode, then a link drop. Frames from the parked laser test.
 
@@ -1591,6 +1601,15 @@ F5 06 A9 06 3C 09 00 04    16:19:41.524, still locked out
 F5 02 80 01                16:19:41.908, second press
 F5 06 A9 06 3C 29 40 0D    16:19:42.208, bit 5 set: unlocked, rear arrow
 F5 02 99 0B                16:19:42.275, status unchanged
+```
+
+- **Lock with the Ci's own button, 2026-12-15.** With K 24.102 GHz live and K 24.174 GHz locked out in the same `A9`, two mute button presses 0.57 s apart each sent `80 01`. 4.22 s after the second, the first record (24.102) lost bit 5 and its arrow bits. Status stayed `0F`, since an earlier press had muted. The phone sent only its once-a-second `A9` speed frame. Verified, 1 of 1. The record that changed was the first unlocked one, as with the Redline 360c's `80`.
+
+```text
+F5 0B A9 26 3C 29 40 06 6E 3C 09 00 0D    17:01:59.519, 24.102 live, 24.174 locked
+F5 02 80 01                               17:01:59.618, first press
+F5 02 80 01                               17:02:00.185, second press
+F5 0B A9 26 3C 09 00 05 6E 3C 09 00 00    17:02:04.409, 24.102 locked out
 ```
 
 - **Compared with the Redline 360c.** There the phone sent `80` or `81` and no button frame came (see `80` Lock out, `81` Unlock). Here the button frame came and the phone sent nothing. Both show the result only as band byte bit 5 changing in the next record. Verified.

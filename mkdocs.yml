@@ -43,6 +43,7 @@ markdown_extensions:
 nav:
   - Home: README.md
   - Concepts: CONCEPTS.md
+  - Building a client: CLIENT-GUIDE.md
   - Detectors:
       - Cobra: cobra/PROTOCOL.md
       - Escort: escort/PROTOCOL.md
