@@ -1,0 +1,43 @@
+# TMG laser jammer, machine-readable. Early and partial: see tmg/PROTOCOL.md.
+# One bench session, no heads connected, update light blinking. The CPU ignored every phone command.
+# status: verified (seen on our own unit) | inferred (from patterns) | open (see OPEN-QUESTIONS.md)
+# risk: read-only | reversible | persistent | risky
+schema_version: 2
+family: tmg
+models:
+  tested: [TMG control unit, no heads connected]
+firmware_seen: [JMGB240304]
+transport: bluetooth classic (BR/EDR), Serial Port Profile
+encoding: ascii lines ending CR LF from the TMG, plus binary button frames from the phone
+
+advertising:
+  name: LD
+  status: verified
+
+pairing:
+  type: legacy PIN
+  pin_accepted: "1234"
+  pin_refused: "0000 (HCI status 05, authentication failure)"
+  link_key_reused_on_reconnect: true
+  status: verified
+  open: "whether every unit uses 1234, question 163"
+
+rfcomm:
+  server_channel: 1
+  dlci: 2
+  status: verified
+
+from_tmg:
+  - {name: banner, bytes: "13 0D 0A, then 'F/W Version: JMGB240304' CR LF, then 11 0D 0A", when: "every time the channel opens", status: verified}
+  - {name: heartbeat, bytes: "43 ('C'), sometimes 43 0D 0A", period: "about 1 s", status: verified, note: "meaning open, question 162"}
+  - {name: blank line, bytes: "0D 0A", period: "about 40 s", status: verified}
+
+to_tmg:
+  - {name: periodic request, bytes: "JMTR#", period: "about 400 ms", reply: none, risk: risky, status: verified, note: "sent by the app, never answered"}
+  - {name: slider write, format: "JMTW#<n>", seen: [6, 9, 3], reply: none, risk: risky, status: verified, note: "what it sets is open, question 161"}
+  - {name: slider write, format: "SLTW#<nn>", seen: [60, 80, 90, 45, 30], reply: none, risk: risky, status: verified, note: "what it sets is open, question 161"}
+  - {name: button, format: "AA <code> <FF minus code> 0D 0A", codes: {A1: RCV, A2: SLP, A4: VOL+, A5: VOL-}, code_names: inferred, reply: none, risk: risky, status: verified, note: "bytes verified. Names from the tester's tap order"}
+
+status:
+  commands_acted_on: none
+  note: "no heads connected and the update light blinking red. Question 159"
