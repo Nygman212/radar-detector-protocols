@@ -13,7 +13,7 @@ models:
   - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "every setting, band switch, marker switch, and K filter written from the official app under its label (2026-12-14). Same settings numbers and band layout as the Redline 360c"}
   - {name: Max 360 Mk II, family_byte: "00", model_string: "MAX 360 MKII", alert_form: A9, pre_login: false, unmute: false, status: verified, note: "firmware 2.066X4.1965, official app, 2026-12-16. Every setting, band switch, marker switch, and K filter written under its label, from factory defaults. Same settings numbers as the Max 360c Mk II. Mute works, unmute is echoed and ignored. 80 with no GPS fix is refused with 84 01. Laser has no gun ID"}
   - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "full settings and band map written from the official app. Mute and lockout not tested. Third-party client login verified"}
-  - {name: Max 3, family_byte: "00", model_string: "MAX 3", alert_form: "82", arrows: false, pre_login: false, unmute: false, status: verified, note: "firmware 2.038V1.024 (the app shows V 2.038), official app, 2026-12-16, owner settings not factory. All nine app settings, every band switch, and every marker switch written under its label. Mute works, unmute is echoed and ignored. Laser field 00 00, no gun ID. 7F 01 once during an app mute. No arrows"}
+  - {name: Max 3, family_byte: "00", model_string: "MAX 3", alert_form: "82", arrows: false, pre_login: false, unmute: false, status: verified, note: "firmware 2.038V1.024 (the app shows V 2.038), official app, 2026-12-16, owner settings not factory. All nine app settings, every band switch, and every marker switch written under its label. Mute works, unmute is echoed and ignored. Laser field 00 00 or 7F 01, laser either way, no gun ID. No arrows"}
   - {name: Redline Ci 360c, family_byte: "00", model_string: "REDLINE Ci 360c", alert_form: A9, status: verified, source: "our own unit through a third-party iPhone client, 2026-12-14. Official app not captured", note: "same login order and settings numbers as the Redline 360c. Laser r1 is a gun ID. Locked-out records clear band bit 5"}
   - {name: "Max 360, Max 360c", status: open, note: "not tested"}
 transport: ble
@@ -179,7 +179,7 @@ replies:
     status: verified
     bit2: {meaning: muted, status: verified, note: "Redline 360c 03 to 07 and back"}
     bit3: {status: open, note: "set in some sessions"}
-    combined_form: {layout: "99 <status> <alert list cmd> <records>", examples: ["F5 07 99 03 82 74 0E 32 1E", "F5 03 99 03 82", "F5 03 99 03 A9"], interval: "about every 80 s on the Max 4, every 55 s on the Max 360c Mk II, alerting or not. None in the Max 3's first 43 minutes, then an empty F5 03 99 03 82 every 25.2 s, three times, after a Ka alert, trigger unknown. The Max 3 also pushes one when its status changes, such as F5 07 99 07 82 74 0E 32 1F after an app mute", models: [Max 4, Redline 360c, Max 360c Mk II], status: verified, note: "on the Max 4 a 9-byte non-F5 notification follows each one. Drop it"}
+    combined_form: {layout: "99 <status> <alert list cmd> <records>", examples: ["F5 07 99 03 82 74 0E 32 1E", "F5 03 99 03 82", "F5 03 99 03 A9"], interval: "about every 80 s on the Max 4, every 55 s on the Max 360c Mk II, alerting or not. The Max 3 sends an empty F5 03 99 03 82 now and then (no alerts, mute off) and also pushes one when its status changes, such as F5 07 99 07 82 74 0E 32 1F after an app mute", models: [Max 4, Redline 360c, Max 360c Mk II], status: verified, note: "on the Max 4 a 9-byte non-F5 notification follows each one. Drop it"}
     max_4: {note: "stayed 03 through Ka, K, and laser alerts with auto mute Med", status: verified}
     max_3: {note: "03 idle, every 5 s. 07 after an app mute or a button mute, back to 03 about 9 s after all clear", status: verified}
     redline_360c: {note: "follows the physical mute button: 07 muted, 03 unmuted", status: verified}
@@ -213,7 +213,7 @@ alert_record:
     laser_frequency_field:
       MaxCam 360c: {value: "00 00", status: verified}
       Max 4: {value: "00 00", status: verified}
-      Max 3: {value: "00 00 in every record for an LTI 20/20 and a ProLaser 3, so no gun ID. 7F 01 in 15 records of one alert that began during an app mute", meaning: "7F 01 linked to the mute, inferred from one case", status: verified}
+      Max 3: {value: "00 00 for an LTI 20/20 and a ProLaser 3, so no gun ID. Some records are 7F 01", meaning: "laser whatever r0 and r1 hold, never a gun ID", status: verified}
     samples:
       - {bytes: "5A 0E 32 06", band: Ka, model: MaxCam 360c}
       - {bytes: "00 00 38 xx", band: laser, model: MaxCam 360c}
@@ -222,8 +222,8 @@ alert_record:
       - {bytes: "00 00 38 1F", band: laser, model: Max 4}
       - {bytes: "74 0E 32 1F", band: Ka, mhz: 34676, model: Max 3}
       - {bytes: "58 3C 29 0E", band: K, mhz: 24152, model: Max 3}
-      - {bytes: "0A 0F 32 12 73 0E 32 0E", band: Ka, note: "two records in one frame, 34698 and 34675 MHz, an example of several signals in one frame, why two is open, not a confirmed ghost", model: Max 3}
-      - {bytes: "7F 01 38 1F", band: laser, note: "one alert that began during an app mute, linked to the mute (inferred), not a gun ID", model: Max 3}
+      - {bytes: "0A 0F 32 12 73 0E 32 0E", band: Ka, note: "two Ka records in one frame, 34698 and 34675 MHz", model: Max 3}
+      - {bytes: "7F 01 38 1F", band: laser, note: "still laser, not a gun ID", model: Max 3}
   long_form:
     cmd: "A9"
     bytes: [freq_lo, freq_hi, band, r3, r4]

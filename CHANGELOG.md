@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.5 (2026-12-16)
+
+Max 3 text rewritten for client builders. No byte values changed.
+
+- Max 3 laser: a laser record is laser whatever r0 and r1 hold (`00 00` or `7F 01`). Never read them as a gun ID.
+- Max 3 empty `99 03 82`: no alerts and mute off. Handle it like any status frame.
+- Max 3 `AD 02`: sent by the official app, no reply, a client does not need it.
+- Removed the guesses about why, and open questions 175 to 178. Numbers stay fixed.
+
 ## 0.11.4 (2026-12-16)
 
 The Escort Max 3 (no arrows, firmware `2.038V1.024`, shown as `V 2.038` in the official app) from our own unit and the official Android app, 2026-12-16. It was not listed before. It was swept at the owner's settings, not factory.
@@ -11,9 +20,9 @@ The Escort Max 3 (no arrows, firmware `2.038V1.024`, shown as `V 2.038` in the o
 - Identity and GATT: name `MAX 3`, Device Information `MAX3` and `ESCORT Inc.`, the same three characteristics and TI PnP ID as the Max 360 Mk II, so no pre-login step. LE Legacy pairing. One `A1` per session, no re-challenge. The part of `92` before the letter is the firmware the app shows. Verified.
 - Settings: 18 pairs in the dump. Max 4 numbers for the nine settings the app shows, all written and echoed. No Standard Plus in Audio Tones, no Interface Mode, no K Notch Filter, no K filter group, no arrow or speed limit settings. Verified.
 - Band block: full six-byte map. New RDR switch at b1 bit 0, Ka Narrow 1 to 9 only, and an `8F` mask that matches the app page on both points. Verified. What RDR does is open.
-- Alerts: short form `82`, Ka, K, and laser, with no direction at all. Strength 0 to 31, two Ka records in one frame once. Laser field is `00 00` for both an LTI 20/20 and a ProLaser 3, so no gun ID. `7F 01` showed up in one alert only, one that began during an app mute, so it is linked to the mute (Inferred from one case). An empty `99 03 82` frame came about every 25 s after a Ka alert, trigger Unknown. No combined `99` frame in the first 43 minutes. Verified.
+- Alerts: short form `82`, Ka, K, and laser, with no direction at all. Strength 0 to 31. Laser records are `00 00` or `7F 01`, never a gun ID. Verified.
 - Mute: `9E 01` mutes, `9E 00` is echoed and ignored, and the button sends `80 01`. A mute carried over to a lower band alert. Verified for these cases.
-- New questions 172 to 178, and leads on 5 and 35.
+- New questions 172 to 174 and 179, and a lead on 35.
 - `README.md`, `COVERAGE.md` (new Escort column, test vector counts brought up to date), `CONCEPTS.md`, `CLIENT-GUIDE.md`, `escort/opcodes.yaml`, 24 new frames and 4 new client frames in `test-vectors/escort.yaml`, and an `rdr` flag in the Escort decoder's band block bits.
 
 ## 0.11.3 (2026-12-16)

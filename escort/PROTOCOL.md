@@ -32,8 +32,8 @@ Spelling: prose uses Redline 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, R
 | Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | same numbers and allowed lists as the Max 360c Mk II, all written, factory defaults below | Redline 360c numbers and allowed lists read from the unit, not swept | full map below | full map below, Max 4 numbers, 18 settings |
 | K filter group `D1` | yes | yes | yes | yes | yes, read only | no (`F0`). K Notch is setting `2A` | no (`F0`). No K Notch setting `2A` either |
 | Band block | 6 bytes, map below, labels from the official app | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 6 bytes, full map below, Ka Narrow 1 to 10 | 5 bytes. Mask has no POP bit and no b5 | 6 bytes, full map below | 6 bytes, full map below, adds RDR, Ka Narrow 1 to 9 |
-| Laser frequency field | `00 00`. r0 not always `00`, see Laser | r0 `01`, r1 gun ID, see Laser | not captured | `00 00`, no gun ID | `00 00` | `00 00` | `00 00`, no gun ID. `7F 01` once, tied to an app mute, see Laser |
-| Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | `99 03 A9` about every 60 s | not captured | `99 03 82` every 80 s | `99 03` alone every 5 s. An empty `99 03 82` about every 25 s after a Ka alert, trigger Unknown |
+| Laser frequency field | `00 00`. r0 not always `00`, see Laser | r0 `01`, r1 gun ID, see Laser | not captured | `00 00`, no gun ID | `00 00` | `00 00` | `00 00`, no gun ID. A `7F 01` record is also laser, see Laser |
+| Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | `99 03 A9` about every 60 s | not captured | `99 03 82` every 80 s | `99 03` alone every 5 s. An empty `99 03 82` also arrives, see Combined status |
 | Family byte in `95` | `00` | `00` | `00` | `00` | `00` | `00` | `00` |
 
 Other Escort models (Max 360 and Max 360c) haven't been tested. The Max 3 was tested with the official app on 2026-12-16. The Redline Ci 360c has been tested only through a third-party client so far, and the Redline Ci 360c section below collects what is different about it. Whether they use this protocol is an open question.
@@ -635,7 +635,7 @@ Don't send these from your own client.
 | Frame | When | Example |
 |---|---|---|
 | `AE` | 3 to 7 seconds after an alert ends, and after a lockout tap. Not a mute. With several detectors connected it goes to some of them at once, not always all | `F5 01 AE` |
-| `AD` | near the end of an alert, to every connected detector. Seen with `38 48`, `18 46`, `00 4B` | No captured example yet on an Escort model |
+| `AD` | near the end of an alert, to every connected detector. Seen with `38 48`, `18 46`, `00 4B` | On the Max 3 the official app sends `F5 06 AD 02 ...` during alerts and the detector sends no reply. A client doesn't need it. Verified, 2026-12-16 |
 | `AF` | after the login | `F5 01 AF` |
 | `95`, `92`, `99`, `8C` | after the login, as requests | `F5 01 95` |
 
@@ -1139,7 +1139,7 @@ On the Max 4 each combined frame is followed within a few ms by a 9-byte non-`F5
 
 The Max 3 sent no combined frame in its first 43 minutes. It sent only `F5 01 82` about every second and `F5 02 99 03` every 5 seconds, plus a combined frame when its status changed, such as `F5 07 99 07 82 74 0E 32 1F` right after an app mute. Verified, 2026-12-16.
 
-After a close range Ka alert in the second run, it sent an empty `F5 03 99 03 82` three times, 25.2 s apart, alongside the 5 s `99 03`. What starts it is Unknown (the Ka alert, the time since the last alert, or something else). The capture ended after three.
+It also sends an empty `F5 03 99 03 82` now and then, alongside the 5 s `99 03`. It means status `03` (mute off) and no alerts. Handle it like any status frame. Verified, 2026-12-16.
 
 ## Alert records
 
@@ -1149,7 +1149,7 @@ Accept both forms. Which form a model uses is fixed per model.
 
 The Cobra RAD 700i and RAD 490i use this form too. Their samples and laser pulse rate are on the Cobra page.
 
-- r0, r1: frequency for radar. The MaxCam 360c and Max 4 send `00 00` for laser. The Max 3 sends `00 00` for laser, and `7F 01` once in one alert that began during an app mute, see Laser.
+- r0, r1: frequency for radar. The MaxCam 360c and Max 4 send `00 00` for laser. The Max 3 sends `00 00` for laser, and sometimes `7F 01`, see Laser.
 - r2: band. See Band byte.
 - r3: strength.
   - MaxCam 360c: only `06`, `0C`, `12`, `18`, `1E` seen, steps of 6. A five-step meter scaled to 0 to 31 is Inferred.
@@ -1166,7 +1166,7 @@ F5 05 82  74 0E  32  1E      Max 4, Ka 34.676 GHz, strength 30
 F5 05 82  57 3C  29  1F      Max 4, K 24.151 GHz, strength 31
 F5 05 82  00 00  38  1F      Max 4, laser, strength 31
 F5 05 82  58 3C  29  0E      Max 3, K 24.152 GHz, strength 14
-F5 09 82  0A 0F  32  12  73 0E  32  0E      Max 3, two Ka records in one frame, 34698 and 34675 MHz. An example of several signals in one frame
+F5 09 82  0A 0F  32  12  73 0E  32  0E      Max 3, two Ka records in one frame, 34698 and 34675 MHz
 F5 01 82                     all clear
 ```
 
@@ -1251,7 +1251,7 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 ### Laser
 
 - The MaxCam 360c and Max 4 send `00 00` in the frequency field. Verified.
-- **Max 3 laser field: `00 00`, no gun ID.** An LTI 20/20 and a ProLaser 3 both sent `00 00 38 xx` in every record, 16 and 17 records, with identical bytes, so the record can't tell guns apart. Verified, 2026-12-16, second alert run. `7F 01` appeared in one earlier alert only: the laser came in while an app mute was active, the detector cleared the mute 88 ms after the first record (`00 00 38 1F`), and the next 15 records were `7F 01 38 1F`. By the frequency formula `7F 01` is 255. That it is linked to the mute is Inferred from one case, not tested again. It is not a gun ID and not the normal laser form. Show a laser alert whatever these bytes are, and don't decode them as a frequency.
+- **Max 3 laser: treat the record as laser whatever r0 and r1 hold, and never read them as a gun ID or a frequency.** An LTI 20/20 and a ProLaser 3 both sent `00 00 38 xx` in every record, so the record can't tell guns apart. Some records carry `7F 01 38 xx` instead. Both forms are laser, so test the band bits in r2 (`38`) and ignore r0 and r1. Verified, 2026-12-16.
 - **Redline 360c laser r0 is a type field, not frequency.** r1 is always `00`. r0 has been `00`, `01`, `02`, `09`, and `0A`. Verified. Exactly one of bit 0 and bit 1 is set in the non-zero values, and bit 3 is sometimes set, so a bit field is Inferred. What it encodes (laser type, sensor, or a flag) is open. r0 changes within one alert while r3 and r4 stay the same. Verified. Show a laser alert whatever r0 is, and don't decode it as a frequency.
 - The Cobra sends the gun's pulse rate there instead. See the Cobra page.
 - **Max 360 Mk II: no gun ID and no laser direction.** Every laser record was `00 00 38 5F 20` (strength fading at the end) for both an LTI 20/20 and a ProLaser 3. r0 and r1 stay `00`, r3 holds arrow 2 with strength 31, r4 `20`. All arrows were lit on the detector for both guns, so the bytes don't follow the display. Verified, 2026-12-16. Don't draw a laser direction from these bytes on this model.

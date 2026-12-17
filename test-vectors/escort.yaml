@@ -519,7 +519,7 @@ frames:
     source: snoop (2026-12-16)
     hex: "F5 03 97 03 01"
     expect: {type: markers, m1: 3, m2: 1}
-  - name: Ka, two records in one frame
+  - name: two Ka records in one frame
     model: Max 3
     source: snoop (2026-12-16)
     hex: "F5 09 82 0A 0F 32 12 73 0E 32 0E"
@@ -539,7 +539,7 @@ frames:
     source: snoop (2026-12-16)
     hex: "F5 05 82 00 00 38 1F"
     expect: {type: alerts, form: short, alerts: [{band: Laser, laser_r0: 0, strength: 31}]}
-  - name: laser record during an app mute, 7F 01 (linked to the mute, Inferred from one case, not a gun ID)
+  - name: laser record, 7F 01 (still laser, not a gun ID)
     model: Max 3
     source: snoop (2026-12-16)
     hex: "F5 05 82 7F 01 38 1F"
