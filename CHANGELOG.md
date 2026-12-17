@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.11 (2026-12-17)
+
+Uniden R8W with several signals at once.
+
+- `uniden/PROTOCOL.md`: R8W packets with two K, K and Ka, and laser, Ka, and K, with and without jammers. The R8W orders slots laser, Ka, K. A LASER record's field 4 copies the other records when it shares a packet. Laser Gun ID on and off sent the same record. Verified.
+- `CLIENT-GUIDE.md`: slot order is per model, the R8W matches Escort and Cobra.
+
 ## 0.11.10 (2026-12-17)
 
 Several signals at once: the short `82` alert list, Uniden mixed-band slots, and client rules.

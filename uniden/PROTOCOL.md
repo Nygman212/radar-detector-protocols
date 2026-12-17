@@ -366,9 +366,20 @@ slot 0 K 24.141 (3)       slot 1 K 24.141 (1)      2 3 slot 4 Ka 34.675         
 ```
 
 - **Every slot carries its own band in field 2.** Read the band, frequency, direction, strength, and mute from that slot only. Never copy them from slot 0 or from the strongest alert. Verified: R9W, the packets above.
-- **Slot order is not band priority.** In the second packet a K sits in slots 0 and 1 and the Ka in slot 4. Sort by band yourself if you want Ka or laser first. Verified: R9W.
+- **Slot order isn't band priority on the R9W.** In the second packet a K sits in slots 0 and 1 and the Ka in slot 4. Verified: R9W.
+- **The R8W puts laser first, then Ka, then K.** When Ka joined a K alert, the Ka took slot 0 and the K moved to slot 1. When laser joined, it took slot 0 and pushed Ka and K down. Verified: R8W, three runs. Still sort by band yourself, so one client handles both models.
 - **Each packet is the full list.** Replace your alert list with every packet. A signal missing from the next packet has ended. Verified.
-- The four-slot models (R4, R4W, R8, R8W) use the same slot format. A mixed K and Ka packet from an R8W hasn't been captured raw yet. Inferred.
+- **R8W, several signals (Verified, snoop):**
+
+```text
+1,00,K,8,136,24.1150,R,1&1,00,K,8,136,24.1500,R,1&0&0                      two K signals, one slot each
+1,00,KA,8,182,34.6760,S,1&1,00,K,8,182,24.1500,S,1&0&0                     Ka joins a K alert and takes slot 0
+1,01,LASER,8,165,1,0,1&1,00,KA,8,165,34.6750,S,1&1,00,K,8,164,24.1500,S,1&0  laser, Ka, K, no jammers
+1,02,LASER,8,128,1,0,1,0&1,00,KA,7,128,34.6760,S,1&1,00,K,8,182,24.1520,S,1&0  same with jammers jamming
+```
+
+  - Field 4 of a LASER record is `0` when laser is alone, but copies the other records' field 4 when it shares a packet (`165` above). Don't read it as a laser value. Verified: R8W.
+  - The laser record looks the same with Laser Gun ID on and off (`1,01,LASER,8,0,1,0,1`, gun 1, both times). Verified once: R8W.
 
 - The R4W sends direction `0` even for radar. R8W laser sends `0`. R9W laser carries a direction. Verified.
 - `X` is Verified on an R9W: `1,00,X,1,...,10.5230,F,1,` (Dukes DevTrace). `MRCD` is Verified on an R8W and an R9W. Likely other band strings: `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.

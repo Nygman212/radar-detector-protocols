@@ -55,6 +55,18 @@ frames:
     char: alerts
     text: "0&0&0&0&1,00,K,2,81,24.1240,R,1,&0&0&0"
     expect: {type: alerts, slots: 8, alerts: [{slot: 4, band: K, mhz: 24124, direction: rear, mute: 1}]}
+  - name: R8W laser, Ka, and K in one packet, laser first
+    model: R8W
+    source: snoop
+    char: alerts
+    text: "1,01,LASER,8,165,1,0,1&1,00,KA,8,165,34.6750,S,1&1,00,K,8,164,24.1500,S,1&0"
+    expect: {type: alerts, slots: 4, alerts: [{slot: 0, band: LASER}, {slot: 1, band: KA, mhz: 34675}, {slot: 2, band: K, mhz: 24150}]}
+  - name: R8W two K signals, one slot each
+    model: R8W
+    source: snoop
+    char: alerts
+    text: "1,00,K,8,136,24.1150,R,1&1,00,K,8,136,24.1500,R,1&0&0"
+    expect: {type: alerts, slots: 4, alerts: [{slot: 0, band: K, mhz: 24115}, {slot: 1, band: K, mhz: 24150}]}
   - name: K in slots 0 and 1, Ka in slot 4 (slot order is not band priority)
     model: R9W
     source: drive-r9w/drive-log.txt:471
