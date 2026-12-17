@@ -1,5 +1,5 @@
 # AntiLaser Priority (ALP) test vectors.
-# Every frame below was captured from our own ALP on 2026-12-14, parked. None are made up.
+# Every frame below was captured from our own ALP, parked. None are made up.
 # source: devtrace = a third-party iPhone client's diagnostic log. Times are local (UTC-8), first frame of a run.
 # PIN writes and PIN replies are left out on purpose. So are 9B 06, 97 05, and 9E 08, whose content is withheld.
 # expect: fields the decoder in clients/alp/decoder.py must return. Only the listed keys are checked.

@@ -10,7 +10,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 
 Before settings writes work, the detector and client run a two-way challenge and response login. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them.
 
-Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's diagnostic logs of our own Redline Ci 360c on 2026-12-14 and 2026-12-15, with times local (UTC-8) as written in the logs. Every other example comes from the official app's traffic. Login challenge and answer bytes are never shown, and neither is the pre-login step.
+Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's logs of our own Redline Ci 360c. Every other example comes from the official app's traffic. Login challenge and answer bytes are never shown, and neither is the pre-login step.
 
 Reference code: [`../clients/escort/`](../clients/escort/client.py). Test vectors: [`../test-vectors/escort.yaml`](../test-vectors/escort.yaml).
 
@@ -26,7 +26,7 @@ Spelling: prose uses Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxC
 | Pre-login step | yes | open | yes | **no**. No account characteristics on this model | not needed by a third-party client. The official app does it | no | **no**. No account characteristics on this model | yes |
 | Mute `9E 01` | works | not tested | not tested | works | works | not tested | works | works |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | **no unmute** (echoed, ignored) | not confirmed | not tested | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) |
-| Lockout `80` / unlock `81` | **Verified** (official app, 2026-12-15) | Inferred | Inferred | `80` refused with `84 01` with no GPS fix. Successful lockout not seen | Inferred | Inferred | not tested | not tested |
+| Lockout `80` / unlock `81` | **Verified** | Inferred | Inferred | `80` refused with `84 01` with no GPS fix. Successful lockout not seen | Inferred | Inferred | not tested | not tested |
 | Locked-out alerts | not seen | band byte bit 5 clear. Own-button unlock and its own lockouts seen | not seen | not seen | not seen | not seen | not seen | not seen |
 | Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | with its first `A2` | after `A5` | with its first `A2`, then again every 7.5 s | with its first `A2` | with its first `A2`, and again after `A5 00` |
 | Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | same numbers and allowed lists as the Max 360c Mk II, all written, factory defaults below | Redline 360c numbers and allowed lists read from the unit, not swept | full map below | full map below, Max 4 numbers, 18 settings | full map below, Redline 360c numbers and option bytes plus `2A`, no Meter Mode `02`, all written |
@@ -36,11 +36,11 @@ Spelling: prose uses Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxC
 | Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | `99 03 A9` about every 60 s | not captured | `99 03 82` every 80 s | `99 03` alone every 5 s. An empty `99 03 82` also arrives, see Combined status | `99 03 A9` about every 25 s after alerts |
 | Family byte in `95` | `00` | `00` | `00` | `00` | `00` | `00` | `00` | `00` |
 
-The other Escort model (Max 360) hasn't been tested. The Max 3 and the Max 360c were tested with the official app on 2026-12-16. The Redline Ci 360c has been tested only through a third-party client so far, and the Redline Ci 360c section below collects what is different about it. Whether they use this protocol is an open question.
+The other Escort model (Max 360) hasn't been tested. The Max 3 and the Max 360c were tested with the official app. The Redline Ci 360c has been tested only through a third-party client so far, and the Redline Ci 360c section below collects what is different about it. Whether they use this protocol is an open question.
 
 ## Main flow
 
-Connect, log in, subscribe, receive an alert, and mute it. Frames from a Redline 360c session with the official app on 2026-12-13. Login bytes are left out, and so is the withheld pre-login step.
+Connect, log in, subscribe, receive an alert, and mute it. Frames from a Redline 360c session with the official app. Login bytes are left out, and so is the withheld pre-login step.
 
 ```mermaid
 sequenceDiagram
@@ -87,7 +87,7 @@ F5  len  cmd  data...
 - No checksum and no end byte.
 - Notifications can split a frame (20-byte chunks) or carry several. Buffer until you have `len + 2` bytes.
 - Strings are ASCII, usually ending in `00` inside the length. The Max 4, Max 3, and Max 360c version strings have no `00`, so don't require it.
-- **Non-`F5` notifications.** The Max 4 also sends notifications that don't start with `F5`, 9 to 19 bytes long, after the login and after each combined status frame. Verified. What they are is open. When your buffer is empty and a notification doesn't start with `F5`, drop it whole. The Max 3 sent none in 35 minutes. Verified, 2026-12-16.
+- **Non-`F5` notifications.** The Max 4 also sends notifications that don't start with `F5`, 9 to 19 bytes long, after the login and after each combined status frame. Verified. What they are is open. When your buffer is empty and a notification doesn't start with `F5`, drop it whole. The Max 3 sent none in 35 minutes. Verified.
 
 ## Finding the detector
 
@@ -95,9 +95,9 @@ F5  len  cmd  data...
 - **MaxCam 360c.** One address, two adverts: `ESCORT MAXcam 360c` with the detector service, and `MAXcam360` with the detector service plus `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`. Public address. Keeps advertising while its bonded phone is away. Verified.
 - **Max 4.** Name `MAX 4`. Advertises the detector service. Public address. Verified.
 - **Max 360c Mk II.** Name `MAX 360c MKII`. Advertises the detector service. No manufacturer data. Public address. Verified.
-- **Max 360 Mk II.** Name `MAX 360 MKII`. Advertises the detector service. No manufacturer data. Verified, 2026-12-16.
-- **Max 3.** Name `MAX 3`. Advertises the detector service. No manufacturer data. Public address. Verified, 2026-12-16.
-- **Max 360c.** Name `ESCORT MAX 360c`. Advertises the detector service. No manufacturer data. Public address. Verified, 2026-12-16.
+- **Max 360 Mk II.** Name `MAX 360 MKII`. Advertises the detector service. No manufacturer data. Verified.
+- **Max 3.** Name `MAX 3`. Advertises the detector service. No manufacturer data. Public address. Verified.
+- **Max 360c.** Name `ESCORT MAX 360c`. Advertises the detector service. No manufacturer data. Public address. Verified.
 - **Redline Ci 360c.** Name `REDLINE Ci 360c`. Verified. Its advertised services weren't logged.
 - For Escort, filter on the service UUID, not the name. Verified. If a saved device has no name, pick the session type from the services you discover, not from the name.
 - No pairing-mode marker seen in any advert.
@@ -115,18 +115,18 @@ F5  len  cmd  data...
 - "Just Works" bonding with Secure Connections works on the Redline 360c, Max 360c Mk II, MaxCam 360c, and Max 4 with no button press, in 1 to 3 seconds. The detector reports NoInputNoOutput. Verified.
 - Max 4 and Max 360c Mk II: a write before pairing fails with ATT error `05` (Insufficient Authentication). Pair, then write again. Verified.
 - **MaxCam 360c: delete your bond before each connect.** Reconnecting with saved keys hangs. A fresh pairing works every time. It also often fails 1 to 3 connection attempts before one succeeds. Verified. The first pairing after a reconnect can fail and then work on a retry 2 seconds later. Verified. Don't show that as a refusal.
-- **MaxCam 360c works unencrypted.** On 2026-12-14 the MaxCam 360c sent an SMP Security Request (bond, Secure Connections, no MITM) 33 ms after the link came up. The phone answered 8 s later with Pairing Failed, reason `09`, and never sent a Pairing Request or Start Encryption. The official app still logged in, read every setting, the band block, markers, and K filters, and used the dash cam channel on that link for 2 minutes 19 seconds. Verified. So the MaxCam 360c doesn't require encryption for `F5` traffic. Whether a bonded link behaves any differently I don't know yet.
+- **MaxCam 360c works unencrypted.** The MaxCam 360c sent an SMP Security Request (bond, Secure Connections, no MITM) 33 ms after the link came up. The phone answered 8 s later with Pairing Failed, reason `09`, and never sent a Pairing Request or Start Encryption. The official app still logged in, read every setting, the band block, markers, and K filters, and used the dash cam channel on that link for 2 minutes 19 seconds. Verified. So the MaxCam 360c doesn't require encryption for `F5` traffic. Whether a bonded link behaves any differently I don't know yet.
 - **Stale bond on the Redline 360c.** If the detector no longer has your bond, the link comes up, your encryption request gets no answer, and the link drops after about 5 seconds. Verified. Delete your bond and pair again. Another central pairing with the detector may replace your bond. Inferred.
 - **Always finish the login.** After a session that paired and sent a status request with no login, a Redline 360c refused the same client for over ten minutes while other centrals could still connect. Verified. That only a power cycle clears it is Inferred.
 - **Pre-login step on the Redline 360c, Max 360c, and Max 360c Mk II.** The official app performs an extra step before the login on the Redline 360c, the Max 360c, and the Max 360c Mk II. Details are withheld for now while we follow up with the manufacturer. A third-party client that skips it pairs and subscribes, but gets no reply at all to `A3` or `94`. Verified. That the step is required for the login is Inferred. Back off and show a clear status instead of re-pairing in a loop.
-- The official app performed the same withheld step on the MaxCam 360c on 2026-12-14, before its `A3`. Verified. A third-party client logged in to the MaxCam 360c without it earlier, so it isn't needed there. Verified.
-- **Max 360c needs an encrypted, bonded link before the account characteristic write.** Until the link is paired and encrypted the write is refused with ATT error `05`. Verified, 2026-12-16.
+- The official app performed the same withheld step on the MaxCam 360c, before its `A3`. Verified. A third-party client logged in to the MaxCam 360c without it earlier, so it isn't needed there. Verified.
+- **Max 360c needs an encrypted, bonded link before the account characteristic write.** Until the link is paired and encrypted the write is refused with ATT error `05`. Verified.
 - **Max 360c Mk II needs an encrypted, bonded link before the account characteristic write.** It uses numeric comparison pairing. Without the bond the write fails with ATT error `05`, and the detector does not answer until the link is bonded and encrypted. Verified.
-- **Max 360 Mk II uses LE Legacy pairing.** Just Works, with the detector reporting NoInputNoOutput, bonding, and no Secure Connections. The Redline 360c and Max 360c Mk II use LE Secure Connections. The first write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.066X4.1965`, 2026-12-16. Legacy Just Works has no protection against a sniffer present during pairing, so treat a bond on this model as convenience, not secrecy. Inferred.
-- **Max 3 uses LE Legacy pairing**, like the Max 360 Mk II. Just Works, the detector reports NoInputNoOutput, bonding, no Secure Connections. The first `F5` write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.038V1.024`, 2026-12-16. The same sniffer caveat applies. Inferred.
-- **Max 360c: LE Legacy pairing seen when the phone didn't ask for Secure Connections.** The first account write before pairing is refused with ATT error `05`, which starts pairing. The phone asked for bonding and MITM without Secure Connections. The detector answered NoInputNoOutput, bonding, Secure Connections, no MITM. With no SC from the phone the result was LE Legacy Just Works. Verified, firmware `1.032K3.000N3.008`, 2026-12-16. The detector's own response had the SC bit, so Legacy came from the phone's request. Whether a phone that asks for SC gets it is untested, question 180.
+- **Max 360 Mk II uses LE Legacy pairing.** Just Works, with the detector reporting NoInputNoOutput, bonding, and no Secure Connections. The Redline 360c and Max 360c Mk II use LE Secure Connections. The first write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.066X4.1965`. Legacy Just Works has no protection against a sniffer present during pairing, so treat a bond on this model as convenience, not secrecy. Inferred.
+- **Max 3 uses LE Legacy pairing**, like the Max 360 Mk II. Just Works, the detector reports NoInputNoOutput, bonding, no Secure Connections. The first `F5` write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.038V1.024`. The same sniffer caveat applies. Inferred.
+- **Max 360c: LE Legacy pairing seen when the phone didn't ask for Secure Connections.** The first account write before pairing is refused with ATT error `05`, which starts pairing. The phone asked for bonding and MITM without Secure Connections. The detector answered NoInputNoOutput, bonding, Secure Connections, no MITM. With no SC from the phone the result was LE Legacy Just Works. Verified, firmware `1.032K3.000N3.008`. The detector's own response had the SC bit, so Legacy came from the phone's request. Whether a phone that asks for SC gets it is untested, question 180.
 - The Redline 360c drops an idle link after 30 to 60 seconds. Verified.
-- **Redline Ci 360c link drops.** In every Ci session so far the link dropped with iOS CBError 6 (connection timed out), typically within 15 to 60 s of coming up and often sooner, parked too. See Link drops under Redline Ci 360c. This is an observation. The cause is open.
+- **Redline Ci 360c link drops.** The Ci's link dropped with iOS CBError 6 (connection timed out), typically within 15 to 60 s of coming up and often sooner, parked too. See Link drops under Redline Ci 360c. This is an observation. The cause is open.
 
 ## GATT
 
@@ -135,7 +135,7 @@ Detector service `b5e22de9-31ee-42ab-be6a-9be0837aa344`. Characteristic UUIDs co
 - `b5e22dea`. Write. Client to detector `F5` frames. Verified.
 - `b5e22deb`. Notify. Detector to client `F5` frames. On the MaxCam 360c a read returns the last frame sent. Verified.
 - `b5e22dec` to `b5e22df2`. Seven more characteristics on the Redline 360c, Max 360c, and Max 360c Mk II (write, notify and read, write and read, in turn). Verified present. Purpose open. Don't write to them.
-- **Max 360c: the same nine characteristics at different handles.** The UUIDs and properties match the Redline 360c and Max 360c Mk II, but from `...ded` on every handle is one lower. A client must find characteristics by UUID. Verified, 2026-12-16.
+- **Max 360c: the same nine characteristics at different handles.** The UUIDs and properties match the Redline 360c and Max 360c Mk II, but from `...ded` on every handle is one lower. A client must find characteristics by UUID. Verified.
 
 ```text
 dea h002a write         deb h002c notify (CCCD h002d)   dec h002f write
@@ -146,9 +146,9 @@ df1 h003b               df2 h003d
 - Max 360c: a read of `...dee` after encryption returned ATT error `0x80`. The Max 360c Mk II returned 32 zero bytes. Don't read it. Verified.
 - Max 360c: ATT MTU 517. The 45-byte `8A` dump came in one notification. Verified.
 - The Max 4 has `...dea`, `...deb`, and `...dec` (write) only. The official app doesn't use `...dec`. Verified.
-- The Max 360 Mk II has the same three, `...dea` (write), `...deb` (notify, one CCCD), and `...dec` (write, never written by the official app). There are no `...ded` to `...df2` characteristics, so no account step. Verified, 2026-12-16.
-- The Max 3 has the same three characteristics at the same handles as the Max 360 Mk II: `...dea` (write), `...deb` (notify, one CCCD), and `...dec` (write, never written by the official app). There are no `...ded` to `...df2` characteristics, so no account step. Verified, 2026-12-16.
-- MaxCam 360c: the detector service holds only `...dea` (write) and `...deb` (notify). Verified. A full discovery by the official app on 2026-12-14 also found the service `8e6ed51a-eadb-4809-8b87-a972f8f58359` with `b5e22ded` to `b5e22df6`, as on the Redline 360c, and the dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60` with `b5e22df7` (write) and `b5e22df8` (notify). Verified. An earlier third-party session found only the detector service. See Dash cam.
+- The Max 360 Mk II has the same three, `...dea` (write), `...deb` (notify, one CCCD), and `...dec` (write, never written by the official app). There are no `...ded` to `...df2` characteristics, so no account step. Verified.
+- The Max 3 has the same three characteristics at the same handles as the Max 360 Mk II: `...dea` (write), `...deb` (notify, one CCCD), and `...dec` (write, never written by the official app). There are no `...ded` to `...df2` characteristics, so no account step. Verified.
+- MaxCam 360c: the detector service holds only `...dea` (write) and `...deb` (notify). Verified. A full discovery by the official app also found the service `8e6ed51a-eadb-4809-8b87-a972f8f58359` with `b5e22ded` to `b5e22df6`, as on the Redline 360c, and the dash cam service `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60` with `b5e22df7` (write) and `b5e22df8` (notify). Verified. An earlier third-party session found only the detector service. See Dash cam.
 
 Device Information on the Redline 360c (Verified):
 
@@ -169,7 +169,7 @@ Device Information on the Max 360c Mk II (Verified):
 - PnP ID: USB vendor source, vendor `0x22E3`, product `0x0059`, version `0x0100`.
 - Serial Number: present.
 
-Device Information on the Max 360 Mk II (Verified, firmware `2.066X4.1965`, 2026-12-16):
+Device Information on the Max 360 Mk II:
 
 - Manufacturer Name `ESCORT Inc.` (no comma), Model Number `EM362`, Software Revision `0x2A28` `1.0`.
 - PnP ID: Bluetooth SIG vendor source (`01`), vendor `0x000D`, product `0x0000`, version `0x0110`. The 360c models report a USB vendor source and `0x22E3`.
@@ -179,7 +179,7 @@ Device Information on the Max 360 Mk II (Verified, firmware `2.066X4.1965`, 2026
 - Login: `A3`, then `A1` and `A2` together, a second `A3` answered with `A2`, then one `A4`, then `A3 00` (accepted) before `A5`. Bytes withheld.
 - Start replies match the Max 360c Mk II: `81 01`, `A8 07`, `85 0A`, `8F 2F 02 7F 7F 06 02`, `9B 1B 21`, `97 1B 01`, and `AE <id> 00 00 01` for 02, 03, 05, and 06. Also `AB 00`.
 
-Device Information on the Max 3 (Verified, firmware `2.038V1.024`, 2026-12-16):
+Device Information on the Max 3:
 
 - Manufacturer Name `ESCORT Inc.` (no comma), Model Number `MAX3`, Software Revision `0x2A28` `1.0`.
 - PnP ID: Bluetooth SIG vendor source (`01`), vendor `0x000D`, product `0x0000`, version `0x0110`. The same as the Max 360 Mk II.
@@ -189,7 +189,7 @@ Device Information on the Max 3 (Verified, firmware `2.038V1.024`, 2026-12-16):
 - Login: `A3`, then `A1` and `A2` together, one `A4`, then `A3 00` (accepted) before `A5`. Later `A3`s were answered with `A2`. One `A1` per session with the official app, in 28 minutes. Bytes withheld.
 - Start replies: `81 01`, `A8 07`, `85 0A`, `AB 00`, `8F 2F 03 7F 7B 06 02`, `9B 1B 21`, `97 03 01`, `8C 22 02 7A 39 00 00`. `D1 00` gets `F5 02 F0 D1`.
 
-Device Information on the Max 360c (Verified, firmware `1.032K3.000N3.008`, 2026-12-16):
+Device Information on the Max 360c:
 
 - Manufacturer Name `ESCORT, Inc.`, Model Number `MAX360C`, Software Revision `0x2A28` `1.8`.
 - No PnP ID characteristic. The Max 360c Mk II has one.
@@ -198,7 +198,7 @@ Device Information on the Max 360c (Verified, firmware `1.032K3.000N3.008`, 2026
 - Login: `A3`, then `A1` and `A2` together, `A4`, `A5 00`, `A3 01`, a second `A1`, `A4`, and `A3 00`. The same shape as the Max 360c Mk II. Bytes withheld.
 - Start replies: `81 01`, `A8 07`, `85 0A`, `AB 00`, `8F 27 02 7F 7F 02 00`, `9B 1B 21`, `97 03 01`, `8C 20 00 7A 01 00 00`. `D1 00` gets `F5 02 F0 D1`.
 
-Device Information on the MaxCam 360c (Verified, 2026-12-14):
+Device Information on the MaxCam 360c:
 
 - Manufacturer Name `ESCORT, Inc.`, Model Number `MXC360C`, Software Revision `0x2A28` `1.15`.
 - PnP ID: USB vendor source, vendor `0x22E3`, product `0x0053`, version `0x0100`.
@@ -225,7 +225,7 @@ Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detecto
 - The MaxCam 360c didn't send its challenge until it got `A5`. The Max 4 and Redline 360c send their challenge `A1` right after their first answer `A2`, or even before it, before any `A5`. Accept `A1` at any point after your `A3`.
 - The Redline 360c, Max 360c, and Max 360c Mk II sent `F5 02 A3 01` after `A5`, then a new `A1`. After the app answered it, `F5 02 A3 00` followed. Verified. That `01` means "not logged in yet" is Inferred.
 - **Max 4 re-challenges.** For the whole session the Max 4 sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Verified with a third-party client. Whether the official app sees the same is open. Don't log every round.
-- **Max 3 login.** `A3`, then `A1` and `A2` together 30 ms apart, one `A4`, and `A3 00` before any `A5`. The Max 3 sent one `A1` in 28 minutes with the official app, so unlike the Max 4 it didn't re-challenge. Verified, 2026-12-16.
+- **Max 3 login.** `A3`, then `A1` and `A2` together 30 ms apart, one `A4`, and `A3 00` before any `A5`. The Max 3 sent one `A1` in 28 minutes with the official app, so unlike the Max 4 it didn't re-challenge. Verified.
 
 ## Message reference
 
@@ -280,7 +280,7 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `F0` | Unsupported command | detector to phone | `F5 02 F0 D1` |
 | `F3`, `F4` | Unknown setting | detector to phone | No captured example yet |
 
-Login bytes are withheld on purpose, not missing. The repo doesn't publish them. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or Max 360c Mk II on 2026-12-13 or 2026-12-14. Max 360 Mk II and Max 3 examples come from the official app on 2026-12-16. The first MaxCam 360c capture is from 2026-12-14 (the official app connecting and reading, no setting writes). MaxCam 360c samples marked with that date come from it. Older MaxCam 360c samples are listed as text only.
+Login bytes are withheld on purpose, not missing. The repo doesn't publish them. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or Max 360c Mk II. Max 360 Mk II and Max 3 examples come from the official app. The MaxCam 360c hex samples come from one capture of the official app connecting and reading, with no setting writes. Earlier MaxCam 360c observations are listed as text only.
 
 ### Phone to detector
 
@@ -589,7 +589,7 @@ F5 02 9E 01
 
 #### `80` Lock out, `81` Unlock (Verified, Redline 360c)
 
-Phone to detector. The official Android app sent them on a Redline 360c on 2026-12-15, four times (two lock outs, two unlocks). They also work on the Cobra RAD 700i, see the Cobra page. On the Max 360 Mk II the detector refused `80` with no GPS fix, see below. Not tried on the other Escort models.
+Phone to detector. The official Android app sent them on a Redline 360c, four times (two lock outs, two unlocks). They also work on the Cobra RAD 700i, see the Cobra page. On the Max 360 Mk II the detector refused `80` with no GPS fix, see below. Not tried on the other Escort models.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -618,7 +618,7 @@ F5 06 A9 0A 3D 09 19 1E    same second, band byte 09: locked out
 - **Read bit 5 before you offer a button.** A record with bit 5 clear is already locked out in the detector. Offer unlock (`81`) for it, never lock (`80`), even if your client has no lockout of its own for that signal. Inferred, from the Verified bit 5 meaning. A third-party client offered Add Lockout on a K the Ci had locked out itself.
 - **Match the target with a tolerance.** The live frequency moves by a few MHz within one alert, see Frequency under Alert records.
 - **No `80 01` button event came with these.** `80` from the detector to the phone is a different frame, see Button pressed.
-- **Max 360 Mk II with no GPS fix: `80` refused.** The official app sent `F5 01 80` on a live rear K. The detector answered `F5 02 84 01` about 130 ms later, and every later record kept band byte `29` (bit 5 set, not locked out). Verified, 2026-12-16, 1 of 1. That `84 01` means refused for lack of a GPS fix is Inferred. What a successful `84` looks like is open. The app showed a thank-you message anyway, so a client should trust `84` and the band byte, not its own button.
+- **Max 360 Mk II with no GPS fix: `80` refused.** The official app sent `F5 01 80` on a live rear K. The detector answered `F5 02 84 01` about 130 ms later, and every later record kept band byte `29` (bit 5 set, not locked out). Verified, 1 of 1. That `84 01` means refused for lack of a GPS fix is Inferred. What a successful `84` looks like is open. The app showed a thank-you message anyway, so a client should trust `84` and the band byte, not its own button.
 
 ```text
 F5 01 80
@@ -659,7 +659,7 @@ Don't send these from your own client.
 | Frame | When | Example |
 |---|---|---|
 | `AE` | 3 to 7 seconds after an alert ends, and after a lockout tap. Not a mute. With several detectors connected it goes to some of them at once, not always all | `F5 01 AE` |
-| `AD` | near the end of an alert, to every connected detector. Seen with `38 48`, `18 46`, `00 4B` | On the Max 3 the official app sends `F5 06 AD 02 ...` during alerts and the detector sends no reply. A client doesn't need it. Verified, 2026-12-16 |
+| `AD` | near the end of an alert, to every connected detector. Seen with `38 48`, `18 46`, `00 4B` | On the Max 3 the official app sends `F5 06 AD 02 ...` during alerts and the detector sends no reply. A client doesn't need it. Verified |
 | `AF` | after the login | `F5 01 AF` |
 | `95`, `92`, `99`, `8C` | after the login, as requests | `F5 01 95` |
 
@@ -867,7 +867,7 @@ F5 2B 8A 01 00 02 04 04 00 06 07 1B 01 07 03 08 03 09 03 0A 00 0D 00 0E 00 0F 01
 - The Max 4 sends 20 pairs, `F5 29 8A ...`. The Max 360c Mk II sends 21, like the Redline 360c. The Max 3 sends 18, `F5 25 8A ...`, with no `1B`, `1C`, `23`, or `2A`. The Max 360c sends 22, `F5 2D 8A ...`: the Redline 360c's 21 plus `2A`.
 - Pairs aren't in numeric order. `1B` comes after `06`.
 - A single `F5 03 8A 01 00` also arrives with the login accepted frame.
-- **Redline Ci 360c keypad pushes.** Each step of a setting on the Ci's own keypad sent a one-pair `8A` about 1 s apart, right after a button frame `80 01`. Verified. On 2026-12-15 four sensitivity steps came with only one `80 01`, 3.1 s before the first push, and none with the steps. So a client can't count on an `80 01` per step. Verified. A client must merge a one-pair `8A` into what it has, not treat it as a full dump.
+- **Redline Ci 360c keypad pushes.** Each step of a setting on the Ci's own keypad sent a one-pair `8A` about 1 s apart, right after a button frame `80 01`. Verified. Four sensitivity steps came with only one `80 01`, 3.1 s before the first push, and none with the steps. So a client can't count on an `80 01` per step. Verified. A client must merge a one-pair `8A` into what it has, not treat it as a full dump.
 
 ```text
 F5 02 80 01        keypad press
@@ -876,7 +876,7 @@ F5 03 8A 01 06     sensitivity 06, +3.60 s
 F5 03 8A 01 05     sensitivity 05, +4.56 s. Redline Ci 360c
 ```
 
-- **Max 360c: a one-pair `8A` can arrive with no phone write.** Three sensitivity changes the phone did not write came as `F5 03 8A 01 01`, `01 06`, and `01 05`, one frame each. Writes from the official app are echoed twice. Merge a one-pair `8A` into the settings you hold. Verified, 2026-12-16.
+- **Max 360c: a one-pair `8A` can arrive with no phone write.** Three sensitivity changes the phone did not write came as `F5 03 8A 01 01`, `01 06`, and `01 05`, one frame each. Writes from the official app are echoed twice. Merge a one-pair `8A` into the settings you hold. Verified.
 - In an earlier keypad visit the Ci instead pushed a full `8A`, then `8C` and `97`, when its menu closed, twice. Verified. Which pattern follows which keypad action is open.
 
 #### `8B` Setting info (Verified)
@@ -1100,11 +1100,11 @@ Detector to phone, on each press of the Redline 360c's or Redline Ci 360c's mute
 F5 02 80 01
          01   mute button. Redline 360c, official app, during laser
 F5 02 80 01
-         01   mute button. Redline Ci 360c, 2026-12-15, during laser. F5 02 99 0F came 3 ms later
+         01   mute button. Redline Ci 360c, during laser. F5 02 99 0F came 3 ms later
 ```
 
 - Take the mute state from the next `99`, not from counting `80 01`. See Mute.
-- **Redline Ci 360c.** Six presses on 2026-12-15 each sent one `F5 02 80 01` (one during laser). Verified. The frame is the same for every press. What the press did shows only in `99` and the alert records: two muted a live alert, two in a row unlocked one locked-out K, and two with no alert showing changed nothing. Verified. See Mute and Locked-out signals.
+- **Redline Ci 360c.** Six presses each sent one `F5 02 80 01` (one during laser). Verified. The frame is the same for every press. What the press did shows only in `99` and the alert records: two muted a live alert, two in a row unlocked one locked-out K, and two with no alert showing changed nothing. Verified. See Mute and Locked-out signals.
 
 #### `F0` Unsupported command (Verified, Max 4, Max 3, and Max 360c)
 
@@ -1143,7 +1143,7 @@ Which request each answers is open question 9. Not to be confused with your own 
 - Bit 3 (`0x08`) is set in some sessions (`0B` and `0F` instead of `03` and `07`). Meaning open.
 - On a MaxCam 360c the mute bit stayed set from one alert into the next, so treat it as detector state, not per alert. Verified.
 - The Max 4 stayed at `03` through Ka, K, and laser alerts with auto mute set to Med. Verified.
-- The Max 3 went to `07` after an app mute or a button mute and back to `03` about 9 seconds after all clear. Verified, 2026-12-16. See Mute.
+- The Max 3 went to `07` after an app mute or a button mute and back to `03` about 9 seconds after all clear. Verified. See Mute.
 - On the Redline 360c, status follows the physical mute button. See Mute. Verified.
 - Redline Ci 360c: `0B` normal, `0F` after its mute button muted a live alert, back to `0B` later. Verified. See Mute.
 
@@ -1163,11 +1163,11 @@ On the Redline Ci 360c the laser one came in the same notification as a plain `F
 
 On the Max 4 each combined frame is followed within a few ms by a 9-byte non-`F5` notification. Drop it.
 
-The Max 3 sent no combined frame in its first 43 minutes. It sent only `F5 01 82` about every second and `F5 02 99 03` every 5 seconds, plus a combined frame when its status changed, such as `F5 07 99 07 82 74 0E 32 1F` right after an app mute. Verified, 2026-12-16.
+The Max 3 sent no combined frame in its first 43 minutes. It sent only `F5 01 82` about every second and `F5 02 99 03` every 5 seconds, plus a combined frame when its status changed, such as `F5 07 99 07 82 74 0E 32 1F` right after an app mute. Verified.
 
-It also sends an empty `F5 03 99 03 82` now and then, alongside the 5 s `99 03`. It means status `03` (mute off) and no alerts. Handle it like any status frame. Verified, 2026-12-16.
+It also sends an empty `F5 03 99 03 82` now and then, alongside the 5 s `99 03`. It means status `03` (mute off) and no alerts. Handle it like any status frame. Verified.
 
-The Max 360c sent an empty `F5 03 99 03 A9` about every 25 s after alerts, with no records. Verified, 2026-12-16.
+The Max 360c sent an empty `F5 03 99 03 A9` about every 25 s after alerts, with no records. Verified.
 
 ## Alert records
 
@@ -1182,7 +1182,7 @@ The Cobra RAD 700i and RAD 490i use this form too. Their samples and laser pulse
 - r3: strength.
   - MaxCam 360c: only `06`, `0C`, `12`, `18`, `1E` seen, steps of 6. A five-step meter scaled to 0 to 31 is Inferred.
   - Max 4: any value from `00` to `1F`, rising and falling smoothly. A 0 to 31 scale, like the Redline 360c's r4, is Inferred.
-  - Max 3: `00` to `1F`. It falls 6 per frame as an alert ends (`1F 19 13 0D 07 01`), then radar records repeat at `00` for 2 to 5 frames before `F5 01 82`. Laser ended at `04` with no `00` records. Verified, 2026-12-16.
+  - Max 3: `00` to `1F`. It falls 6 per frame as an alert ends (`1F 19 13 0D 07 01`), then radar records repeat at `00` for 2 to 5 frames before `F5 01 82`. Laser ended at `04` with no `00` records. Verified.
 - No direction byte.
 - `F5 01 82` is the all clear. The Max 4 keeps sending its record at strength `00` for about 4 seconds after a signal fades, then sends the all clear. Verified.
 - Only one record per frame seen so far. Several per frame is Inferred from the length. Where the Redline 360c sent a second Ka image record, the Max 4 sent one record. Verified.
@@ -1210,12 +1210,12 @@ F5 01 82                     all clear
   - r4 reached `2D` on a K alert. Verified. Read as a full byte that is strength 45, past the 0 to 31 scale. Read as five bits plus a flag it is strength 13 with bit 5 set. Both fit. Redline 360c laser records carry r4 `20` (bit 5 alone), which fits a flag. Which reading is right is open, question 22.
   - Which way "front" points hasn't been checked with a known source. Open.
 - Laser on the Redline 360c sent r4 `20` in every record. Verified.
-- **Max 360 Mk II, arrow codes.** One Ka source moved rear, side, front, side, rear gave r3 bits 5 and 6 of `2`, `0`, `1`, `3`, `2`. That fits 2 rear, 1 front, 3 side. Inferred, 2026-12-16. Every K record that session was arrow 2, with the K source mostly behind. Verified as bytes.
+- **Max 360 Mk II, arrow codes.** One Ka source moved rear, side, front, side, rear gave r3 bits 5 and 6 of `2`, `0`, `1`, `3`, `2`. That fits 2 rear, 1 front, 3 side. Inferred. Every K record that session was arrow 2, with the K source mostly behind. Verified as bytes.
 - **Max 360 Mk II, r4 bit 5 on radar.** During the first "side" the Ka records were arrow 0 with r4 `3E` and `3C`, bit 5 set. Read as five bits of strength plus a flag, this fits question 22. What the flag means is open.
 - At close range both meters were non-zero in almost every Max 360 Mk II record, so the `2x` with r4 `00` front pattern of the Max 360c Mk II was not seen.
-- **Max 360c, arrow.** One Ka source behind the detector gave arrow 2 in 53 of 55 records and arrow 0 in the first two. Two K shots, also from behind, gave arrow 2 in all 11 records. Every K and Ka shot on this unit came from the rear, so arrow 2 as rear fits. Front and side were not fired, so arrows 1 and 3 are not seen on this model. Verified as bytes, 2026-12-16.
+- **Max 360c, arrow.** One Ka source behind the detector gave arrow 2 in 53 of 55 records and arrow 0 in the first two. Two K shots, also from behind, gave arrow 2 in all 11 records. Every K and Ka shot on this unit came from the rear, so arrow 2 as rear fits. Front and side were not fired, so arrows 1 and 3 are not seen on this model. Verified as bytes.
 - **Max 360c, strength.** r3 bits 0 to 4 and r4 moved together, 0 to 31, falling at the end of an alert.
-- **Max 360c, K.** The frequency uses the formula under Frequency. Two shots from two different radar guns read 24114 and 24150 MHz, 5 and 6 records, about 1.05 s apart. Verified, 2026-12-16. The K alerts came with K-Band on in the band block.
+- **Max 360c, K.** The frequency uses the formula under Frequency. Two shots from two different radar guns read 24114 and 24150 MHz, 5 and 6 records, about 1.05 s apart. Verified. The K alerts came with K-Band on in the band block.
 
 ```text
 73 0E 32 5B 1F      Redline 360c, Ka
@@ -1263,16 +1263,16 @@ F5 06 A9 19 3C 09 01 00
                   01       no arrow, front strength 1
                      00    rear strength 0. Redline Ci 360c
 ```
-- **Bit 6 (`0x40`), photo radar:** the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. The table is Inferred. **Seen on a real signal on the Redline Ci 360c**, 2026-12-15: 121 records with band byte `61` (bits 6 and 5 set, index 0) at 24.076, 24.086, and 24.156 GHz, which the third-party client showed as MRCD. Verified as bytes. That they were MultaRadar CD sources is Inferred, since nobody checked the site.
+- **Bit 6 (`0x40`), photo radar:** the same index picks from a second table: 0 MultaRadar CD, 1 MultaRadar CT, 2 Gatso, 3 VG-2, 4 Robot. The table is Inferred. **Seen on a real signal on the Redline Ci 360c**: 121 records with band byte `61` (bits 6 and 5 set, index 0) at 24.076, 24.086, and 24.156 GHz, which the third-party client showed as MRCD. Verified as bytes. That they were MultaRadar CD sources is Inferred, since nobody checked the site.
 
 ```text
 F5 06 A9 5C 3C 61 49 20
          5C 3C             frequency 24156 MHz
                61          bit 6 set, index 0: MultaRadar CD by the second table. Bit 5 set: live
-                  49 20    r3, r4. Redline Ci 360c, 2026-12-15
+                  49 20    r3, r4. Redline Ci 360c
 ```
 
-- **An `AE` body can arrive inside an `A9` frame.** The Ci sent `F5 06 A9 AE 05 00 00 01` three times and `F5 0B A9 6E 3C 09 00 00 AE 02 00 00 01` once, on 2026-12-15. Verified as bytes. The frequency packs 7 bits into each of r0 and r1, so an r0 of `AE` doesn't fit a record. That these are `AE` K filter range bodies is Inferred. Skip any `A9` record whose r0 or r1 has bit 7 set, and don't show it as an alert. One client decoded it as an X alert at 0.686 GHz, which is how a missing guard shows up.
+- **An `AE` body can arrive inside an `A9` frame.** The Ci sent `F5 06 A9 AE 05 00 00 01` three times and `F5 0B A9 6E 3C 09 00 00 AE 02 00 00 01` once,. Verified as bytes. The frequency packs 7 bits into each of r0 and r1, so an r0 of `AE` doesn't fit a record. That these are `AE` K filter range bodies is Inferred. Skip any `A9` record whose r0 or r1 has bit 7 set, and don't show it as an alert. One client decoded it as an X alert at 0.686 GHz, which is how a missing guard shows up.
 - **Bits 0 and 1** are the top two bits of the frequency. Inferred.
 
 ### Frequency
@@ -1286,16 +1286,16 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 - Same as adding 16384 for K or 32768 for Ka.
 - Every sample lands in its band: Ka `73 0E` 34.675 GHz, K `57 3C` 24.151 GHz.
 - One Ka source matched a reference detector to within 1 MHz. Verified. A Max 4 and a Redline 360c gave the same Ka frequency, `74 0E`, for the same source. Verified. One K source read 24151 MHz on the Max 4, 24151 on the Max 360c Mk II, and 24153 to 24158 on a Cobra RAD 490i. Verified. K hasn't been checked against a reference, so only show a frequency that lands inside its band.
-- **The frequency moves within one alert.** On the Redline Ci 360c one X source read 10524, then 10522, then 10525 MHz over 11 s, across one link drop. Verified, 2026-12-16, a third-party iPhone client's log. A client that saves a lockout at one reading and later looks for an exact match won't find it. Match a saved frequency against live records within a tolerance, such as the client's own lockout width, and take the nearest. Inferred.
+- **The frequency moves within one alert.** On the Redline Ci 360c one X source read 10524, then 10522, then 10525 MHz over 11 s, across one link drop. Verified, a third-party iPhone client's log. A client that saves a lockout at one reading and later looks for an exact match won't find it. Match a saved frequency against live records within a tolerance, such as the client's own lockout width, and take the nearest. Inferred.
 
 ### Laser
 
 - The MaxCam 360c and Max 4 send `00 00` in the frequency field. Verified.
-- **Max 3 laser: treat the record as laser whatever r0 and r1 hold, and never read them as a gun ID or a frequency.** An LTI 20/20 and a ProLaser 3 both sent `00 00 38 xx` in every record, so the record can't tell guns apart. Some records carry `7F 01 38 xx` instead. Both forms are laser, so test the band bits in r2 (`38`) and ignore r0 and r1. Verified, 2026-12-16.
+- **Max 3 laser: treat the record as laser whatever r0 and r1 hold, and never read them as a gun ID or a frequency.** An LTI 20/20 and a ProLaser 3 both sent `00 00 38 xx` in every record, so the record can't tell guns apart. Some records carry `7F 01 38 xx` instead. Both forms are laser, so test the band bits in r2 (`38`) and ignore r0 and r1. Verified.
 - **Redline 360c laser r0 is a type field, not frequency.** r1 is always `00`. r0 has been `00`, `01`, `02`, `09`, and `0A`. Verified. Exactly one of bit 0 and bit 1 is set in the non-zero values, and bit 3 is sometimes set, so a bit field is Inferred. What it encodes (laser type, sensor, or a flag) is open. r0 changes within one alert while r3 and r4 stay the same. Verified. Show a laser alert whatever r0 is, and don't decode it as a frequency.
 - The Cobra sends the gun's pulse rate there instead. See the Cobra page.
-- **Max 360 Mk II: no gun ID and no laser direction.** Every laser record was `00 00 38 5F 20` (strength fading at the end) for both an LTI 20/20 and a ProLaser 3. r0 and r1 stay `00`, r3 holds arrow 2 with strength 31, r4 `20`. All arrows were lit on the detector for both guns, so the bytes don't follow the display. Verified, 2026-12-16. Don't draw a laser direction from these bytes on this model.
-- **Max 360c: no gun ID and no laser direction.** Every record for an LTI 20/20 and a ProLaser 3 was `00 00 38 5F 20`, and only the last records differ in strength (`56`, `4A` and `5B`, `4F`, `44`). The detector lit all arrows for the LTI while r3 held arrow 2 in every record. Treat laser as having no direction, and show plain "Laser". Verified, 2026-12-16.
+- **Max 360 Mk II: no gun ID and no laser direction.** Every laser record was `00 00 38 5F 20` (strength fading at the end) for both an LTI 20/20 and a ProLaser 3. r0 and r1 stay `00`, r3 holds arrow 2 with strength 31, r4 `20`. All arrows were lit on the detector for both guns, so the bytes don't follow the display. Verified. Don't draw a laser direction from these bytes on this model.
+- **Max 360c: no gun ID and no laser direction.** Every record for an LTI 20/20 and a ProLaser 3 was `00 00 38 5F 20`, and only the last records differ in strength (`56`, `4A` and `5B`, `4F`, `44`). The detector lit all arrows for the LTI while r3 held arrow 2 in every record. Treat laser as having no direction, and show plain "Laser". Verified.
 - **Redline Ci 360c: r1 is a gun ID.** r0 was `01` on all 76 laser records. r1 changed with each source and stayed the same for every frame of a shot, across repeats and across a reconnect. Verified. r2 `38`, r3 front arrow plus strength 0 to 31, r4 `00`. The same in Receive and Shift mode. Verified.
 
 ```text
@@ -1327,8 +1327,8 @@ F5 06 A9 01 08 38 3F 00
 - The MaxCam 360c itself shows arrows (single, multiple, or per band) and front and rear strength meters, per the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9). Documented by the manufacturer. Its `82` records still carry no arrow, so a client can't show one from `82` alone. Whether it sends direction anywhere else is question 27.
 - The long form carries an arrow in r3 bits 5 and 6. Inferred. See Long form.
 - The Max 4 has no direction byte and no arrow mode setting. That it has no arrows is Inferred.
-- **Laser has a fixed arrow value on the Max 360c and Max 360 Mk II.** The records say arrow 2 while the unit lights all arrows. A client should show no laser direction on those models. Verified, 2026-12-16.
-- The Max 3 has no arrows. r3 is strength only, and its bits 5 to 7 were `0` in every record, laser included. There is no fifth byte. Verified, 2026-12-16.
+- **Laser has a fixed arrow value on the Max 360c and Max 360 Mk II.** The records say arrow 2 while the unit lights all arrows. A client should show no laser direction on those models. Verified.
+- The Max 3 has no arrows. r3 is strength only, and its bits 5 to 7 were `0` in every record, laser included. There is no fifth byte. Verified.
 - Treat direction as absent, not front, when the record has none or the model has no arrows. Draw no arrow rather than a guessed one.
 
 ## Mute
@@ -1336,19 +1336,19 @@ F5 06 A9 01 08 38 3F 00
 - **`F5 02 9E 01` mutes** the Redline 360c and MaxCam 360c during a live alert. The detector echoes the frame. Verified.
 - **Redline 360c: no unmute.** `9E 00` is echoed, but status stays `07` and the alert stays muted. Verified.
 - **MaxCam 360c:** `9E 00` is echoed. Whether it unmutes is open. Expect the Redline 360c's behavior. Inferred.
-- **Max 360 Mk II:** `9E 01` mutes. Echo about 160 ms after the write and `99 07` about 190 ms after it. Verified, 2026-12-16. `9E 00` was echoed twice and ignored: status stayed `07` and the alert stayed muted, the same as the Redline 360c. Verified. No error frame came back.
+- **Max 360 Mk II:** `9E 01` mutes. Echo about 160 ms after the write and `99 07` about 190 ms after it. Verified. `9E 00` was echoed twice and ignored: status stayed `07` and the alert stayed muted, the same as the Redline 360c. Verified. No error frame came back.
 - **Max 360 Mk II top button:** each press sends `80 01`. The first press on a Ka alert muted it (`99 07` about 50 ms later). Five more presses on the same alert changed nothing, no unmute and no lockout. One press muted a laser alert. Verified.
 - **Max 360 Mk II mute carry over.** After a laser mute, a K, Ka, and laser that arrived 7 s later came in already muted, and status went back to `03` about 9 s after all clear. In two other cases a higher band alert cleared the mute at once. Inferred from three cases, not a planned test.
-- **Max 3:** `9E 01` mutes. Echo about 0.2 s after the write (211 ms) and `99 07` at 267 ms, in one notification with a combined `99 07 82 <record>` frame. Verified, 2026-12-16. `9E 00` was echoed in 145 ms and ignored: status stayed `99 07` and the alert stayed muted, the same as the Redline 360c and Max 360 Mk II. No error frame came back. Verified.
+- **Max 3:** `9E 01` mutes. Echo about 0.2 s after the write (211 ms) and `99 07` at 267 ms, in one notification with a combined `99 07 82 <record>` frame. Verified. `9E 00` was echoed in 145 ms and ignored: status stayed `99 07` and the alert stayed muted, the same as the Redline 360c and Max 360 Mk II. No error frame came back. Verified.
 - **Max 3 top button:** one press sends `F5 02 80 01` and `99 07` followed 66 ms later. The records did not change. Verified.
 - **Max 3 mute latch.** An app mute on Ka held until a laser appeared, and the laser cleared it within 0.1 s. A button mute on that laser then covered a K that began 6.3 s after the laser ended, with no new press. Status went back to `99 03` 9.2 s after the last K record. Verified for these cases. That a mute covers new alerts of the same or a lower band for at least 6 s, that a higher band clears it at once, and that it ends about 9 s after all clear, is Inferred.
-- **Max 360c:** `9E 01` mutes. The echo came in about 0.23 s and `99 07` right after it. `9E 00` was echoed and ignored: status stayed `07` and the alert stayed muted, as on the other models. Verified, 2026-12-16.
+- **Max 360c:** `9E 01` mutes. The echo came in about 0.23 s and `99 07` right after it. `9E 00` was echoed and ignored: status stayed `07` and the alert stayed muted, as on the other models. Verified.
 - **Max 360c top button:** one press sends `F5 02 80 01`, and `99 07` follows about 55 ms later. The records did not change. Verified.
-- **Max 360c, end of mute.** After an app mute, a button mute, and an ignored unmute alike, status went back to `03` about 9 s after the last alert record. Verified for those three cases, 2026-12-16.
+- **Max 360c, end of mute.** After an app mute, a button mute, and an ignored unmute alike, status went back to `03` about 9 s after the last alert record. Verified for those three cases.
 - **Max 4 and Max 360c Mk II:** mute and unmute haven't been tested.
 - The detector's own buttons override the client. Wait for the echo or status before showing a change. Verified.
 - **Redline 360c mute button.** Each press sends `F5 02 80 01`, and the next `99` shows the new state: `07` muted, `03` unmuted, within about 0.1 to 0.4 s. Verified. Take the mute state from `99`, not from counting `80 01` events. A burst of `80 01` can arrive faster than a person presses. Verified.
-- **Redline Ci 360c mute button.** On a live alert a press sent `80 01`, and `F5 02 99 0F` followed 3 ms and 22 ms later (one during laser and one on a radar alert at 24.076 GHz, on 2026-12-15). Status went `0B` to `0F`, bit 2 set. The phone sent no `9E` or other mute frame. Verified, 2 of 2.
+- **Redline Ci 360c mute button.** On a live alert a press sent `80 01`, and `F5 02 99 0F` followed 3 ms and 22 ms later (one during laser and one on a radar alert at 24.076 GHz,). Status went `0B` to `0F`, bit 2 set. The phone sent no `9E` or other mute frame. Verified, 2 of 2.
 - **When the Ci's mute ends.** Status stayed `0F` through a 12.6 s all clear and through the alerts that came back after it. It went back to `0B` 7.3 s after the last all clear began in one case and 22.6 s after in the other. Verified as times. What ends it is open, question 152.
 - **A Ci press with no alert showing changed nothing.** Status stayed `0B` and no alert record changed. Verified, 2 of 2.
 - **A Ci press on a locked-out alert unlocks it, not mutes it.** Status stayed `0B`. See Locked-out signals under Redline Ci 360c. Verified, 1 of 1.
@@ -1388,7 +1388,7 @@ F5 06 A9 01 08 38 3F 00
 | `06` | Meter mode | `00` Standard, `04` Standard FR1, `05` Standard FR2, `02` Spec, `06` Spec FR1, `07` Spec FR2, `08` Expert, `03` Simple. No `01` |
 | `07` | Auto mute | `00` Off, `02` Low, `03` Med, `04` High |
 | `08` | Audio tones | `00` Standard, `02` Mild, `03` Standard Plus. Names Inferred from the Max 4. The app's Audio Tones page showed Standard Plus while `08` read `03` |
-| `09` | Shifts (laser shifter) | `00` Off, `01` Receive Only, `02` Shift, `03` Shift 4 Seconds, `04` Shift 6 Seconds, `05` Shift 8 Seconds, `06` Shift 10 Seconds. All seven written under the app's labels (2026-12-14) |
+| `09` | Shifts (laser shifter) | `00` Off, `01` Receive Only, `02` Shift, `03` Shift 4 Seconds, `04` Shift 6 Seconds, `05` Shift 8 Seconds, `06` Shift 10 Seconds. All seven written under the app's labels |
 | `0A` | Voice | `00` Off, `01` On |
 | `0D` | Auto power off | `00` Off, `02` 1 h, `03` 2 h, `04` 4 h, `05` 8 h |
 | `0E` | Units | `00` Imperial, `01` Metric |
@@ -1398,26 +1398,26 @@ F5 06 A9 01 08 38 3F 00
 | `14` | Over speed | mph value, `00` Off. Range 20 to 160, step 5 |
 | `15` | Language | `00` English, `01` Spanish |
 | `16` | Display color | `00` Amber, `01` Red, `02` Green, `03` Blue |
-| `17` | Display Actual Speed | `00` Off, `01` On. Written under the app's label (2026-12-14) |
+| `17` | Display Actual Speed | `00` Off, `01` On. Written under the app's label |
 | `1A` | User mode | `00` Novice, `01` Advanced |
 | `1B` | Arrow mode | `01` Single, `02` Multiple, `04` Band |
-| `1C` | Over Speed Limit Alert | `00` Off, `01` At Limit, `02` 5 Over, `03` 7 Over, `04` 10 Over, `05` 15 Over, `06` 20 Over, `07` 25 Over. All eight written under the app's labels (2026-12-14) |
+| `1C` | Over Speed Limit Alert | `00` Off, `01` At Limit, `02` 5 Over, `03` 7 Over, `04` 10 Over, `05` 15 Over, `06` 20 Over, `07` 25 Over. All eight written under the app's labels |
 | `23` | Interface Mode | `01` Mode 1, `02` Mode 2 |
 
-On 2026-12-14 the official app's settings pages for the Redline 360c were read on screen, and every value shown matched the `8A` dump. `08`, `10`, and `04` were not written in that session, so their names stay Inferred.
+The official app's settings pages for the Redline 360c were read on screen, and every value shown matched the `8A` dump. `08`, `10`, and `04` were not written in that session, so their names stay Inferred.
 
 Sensitivity is confirmed with two identical `8A` frames on the Redline 360c and Max 4. Verified.
 
-**Cruise alert and over speed.** When the user steps either one down, the official app sends `00`, which turns the alert off. Seen on the Redline 360c, Max 4, Max 360c Mk II, Cobra RAD 490i, and Cobra RAD 700i. Verified. A second Max 4 sweep on 2026-12-14 showed it again: 3 of 3 over speed and 3 of 3 cruise step downs wrote `00`, and cruise On wrote `13 14`. Stepping up sends the right mph value. Verified. When the alert is turned off and on again, the official app sends `14` (20 mph). Verified on the Max 4 and Max 360c Mk II. On the Max 360c Mk II the cruise speed was 40 before the steps. Stepping 55, 50, 45, 40 wrote `13 00` three times, so the detector was already off at the first step down. Off wrote `00` again and On wrote `13 14`. So the speed shown after On came from the app, not from a value the detector kept. These look like app quirks, not detector behavior. Inferred. Write the mph value you want directly.
+**Cruise alert and over speed.** When the user steps either one down, the official app sends `00`, which turns the alert off. Seen on the Redline 360c, Max 4, Max 360c Mk II, Cobra RAD 490i, and Cobra RAD 700i. Verified. A second Max 4 sweep showed it again: 3 of 3 over speed and 3 of 3 cruise step downs wrote `00`, and cruise On wrote `13 14`. Stepping up sends the right mph value. Verified. When the alert is turned off and on again, the official app sends `14` (20 mph). Verified on the Max 4 and Max 360c Mk II. On the Max 360c Mk II the cruise speed was 40 before the steps. Stepping 55, 50, 45, 40 wrote `13 00` three times, so the detector was already off at the first step down. Off wrote `00` again and On wrote `13 14`. So the speed shown after On came from the app, not from a value the detector kept. These look like app quirks, not detector behavior. Inferred. Write the mph value you want directly.
 
 **K filter group, Redline 360c and Max 360c Mk II.** Written with `F5 03 D0 <id> <v>`, confirmed with `AC <id> <v>`. Each is `00` off or `01` on. Verified on both. On the Max 360c Mk II each id was toggled from the official app under its label.
 
 - `02` K Filter.
 - `03` K Notch.
 - `05` K Notch 2.
-- `06` Ka Notch, off by default. Verified on the Max 360c Mk II, where the app's Ka Notch switch wrote `D0 06 01` and `D0 06 00`. Verified on the Redline 360c on 2026-12-14 the same way: Ka Notch On wrote `D0 06 01`, echoed `AC 06 01`, and Off wrote `D0 06 00`. K Filter, K Notch, and K Notch 2 were toggled under their labels in the same session and wrote `D0 02`, `D0 03`, and `D0 05`. Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists four controls on the Redline 360c, Max 360c Mk II, and Max 360 Mk II: K Notch, K Notch 2, Ka Notch, and K Filter. Documented by the manufacturer. That makes Ka Notch the candidate name for `06`. The name alone can't confirm the id, question 19.
+- `06` Ka Notch, off by default. Verified on the Max 360c Mk II, where the app's Ka Notch switch wrote `D0 06 01` and `D0 06 00`. Verified on the Redline 360c the same way: Ka Notch On wrote `D0 06 01`, echoed `AC 06 01`, and Off wrote `D0 06 00`. K Filter, K Notch, and K Notch 2 were toggled under their labels in the same session and wrote `D0 02`, `D0 03`, and `D0 05`. Escort's [K Notch Filters page](https://support.escortradar.com/support/solutions/articles/47001187365-k-notch-filters) lists four controls on the Redline 360c, Max 360c Mk II, and Max 360 Mk II: K Notch, K Notch 2, Ka Notch, and K Filter. Documented by the manufacturer. That makes Ka Notch the candidate name for `06`. The name alone can't confirm the id, question 19.
 
-**Marker bits, Redline 360c, Max 4, Max 360c, and Max 360c Mk II.** Written with `F5 03 93 <m1> <m2>`, confirmed with `97`. A set bit shows that marker type. Verified on all four. On each, each of the six switches was toggled from the official app under its label: Red Light Camera, Speed Camera, Speed Trap, Other, Red Light & Speed Camera, and Air Patrol. The sweeps were on 2026-12-14 (Redline 360c, Max 4, Max 360c Mk II) and 2026-12-16 (Max 360c), and the twelve writes were byte for byte the same on each model. The Max 360c's mask is `9B 1B 21` and its owner state was `03 01`.
+**Marker bits, Redline 360c, Max 4, Max 360c, and Max 360c Mk II.** Written with `F5 03 93 <m1> <m2>`, confirmed with `97`. A set bit shows that marker type. Verified on all four. On each, each of the six switches was toggled from the official app under its label: Red Light Camera, Speed Camera, Speed Trap, Other, Red Light & Speed Camera, and Air Patrol. The sweeps were on the Redline 360c, Max 4, and Max 360c Mk II, and on the Max 360c, and the twelve writes were byte for byte the same on each model. The Max 360c's mask is `9B 1B 21` and its owner state was `03 01`.
 
 - m1 bit 0 (`0x01`) red light camera, bit 1 (`0x02`) speed camera, bit 3 (`0x08`) speed trap, bit 4 (`0x10`) other.
 - m2 bit 0 (`0x01`) red light and speed camera, bit 5 (`0x20`) air patrol.
@@ -1462,7 +1462,7 @@ Sensitivity is confirmed with two identical `8A` frames on the Redline 360c and 
 
 ### Max 360 Mk II (Verified)
 
-- Same setting numbers, allowed lists, and option bytes as the Max 360c Mk II and Redline 360c. No setting differs. Every option of every setting was written from the official app under its label and echoed with `8A` (2026-12-16, firmware `2.066X4.1965`). 233 writes, 233 echoes, 66 to 208 ms.
+- Same setting numbers, allowed lists, and option bytes as the Max 360c Mk II and Redline 360c. No setting differs. Every option of every setting was written from the official app under its label and echoed with `8A` (firmware `2.066X4.1965`). 233 writes, 233 echoes, 66 to 208 ms.
 - Sensitivity is echoed twice, like the Redline 360c and Max 4.
 - Over Speed Alert and Cruise Alert: every mph value from `14` (20) to `A0` (160) was written stepping up and echoed.
 - The step down quirk is the same: stepping either alert down wrote `00` every time (18 of 18 over speed, 28 of 28 cruise), and On wrote `14` (20).
@@ -1502,7 +1502,7 @@ Factory defaults, read from a unit reset to factory. This is the only factory st
 
 ```text
 F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01 10 01 13 14 14 46 15 00 16 03 17 01 1A 01 1C 01 23 01
-      Max 360 Mk II, factory, firmware 2.066X4.1965, 2026-12-16 (arrives as 20 + 20 + 5 bytes)
+      Max 360 Mk II, factory, firmware 2.066X4.1965 (arrives as 20 + 20 + 5 bytes)
 ```
 
 - K filter group and markers: the same ids, bits, and twelve marker writes as the Max 360c Mk II and Redline 360c. Verified.
@@ -1510,7 +1510,7 @@ F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01
 ### Max 360c (Verified)
 
 - Same setting numbers and option bytes as the Redline 360c and Max 360c Mk II, plus `2A` K Notch Filter, which is the Max 4's number. `84 00` returns 22 pairs in one `F5 2D 8A` frame.
-- Every setting below was written from the official app under its label and confirmed with the `8A` echo. 2026-12-16, firmware `1.032K3.000N3.008` (the app's About page shows `V 3.008`). 171 writes (127 settings, 32 band block, 12 markers), 171 echoes, 125 to 300 ms. No write went without a reply, and no `8A`, `8C`, or `97` arrived unasked during the sweep.
+- Every setting below was written from the official app under its label and confirmed with the `8A` echo. Firmware `1.032K3.000N3.008` (the app's About page shows `V 3.008`). 171 writes (127 settings, 32 band block, 12 markers), 171 echoes, 125 to 300 ms. No write went without a reply, and no `8A`, `8C`, or `97` arrived unasked during the sweep.
 - Sensitivity is echoed twice, both frames in one notification, like the Redline 360c, Max 4, Max 360 Mk II, and Max 3. Every other setting is echoed once.
 - Read at owner settings, not factory. This model's factory defaults are open.
 - The settings page also has a Wi-Fi Hotspot Configuration row. It was not opened, so no write for it is known. Don't write to it.
@@ -1542,7 +1542,7 @@ F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01
 
 ```text
 F5 2D 8A 01 00 02 03 04 00 06 07 1B 02 07 03 08 03 09 03 0A 00 0D 04 0E 00 0F 01 10 01 13 23 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01 2A 01
-      Max 360c, owner settings at connect, firmware 1.032K3.000N3.008, 2026-12-16
+      Max 360c, owner settings at connect, firmware 1.032K3.000N3.008
 F5 09 8B 06 00 04 05 06 07 08 03
          06         Meter Mode. No 02. Max 360c, official app
 F5 03 83 2A 00      K Notch Filter Off, echoed F5 03 8A 2A 00. Max 360c, official app
@@ -1567,7 +1567,7 @@ F5 03 83 2A 00      K Notch Filter Off, echoed F5 03 8A 2A 00. Max 360c, officia
 ### Max 3 (Verified)
 
 - `84 00` returns one `8A` frame with 18 pairs. The official app reads `82` allowed lists only for the nine settings it shows.
-- Every setting below was written from the official app under its label and confirmed with the `8A` echo. 2026-12-16, firmware `2.038V1.024`. 85 writes (35 settings, 38 band block, 12 markers), 85 echoes, 93 to 214 ms. No write went without a reply.
+- Every setting below was written from the official app under its label and confirmed with the `8A` echo. Firmware `2.038V1.024`. 85 writes (35 settings, 38 band block, 12 markers), 85 echoes, 93 to 214 ms. No write went without a reply.
 - Sensitivity is echoed twice, like the Redline 360c, Max 4, and Max 360 Mk II.
 - No `1B` arrow mode, no `1C` over speed limit, no `23` interface mode, no `2A` K Notch Filter, and no K filter group.
 - The app shows no Language, Units, User Mode, Display Color, Display Actual Speed, Over Speed, Cruise, GPS Filter, or AutoLearn row for this model. Their numbers (`15`, `0E`, `1A`, `16`, `17`, `14`, `13`, `0F`, `10`) are in the dump. Whether the detector takes writes to them is open.
@@ -1587,7 +1587,7 @@ F5 03 83 2A 00      K Notch Filter Off, echoed F5 03 8A 2A 00. Max 360c, officia
 
 ```text
 F5 25 8A 01 00 02 02 04 00 06 02 07 03 08 00 09 03 0A 00 0D 00 0E 00 0F 01 10 01 13 23 14 00 15 00 16 03 17 01 1A 01
-      Max 3, owner settings, firmware 2.038V1.024, 2026-12-16
+      Max 3, owner settings, firmware 2.038V1.024
 F5 04 8B 08 00 02
          08         Audio Tones
             00 02   Standard, Mild. Max 3, official app
@@ -1622,12 +1622,12 @@ F5 04 8B 08 00 02
 
   The mode names for `02` and `03` are the client's menu labels and match the Redline 360c and Max 4 maps. Inferred for the Ci. What the Ci does in `03` (stop shifting after 4 s) wasn't captured. The band block didn't change with `09`: b1 stayed `02` with `09` at `01` and at `03`. Verified.
 - **`01` sensitivity.** `8B 01` allows `00 01 05 06`, as on the Redline 360c. Verified. Values seen from the keypad: `01`, `06`, and `05`, each pushed as a one-pair `8A`, while stepping from Auto to Highway. Our own notes say the Ci was on Auto before and Highway after, which matches `00` and `05` in the Redline 360c map. Verified for `00` and `05`. `01` AutoNoX and `06` AutoLoK are Inferred from the map.
-- **`01` on 2026-12-15.** A full read showed `05`. Stepping on the keypad from Highway all the way round back to Highway pushed `8A 01 00`, then `01`, `06`, and `05`, 1.7 to 2.8 s apart, with no read from the phone. Verified. So the keypad order is `05`, `00`, `01`, `06`, `05`, which fits the 2026-12-14 steps. Nothing in the bytes names `01` or `06`, so those names stay Inferred. Question 151.
+- **`01`.** A full read showed `05`. Stepping on the keypad from Highway all the way round back to Highway pushed `8A 01 00`, then `01`, `06`, and `05`, 1.7 to 2.8 s apart, with no read from the phone. Verified. So the keypad order is `05`, `00`, `01`, `06`, `05`, which fits the steps. Nothing in the bytes names `01` or `06`, so those names stay Inferred. Question 151.
 - **`0E` units** read `00` (Imperial) in every dump. **`17`** read `01`. Verified as values.
 
 ### MaxCam 360c
 
-- `84 00` returns 21 pairs in one `F5 2B 8A` frame, with the same 21 setting numbers as the Redline 360c and Max 360c Mk II. Verified (official app, 2026-12-14).
+- `84 00` returns 21 pairs in one `F5 2B 8A` frame, with the same 21 setting numbers as the Redline 360c and Max 360c Mk II. Verified.
 - The official app then asked `82 <n>` for each of the 21. Every allowed list below is the MaxCam 360c's own `8B` reply. Verified.
 - The MaxCam 360c settings were not swept. No setting was written from the official app, so the names are the Max 360c Mk II's labels. Inferred for the MaxCam 360c.
 - Sensitivity write `F5 03 83 01 05` read back `8A 01 05`, restored with `01 00`. Verified (third-party client, earlier).
@@ -1664,7 +1664,7 @@ F5 04 8B 08 00 02
 
 - `84 00` returns one `8A` frame with 20 pairs. `82 <n>` returns `8B` only.
 - Every setting below was written from the official app and confirmed with the `8A` echo within about 0.2 s. Names are the official app's labels, quoted as shown.
-- Swept twice in the official app, on 2026-12-13 and again on 2026-12-14. The second sweep had 109 narrated changes and 109 writes, every one echoed, with the same values as the first. Language, Units, and Auto Power were checked only in the first sweep.
+- Swept in the official app twice, with the same values both times. Every write was echoed. Language, Units, and Auto Power were checked in the first sweep only.
 - No `1B` arrow mode and no `1C` over speed limit.
 
 | No. | Setting | Values |
@@ -1727,18 +1727,18 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 | b4 | 2 | `04` | MultaRadar CT |
 | b5 | 1 | `02` | Mesta Fusion |
 
-- The 2026-12-14 sweep toggled every switch above except Ka Narrow 7 to 10 again, with the same bytes. MultaRadar CD wrote b4 `02` and CT wrote `04`, each on its own, and the Max 4 echoed each as written. Verified. The Cobra RAD 700i stores the same writes differently, see the Cobra page.
+- The sweep toggled every switch above except Ka Narrow 7 to 10 again, with the same bytes. MultaRadar CD wrote b4 `02` and CT wrote `04`, each on its own, and the Max 4 echoed each as written. Verified. The Cobra RAD 700i stores the same writes differently, see the Cobra page.
 - **SuperWide keeps the Narrow bits on the Max 4 too.** Ka-Band SuperWide On wrote `85 26 02 3A 79 00 00`, b2 still `3A`, and a read 3.5 minutes later returned the same block. The app hid the Narrow rows meanwhile. Verified.
-- Ka Narrow 7 to 10 were toggled under their labels on 2026-12-13. On 2026-12-14 the sweep notes say the page showed Narrow 1 to 6 only. Why the page differed I don't know yet, see the open questions.
+- Ka Narrow 7 to 10 were toggled under their labels in one sweep. In a later sweep the notes say the page showed Narrow 1 to 6 only. Why the page differed I don't know yet, see the open questions.
 
 ```text
 F5 07 8C 26 02 3A 79 00 00      Ka-Band SuperWide on. b2 keeps 3A (Narrow 2, 4, 5, 6)
 F5 07 8C 22 02 3A 79 02 00      MultaRadar CD on
 F5 07 8C 22 02 3A 79 04 00      MultaRadar CT on
-F5 07 8C 22 02 3A 79 00 02      Mesta Fusion on. Max 4, official app, 2026-12-14
+F5 07 8C 22 02 3A 79 00 02      Mesta Fusion on. Max 4, official app
 ```
 
-**Redline 360c, six bytes.** Same layout. Default `20 02 3A 79 00 00`. Verified for bits 2, 3, and 5 of b0, TSR, the Ka and K segments, and MultaRadar CD and CT. On 2026-12-14 the official app's Band Settings page was read on screen and four switches were toggled under their labels. Verified:
+**Redline 360c, six bytes.** Same layout. Default `20 02 3A 79 00 00`. Verified for bits 2, 3, and 5 of b0, TSR, the Ka and K segments, and MultaRadar CD and CT. The official app's Band Settings page was read on screen and four switches were toggled under their labels. Verified:
 
 | Byte | Bit | Mask | App label | How |
 |---|---|---|---|---|
@@ -1749,14 +1749,14 @@ F5 07 8C 22 02 3A 79 00 02      Mesta Fusion on. Max 4, official app, 2026-12-14
 
 - The page lists, in order: Laser, POP, X-Band, TSR, Ka-Band SuperWide, Ka-Band Narrow 1 to 10, K-Band, K-Band Narrow 1 to 4, MultaRadar CD, MultaRadar CT, Mesta Fusion. There is no row called Expand. Every switch shown matched the block read at the time, `20 02 3A 79 00 00`, under this layout. Verified.
 - So the K segments in b3 bits 3 to 6 are the app's K-Band Narrow 1 to 4.
-- b0 bit 0 is X-Band by elimination: its write was seen on 2026-12-13, and the page has no other row left for it. The X-Band switch itself wasn't toggled on 2026-12-14, so the label stays Inferred. The Redline Ci 360c confirms X at that bit on its own unit.
+- b0 bit 0 is X-Band by elimination: its write was seen, and the page has no other row left for it. The X-Band switch itself wasn't toggled, so the label stays Inferred. The Redline Ci 360c confirms X at that bit on its own unit.
 - MultaRadar CD and CT echo as written on the Redline 360c, unlike the RAD 700i.
 
 ```text
 F5 07 85 22 02 3A 79 00 00      K-Band on (default has it off)
 F5 07 85 22 02 3A 79 02 00      MultaRadar CD on
 F5 07 85 22 02 3A 79 04 00      MultaRadar CT on
-F5 07 85 22 02 3A 79 00 02      Mesta Fusion on. Redline 360c, official app, 2026-12-14
+F5 07 85 22 02 3A 79 00 02      Mesta Fusion on. Redline 360c, official app
 ```
 
 - **App quirk, K-Band tap not shown.** One K-Band On tap wrote `85 22 02 3A 79 00 00` and the Redline 360c echoed it, but the app's switch kept showing Off for more than 3 minutes. Three later `86` reads returned `22`. K band stayed on for about 20 minutes until it was turned off again. Verified. A client should trust the `8C` echo, not the app's screen.
@@ -1799,10 +1799,10 @@ F5 07 85 22 02 12 79 00 02      Mesta Fusion on. Max 360c Mk II, official app
 ```
 
 - On the Max 360c Mk II, MultaRadar CD is b4 `02` and CT is b4 `04`, each echoed on its own. Verified.
-- The decoded writes on the Max 360c Mk II reached Ka-Band Narrow 1 to 6 (b2 bits 0 to 5). That is not the whole page. In the 2026-12-14 UI sweep the app's Band Settings page listed Ka-Band Narrow 1 to 10, and each of Narrow 7, 8, 9, and 10 was toggled under its label. Verified as app behavior. The bytes of those four writes weren't decoded on this model. On the Max 360 Mk II, Narrow 7 to 10 are b2 bit 6 and b3 bits 0 to 2, Verified. Expect the same here, Inferred. The factory b3 `79` already has bit 0 set, which fits Narrow 8 on in the sweep. b3 bits 3 to 6 (`78`) have no row on the page.
+- The decoded writes on the Max 360c Mk II reached Ka-Band Narrow 1 to 6 (b2 bits 0 to 5). That is not the whole page. In one UI sweep the app's Band Settings page listed Ka-Band Narrow 1 to 10, and each of Narrow 7, 8, 9, and 10 was toggled under its label. Verified as app behavior. The bytes of those four writes weren't decoded on this model. On the Max 360 Mk II, Narrow 7 to 10 are b2 bit 6 and b3 bits 0 to 2, Verified. Expect the same here, Inferred. The factory b3 `79` already has bit 0 set, which fits Narrow 8 on in the sweep. b3 bits 3 to 6 (`78`) have no row on the page.
 - **SuperWide hides the Narrow rows, the detector keeps the bits.** With SuperWide on, the app hides the Ka-Band Narrow rows. The SuperWide write kept b2 at `12`, so the Narrow choices are still stored. Verified. The hiding is the app's page, not the detector.
 
-**Max 360 Mk II, six bytes.** Same layout as the Max 4 and Redline 360c. Factory `23 02 12 79 00 00`: X, K, Laser, TSR on, Ka Narrow 2, 5, and 8 on, POP, SuperWide, MultaRadar, and Mesta Fusion off. Every switch on the official app's Band Settings page was toggled under its label, and each write changed only its own bit and was echoed as written. Verified, 2026-12-16:
+**Max 360 Mk II, six bytes.** Same layout as the Max 4 and Redline 360c. Factory `23 02 12 79 00 00`: X, K, Laser, TSR on, Ka Narrow 2, 5, and 8 on, POP, SuperWide, MultaRadar, and Mesta Fusion off. Every switch on the official app's Band Settings page was toggled under its label, and each write changed only its own bit and was echoed as written. Verified:
 
 | Byte | Bit | Mask | App label |
 |---|---|---|---|
@@ -1828,7 +1828,7 @@ F5 07 85 23 02 12 7D 00 00      Ka-Band Narrow 10 on (b3 bit 2). Max 360 Mk II, 
 - The page has no K-Band Narrow rows. b3 bits 3 to 6 (`78`, on at factory) were never written. The Redline 360c shows them as K-Band Narrow 1 to 4.
 - SuperWide on wrote b0 `27` and kept b2 `12`, like the Max 4 and Max 360c Mk II.
 
-**Max 3, six bytes.** Same layout as the Max 4, plus one new switch. Owner state `22 02 7A 39 00 00`. Every switch on the official app's Band Settings page was toggled under its label, and each write changed only its own bit and was echoed as written (19 rows, 38 writes). Verified, 2026-12-16:
+**Max 3, six bytes.** Same layout as the Max 4, plus one new switch. Owner state `22 02 7A 39 00 00`. Every switch on the official app's Band Settings page was toggled under its label, and each write changed only its own bit and was echoed as written (19 rows, 38 writes). Verified:
 
 | Byte | Bit | Mask | App label |
 |---|---|---|---|
@@ -1848,7 +1848,7 @@ F5 07 85 23 02 12 7D 00 00      Ka-Band Narrow 10 on (b3 bit 2). Max 360 Mk II, 
 ```text
 F5 07 85 22 03 7A 39 00 00      RDR on (b1 bit 0)
 F5 07 85 22 02 7A 3B 00 00      Ka-Band Narrow 9 on (b3 bit 1)
-F5 07 85 26 02 7A 39 00 00      Ka-Band SuperWide on. b2 keeps 7A. Max 3, official app, 2026-12-16
+F5 07 85 26 02 7A 39 00 00      Ka-Band SuperWide on. b2 keeps 7A. Max 3, official app
 ```
 
 - The page lists Laser, POP, X-Band, TSR, RDR, Ka-Band SuperWide, Ka-Band Narrow 1 to 9, K-Band, MultaRadar CD, MultaRadar CT, and Mesta Fusion. There is no Ka-Band Narrow 10 and no K-Band Narrow row. Verified.
@@ -1856,7 +1856,7 @@ F5 07 85 26 02 7A 39 00 00      Ka-Band SuperWide on. b2 keeps 7A. Max 3, offici
 - What RDR detects or filters is open. That it is a radar band or filter is Inferred.
 - MultaRadar CD and CT echoed as written, and SuperWide kept the Narrow bits, as on the Max 4. Verified.
 
-**Max 360c, six bytes.** Same layout as the Redline 360c. Owner state `22 00 7A 79 00 00`. Each switch on the official app's Band Settings page was toggled under its label, and the detector echoed each write as written (32 writes). Verified, firmware `1.032K3.000N3.008`, 2026-12-16:
+**Max 360c, six bytes.** Same layout as the Redline 360c. Owner state `22 00 7A 79 00 00`. Each switch on the official app's Band Settings page was toggled under its label, and the detector echoed each write as written (32 writes). Verified, firmware `1.032K3.000N3.008`:
 
 | Byte | Bit | Mask | App label |
 |---|---|---|---|
@@ -1871,7 +1871,7 @@ F5 07 85 26 02 7A 39 00 00      Ka-Band SuperWide on. b2 keeps 7A. Max 3, offici
 | b4 | 1 | `02` | MultaRadar CD |
 
 ```text
-F5 07 85 22 00 7A 79 00 00      owner state. Max 360c, official app, 2026-12-16
+F5 07 85 22 00 7A 79 00 00      owner state. Max 360c, official app
 F5 07 85 22 00 3A 79 00 00      Ka-Band Narrow 7 off (b2 bit 6)
 F5 07 85 22 00 7A 78 00 00      Ka-Band Narrow 8 off (b3 bit 0)
 F5 07 85 22 00 7A 7D 00 00      Ka-Band Narrow 10 on (b3 bit 2)
@@ -1882,16 +1882,16 @@ F5 07 85 22 00 7A 79 02 00      MultaRadar CD on
 - Ka-Band Narrow 7 to 10 (b2 bit 6, b3 bits 0 to 2) are verified by label on the Max 360c. The Max 360c Mk II's Narrow 7 to 10 stay Inferred.
 - b3 bits 3 to 6 (`78`) stayed set through the sweep and no row touches them. Write them back as read. An earlier session the same day wrote b3 `09`, `19`, `39`, and `79` one at a time from the official app, and the detector echoed each.
 
-**MaxCam 360c, five bytes.** Read with `F5 01 86` on 2026-12-14: `F5 06 8C 22 02 3A 39 00`. Its supported mask is `F5 06 8F 27 02 7F 7F 06`, also five bytes. Verified.
+**MaxCam 360c, five bytes.** Read with `F5 01 86`: `F5 06 8C 22 02 3A 39 00`. Its supported mask is `F5 06 8F 27 02 7F 7F 06`, also five bytes. Verified.
 
 - Compared with the `2F 02 7F 7F 06 02` mask of the Redline 360c, Max 4, and Max 360c Mk II, the MaxCam 360c mask has no b0 bit 3 (POP on the other models) and no b5 (Mesta Fusion on the other models). Verified as read.
 - The layout of b0 to b4 is the Redline 360c's. Inferred. No band switch was toggled on the MaxCam 360c, so no bit has a MaxCam 360c label yet.
 
 ## Redline Ci 360c
 
-Our own Redline Ci 360c on 2026-12-14, through a third-party iPhone client: a 21-minute drive, a parked laser test, and a 23-minute drive. Three more logs from the same client on 2026-12-15 (about 20, 18, and 2 minutes) add the mute button, lockouts the Ci made itself, and two X records at once. A later export of the third log, running a little longer, adds a lockout made with the Ci's own button. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
+Our own Redline Ci 360c, through a third-party iPhone client,, driving and parked. The logs add the mute button, lockouts the Ci made itself, and two X records at once. A later export adds a lockout made with the Ci's own button. The official app's traffic with the Ci hasn't been captured yet. It speaks the same `F5` protocol as the Redline 360c: same detector characteristics, the same login order, `A9` long-form alerts, and `95` family `00` with the name `REDLINE Ci 360c`. Verified.
 
-A laser shot in Shift mode, then a link drop. Frames from the parked laser test.
+A laser event in Shift mode, then a link drop.
 
 ```mermaid
 sequenceDiagram
@@ -1917,17 +1917,17 @@ sequenceDiagram
 
 These are observations from three runs. The cause is open.
 
-- **Every Ci session ended in a drop**, iOS CBError 6 ("The connection has timed out unexpectedly"). 27 drops in 21 minutes, 12 in 5.8 minutes, and 30 in 22.6 minutes. Median sessions were 34.4, 17.7, and 19.7 s. The shortest was 1.1 s and the longest 409.8 s. Typical sessions lasted about 15 to 60 s, and many were shorter. Verified.
+- **Every Ci session ended in a drop**, iOS CBError 6 ("The connection has timed out unexpectedly"). Typical sessions lasted about 15 to 60 s, and many were shorter, down to 1.1 s. Verified.
 - **About 1 s of silence first.** Notifications and write responses stopped 0.4 to 2.2 s before iOS ended the link, about 1 s in most cases (for example a last notification 0.94 s before the drop). Verified.
 - **Parked too.** 12 drops came while parked, with no alert, no speed limit (`A9 00 00`), and the phone app in the background. So motion, laser, and a limit value are not needed for a drop. Verified.
 - Drops came at every stage: during the settings reads, in steady state, during laser, and right after a keypad menu visit. No one client frame lined up with them. Verified.
 - The first reconnect after a drop sometimes failed with CBError 15 ("Failed to encrypt the connection"), 4 times in all. The next try worked without pairing again. Verified.
-- **2026-12-15.** The first log had 7 drops in about 20 minutes: 4 in its first 1.5 minutes, then sessions of 674, 113, and 169 s. 674 s is the longest Ci session seen so far. The second log had 56 drops in 18 minutes, about 3 a minute, median session 5.2 s. The third had 6 drops in under 2 minutes. All were CBError 6. No CBError 15 this time. Verified.
+- **Second set of drives.** The drop rate ranged from about 0.35 to about 3 a minute. The longest Ci session seen was 674 s. All drops were CBError 6. No CBError 15 this time. Verified.
 - That the Ci's radio or firmware stalls and iOS's short supervision timeout then ends the link is one reading. Inferred. A capture of the official app on the same Ci would tell whether the drops follow the Ci or the client.
-- **2026-12-16, a 10 minute drive.** 24 drops, all CBError 6, 14 with the app in the foreground and 10 in the background. 9 came within 5 s of connecting, 2 of them during setup. 4 connects failed with CBError 15. Verified, a third-party iPhone client's log.
+- **A 10 minute drive.** 24 drops, all CBError 6, 14 with the app in the foreground and 10 in the background. 9 came within 5 s of connecting, 2 of them during setup. 4 connects failed with CBError 15. Verified, a third-party iPhone client's log.
 - **The silence before a drop is short.** The Ci's notifications normally came a median 613 ms apart (90% within 1051 ms). Before each drop they just stopped, and the shortest silence before a drop was 738 ms. Write responses over 200 ms rose from 7.9% to 18.4% in the last 3 s before drops. Verified from the same log. A link supervision timeout of about 0.75 to 1 s, set by the Ci, fits that. Inferred. Apple recommends 2 to 6 s, and an iOS app can't change it.
 - **The client's writes didn't explain it.** 645 writes, all with response, one at a time. The `A9` speed reply was the last write before 18 of 24 drops, which matches its 63% share of all writes. Verified.
-- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified, 2026-12-16. Keep a pending lockout or unlock across the drop, send it again after the reconnect only if the same signal is live, and give up after a set time. Inferred.
+- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified. Keep a pending lockout or unlock across the drop, send it again after the reconnect only if the same signal is live, and give up after a set time. Inferred.
 
 ### Doubled replies (observation)
 
@@ -1941,7 +1941,7 @@ F5 06 8B 01 00 01 05 06      +0.08 s, the same reply again. Redline Ci 360c
 ### Locked-out signals
 
 - A K we had locked out on the Ci kept coming as records with band byte bit 5 clear, before and after an "Unlock?" prompt on the Ci's keypad, so no unlock was stored. Verified. The prompt itself fell in a link drop, so whether BLE marks it is open. See Band byte r2.
-- **Unlock with the Ci's own button, 2026-12-15.** A K at 24.070 GHz came locked out. Two mute button presses 0.78 s apart each sent `80 01`. After the first nothing changed. 0.30 s after the second the record came back with bit 5 set and its arrow bits back. Status stayed `0B`. The phone sent only its once-a-second `A9` speed frame in that time, no `80`, `81`, or `9E`. Verified, 1 of 1. This fits the manual's "Unlock?" then a second press. The "Unlock?" step itself sends nothing but the `80 01`. Verified.
+- **Unlock with the Ci's own button.** A K at 24.070 GHz came locked out. Two mute button presses 0.78 s apart each sent `80 01`. After the first nothing changed. 0.30 s after the second the record came back with bit 5 set and its arrow bits back. Status stayed `0B`. The phone sent only its once-a-second `A9` speed frame in that time, no `80`, `81`, or `9E`. Verified, 1 of 1. This fits the manual's "Unlock?" then a second press. The "Unlock?" step itself sends nothing but the `80 01`. Verified.
 
 ```text
 F5 06 A9 06 3C 09 00 09    locked out
@@ -1952,7 +1952,7 @@ F5 06 A9 06 3C 29 40 0D    +1.74 s, bit 5 set: unlocked, rear arrow
 F5 02 99 0B                +1.80 s, status unchanged
 ```
 
-- **Lock with the Ci's own button, 2026-12-15.** With K 24.102 GHz live and K 24.174 GHz locked out in the same `A9`, two mute button presses 0.57 s apart each sent `80 01`. 4.22 s after the second, the first record (24.102) lost bit 5 and its arrow bits. Status stayed `0F`, since an earlier press had muted. The phone sent only its once-a-second `A9` speed frame. Verified, 1 of 1. The record that changed was the first unlocked one, as with the Redline 360c's `80`.
+- **Lock with the Ci's own button.** With K 24.102 GHz live and K 24.174 GHz locked out in the same `A9`, two mute button presses 0.57 s apart each sent `80 01`. 4.22 s after the second, the first record (24.102) lost bit 5 and its arrow bits. Status stayed `0F`, since an earlier press had muted. The phone sent only its once-a-second `A9` speed frame. Verified, 1 of 1. The record that changed was the first unlocked one, as with the Redline 360c's `80`.
 
 ```text
 F5 0B A9 26 3C 29 40 06 6E 3C 09 00 0D    24.102 live, 24.174 locked
@@ -1974,7 +1974,7 @@ F5 06 A9 37 3D 09 00 0A    +0.93 s, locked out by the Ci, no phone write
 
 ### Two X records (observation)
 
-On 2026-12-15 the Ci sent two X records and a locked-out K in one frame, in seven frames in a row over about 6 s. Verified.
+The Ci sent two X records and a locked-out K in one frame, in seven frames in a row over about 6 s. Verified.
 
 ```text
 F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A
@@ -1988,7 +1988,7 @@ F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A
 
 ## Common client mistakes
 
-Each of these was found in a real third-party client in 2026-12. The fix is on this page.
+Each of these was found in a real third-party client. The fix is on this page.
 
 - **Sending `80` for a signal that isn't the first live record.** It locks out the first record with bit 5 set, whatever your client meant. See `80` Lock out, `81` Unlock.
 - **Offering "lock out" on a record with bit 5 clear.** The detector already has it locked out. Offer unlock instead.
@@ -2002,7 +2002,7 @@ Each of these was found in a real third-party client in 2026-12. The fix is on t
 Dash cam control over BLE is in scope. Video transfer over Wi-Fi is not.
 
 - The `MAXcam360` advert carries a second service, `c46b558b-8dbb-46a8-a991-d0b6ea0ddd60`. Verified.
-- An earlier third-party session didn't find it after connecting. The official app's full discovery on 2026-12-14 did: `b5e22df7` (write) and `b5e22df8` (notify), the same characteristics as on the Escort M2. Verified.
+- An earlier third-party session didn't find it after connecting. The official app's full discovery did: `b5e22df7` (write) and `b5e22df8` (notify), the same characteristics as on the Escort M2. Verified.
 - **It carries the M2's `AA 55` camera channel.** The official app turned on notifications on `df8` and wrote `AA 55` frames to `df7`. Each reply came back on `df8` in the M2 framing: header `AA 55`, 16-bit little-endian length of `cmd` plus data, `cmd`, data, a 16-bit little-endian byte sum of `cmd` plus data, and `BB 66`. All six replies checked. See [`M2.md`](M2.md). Verified.
 - Commands the official app sent at connect, all with no data: `06`, `15`, `17`, `16`, `1F`. Then `07` (read all settings) about 1 minute 40 s later. Verified.
 - `06` reply: `AA 55 05 00 06 01 02 04 05 12 00 BB 66`. The M2 sent `01 02 04` with a length of 4. Meaning open on both.
@@ -2016,7 +2016,7 @@ Dash cam control over BLE is in scope. Video transfer over Wi-Fi is not.
 
 - **MaxCam 360c speed requests.** After the login the MaxCam 360c asks for speed data (`A6 01`, `A7`). A client that doesn't answer gets dropped about every 3 minutes. Verified. The official app pushes `A9`, `AA`, and `AB` instead. Sending those may keep the link up. Inferred.
 - The MaxCam 360c drops the link after about 2 minutes with no login. Verified.
-- **Redline Ci 360c.** Replies were doubled on one drive and single on two others, and every session so far ended in a CBError 6 drop. See Redline Ci 360c.
+- **Redline Ci 360c.** Replies were doubled on one drive and single on two others, and every session ended in a CBError 6 drop. See Redline Ci 360c.
 - On the detector: hold MRK and MUTE at power-on to show serial and version. Hold MRK and BRT to restore defaults. Inferred, from the manual.
 
 Escort, Redline 360c, Redline Ci 360c, Max 360c Mk II, MaxCam 360c, Max 4, M2, and Drive Smarter are trademarks of their owners. Not affiliated with or endorsed by Escort or Cedar Electronics.

@@ -1,5 +1,5 @@
 # AntiLaser Priority (ALP), machine-readable. Same facts as alp/PROTOCOL.md.
-# Source: our own ALP on 2026-12-14, parked, from a third-party iPhone client's diagnostic log. The official ALP app is not captured yet.
+# Source: our own ALP, parked, from a third-party iPhone client's diagnostic log. The official ALP app is not captured yet.
 # The PIN step is named so parsers can recognize it. PINs, the PIN encoding, and PIN reply bytes are not published.
 # status: verified (seen working on a real ALP) | inferred (from patterns) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky

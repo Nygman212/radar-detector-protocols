@@ -1,12 +1,12 @@
 # TMG laser jammer (early, partial)
 
-**This page is early and partial.** It comes from early captures of one TMG CPU on 2026-12-16 with the TMG Defender Lite Android app, with no jammer heads connected, and the control unit ignored every command the app sent. Verified so far: the classic Bluetooth pairing and serial channel, the firmware banner, the `C` heartbeat, the status frames, and the bytes the app sent. Not verified: what any command does, and anything involving heads. Read it as a description of the link and the bytes on it, not as a working control protocol. What's missing is in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md#tmg-laser-jammer).
+**This page is early and partial.** It comes from early captures of one TMG CPU with the TMG Defender Lite Android app, with no jammer heads connected, and the control unit ignored every command the app sent. Verified so far: the classic Bluetooth pairing and serial channel, the firmware banner, the `C` heartbeat, the status frames, and the bytes the app sent. Not verified: what any command does, and anything involving heads. Read it as a description of the link and the bytes on it, not as a working control protocol. What's missing is in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md#tmg-laser-jammer).
 
 The TMG is a laser jammer with a control unit (CPU) and separate heads. Unlike every other device in this repo it uses **classic Bluetooth (BR/EDR) with the Serial Port Profile**, not Bluetooth LE. The link is a plain serial stream of short ASCII lines and a few binary frames.
 
 Each fact is tagged **Verified** (seen on our own unit) or **Inferred** (from a pattern, not yet confirmed). A heading tagged Verified covers everything under it.
 
-Every example on this page was captured from our own TMG CPU on 2026-12-16, firmware `JMGB240304`, parked on a bench, with an Android HCI snoop log of the TMG Defender Lite app. No heads were connected. The CPU's update light was blinking red for the whole session, including after a power cycle. Its Bluetooth address is not shown.
+Every example on this page was captured from our own TMG CPU, firmware `JMGB240304`, with an Android HCI snoop log of the TMG Defender Lite app. No heads were connected. The CPU's update light was blinking red, including after a power cycle. Its Bluetooth address is not shown.
 
 No reference client, decoder, or test vectors yet. They wait until the CPU is seen acting on a command.
 
@@ -73,7 +73,7 @@ F  /  W     V  e  r  s  i  o  n  :     J  M  G  B  2  4  0  3  0  4  CR LF
 ```
 
 - `13` and `11` are the ASCII XOFF and XON characters. That they bracket the banner on purpose is Inferred.
-- `JMGB240304` is the firmware version string. That `240304` is a date (2024-03-04) is Inferred.
+- `JMGB240304` is the firmware version string. That `240304` is a date is Inferred.
 
 #### `C` heartbeat (Verified)
 

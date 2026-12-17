@@ -6,7 +6,7 @@ The first-generation Valentine One has no Bluetooth of its own. A V1connection L
 
 Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec or a pattern, not yet confirmed). A heading tagged Verified covers everything under it. Things I don't know yet are in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md#valentine-one-gen1-through-a-v1connection-le).
 
-Every hex example on this page was captured from our own Gen1 on 2026-12-16, parked, with an Android HCI snoop log of Valentine's V1connection app. Every checksum was checked. The V1's serial number is never shown.
+Every hex example on this page was captured from our own Gen1, parked, with an Android HCI snoop log of Valentine's V1connection app. Every checksum was checked. The V1's serial number is never shown.
 
 ## At a glance (Verified)
 
@@ -24,7 +24,7 @@ Every hex example on this page was captured from our own Gen1 on 2026-12-16, par
 
 ## Main flow
 
-Connect, ask for the version, start alert data, receive a Ka alert, and mute. Frames from the 2026-12-16 capture. The app sends as device ID 6, so its frames start `AA DA E6`.
+Connect, ask for the version, start alert data, receive a Ka alert, and mute. Frames from the capture. The app sends as device ID 6, so its frames start `AA DA E6`.
 
 ```mermaid
 sequenceDiagram
@@ -72,7 +72,7 @@ The Gen1 doesn't queue requests while it's busy. During the start-up burst it an
 ```
 
 - The `infV1Busy` payload grew by one ID for each request it held: `41`, then `41 01`, then `41 01 41`. That it lists the requests the V1 is still working on is Inferred.
-- **Only the fourth `reqStartAlertData` started the rows**, 0.9 s after the busy frames stopped. V1connection happened to send it again. Verified, V3.8945, 2026-12-16.
+- **Only the fourth `reqStartAlertData` started the rows**, 0.9 s after the busy frames stopped. V1connection happened to send it again. Verified, V3.8945.
 - The Gen2 through the same module sent its first empty table 0.56 s after the first request, with no busy reply for `41`. Verified.
 - **A client must resend `reqStartAlertData` every 1 to 2 s until the first `43` frame arrives.** An empty table counts. The V1 echoes your own request back with your origin, and the echo doesn't count. Inferred, from the drop above. A third-party display that sent it once showed no K or Ka on the Gen1, while laser, which comes from display data, still showed. Verified on the bench. That the dropped request was the cause is Inferred.
 - The same applies to other requests in the burst. That display needed 3 tries for `respVersion`. Inferred for the rest: resend any request whose reply you need until it comes.
@@ -217,7 +217,7 @@ AA D6 EA 43 08 00 00 00 00 00 00 00 B5 AB      count 0
 - **The last byte was `81` on the priority row and `01` on every other row.** Bit 0 was set on every row we saw, with no photo radar source. On the Gen2 bits 0 to 3 are the photo radar type (4.1037 and newer). Ignore them on V3 firmware. Inferred. The reference decoder reads bit 0 here as photo type 1, so don't trust its `photo` field on a Gen1.
 - Up to three rows seen: K 24.157 with Ka 34.669 and 34.674.
 - Band and arrow bits matched the display data: K front `24`, side `44`, rear `84`, Ka rear `82`.
-- **The display data band bits are the union of every alert.** With a K row and two Ka rows, all rear, the display read band images `86 84`: K and Ka lit together, Ka blinking. With laser front and rear on top, it read `A7 06`. Verified, Gen1 V3.8945, 2026-12-16. So a client that takes the band or the arrows from display data can show a K as Ka, or give a radar alert the laser's arrows. Take band, frequency, and arrows for each radar alert from its `43` row, and only laser from display data.
+- **The display data band bits are the union of every alert.** With a K row and two Ka rows, all rear, the display read band images `86 84`: K and Ka lit together, Ka blinking. With laser front and rear on top, it read `A7 06`. Verified, Gen1 V3.8945. So a client that takes the band or the arrows from display data can show a K as Ka, or give a radar alert the laser's arrows. Take band, frequency, and arrows for each radar alert from its `43` row, and only laser from display data.
 - **No laser row ever came.** During a 45 s laser alert every `43` frame was the all clear above, while the display data showed laser with front and rear arrows. Take laser from the display data on a Gen1.
 
 ### `36` reqChangeMode (Verified)
@@ -258,7 +258,7 @@ AA D6 EA 12 07 BE BF F5 FF FF FF F2 AB      read back, matches
 
 ### `14` reqFactoryDefault (Verified)
 
-V1connection's profile write, in the order it was sent on 2026-12-16:
+V1connection's profile write, in the order it was sent:
 
 ```text
 AA DA E6 14 01 7F AB                           reqFactoryDefault
@@ -291,7 +291,7 @@ The V1 echoed both, 4 s apart, and aux0 bit 3 was clear in between. Verified. Wh
 
 ## Common client mistakes
 
-Each of these was found in a real third-party client in 2026-12. The fix is on this page.
+Each of these was found in a real third-party client. The fix is on this page.
 
 - **Sending `reqStartAlertData` once.** The Gen1 drops it while busy, and no radar alert ever shows. Resend until the first `43`. See Starting alert data.
 - **Building alerts only from `43` rows.** No laser row ever comes. Take laser from display data.

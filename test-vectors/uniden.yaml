@@ -2,7 +2,7 @@
 # Every string below was captured from a real detector. None are made up.
 # source: log file and line. The logs come from a third-party display that reads the
 #   detector over Bluetooth LE and logs every alert, telemetry, command, and reply string.
-#   Paths are relative to the maintainers' capture folder. Captured 2026-12-10 to 2026-12-15.
+#   Paths are relative to the maintainers' capture folder.
 #   Sources named "snoop-..." are Android HCI snoop logs of the official app on our own R8W, R4, and R8.
 # Wi-Fi network names (RDrptWIAP) are left out on purpose.
 # char: the characteristic the text came from (alerts, telemetry, response, settings1, firmware).
@@ -118,28 +118,28 @@ frames:
     char: alerts
     text: "1,02,LASER,5,0,16,0,1,0&0&0&0"
     expect: {type: alerts, alerts: [{id: "02", gun: "16", jammer: 0}]}
-  # R4, UI firmware 143, with Uniden jammers, 2026-12-15. Field 1 02 = jamming now, 01 = not jamming now. Field 3 is always 5 on R4 laser.
+  # R4, UI firmware 143, with Uniden jammers. Field 1 02 = jamming now, 01 = not jamming now. Field 3 is always 5 on R4 laser.
   - name: R4 laser, armed and jamming, Pulse mode
     model: R4
-    source: iPhone app log 2026-12-15
+    source: iPhone app log
     char: alerts
     text: "1,02,LASER,5,0,1,0,1,0&0&0&0"
     expect: {type: alerts, alerts: [{id: "02", band: LASER, bars: 5, raw: 0, gun: "1", direction: null, mute: 1, jammer: 0}]}
   - name: R4 laser, armed but not jamming, Pulse on time over
     model: R4
-    source: iPhone app log 2026-12-15
+    source: iPhone app log
     char: alerts
     text: "1,01,LASER,5,0,1,0,1,0&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 5, gun: "1", jammer: 0}]}
   - name: R4 laser, receive only, field 8 changed before field 1
     model: R4
-    source: iPhone app log 2026-12-15, after RDrptMUTE:4=1
+    source: iPhone app log, after RDrptMUTE:4=1
     char: alerts
     text: "1,02,LASER,5,0,1,0,1,-1&0&0&0"
     expect: {type: alerts, alerts: [{id: "02", jammer: -1}]}
   - name: R4 laser, receive only, not jamming
     model: R4
-    source: iPhone app log 2026-12-15
+    source: iPhone app log
     char: alerts
     text: "1,01,LASER,5,0,1,0,1,-1&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 5, jammer: -1, muted: false}]}
@@ -155,7 +155,7 @@ frames:
     char: alerts
     text: "1,02,LASER,5,0,1,0,1&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{id: "02", bars: 5, gun: "1", mute: 1}]}
-  # R8, UI firmware 145, jammers unplugged, 2026-12-15. Field 3 is always 8 on R8 laser, field 6 always 0.
+  # R8, UI firmware 145, jammers unplugged. Field 3 is always 8 on R8 laser, field 6 always 0.
   # Gun names are from the tester's notes, seen once. Times are Pacific.
   - name: R8 laser, gun number 1 (LTI 20/20), no jammers
     model: R8
@@ -165,13 +165,13 @@ frames:
     expect: {type: alerts, slots: 4, alerts: [{id: "01", band: LASER, bars: 8, raw: 0, gun: "1", direction: null, mute: 1, muted: false}]}
   - name: R8 laser, gun number 2 (Stalker)
     model: R8
-    source: iPhone app log 2026-12-15
+    source: iPhone app log
     char: alerts
     text: "1,01,LASER,8,0,2,0,1&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", bars: 8, gun: "2", direction: null, mute: 1}]}
   - name: R8 laser, still muted right after an all clear
     model: R8
-    source: iPhone app log 2026-12-15, 57 ms after 0&0&0&0, BTreqMUTE:1 at
+    source: iPhone app log, 57 ms after 0&0&0&0, BTreqMUTE:1 at
     char: alerts
     text: "1,01,LASER,8,0,2,0,2&0&0&0"
     expect: {type: alerts, alerts: [{id: "01", gun: "2", mute: 2, muted: true}]}
@@ -241,24 +241,24 @@ frames:
   # ---- Settings 1 (binary, the only non-text value in this file)
   - name: Settings 1, baseline (byte 53 reads 05, Red in the map)
     model: R8W
-    source: r8w-set1-baseline.txt (read 2026-12-10, before the color changes)
+    source: r8w-set1-baseline.txt (read, before the color changes)
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 2, display_color: 5}
   - name: Settings 1, display color Amber
     model: R8W
-    source: r8w-set1-amber.txt (read 2026-12-10, display color set to Amber on the detector)
+    source: r8w-set1-amber.txt (read, display color set to Amber on the detector)
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 01 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 2, display_color: 1}
   - name: Settings 1, display color Blue
     model: R8W
-    source: r8w-set1-blue.txt (read 2026-12-10, display color set to Blue on the detector)
+    source: r8w-set1-blue.txt (read, display color set to Blue on the detector)
     char: settings1
     hex: "01 02 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 01 01 01 FF FF FF FF FF FF FF 00 01 01 00 01 00 01 FF FF 01 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 00 00 04 00 00 01 00 00 00 00 00 01 00 01 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 04 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 2, display_color: 0}
 
-  # ---- Settings 1 notifications after a BTreqSETC (R8W, UI firmware 144, 2026-12-14)
+  # ---- Settings 1 notifications after a BTreqSETC
   # Source: Android HCI snoop of the official app on our own R8W with laser jammers. Times are Pacific.
   - name: Settings 1 notify after BTreqSETC:53=2, display color Green
     model: R8W
@@ -285,7 +285,7 @@ frames:
     hex: "01 02 04 04 07 32 FF 00 01 00 01 3C 00 00 01 00 01 01 FF 01 01 01 00 01 00 01 04 04 00 01 01 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 03 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 64 04 01 00 00 00 00 00 00 00 1E 01 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 01 00 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 03 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF 05 01 04 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r8w: {gps: "Off", left_display: Voltage}}
 
-  # ---- Settings 1 on the R4 (UI firmware 143) and R8 (UI firmware 145), 2026-12-14.
+  # ---- Settings 1 on the R4 (UI firmware 143) and R8 (UI firmware 145).
   # Source: Android HCI snoop of the official app on our own R4 and R8. Times are Pacific.
   - name: Settings 1 read on connect, R4 (UI 143), Laser TP Off
     model: R4
@@ -330,7 +330,7 @@ frames:
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 28 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, length: 240, sensitivity: 3, r8w: {sensitivity: Advanced, display_mode: Mode, left_display: Speed, alert_display_mode: "#1", dim: Bright, quiet_ride_mph: 40, red_light_camera_quiet_ride_mph: 60, volume: 3, auto_mute_alert_level: 4, laser_tp: "Off", laser_tp1: null}}
 
-  # ---- Settings 1 on the R8 (UI firmware 145), 2026-12-15. Source: Android HCI snoop of the
+  # ---- Settings 1 on the R8 (UI firmware 145). Source: Android HCI snoop of the
   # official app sweeping our own R8 (snoop-1215b). Times are Pacific. The R8 uses the R4's map,
   # so the r4 view applies.
   - name: Settings 1 notify after BTreqSETC:1=1, City Mode City lowers six K filter modes on the R8
@@ -346,7 +346,7 @@ frames:
     hex: "01 03 04 04 07 32 FF 01 01 00 01 3C 00 00 01 00 01 01 FF 01 00 FF FF FF FF FF FF FF 00 00 00 00 01 00 01 FF FF 00 02 00 01 00 01 01 01 00 01 00 01 00 01 00 01 05 00 04 00 00 01 00 00 00 00 00 01 00 00 00 00 00 01 05 06 08 02 00 03 FF 02 01 01 00 02 02 04 03 01 23 01 00 00 04 01 00 00 00 00 00 00 00 1E 03 04 03 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 FF FF 0A 02 5E 7E 5E 9B 08 02 5E 65 5E 6D 01 02 5E 3B 5E 3C 07 02 5D FA 5E 19 07 02 5E 55 5E 5B 07 02 5E 5D 5E 62 0B 02 5E A6 5E AB 00 02 5D 5C 5D 5C FF FF FF FF 04 07 04 04 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 02 83 D5 83 D7 00 02 88 B7 88 B9"
     expect: {type: settings1, r4: {speed_unit: mph, auto_city_mode_speed: 50, red_light_camera_quiet_ride_mph: 60, quiet_ride_mph: 35}}
 
-  # ---- Settings 1 on the R8 (UI firmware 145), 2026-12-15, jammers reseated. Source: Android HCI
+  # ---- Settings 1 on the R8 (UI firmware 145), jammers reseated. Source: Android HCI
   # snoop of the official app sweeping the R8's Laser rows (snoop-1215c). Times are Pacific. r4 view.
   - name: Settings 1 read on connect, R8 with the jammers reseated, Laser TP On
     model: R8
@@ -448,13 +448,13 @@ frames:
     expect: {type: done, of: lockout, arg: "0", ok: true, freq: 24200}
   - name: R4 mute done
     model: R4
-    source: our R4, UI 143, 2026-12-15
+    source: our R4, UI 143
     char: response
     text: "RDrptMUTE:1=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "1", result: "1", accepted: true, ok: true}
   - name: R4 unmute done
     model: R4
-    source: our R4, UI 143, 2026-12-15
+    source: our R4, UI 143
     char: response
     text: "RDrptMUTE:0=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
@@ -472,19 +472,19 @@ frames:
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "0", result: "1", accepted: true}
   - name: R4 jammers to receive only, unprompted
     model: R4
-    source: our R4, UI 143, 2026-12-15
+    source: our R4, UI 143
     char: response
     text: "RDrptMUTE:4=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "4", result: "1", accepted: true}
   - name: R4 jammers back, unprompted
     model: R4
-    source: our R4, UI 143, 2026-12-15
+    source: our R4, UI 143
     char: response
     text: "RDrptMUTE:3=1"
     expect: {type: done, of: mute, command: RDrptMUTE, arg: "3", result: "1", accepted: true}
   - name: R4 lockout refused, no GPS fix
     model: R4
-    source: our R4, UI 143, 2026-12-15
+    source: our R4, UI 143
     char: response
     text: "RDrptMMEM:1=0,24151"
     expect: {type: done, of: lockout, command: RDrptMMEM, arg: "1", result: "0", accepted: false, freq: 24151}
@@ -604,7 +604,7 @@ client_frames:
 
 # BTreqSETC index -> the Settings 1 byte that changed in the notification after it.
 # Every row is a write the official app sent to our R8W (UI 144) and the byte we saw change.
-# Tests check clients/uniden/decoder.py settings1_offset(). Times are Pacific, 2026-12-14.
+# Tests check clients/uniden/decoder.py settings1_offset(). Times are Pacific.
 setc_offsets:
   - {index: 7, offset: 7, source: "GPS Off"}
   - {index: 11, offset: 11, source: "Red Light Camera Quiet Ride 65"}
@@ -639,7 +639,7 @@ setc_offsets:
   - {index: 149, offset: 153, source: "R4 K Block3 mode Max"}
   - {index: 169, offset: 183, source: "R4 User K Block5 mode Weak"}
   - {index: 212, offset: 234, source: "R4 Ka Block2 mode Weak"}
-  # R8, UI firmware 145, snoop-1215b, 2026-12-15. The first verified rows for these indices on any Uniden.
+  # R8, UI firmware 145, snoop-1215b. The first verified rows for these indices on any Uniden.
   - {index: 4, offset: 4, source: "R8 Ka Band Sensitivity 30%"}
   - {index: 142, offset: 142, source: "R8 K Block1 direction Front"}
   - {index: 146, offset: 148, source: "R8 K Block2 direction Front"}
@@ -647,12 +647,12 @@ setc_offsets:
   - {index: 177, offset: 193, source: "R8 Rear K Band Balance 80%"}
   - {index: 178, offset: 194, source: "R8 Rear Ka Band Balance 30%"}
   - {index: 179, offset: 195, source: "R8 Rear X Band Balance 30%"}
-  # R8, snoop-1215c, 2026-12-15, jammers reseated. X and K Band Sensitivity, and the R8's first jammer rows.
+  # R8, snoop-1215c, jammers reseated. X and K Band Sensitivity, and the R8's first jammer rows.
   - {index: 2, offset: 2, source: "R8 X Band Sensitivity 30%"}
   - {index: 3, offset: 3, source: "R8 K Band Sensitivity 30%"}
   - {index: 26, offset: 26, source: "R8 Laser TP5 Front Tx"}
   - {index: 174, offset: 190, source: "R8 Power Button Rx Mode 30sec"}
-  # R8W, UI firmware 144, snoop-1215d, 2026-12-15 re-sweep (question 105). First R8W writes for these indices.
+  # R8W, UI firmware 144, snoop-1215d re-sweep (question 105). First R8W writes for these indices.
   - {index: 1, offset: 1, source: "R8W City Mode City"}
   - {index: 5, offset: 5, source: "R8W Auto City Mode Speed 10 mph"}
   - {index: 68, offset: 68, source: "R8W Speed Unit km/h"}

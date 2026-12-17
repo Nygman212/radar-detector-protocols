@@ -1,6 +1,6 @@
 # Escort M2 dash cam test vectors. The M2 is a dash cam, not a detector.
 # Every frame below was captured from a real camera. None are made up.
-# source: where the bytes came from. Times are UTC on 2026-12-13.
+# source: where the bytes came from. Times are UTC.
 #   snoop = Android HCI log of the official app talking to the camera
 # Left out on purpose: driver ID text (19), Wi-Fi details (15, 16, 17), and the second service's traffic.
 # expect: fields the decoder in clients/escort/m2.py must return. Only the listed keys are checked.

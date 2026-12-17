@@ -37,7 +37,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Mute | Verified | Verified | Verified | Verified | Verified |
 | Unmute | Verified | Inferred | Verified | Inferred | Inferred |
 | Lockout | Refused with no GPS fix (Verified), open with a fix | Verified (`BTdnSDEND`) | Verified (`RDrptMMEM`, refused until a GPS fix) | Inferred | Verified |
-| Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab, then 57 more with the jammers reseated, laser jammer settings included) | Verified (85 settings, then 20 more in a 2026-12-15 re-sweep, laser jammer settings included) | Inferred |
+| Settings | Verified (401 writes, Expert tab, laser jammer settings included) | Inferred | Verified (329 writes, Expert tab, then 57 more with the jammers reseated, laser jammer settings included) | Verified (85 settings, then 20 more in a re-sweep, laser jammer settings included) | Inferred |
 
 - Unmute (`BTreqMUTE:0`) works on the R-series. Verified on the R4 and R8. Which other models exactly is Inferred.
 - The R4 answers mute and lockout with `RDrptMUTE` and `RDrptMMEM`, not `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 answers mute and unmute with `RDrptMUTE` too, 11 of 11, and its own mute button sends nothing on Response, 6 of 6. Verified. The R8 answers lockout and unlock with `RDrptMMEM` too, and refused 4 of 4 before it had a GPS fix. Verified. The R4W answers them with `BTdnSDEND`. Verified.

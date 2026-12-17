@@ -25,7 +25,7 @@ gatt:
   - service: data
     uuid: 18424398-7cbc-11e9-8f9e-2a86e4085a59
     characteristics:
-      - {name: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, properties: [read, notify], status: verified, note: "R4 and our R8 on UI 145 notify about once a second (R8: 378 in 6.5 min on 2026-12-14, 7352 in 2 h 4 min on 2026-12-15). An earlier R8 session saw no notifications, so poll the R8 if nothing arrives"}
+      - {name: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, properties: [read, notify], status: verified, note: "R4 and our R8 on UI 145 notify about once a second (R8: 378 in 6.5 min, 7352 in 2 h 4 min). An earlier R8 session saw no notifications, so poll the R8 if nothing arrives"}
       - {name: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, properties: [read, notify], status: verified}
       - {name: poi, uuid: 15005991-b131-3396-014c-664c9867b917, properties: [read, notify], status: verified, note: "R9W notifies nearby records while driving. R4 and R8 notified 00 00 about once a second while parked. Holds real locations, never publish"}
       - {name: settings1, uuid: 2d86686a-53dc-25b3-0c4a-f0e10c8dee20, properties: [read, notify], length: 240, status: verified, note: "R8W, R4 and R8 notify the whole table after each BTreqSETC that changes a value"}
@@ -39,8 +39,8 @@ gatt:
     uuid: "0x180A"
     characteristics:
       - {name: model number, uuid: "0x2A24", note: "module ID starting WBM0, not the detector model", status: verified}
-      - {name: firmware revision, uuid: "0x2A26", note: "model is the first slash-separated field on the R8W. On the R4 and R8 it read NA/NA/NA/NA/NA/NA/NA/NA (service discovery, 2026-12-14)", status: verified}
-      - {name: module versions, uuid: "0x2A28 on the R4 and R8, open on the R8W", note: "<model>/<UI>/<DSP>/<GPS>/<Sound DB>/<GPS DB date>/<Keypad>/<Laser I/F>/<BT/Wi-Fi>, then 999/999/999 on the R8W. Field 7 is the laser jammer interface version. Field order verified on the R8W screen, inferred on the R4 and R8", status: verified, models: [R8W, R4, R8], examples: ["R4/143/128/123/108/20261110/999/124/113", "R8/145/113/126/107/20261110/116/124/113", "R8/145/113/126/107/20261110/999/000/113", "R8/145/113/126/107/20261110/999/999/113", "R8/145/113/126/107/20261110/999/124/113"], note_r8: "the same R8 read 116/124 in fields 6 and 7 on 2026-12-14 and 999/000 on 2026-12-15. Why is open. On 2026-12-15 field 7 read 999 after a power cycle with the jammers unplugged and 124 again with them reseated (seen once)"}
+      - {name: firmware revision, uuid: "0x2A26", note: "model is the first slash-separated field on the R8W. On the R4 and R8 it read NA/NA/NA/NA/NA/NA/NA/NA", status: verified}
+      - {name: module versions, uuid: "0x2A28 on the R4 and R8, open on the R8W", note: "<model>/<UI>/<DSP>/<GPS>/<Sound DB>/<GPS DB date>/<Keypad>/<Laser I/F>/<BT/Wi-Fi>, then 999/999/999 on the R8W. Field 7 is the laser jammer interface version. Field order verified on the R8W screen, inferred on the R4 and R8", status: verified, models: [R8W, R4, R8], examples: ["R4/143/128/123/108/20261110/999/124/113", "R8/145/113/126/107/20261110/116/124/113", "R8/145/113/126/107/20261110/999/000/113", "R8/145/113/126/107/20261110/999/999/113", "R8/145/113/126/107/20261110/999/124/113"], note_r8: "the same R8 read 116/124 in fields 6 and 7 in one session and 999/000 in a later one. Why is open. Field 7 read 999 after a power cycle with the jammers unplugged and 124 again with them reseated (seen once)"}
 
 commands:
   - {id: "BTreqMUTE:1", direction: client_to_detector, name: mute, replies: ["RDrespACK", "BTdnGDEND:1=1"], risk: reversible, status: verified, models: [R8W, R4W, R9W, R4, R8], replies_r4: ["RDrespACK", "RDrptMUTE:1=1"], replies_r8: ["RDrespACK", "RDrptMUTE:1=1"], note: "the R4 and R8 send no alert notifications for about 2 s after it. On the R8 the first one after a laser mute was 0&0&0&0, then the alert again, still muted"}
@@ -49,7 +49,7 @@ commands:
   - {id: "BTreqMUTE:3", direction: client_to_detector, name: jammers previous mode, replies: ["RDrespACK", "BTdnGDEND:3=1"], risk: reversible, status: verified, models: [R4W, R4], replies_r4: ["RDrespACK", "settings1 notify, byte 21 back to the mode before"], note: "the R4 sends no RDrptMUTE for it"}
   - {id: "BTreqMMEM:1,<f>", direction: client_to_detector, name: lock out frequency, replies: ["RDrespACK", "BTdnSDEND:1=1,<f>"], risk: persistent, status: verified, models: [R9W], replies_r4: ["RDrespACK", "RDrptMMEM:1=<r>,<f>"], note: "<f> = field 5 without the dot, last digit dropped. The R4 with no GPS fix answered RDrptMMEM:1=0,24151, refused"}
   - {id: "BTreqMMEM:0,<f>", direction: client_to_detector, name: remove lockout, replies: ["RDrespACK", "BTdnSDEND:0=1,<f>"], risk: persistent, status: verified, models: [R9W]}
-  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "settings1 notify (only if the value changed)", "BTdnSDSTR:1 on the R8W, RDrptSETC:1 on the R4 and R8"], risk: risky, status: verified, models: [R8W, R4, R8], note: "389 and then 92 writes on R8W UI 144, 401 on R4 UI 143, 329 and then 57 on R8 UI 145 (2026-12-15), index map under settings1 below. Never send Uniden numbers to a DS1: DS1 53 deletes all user marks, 54 deletes all GPS lockouts"}
+  - {id: "BTreqSETC:<n>=<v>", direction: client_to_detector, name: change setting, replies: ["RDrespACK", "settings1 notify (only if the value changed)", "BTdnSDSTR:1 on the R8W, RDrptSETC:1 on the R4 and R8"], risk: risky, status: verified, models: [R8W, R4, R8], note: "389 and then 92 writes on R8W UI 144, 401 on R4 UI 143, 329 and then 57 on R8 UI 145, index map under settings1 below. Never send Uniden numbers to a DS1: DS1 53 deletes all user marks, 54 deletes all GPS lockouts"}
   # BTreqGURL, BTreqGWURL and BTreqGWAP are listed as read-only queries a client may meet. Update and Wi-Fi setup flows are out of scope.
   - {id: "BTreqGURL", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, models: [R8W], note: "the R4 and R8 sent no reply"}
   - {id: "BTreqGWURL:", direction: client_to_detector, name: firmware update URL, replies: ["RDrptDURL:<url>"], risk: read-only, status: verified, models: [R8W]}
@@ -62,7 +62,7 @@ replies:
   - {id: "RDrespNAK", meaning: "rejected (already muted, bad format, wrong characteristic)", status: verified}
   - {id: "BTdnGDEND:<cmd>=<1|0>", meaning: "MUTE-family command done (1) or refused (0). Also sent unprompted on jammer mode change", status: verified}
   - {id: "BTdnSDEND:<op>=<1|0>,<f>", meaning: lockout done or refused, status: verified, models: [R9W]}
-  - {id: "RDrptSETC:1", meaning: "setting changed, last reply to BTreqSETC on the R4 and R8", status: verified, models: [R4, R8], note: "401 of 401 R4 writes, 0.20 to 0.36 s after the write. 329 of 329 R8 writes on UI 145, 0.23 to 0.30 s, then 57 of 57 in a later session, 0.23 to 0.28 s. Never sent by an R8W on UI 144 in 389 writes, which sends BTdnSDSTR:1 instead. The R8 sent none after its one write on 2026-12-14. Accept both, wait for neither"}
+  - {id: "RDrptSETC:1", meaning: "setting changed, last reply to BTreqSETC on the R4 and R8", status: verified, models: [R4, R8], note: "401 of 401 R4 writes, 0.20 to 0.36 s after the write. 329 of 329 R8 writes on UI 145, 0.23 to 0.30 s, then 57 of 57 in a later session, 0.23 to 0.28 s. Never sent by an R8W on UI 144 in 389 writes, which sends BTdnSDSTR:1 instead. The R8 sent none after its one write. Accept both, wait for neither"}
   - {id: "RDrptMMEM:<op>=<1|0>,<f>", meaning: lockout done (1) or refused (0), status: verified, models: [R4], examples: ["RDrptMMEM:1=0,24151"], note: "the R4 sends it where the R9W sends BTdnSDEND. Some R8W firmware reportedly too, inferred. Accept both"}
   - {id: "RDrptMUTE:<arg>=<1|0>", meaning: "mute command done (1) or refused (0)", status: verified, models: [R4, R8], examples: ["RDrptMUTE:1=1", "RDrptMUTE:0=1", "RDrptMUTE:4=1", "RDrptMUTE:3=1"], note: "the R4 and R8 send it where other models send BTdnGDEND. R8 on UI 145: :1=1 and :0=1 after 11 of 11 app mutes and unmutes, none for its own mute button. Not sent after an app BTreqMUTE:4 or :3. Sent unprompted as :4=1 and :3=1 when the jammer mode changes on the R4 itself (verified, 2 of 2 and 3 of 3). Accept both", timing_r4: "RDrespACK +27 to +63 ms, RDrptMUTE +52 to +76 ms after the write", timing_r8: "RDrespACK +30 to +54 ms, RDrptMUTE +37 to +69 ms after the write"}
   - {id: "BTdnSDSTR:1", meaning: "setting change done, last reply to BTreqSETC", status: verified, models: [R8W, R9W], note: "stored is inferred from the name. A 0 value never seen"}
@@ -119,13 +119,13 @@ alert_record:
 # Verified rows were written by the official app and seen to change that byte in the Settings 1 notification.
 settings1_index_map:
   - {index: "0-140", offset: same as index, status: verified}
-  - {index: "141-172", offset: "141 + 6k + j (mode, direction), 4 indices per filter block k, 6 bytes per block", status: verified, note: "verified for mode and direction of User K Block1 to 5 on the R8W, for the mode of K Block1 to 3 and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 on the R8 and R8W. R8W K Block1 and 3 mode written 2026-12-15, K Block2 mode not. Frequency indices inferred, value format open"}
+  - {index: "141-172", offset: "141 + 6k + j (mode, direction), 4 indices per filter block k, 6 bytes per block", status: verified, note: "verified for mode and direction of User K Block1 to 5 on the R8W, for the mode of K Block1 to 3 and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 on the R8 and R8W. R8W K Block1 and 3 mode written, K Block2 mode not. Frequency indices inferred, value format open"}
   - {index: "173-181", offset: index + 16, status: verified, note: "verified for 174, 175, 176, 180, 181, and 177 to 179 on the R8 and R8W"}
   - {index: "208-215", offset: "228 + 6k + j", status: verified, note: "Ka Block1 and 2. Verified for mode and direction"}
   - {index: "182-207", offset: open, status: open}
 
 settings1:
-  - {index: 0, offset: 0, name: open, status: open, note: "written 0 then 1 with no menu change noted on the R8W and R4, 0 on the R8 on 2026-12-14 and 1 on 2026-12-15. Stored: the R8 read 00 at the next connect. Usually reads 01. Lead: the writes line up with the Basic and Expert tab taps (inferred). R8W 2026-12-15: 0 written 10 s before the first Basic row and 1 written 10 s before the first Expert row"}
+  - {index: 0, offset: 0, name: open, status: open, note: "written 0 then 1 with no menu change noted on the R8W and R4, 0 on the R8 in one session and 1 in a later one. Stored: the R8 read 00 at the next connect. Usually reads 01. Lead: the writes line up with the Basic and Expert tab taps (inferred). R8W: 0 written 10 s before the first Basic row and 1 written 10 s before the first Expert row"}
   - {index: 1, offset: 1, name: City Mode (sensitivity), values: {"0": Highway, "1": City, "2": Auto, "3": Advanced}, status: verified, models: [R8W, R4, R8], note: "City lowers six K filter modes, Advanced or Auto restores them. R8W lowered them to Level 0.5 and 1.0 like the R8"}
   - {index: 7, offset: 7, name: GPS, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4, R8], note: "Off also sets byte 66 Left Display to Voltage. On restores it"}
   - {index: 8, offset: 8, name: Speed Camera Alarm, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4, R8]}
@@ -138,7 +138,7 @@ settings1:
   - {index: 19, offset: 19, name: Laser Gun ID, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R4], note: "not hidden by Laser TP Off"}
   - {index: 20, offset: 20, name: Laser TP, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4], note: "Off sets bytes 21-27, 139, 140, 190-192 to ff. On restores them"}
   - {index: 21, offset: 21, name: Laser TP Mode, group: laser jammer, values: {"0": Constant, "1": Pulse, "2": Receive}, status: verified, models: [R8W, R4, R8]}
-  - {index: "22-27", offset: "22-27", name: Laser TP1 to TP6 Setting, group: laser jammer, values: {"0": Front Rx, "1": Front Tx, "2": Rear Rx, "3": Rear Tx, "4": "Off"}, status: verified, models: [R8W, R4, R8], note_r4: "All six verified on the R4, TP5 (byte 26) on 2026-12-15", note_r8: "all five values on all six ports, 2026-12-15, with the jammers reseated"}
+  - {index: "22-27", offset: "22-27", name: Laser TP1 to TP6 Setting, group: laser jammer, values: {"0": Front Rx, "1": Front Tx, "2": Rear Rx, "3": Rear Tx, "4": "Off"}, status: verified, models: [R8W, R4, R8], note_r4: "All six verified on the R4, TP5 (byte 26)", note_r8: "all five values on all six ports, with the jammers reseated"}
   - {index: 37, offset: 37, name: K Scan Range, values: {"0": Wide, "1": Narrow, "2": Extended}, status: verified, models: [R8W, R4]}
   - {index: 38, offset: 38, name: Ka Scan Range, values: {"0": Wide, "1": Narrow, "2": Segmentation}, status: verified, models: [R8W, R4, R8]}
   - {index: "39-47", offset: "39-47", name: Ka Seg1 to Ka Seg9, values: {"0": "Off", "1": "On"}, status: verified, models: [R8W, R4, R8]}
@@ -178,7 +178,7 @@ settings1:
   - {index: "208, 212", offset: "228, 234", name: Ka Block1 and 2 Filter Operate Mode, values: {"0": "Off", "1": Weak, "2": Mute, "2 + 2 x level": Level 0.5 to 3.5}, status: verified, models: [R8W, R4, R8], note: "codes past 1 written on the R4 only. Ka has no Max, so Mute is 2 and the levels sit one lower than on K. The -P item on the R8W menu I don't know yet"}
   - {index: "209, 213", offset: "229, 235", name: Ka Block1 and 2 Filter Direction, values: {"0": Front, "1": Rear, "2": Side}, status: verified, models: [R8W, R8]}
 
-  # R4 (UI firmware 143), 2026-12-14. Written by the official app and seen in the Settings 1 notification.
+  # R4 (UI firmware 143). Written by the official app and seen in the Settings 1 notification.
   - {index: 5, offset: 5, name: Auto City Mode Speed, format: "number in the current speed unit", seen: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60], status: verified, models: [R4, R8W]}
   - {index: "15, 16, 17", offset: same, name: "X Band, K Band, Ka Band", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8, R8W]}
   - {index: "28, 29, 30, 31", offset: same, name: "K POP, MRCD, Gatso, Ka POP", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8, R8W]}
@@ -193,7 +193,7 @@ settings1:
   - {index: "92, 93, 94, 95", offset: same, name: "DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test", values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8]}
   - {index: 138, offset: 138, name: Laser Gun ID Voice, group: laser jammer, values: {"0": "Off", "1": "On"}, status: verified, models: [R4, R8], note: "byte 138 kept its value with Laser TP Off"}
 
-  # R8 (UI firmware 145), 2026-12-15. Written by the official app and seen in the Settings 1 notification.
+  # R8 (UI firmware 145). Written by the official app and seen in the Settings 1 notification.
   # Not written on any Uniden before.
   - {index: 4, offset: 4, name: Ka Band Sensitivity, values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8]}
   - {index: "2, 3", offset: same, name: "X Band Sensitivity, K Band Sensitivity", values: {"0": 30%, "1": 40%, "2": 50%, "3": 60%, "4": 70%, "5": 80%, "6": 90%, "7": 100%}, status: verified, models: [R8], note: "X every value. K 30% to 90%, its 100% write came after the snoop log ended"}

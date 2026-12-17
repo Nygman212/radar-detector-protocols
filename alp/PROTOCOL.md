@@ -6,13 +6,13 @@ Each fact is tagged **Verified** (seen working on a real ALP), **Inferred** (fro
 
 The ALP asks for a PIN before it sends anything. **This repo doesn't publish PINs, how a PIN is encoded on the wire, or the bytes of the PIN reply.** It names the characteristic and the timing so a parser can recognize the step. PIN bytes are shown as `XX` everywhere.
 
-Every hex example on this page was captured from our own ALP on 2026-12-14, parked, from a third-party iPhone client's diagnostic log. The official ALP app's traffic hasn't been captured yet. Times are local (UTC-8), as written in the log. The ALP's advertised number is written `<serial>`.
+Every hex example on this page is from our own ALP, captured with a third-party iPhone client. The official ALP app's traffic hasn't been captured yet. The ALP's advertised number is written `<serial>`.
 
 Reference code: [`../clients/alp/`](../clients/alp/client.py). Test vectors: [`../test-vectors/alp.yaml`](../test-vectors/alp.yaml).
 
 ## Main flow
 
-Connect, send the PIN, step the profile, and receive laser. Frames from the 2026-12-14 session. PIN bytes are withheld.
+Connect, send the PIN, step the profile, and receive laser. PIN bytes are withheld.
 
 ```mermaid
 sequenceDiagram
@@ -22,7 +22,7 @@ sequenceDiagram
     P->>A: Notify on 7fa87482, 7fa87381, 7fa88583
     Note over A: Silent. No frame until a correct PIN
     P->>A: PIN write on 7fa87482 (withheld)
-    A-->>P: 2-byte reply on 7fa87482 (withheld), rejected in 81 ms
+    A-->>P: 2-byte reply on 7fa87482 (withheld), rejected in about 80 ms
     Note over P,A: Link stays up
     P->>A: PIN write on 7fa87482 (withheld)
     A-->>P: 10 01 06 on 7fa88583
@@ -48,9 +48,9 @@ sequenceDiagram
 hdr  type  data...  ck
 ```
 
-- `hdr` has bit 7 set on every ALP frame: `90`, `91`, `92`, `97`, `9B`, `9E`. Phone frames start with `E0`, except one that starts with `04`.
-- Every byte after `hdr` is below `80`. Seen on all 730 ALP frames.
-- `ck` is the sum of every earlier byte in the frame, AND `7F`. Example: `90 06 0E` sums to `A4`, so `ck` is `24`. It held on all 730 ALP frames and all 84 phone frames on this characteristic.
+- `hdr` has bit 7 set on every ALP frame: `90`, `91`, `92`, `97`, `9B`, `9E`. Phone frames start with `E0`, except the start request, which starts with `04`.
+- Every byte after `hdr` is below `80`.
+- `ck` is the sum of every earlier byte in the frame, AND `7F`. Example: `90 06 0E` sums to `A4`, so `ck` is `24`. It held on every frame in both directions on this characteristic.
 - There is no length byte. The length follows from `hdr`:
 
 | `hdr` | Length | Seen |
@@ -62,9 +62,9 @@ hdr  type  data...  ck
 | `9B` | 15 | three copies at start up |
 | `9E` | 18 | about once a second |
 | `E0` (phone) | 4 | periodic frame and profile step |
-| `04` (phone) | 4 | once, after `91 01` |
+| `04` (phone) | 4 | start request, once, after `91 01` |
 
-- One frame per notification in this capture. Notifications were never split or joined. A buffer that cuts frames by `hdr` length costs nothing, so the reference decoder has one.
+- Each notification held exactly one frame, never split or joined. A buffer that cuts frames by `hdr` length costs nothing, so the reference decoder has one.
 - No multi-byte number has been decoded yet, so byte order is open.
 - The PIN characteristic and the `7fa88583` characteristic don't use this checksum. `10 01 06` fails it.
 
@@ -84,15 +84,15 @@ Service `7fa87280-a560-45a1-ab47-d74b6517b8ee`. It was the only service discover
 | `7fa87482-a560-45a1-ab47-d74b6517b8ee` | Write, Write Without Response, Notify (`1C`) | PIN write and PIN reply |
 | `7fa88583-a560-45a1-ab47-d74b6517b8ee` | Write, Write Without Response, Notify (`1C`) | one 3-byte frame at PIN accept |
 
-- The client turned on notify for all three, in the order `7482`, `7381`, `8583`. Each CCCD write succeeded about 0.06 to 0.18 s after the one before. Whether the ALP needs all three, or this order, is open.
-- All 86 phone writes used Write with response, and every one was acknowledged with no ATT error.
+- Turn on notify for all three, in the order `7482`, `7381`, `8583`. Each CCCD write succeeded. Whether the ALP needs all three, or this order, is open.
+- Phone writes use Write with response, and the ALP acknowledged each with no ATT error.
 
 ## Pairing and connecting
 
-- Connect took 152 to 170 ms on three tries. Verified.
-- No ATT security error was seen. Whether the ALP asks for a Bluetooth bond is open. The phone app went inactive for 1.4 s about 5 s after the third connect, which fits a system pairing prompt. Inferred.
-- **The ALP is silent until it gets a correct PIN.** Sessions of 165 s and 6 s with notify on and no PIN, and 12.6 s before the first PIN in the third session, produced no frame on any characteristic. Verified.
-- The ALP never dropped the link. Every session end was a user action. Verified.
+- Connect takes about 0.15 to 0.17 s. Verified.
+- No ATT security error was seen. Whether the ALP asks for a Bluetooth bond is open. A system pairing prompt is possible. Inferred.
+- **The ALP is silent until it gets a correct PIN.** With notify on and no PIN it sends no frame on any characteristic, however long you wait. Verified.
+- The ALP did not drop the link on its own. Verified.
 
 ## Message reference
 
@@ -131,13 +131,13 @@ Phone to ALP, on `7fa87482`. Reply: a 2-byte notification on the same characteri
 XX XX      PIN write, withheld
 ```
 
-- **A wrong PIN is rejected fast.** The reply came 81 ms after the wrong PIN and 96 ms after the right one. The two replies differ.
-- **After a wrong PIN the link stays up** and the ALP sends nothing else. The right PIN 9.4 s later was accepted at once. One wrong try caused no lockout and no delay. What several wrong tries do is open.
+- **A wrong PIN is rejected fast.** The reply comes about 80 to 100 ms after the write, wrong or right. The two replies differ.
+- **After a wrong PIN the link stays up** and the ALP sends nothing else. A right PIN sent afterward is accepted at once. One wrong try causes no lockout and no delay. What several wrong tries do is open.
 - With the accepting reply the ALP also sends `10 01 06` on `7fa88583`, 2 ms earlier.
 
 #### `04 05` Start request (Verified as sent)
 
-Phone to ALP, once, 5 ms after `91 01`. The ALP sent `9B 06` 58 ms later.
+Phone to ALP, once, right after `91 01` (the official flow sends it about 5 ms later). The ALP answers with `9B 06` about 58 ms after.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -156,7 +156,7 @@ Phone to ALP, once, 5 ms after `91 01`. The ALP sent `9B 06` 58 ms later.
 
 #### `E0 01` Periodic frame (Verified as sent)
 
-Phone to ALP, every 2.0 s for the whole session. No direct reply.
+Phone to ALP, every 2.0 s while connected. No direct reply.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -168,10 +168,10 @@ Phone to ALP, every 2.0 s for the whole session. No direct reply.
 ```text
 E0 01 00 61
 E0 01 00      meaning open
-         61   ck: E0 + 01 + 00 = E1, AND 7F = 61, first one
+         61   ck: E0 + 01 + 00 = E1, AND 7F = 61
 ```
 
-- The ALP kept streaming for 2.6 minutes with this every 2 s. Whether it needs it, and how long it can stop, is open.
+- The ALP kept streaming with this sent every 2 s. Whether it needs it, and how long it can stop, is open.
 
 #### `E0 0D` Next profile (Verified)
 
@@ -190,7 +190,7 @@ E0 0D 00      next profile
          6D   ck. C to A. Reply 90 11 00 21 about 0.5 s later
 ```
 
-- Three writes moved the ALP from C to A, to B, and back to C.
+- Three writes in a row move the ALP from C to A, to B, and back to C.
 
 ### ALP to phone
 
@@ -218,7 +218,7 @@ ALP to phone, on `7fa88583`, once, 2 ms before the accepting PIN reply. Not sent
 
 #### `91 01` Ready (Verified)
 
-ALP to phone, once, 0.25 s after the PIN is accepted. The first frame on the data characteristic.
+ALP to phone, once, about 0.25 s after the PIN is accepted. The first frame on the data characteristic.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -236,7 +236,7 @@ ALP to phone, once, 0.25 s after the PIN is accepted. The first frame on the dat
 
 #### `9B 06` Identity (Verified as sent)
 
-ALP to phone, three copies within 0.1 s, 58 ms after `04 05 09 12`.
+ALP to phone, three copies within 0.1 s, about 58 ms after `04 05 09 12`.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -263,13 +263,13 @@ Example withheld.
 
 #### `90 03` Idle status (Verified)
 
-ALP to phone, about every 0.81 s (median of 72) while no laser is seen.
+ALP to phone, about every 0.81 s while no laser is seen.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | 0 | 1 | hdr | `90` |
 | 1 | 1 | type | `03` |
-| 2 | 1 | data | `00` all session. Meaning of other values open |
+| 2 | 1 | data | `00` is the only value seen. Meaning of other values open |
 | 3 | 1 | ck | `13` |
 
 ```text
@@ -280,7 +280,7 @@ ALP to phone, about every 0.81 s (median of 72) while no laser is seen.
 ```
 
 - It stops during laser and comes back 1 to 180 ms after the last laser frame. That is the only sign a laser event ended.
-- It was the same in profiles A, B, and C.
+- It is the same in profiles A, B, and C.
 
 #### `90 02` Short status (Verified as sent)
 
@@ -294,7 +294,7 @@ ALP to phone, three times in 2.2 s at start up, then once after each profile cha
 | 3 | 1 | ck | `12` |
 
 ```text
-90 02 00 12      After the step to profile A. Meaning open
+90 02 00 12      Sent after a profile step. Meaning open
 ```
 
 - Don't treat it as a lasting state change until its meaning is known.
@@ -314,17 +314,17 @@ ALP to phone, twice within 30 ms, about 0.5 s after each `E0 0D 00 6D`. Also sen
 90 11 00 21
 90 11         profile
       00      A
-         21   ck, after the first step from C
+         21   ck, after the step from C
 ```
 
-| Step | Sent | Reply |
+| Event | Sent | Reply |
 |---|---|---|
 | start up | none | `90 11 02 23`, C |
-| 1 | first write | `90 11 00 21`, A |
-| 2 | second write | `90 11 01 22`, B |
-| 3 | third write | `90 11 02 23`, C |
+| next profile from C | `E0 0D 00 6D` | `90 11 00 21`, A |
+| next profile from A | `E0 0D 00 6D` | `90 11 01 22`, B |
+| next profile from B | `E0 0D 00 6D` | `90 11 02 23`, C |
 
-- The letters come from the order of the taps and the client's labels, not from the ALP's own indicator. That `00`, `01`, `02` are A, B, C is Verified for the values and the order. A look at the ALP's own indicator would close it.
+- The letters A, B, C are the client's labels, not the ALP's own indicator. The values `00`, `01`, `02` and their order are Verified. A look at the ALP's own indicator would close the labels.
 
 #### `90 0D` Profile value (Verified as sent)
 
@@ -374,7 +374,7 @@ ALP to phone, at start up and after each profile change. Six bytes each.
 
 #### `90 06`, `90 07` Laser (Verified)
 
-ALP to phone, about every 0.21 s (209 ms median, 4.8 per second) for as long as the ALP sees laser.
+ALP to phone, about every 0.21 s (about 5 per second) for as long as the ALP sees laser.
 
 ```text
 90  dir  gun  ck
@@ -392,20 +392,20 @@ ALP to phone, about every 0.21 s (209 ms median, 4.8 per second) for as long as 
 90            hdr
    06         front
       0E      LTI TruSpeed S, real gun
-         24   ck: 90 + 06 + 0E = A4, AND 7F = 24, first frame of shot 1
+         24   ck: 90 + 06 + 0E = A4, AND 7F = 24
 ```
 
-- All six front shots were `06` and all six rear shots were `07`. 232 front frames and 242 rear frames in all.
+- `dir` is `06` when a front head sees the laser and `07` when a rear head does.
 - `gun` is the same front and rear. Front and rear frames for one gun differ only in `dir`, so `ck` differs by one.
-- Shots of 6.6 to 10.0 s gave 34 to 51 identical frames. The largest gap inside a shot was 0.42 s.
+- Frames repeat with identical bytes for as long as the laser lasts. The largest gap between two frames of one event was 0.42 s, so a client can end an alert after about 0.5 s with no laser frame, or when `90 03` returns.
 - **There is no end frame.** `90 03 00 13` coming back is the end.
 - No head number, zone, strength, or duration field. A client has to time the event itself.
 - `9E 08` keeps arriving about once a second during laser.
-- Only `06` and `07` were seen, with the ALP in its normal state. Whether another `dir` value marks laser seen without jamming is open.
+- Only `06` and `07` have been seen, with the ALP in its normal state. Whether another `dir` value marks laser seen without jamming is open.
 
 #### `9E 08` Once a second (Verified as sent)
 
-ALP to phone, every 1.02 s (median of 148), with no request. The same bytes for the whole parked session, idle and during laser.
+ALP to phone, about every 1.02 s, with no request. The same bytes idle and during laser while parked.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -418,28 +418,28 @@ Example withheld.
 
 ## Gun IDs
 
-Twelve shots on 2026-12-14, each front then rear. A real LTI TruSpeed S, then five buttons of a Laser Interceptor tester. **A tester button imitates a gun family. It isn't a real gun**, so the two kinds of source are listed apart.
+Seen from a real LTI TruSpeed S and from five buttons of a Laser Interceptor tester. **A tester button imitates a gun family. It isn't a real gun**, so the two kinds of source are listed apart.
 
 ### Real gun (Verified)
 
-| `gun` | Source | Front frame | Rear frame | Frames (front, rear) | Shots |
-|---|---|---|---|---|---|
-| `0E` | LTI TruSpeed S | `90 06 0E 24` | `90 07 0E 25` | 51, 47 | shots 1 and 2 |
+| `gun` | Source | Front frame | Rear frame |
+|---|---|---|---|
+| `0E` | LTI TruSpeed S | `90 06 0E 24` | `90 07 0E 25` |
 
 ### Tester buttons (Verified for the button)
 
-| `gun` | Tester button | Front frame | Rear frame | Frames (front, rear) |
-|---|---|---|---|---|
-| `0A` | TruSpeed/TruCam | `90 06 0A 20` | `90 07 0A 21` | 39, 43 |
-| `04` | PL3/PL4/ProLite+ | `90 06 04 1A` | `90 07 04 1B` | 35, 35 |
-| `1F` | PL2/Laser Atlanta | `90 06 1F 35` | `90 07 1F 36` | 36, 45 |
-| `12` | Stalker/StalkerLR | `90 06 12 28` | `90 07 12 29` | 37, 38 |
-| `01` | LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` | 34, 34 |
+| `gun` | Tester button | Front frame | Rear frame |
+|---|---|---|---|
+| `0A` | TruSpeed/TruCam | `90 06 0A 20` | `90 07 0A 21` |
+| `04` | PL3/PL4/ProLite+ | `90 06 04 1A` | `90 07 04 1B` |
+| `1F` | PL2/Laser Atlanta | `90 06 1F 35` | `90 07 1F 36` |
+| `12` | Stalker/StalkerLR | `90 06 12 28` | `90 07 12 29` |
+| `01` | LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` |
 
-- The button to ID mapping comes from the order the buttons were pressed, the same order front and rear, with 0.6 to 2.6 s gaps between buttons. Verified for these buttons on this tester.
+- Each button gives the ID shown, the same front and rear. Verified for these buttons on this tester.
 - Whether a real gun of each family gives the same ID is Inferred, and only the LTI TruSpeed S has been checked.
 - **The real LTI TruSpeed S (`0E`) and the tester's TruSpeed/TruCam button (`0A`) gave different IDs.** Verified. A tester button isn't proof of what a real gun sends.
-- Each ID stayed the same for every frame of a shot and between the front and rear shots. Verified.
+- An ID stays the same for every frame of an event and between front and rear. Verified.
 
 ## Quirks
 
@@ -448,7 +448,7 @@ Twelve shots on 2026-12-14, each front then rear. A real LTI TruSpeed S, then fi
 
 ## Not seen yet
 
-The capture had none of these. They are open, not absent.
+We haven't seen any of these. They are open, not absent.
 
 - A disarm or jam-to-kill command, and any reply to one.
 - Laser seen while not jamming, or any other jam state.

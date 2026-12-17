@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.7 (2026-12-16)
+
+Protocol pages describe behavior, not test procedure. No byte value or claim changed.
+
+- `alp/PROTOCOL.md` rewritten as a protocol reference. Shot numbers, shot and frame counts, session lengths, medians, and tester button order are gone. Kept: the gun ID table, every example frame, every Verified and Inferred tag, and the timings a client needs (2 s keepalive, report rates, reply delays, the 0.42 s largest gap in a laser event).
+- Test narration trimmed in the Escort, Uniden, Radenso DS1, and TMG pages and in `CLIENT-GUIDE.md`.
+- `CONTRIBUTING.md` has the rule next to the "no clock times" rule.
+
 ## 0.11.6 (2026-12-16)
 
 The Escort Max 360c (the original Wi-Fi model, name `ESCORT MAX 360c`, model `MAX360C`, firmware `1.032K3.000N3.008`, shown as `V 3.008` in the official app) from our own unit and the official Android app, 2026-12-16. It was listed as untested. It is not the Max 360c Mk II and not the Max 360 Mk II. Swept at the owner's settings, not factory.

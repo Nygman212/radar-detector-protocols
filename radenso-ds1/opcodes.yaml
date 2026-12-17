@@ -22,7 +22,7 @@ gatt:
   status: verified
   differences:
     - {characteristic: telemetry, uuid: 6c290d2e-1c03-aca1-ab48-a9b908bae79e, note: "never notifies, poll about once a second", status: verified}
-    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "notified about 5 a second to Radenso's app on 2026-12-16. A third-party display subscribed in the same order got none. Poll about once a second unless notifications arrive", status: verified}
+    - {characteristic: alerts, uuid: 6eb675ab-8bd1-1b9a-7444-621e52ec6823, note: "notified about 5 a second to Radenso's app. A third-party display subscribed in the same order got none. Poll about once a second unless notifications arrive", status: verified}
     - {characteristic: data characteristics, note: "all list read, write-without-response, notify", status: verified}
   device_information:
     manufacturer: ATTOWAVE

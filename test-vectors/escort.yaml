@@ -1,16 +1,16 @@
 # Escort Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, Max 4, and Max 3 test vectors.
 # Every frame below was captured from a real detector. None are made up.
-# source: where the bytes came from. Times are UTC on 2026-12-13 unless marked.
+# source: where the bytes came from. Times are UTC unless marked.
 #   snoop = Android HCI log of the official app talking to the detector
-#   ci-devtrace = a third-party iPhone client's diagnostic log of our own Redline Ci 360c on 2026-12-14.
-#   ci-devtrace 2026-12-15 = three more logs from that client on 2026-12-15.
+#   ci-devtrace = a third-party iPhone client's diagnostic log of our own Redline Ci 360c.
+#   The same label also covers three more logs from that client.
 #   Its times are local (UTC-8) as written in the log.
 # Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
 # Non-F5 notifications from the Max 4 are left out too. Their meaning is open.
-# MaxCam 360c frames: from the official app connecting and reading on 2026-12-14 (no setting writes).
-# Max 360 Mk II frames: the official app, firmware 2.066X4.1965, 2026-12-16.
-# Max 3 frames: the official app, firmware 2.038V1.024, 2026-12-16. Owner settings, not factory.
-# Max 360c frames: the official app, firmware 1.032K3.000N3.008, 2026-12-16. Owner settings, not factory.
+# MaxCam 360c frames: from the official app connecting and reading (no setting writes).
+# Max 360 Mk II frames: the official app, firmware 2.066X4.1965.
+# Max 3 frames: the official app, firmware 2.038V1.024. Owner settings, not factory.
+# Max 360c frames: the official app, firmware 1.032K3.000N3.008. Owner settings, not factory.
 # expect: fields the decoder in clients/escort/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
 brand: escort
@@ -283,7 +283,7 @@ frames:
     hex: "F5 05 AE 02 00 00 01"
     expect: {type: k_filter_range, id: "02", range: [0, 0, 1]}
 
-  # ---- Redline Ci 360c, 2026-12-14
+  # ---- Redline Ci 360c
   - name: laser, real LTI TruSpeed S, r1 08
     model: Redline Ci 360c
     source: ci-devtrace
@@ -370,20 +370,20 @@ frames:
     expect: {type: band_block, block: "03 02 3A 79 06 02", bits: {x: true, k: true, multaradar: 6, mesta_fusion: true}}
   - {name: supported band mask, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 07 8F 0F 02 7F 7F 06 02", expect: {type: band_mask, block: "0F 02 7F 7F 06 02"}}
 
-  # ---- Redline Ci 360c, 2026-12-15
+  # ---- Redline Ci 360c
   - name: two live X records and a K locked out
     model: Redline Ci 360c
-    source: ci-devtrace 2026-12-15
+    source: ci-devtrace
     hex: "F5 10 A9 0F 52 20 23 00 1D 52 20 20 00 6E 3C 09 00 0A"
     expect:
       type: alerts
       alerts: [{band: X, mhz: 10511, arrow: 1, front: 3, rear: 0, bit5: true}, {band: X, mhz: 10525, arrow: 1, front: 0, rear: 0, bit5: true}, {band: K, mhz: 24174, arrow: 0, front: 0, rear: 10, bit5: false}]
   - name: muted by its own button
     model: Redline Ci 360c
-    source: ci-devtrace 2026-12-15
+    source: ci-devtrace
     hex: "F5 02 99 0F"
     expect: {type: status, status: 15, muted: true}
-  - {name: keypad push, sensitivity 00, model: Redline Ci 360c, source: ci-devtrace 2026-12-15, hex: "F5 03 8A 01 00", expect: {type: settings, settings: {"01": 0}}}
+  - {name: keypad push, sensitivity 00, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 8A 01 00", expect: {type: settings, settings: {"01": 0}}}
 
   # ---- replies whose meaning is open
   - name: 85 after the login
@@ -397,534 +397,534 @@ frames:
     hex: "F5 02 AB 00"
     expect: {type: other, data: "00"}
 
-  # ---- Max 360 Mk II, official app, firmware 2.066X4.1965, 2026-12-16
+  # ---- Max 360 Mk II, official app, firmware 2.066X4.1965
   - name: factory settings dump
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01 10 01 13 14 14 46 15 00 16 03 17 01 1A 01 1C 01 23 01"
     expect: {type: settings, settings: {"01": 0, "02": 4, "04": 10, "06": 4, "0D": 4, "13": 20, "14": 70, "16": 3, "1B": 1, "23": 1}}
   - name: factory band block
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 23 02 12 79 00 00"
     expect: {type: band_block, block: "23 02 12 79 00 00"}
   - name: model string
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 0F 95 00 4D 41 58 20 33 36 30 20 4D 4B 49 49 00"
     expect: {type: model, family: 0}
   - name: version string
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 0E 92 40 32 2E 30 36 36 58 34 2E 31 39 36 35"
     expect: {type: version, version: "2.066X4.1965"}
   - name: Ka, arrow 2, front 31, rear 31
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 73 0E 32 5F 1F"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34675, arrow: 2, front: 31, rear: 31}]}
   - name: Ka, arrow 0, r4 bit 5 set
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 73 0E 32 1F 3E"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34675, arrow: 0, front: 31, rear: 62}]}
   - name: laser, no gun ID
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 00 00 38 5F 20"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 0, laser_r1: 0, arrow: 2, front: 31, rear: 32}]}
   - name: lockout refused with no GPS fix
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 84 01"
     expect: {type: other, data: "01"}
   - name: mute echo
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 9E 01"
     expect: {type: mute_echo, muted: true}
   - name: unmute echo, ignored by the detector
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 9E 00"
     expect: {type: mute_echo, muted: false}
   - name: status muted
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 99 07"
     expect: {type: status, status: 7, muted: true}
   - name: Ka-Band Narrow 7 on (b2 bit 6)
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 23 02 52 79 00 00"
     expect: {type: band_block, block: "23 02 52 79 00 00", bits: {ka_narrow: [2, 5, 7, 8]}}
   - name: Ka-Band Narrow 10 on (b3 bit 2)
     model: Max 360 Mk II
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 23 02 12 7D 00 00"
     expect: {type: band_block, block: "23 02 12 7D 00 00", bits: {ka_narrow: [2, 5, 8, 10]}}
 
-  # ---- Max 3, official app, firmware 2.038V1.024, 2026-12-16
+  # ---- Max 3, official app, firmware 2.038V1.024
   - name: settings dump, 18 pairs, owner state
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 25 8A 01 00 02 02 04 00 06 02 07 03 08 00 09 03 0A 00 0D 00 0E 00 0F 01 10 01 13 23 14 00 15 00 16 03 17 01 1A 01"
     expect: {type: settings, settings: {"01": 0, "02": 2, "06": 2, "07": 3, "08": 0, "09": 3, "0D": 0, "13": 35, "16": 3}}
   - name: audio tones allowed, no Standard Plus
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 04 8B 08 00 02"
     expect: {type: setting_info, setting: "08", allowed: [0, 2]}
   - name: meter mode allowed, four values
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 8B 06 00 02 01 03"
     expect: {type: setting_info, setting: "06", allowed: [0, 2, 1, 3]}
   - name: supported band mask, RDR added and Ka Narrow 10 missing
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8F 2F 03 7F 7B 06 02"
     expect: {type: band_mask, block: "2F 03 7F 7B 06 02"}
   - name: no K filter group
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 F0 D1"
     expect: {type: unsupported, request: D1}
   - name: model string
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 08 95 00 4D 41 58 20 33 00"
     expect: {type: model, family: 0, name: "MAX 3"}
   - name: version string, no 00
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 0D 92 40 32 2E 30 33 38 56 31 2E 30 32 34"
     expect: {type: version, version: "2.038V1.024"}
   - name: owner band block
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 02 7A 39 00 00"
     expect: {type: band_block, block: "22 02 7A 39 00 00", bits: {x: false, k: true, laser: true, rdr: false, ka_narrow: [2, 4, 5, 6, 7, 8]}}
   - name: RDR on (b1 bit 0)
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 03 7A 39 00 00"
     expect: {type: band_block, block: "22 03 7A 39 00 00", bits: {rdr: true, tsr: true}}
   - name: Ka-Band Narrow 9 on (b3 bit 1)
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 02 7A 3B 00 00"
     expect: {type: band_block, block: "22 02 7A 3B 00 00", bits: {ka_narrow: [2, 4, 5, 6, 7, 8, 9]}}
   - name: owner markers
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 03 97 03 01"
     expect: {type: markers, m1: 3, m2: 1}
   - name: two Ka records in one frame
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 09 82 0A 0F 32 12 73 0E 32 0E"
     expect: {type: alerts, form: short, alerts: [{band: Ka, mhz: 34698, strength: 18}, {band: Ka, mhz: 34675, strength: 14}]}
   - name: Ka, strength 31
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 05 82 74 0E 32 1F"
     expect: {type: alerts, form: short, alerts: [{band: Ka, mhz: 34676, strength: 31}]}
   - name: K
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 05 82 58 3C 29 0E"
     expect: {type: alerts, form: short, alerts: [{band: K, mhz: 24152, strength: 14}]}
   - name: laser, first record
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 05 82 00 00 38 1F"
     expect: {type: alerts, form: short, alerts: [{band: Laser, laser_r0: 0, strength: 31}]}
   - name: laser record, 7F 01 (still laser, not a gun ID)
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 05 82 7F 01 38 1F"
     expect: {type: alerts, form: short, alerts: [{band: Laser, strength: 31}]}
   - name: laser, fading record from an LTI 20/20, second run, 00 00 and no gun ID
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 05 82 00 00 38 1A"
     expect: {type: alerts, form: short, alerts: [{band: Laser, laser_r0: 0, strength: 26}]}
   - name: all clear
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 01 82"
     expect: {type: alerts, form: short, alerts: []}
   - name: mute echo
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 9E 01"
     expect: {type: mute_echo, muted: true}
   - name: unmute echo, ignored by the detector
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 9E 00"
     expect: {type: mute_echo, muted: false}
   - name: status muted
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 99 07"
     expect: {type: status, status: 7, muted: true}
   - name: status normal
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 99 03"
     expect: {type: status, status: 3, muted: false}
   - name: combined status pushed on mute
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 99 07 82 74 0E 32 1F"
     expect: {type: status, status: 7, muted: true, form: short, alerts: [{band: Ka, mhz: 34676, strength: 31}]}
   - name: button press
     model: Max 3
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 80 01"
     expect: {type: button, value: 1}
 
 # Notifications as they arrived, to test reassembly.
-  # ---- Max 360c, official app, firmware 1.032K3.000N3.008, 2026-12-16. Owner settings, not factory.
+  # ---- Max 360c, official app, firmware 1.032K3.000N3.008. Owner settings, not factory.
   - name: settings dump, 22 pairs, owner state
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 2D 8A 01 00 02 03 04 00 06 07 1B 02 07 03 08 03 09 03 0A 00 0D 04 0E 00 0F 01 10 01 13 23 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01 2A 01"
     expect: {type: settings, settings: {"01": 0, "02": 3, "06": 7, "0D": 4, "13": 35, "1B": 2, "2A": 1}}
   - name: one-pair sensitivity push with no phone write
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 03 8A 01 06"
     expect: {type: settings, settings: {"01": 6}}
   - name: K Notch Filter Off echoed
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 03 8A 2A 00"
     expect: {type: settings, settings: {"2A": 0}}
   - name: meter mode allowed, no 02
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 09 8B 06 00 04 05 06 07 08 03"
     expect: {type: setting_info, setting: "06", allowed: [0, 4, 5, 6, 7, 8, 3]}
   - name: supported band mask, no POP, one MultaRadar bit, no b5
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8F 27 02 7F 7F 02 00"
     expect: {type: band_mask, block: "27 02 7F 7F 02 00"}
   - name: no K filter group
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 F0 D1"
     expect: {type: unsupported, request: D1}
   - name: model string
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 0B 95 00 4D 61 78 20 33 36 30 63 00"
     expect: {type: model, family: 0, name: "Max 360c"}
   - name: version string, no 00
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 13 92 40 31 2E 30 33 32 4B 33 2E 30 30 30 4E 33 2E 30 30 38"
     expect: {type: version, version: "1.032K3.000N3.008"}
   - name: band block at connect
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 20 00 7A 01 00 00"
     expect: {type: band_block, block: "20 00 7A 01 00 00", bits: {x: false, k: false, laser: true, rdr: false}}
   - name: owner band block
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 00 7A 79 00 00"
     expect: {type: band_block, block: "22 00 7A 79 00 00", bits: {x: false, k: true, laser: true, tsr: false, ka_narrow: [2, 4, 5, 6, 7, 8]}}
   - name: Ka-Band Narrow 7 off (b2 bit 6)
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 00 3A 79 00 00"
     expect: {type: band_block, block: "22 00 3A 79 00 00", bits: {ka_narrow: [2, 4, 5, 6, 8]}}
   - name: Ka-Band Narrow 10 on (b3 bit 2)
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 00 7A 7D 00 00"
     expect: {type: band_block, block: "22 00 7A 7D 00 00", bits: {ka_narrow: [2, 4, 5, 6, 7, 8, 10]}}
   - name: MultaRadar CD on
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 07 8C 22 00 7A 79 02 00"
     expect: {type: band_block, block: "22 00 7A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: owner markers
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 03 97 03 01"
     expect: {type: markers, m1: 3, m2: 1}
   - name: Ka, arrow 2, front 31, rear 31
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 74 0E 32 5F 1F"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34676, arrow: 2, front: 31, rear: 31}]}
   - name: Ka, arrow 0, first records of an alert
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 74 0E 32 1B 1F"
     expect: {type: alerts, form: long, alerts: [{band: Ka, mhz: 34676, arrow: 0, front: 27, rear: 31}]}
   - name: K 24114 MHz, arrow 2
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 32 3C 29 5F 1F"
     expect: {type: alerts, form: long, alerts: [{band: K, mhz: 24114, arrow: 2, front: 31, rear: 31}]}
   - name: K 24150 MHz, arrow 2
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 56 3C 29 5B 1F"
     expect: {type: alerts, form: long, alerts: [{band: K, mhz: 24150, arrow: 2, front: 27, rear: 31}]}
   - name: K, last record of the fade
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 56 3C 29 40 00"
     expect: {type: alerts, form: long, alerts: [{band: K, mhz: 24150, arrow: 2, front: 0, rear: 0}]}
   - name: status and a K record in one frame
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 08 99 03 A9 56 3C 29 59 1F"
     expect: {type: status, status: 3, muted: false, form: long, alerts: [{band: K, mhz: 24150, arrow: 2, front: 25, rear: 31}]}
   - name: laser, no gun ID, fixed arrow 2
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 00 00 38 5F 20"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 0, laser_r1: 0, arrow: 2, front: 31, rear: 32}]}
   - name: laser, fading record
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 06 A9 00 00 38 44 20"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 0, laser_r1: 0, arrow: 2, front: 4, rear: 32}]}
   - name: all clear
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 01 A9"
     expect: {type: alerts, form: long, alerts: []}
   - name: idle combined status, no alerts
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 03 99 03 A9"
     expect: {type: status, status: 3, muted: false, form: long, alerts: []}
   - name: mute echo
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 9E 01"
     expect: {type: mute_echo, muted: true}
   - name: unmute echo, ignored by the detector
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 9E 00"
     expect: {type: mute_echo, muted: false}
   - name: status muted
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 99 07"
     expect: {type: status, status: 7, muted: true}
   - name: button press
     model: Max 360c
-    source: snoop (2026-12-16)
+    source: snoop
     hex: "F5 02 80 01"
     expect: {type: button, value: 1}
-  # ---- Max 360c Mk II settings sweep in the official app, 2026-12-14 (local time, UTC-8)
+  # ---- Max 360c Mk II settings sweep in the official app (local time, UTC-8)
   - name: over speed limit alert 25 Over confirmed
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 1C 07"
     expect: {type: settings, settings: {"1C": 7}}
   - name: meter mode Expert Meter / Threat Display Front/Rear confirmed
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 06 08"
     expect: {type: settings, settings: {"06": 8}}
   - name: marker bits after Air Patrol on
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 97 1B 21"
     expect: {type: markers, m1: 27, m2: 33}
   - name: marker bits after Other off
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 97 0B 01"
     expect: {type: markers, m1: 11, m2: 1}
   - name: Ka Notch on confirmed
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 AC 06 01"
     expect: {type: k_filters, values: {"06": 1}}
   - name: band block, Ka-Band SuperWide on, Narrow bits kept
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 26 02 12 79 00 00"
     expect: {type: band_block, block: "26 02 12 79 00 00", bits: {ka_superwide: true, k: true, laser: true, ka_narrow: [2, 5, 8]}}
   - name: band block, TSR off
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 00 12 79 00 00"
     expect: {type: band_block, block: "22 00 12 79 00 00", bits: {tsr: false, ka_superwide: false}}
   - name: band block, Ka-Band Narrow 6 on
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 32 79 00 00"
     expect: {type: band_block, block: "22 02 32 79 00 00", bits: {ka_narrow: [2, 5, 6, 8]}}
   - name: band block, MultaRadar CD on
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 12 79 02 00"
     expect: {type: band_block, block: "22 02 12 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: band block, MultaRadar CT on
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 12 79 04 00"
     expect: {type: band_block, block: "22 02 12 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
   - name: band block, Mesta Fusion on
     model: Max 360c Mk II
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 12 79 00 02"
     expect: {type: band_block, block: "22 02 12 79 00 02", bits: {mesta_fusion: true}}
-  # ---- Redline 360c recheck and Max 4 second sweep in the official app, 2026-12-14 (local time, UTC-8)
+  # ---- Redline 360c recheck and Max 4 second sweep in the official app (local time, UTC-8)
   - name: band block, K-Band off (as read before the recheck)
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 20 02 3A 79 00 00"
     expect: {type: band_block, block: "20 02 3A 79 00 00", bits: {k: false, x: false, laser: true, tsr: true, ka_narrow: [2, 4, 5, 6, 8], k_narrow: [1, 2, 3, 4]}}
   - name: band block, K-Band on
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 00 00"
     expect: {type: band_block, block: "22 02 3A 79 00 00", bits: {k: true}}
   - name: band block, MultaRadar CD on
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 02 00"
     expect: {type: band_block, block: "22 02 3A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: band block, MultaRadar CT on
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 04 00"
     expect: {type: band_block, block: "22 02 3A 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
   - name: band block, Mesta Fusion on
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 00 02"
     expect: {type: band_block, block: "22 02 3A 79 00 02", bits: {mesta_fusion: true}}
   - name: Ka Notch on confirmed
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 AC 06 01"
     expect: {type: k_filters, values: {"06": 1}}
   - name: Display Actual Speed off confirmed
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 17 00"
     expect: {type: settings, settings: {"17": 0}}
   - name: Shifts Shift 4 Seconds confirmed
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 09 03"
     expect: {type: settings, settings: {"09": 3}}
   - name: Over Speed Limit Alert 25 Over confirmed
     model: Redline 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 1C 07"
     expect: {type: settings, settings: {"1C": 7}}
   - name: band block, Ka-Band SuperWide on, Narrow bits kept
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 26 02 3A 79 00 00"
     expect: {type: band_block, block: "26 02 3A 79 00 00", bits: {ka_superwide: true, ka_narrow: [2, 4, 5, 6, 8]}}
   - name: band block, Ka-Band Narrow 1 on
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3B 79 00 00"
     expect: {type: band_block, block: "22 02 3B 79 00 00", bits: {ka_narrow: [1, 2, 4, 5, 6, 8]}}
   - name: band block, MultaRadar CD on
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 02 00"
     expect: {type: band_block, block: "22 02 3A 79 02 00", bits: {multaradar_cd: true, multaradar_ct: false}}
   - name: band block, MultaRadar CT on
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 04 00"
     expect: {type: band_block, block: "22 02 3A 79 04 00", bits: {multaradar_cd: false, multaradar_ct: true}}
   - name: band block, Mesta Fusion on
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 07 8C 22 02 3A 79 00 02"
     expect: {type: band_block, block: "22 02 3A 79 00 02", bits: {mesta_fusion: true}}
   - name: K Notch Filter off confirmed
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 2A 00"
     expect: {type: settings, settings: {"2A": 0}}
   - name: Meter Mode Expert Meter / Threat Display confirmed
     model: Max 4
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 8A 06 01"
     expect: {type: settings, settings: {"06": 1}}
 
-  # ---- MaxCam 360c, official app connect and reads, 2026-12-14 (local time, UTC-8). Not swept
+  # ---- MaxCam 360c, official app connect and reads (local time, UTC-8). Not swept
   - name: model reply
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 15 95 00 45 53 43 4F 52 54 20 4D 41 58 63 61 6D 20 33 36 30 63 00"
     expect: {type: model, family: 0, name: ESCORT MAXcam 360c}
   - name: version reply
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 18 92 40 45 53 43 4F 52 54 20 4D 41 58 63 61 6D 20 33 36 30 63 52 32 33 00"
     expect: {type: version, version: ESCORT MAXcam 360cR23}
   - name: all settings, 21 pairs
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 2B 8A 01 00 02 04 04 00 06 06 07 03 08 03 09 04 0A 00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 03 17 01 1A 01 1B 01 1C 00 23 00"
     expect: {type: settings, settings: {"01": 0, "02": 4, "06": 6, "16": 3, "1C": 0, "23": 0}}
   - name: meter mode allowed values, no 05 or 07
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 08 8B 06 00 04 02 06 08 03"
     expect: {type: setting_info, setting: "06", allowed: [0, 4, 2, 6, 8, 3]}
   - name: interface mode allowed values
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 04 8B 23 00 01"
     expect: {type: setting_info, setting: "23", allowed: [0, 1]}
   - name: cruise alert range
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 05 8B 13 14 A0 05"
     expect: {type: setting_info, setting: "13", allowed: [20, 160, 5]}
   - name: band block, five bytes
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 06 8C 22 02 3A 39 00"
     expect: {type: band_block, block: "22 02 3A 39 00"}
   - name: supported band mask, five bytes
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 06 8F 27 02 7F 7F 06"
     expect: {type: band_mask, block: "27 02 7F 7F 06"}
   - name: marker bits
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 97 1B 01"
     expect: {type: markers, m1: 27, m2: 1}
   - name: supported marker mask
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 03 9B 1B 21"
     expect: {type: marker_mask, m1: 27, m2: 33}
   - name: K filter values
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 09 AC 02 01 03 01 05 01 06 00"
     expect: {type: k_filters, values: {"02": 1, "03": 1, "05": 1, "06": 0}}
   - name: K filter range, Ka Notch
     model: MaxCam 360c
-    source: snoop (2026-12-14)
+    source: snoop
     hex: "F5 05 AE 06 00 00 01"
     expect: {type: k_filter_range, id: "06", range: [0, 0, 1]}
 
@@ -981,9 +981,9 @@ client_frames:
   - {name: login state, model: Redline 360c, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
   - {name: login state, model: Max 4, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
   - {name: login state, model: Max 360c Mk II, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
-  - {name: login state, model: MaxCam 360c, source: snoop (2026-12-14), hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
-  - {name: read all K filters, model: MaxCam 360c, source: snoop (2026-12-14), hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
-  - {name: read one K filter range, model: MaxCam 360c, source: snoop (2026-12-14), hex: "F5 02 D3 06", cmd: "D3", data: ["06"]}
+  - {name: login state, model: MaxCam 360c, source: snoop, hex: "F5 02 A5 00", cmd: "A5", data: ["00"]}
+  - {name: read all K filters, model: MaxCam 360c, source: snoop, hex: "F5 02 D1 00", cmd: "D1", data: ["00"]}
+  - {name: read one K filter range, model: MaxCam 360c, source: snoop, hex: "F5 02 D3 06", cmd: "D3", data: ["06"]}
   - {name: read all settings, model: Redline 360c, source: snoop, hex: "F5 02 84 00", cmd: "84", data: ["00"]}
   - {name: setting info request, model: Redline 360c, source: snoop, hex: "F5 02 82 01", cmd: "82", data: ["01"]}
   - {name: display color Green, model: Redline 360c, source: snoop, hex: "F5 03 83 16 02", cmd: "83", data: ["16", "02"]}
@@ -1002,25 +1002,25 @@ client_frames:
   - {name: speed limit 35 mph, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 A9 23 00", cmd: "A9", data: ["23", "00"]}
   - {name: speed limit 30 mph, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 A9 1E 00", cmd: "A9", data: ["1E", "00"]}
   - {name: no speed limit, model: Redline Ci 360c, source: ci-devtrace, hex: "F5 03 A9 00 00", cmd: "A9", data: ["00", "00"]}
-  - {name: cruise alert on as the official app sends it (20 mph), model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
-  - {name: cruise alert step down as the official app sends it (turns it off), model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
-  - {name: Ka Notch on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
-  - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
-  - {name: lock out, refused with no GPS fix, model: Max 360 Mk II, source: snoop (2026-12-16), hex: "F5 01 80", cmd: "80", data: []}
-  - {name: Ka-Band Narrow 10 on, model: Max 360 Mk II, source: snoop (2026-12-16), hex: "F5 07 85 23 02 12 7D 00 00", cmd: "85", data: ["23", "02", "12", "7D", "00", "00"]}
-  - {name: RDR on, model: Max 3, source: snoop (2026-12-16), hex: "F5 07 85 22 03 7A 39 00 00", cmd: "85", data: ["22", "03", "7A", "39", "00", "00"]}
-  - {name: Ka-Band Narrow 9 on, model: Max 3, source: snoop (2026-12-16), hex: "F5 07 85 22 02 7A 3B 00 00", cmd: "85", data: ["22", "02", "7A", "3B", "00", "00"]}
-  - {name: Air Patrol marker on, model: Max 3, source: snoop (2026-12-16), hex: "F5 03 93 03 21", cmd: "93", data: ["03", "21"]}
-  - {name: mute from the app, model: Max 3, source: snoop (2026-12-16), hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
-  - {name: K Notch Filter off, model: Max 360c, source: snoop (2026-12-16), hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
-  - {name: Ka-Band Narrow 10 on, model: Max 360c, source: snoop (2026-12-16), hex: "F5 07 85 22 00 7A 7D 00 00", cmd: "85", data: ["22", "00", "7A", "7D", "00", "00"]}
-  - {name: MultaRadar CD on, model: Max 360c, source: snoop (2026-12-16), hex: "F5 07 85 22 00 7A 79 02 00", cmd: "85", data: ["22", "00", "7A", "79", "02", "00"]}
-  - {name: mute from the app, model: Max 360c, source: snoop (2026-12-16), hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
-  - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop (2026-12-14), hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
-  - {name: "K-Band on, the tap the app did not show", model: Redline 360c, source: snoop (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 00", cmd: "85", data: ["22", "02", "3A", "79", "00", "00"]}
-  - {name: Mesta Fusion on, model: Redline 360c, source: snoop (2026-12-14), hex: "F5 07 85 22 02 3A 79 00 02", cmd: "85", data: ["22", "02", "3A", "79", "00", "02"]}
-  - {name: Ka Notch on, model: Redline 360c, source: snoop (2026-12-14), hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
-  - {name: K Notch Filter off, model: Max 4, source: snoop (2026-12-14), hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
-  - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop (2026-12-14), hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
-  - {name: lock out the alert on screen, model: Redline 360c, source: snoop (2026-12-15, phone local time), hex: "F5 01 80", cmd: "80", data: []}
-  - {name: unlock it, model: Redline 360c, source: snoop (2026-12-15, phone local time), hex: "F5 01 81", cmd: "81", data: []}
+  - {name: cruise alert on as the official app sends it (20 mph), model: Max 360c Mk II, source: snoop, hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
+  - {name: cruise alert step down as the official app sends it (turns it off), model: Max 360c Mk II, source: snoop, hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
+  - {name: Ka Notch on, model: Max 360c Mk II, source: snoop, hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
+  - {name: Air Patrol marker on, model: Max 360c Mk II, source: snoop, hex: "F5 03 93 1B 21", cmd: "93", data: ["1B", "21"]}
+  - {name: lock out, refused with no GPS fix, model: Max 360 Mk II, source: snoop, hex: "F5 01 80", cmd: "80", data: []}
+  - {name: Ka-Band Narrow 10 on, model: Max 360 Mk II, source: snoop, hex: "F5 07 85 23 02 12 7D 00 00", cmd: "85", data: ["23", "02", "12", "7D", "00", "00"]}
+  - {name: RDR on, model: Max 3, source: snoop, hex: "F5 07 85 22 03 7A 39 00 00", cmd: "85", data: ["22", "03", "7A", "39", "00", "00"]}
+  - {name: Ka-Band Narrow 9 on, model: Max 3, source: snoop, hex: "F5 07 85 22 02 7A 3B 00 00", cmd: "85", data: ["22", "02", "7A", "3B", "00", "00"]}
+  - {name: Air Patrol marker on, model: Max 3, source: snoop, hex: "F5 03 93 03 21", cmd: "93", data: ["03", "21"]}
+  - {name: mute from the app, model: Max 3, source: snoop, hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
+  - {name: K Notch Filter off, model: Max 360c, source: snoop, hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
+  - {name: Ka-Band Narrow 10 on, model: Max 360c, source: snoop, hex: "F5 07 85 22 00 7A 7D 00 00", cmd: "85", data: ["22", "00", "7A", "7D", "00", "00"]}
+  - {name: MultaRadar CD on, model: Max 360c, source: snoop, hex: "F5 07 85 22 00 7A 79 02 00", cmd: "85", data: ["22", "00", "7A", "79", "02", "00"]}
+  - {name: mute from the app, model: Max 360c, source: snoop, hex: "F5 02 9E 01", cmd: "9E", data: ["01"]}
+  - {name: Ka-Band SuperWide on, model: Max 360c Mk II, source: snoop, hex: "F5 07 85 26 02 12 79 00 00", cmd: "85", data: ["26", "02", "12", "79", "00", "00"]}
+  - {name: "K-Band on, the tap the app did not show", model: Redline 360c, source: snoop, hex: "F5 07 85 22 02 3A 79 00 00", cmd: "85", data: ["22", "02", "3A", "79", "00", "00"]}
+  - {name: Mesta Fusion on, model: Redline 360c, source: snoop, hex: "F5 07 85 22 02 3A 79 00 02", cmd: "85", data: ["22", "02", "3A", "79", "00", "02"]}
+  - {name: Ka Notch on, model: Redline 360c, source: snoop, hex: "F5 03 D0 06 01", cmd: "D0", data: ["06", "01"]}
+  - {name: K Notch Filter off, model: Max 4, source: snoop, hex: "F5 03 83 2A 00", cmd: "83", data: ["2A", "00"]}
+  - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop, hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
+  - {name: lock out the alert on screen, model: Redline 360c, source: snoop (phone local time), hex: "F5 01 80", cmd: "80", data: []}
+  - {name: unlock it, model: Redline 360c, source: snoop (phone local time), hex: "F5 01 81", cmd: "81", data: []}

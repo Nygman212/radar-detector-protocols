@@ -168,7 +168,7 @@ SETTINGS1_R8W = {
     192: ("laser_rx_mode_tone", "tone"),
     196: ("auto_mute_alert_level", None),  # 0 Off
     197: ("alert_temporary_volume", ON_OFF),
-    # Written on the R8W in the 2026-12-15 re-sweep (question 105).
+    # Written on the R8W in the re-sweep (question 105).
     5: ("auto_city_mode_speed", None),  # in the current speed unit
     15: ("x_band", ON_OFF), 16: ("k_band", ON_OFF), 17: ("ka_band", ON_OFF),
     28: ("k_pop", ON_OFF), 29: ("mrcd", ON_OFF), 30: ("gatso", ON_OFF), 31: ("ka_pop", ON_OFF),
@@ -181,7 +181,7 @@ SETTINGS1_R8W = {
 
 # Settings 1 byte offset -> (name, value labels) on the R4 (UI firmware 143). Every entry was
 # written by the official app with BTreqSETC and seen to change this byte in the Settings 1
-# notification that followed (2026-12-14). Labels are the app's, so Priority differs from the R8W.
+# notification that followed. Labels are the app's, so Priority differs from the R8W.
 SETTINGS1_R4 = {
     off: SETTINGS1_R8W[off] for off in (
         1, 7, 8, 9, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 37, 38, 39, 40, 41, 42, 43, 44,

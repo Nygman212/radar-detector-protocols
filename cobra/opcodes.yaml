@@ -134,7 +134,7 @@ settings:
   silent_taps: {seen: "three RAD 700i K Low Band Enable taps during an app spinner sent no write. The link and polling stayed up", status: verified}
   rad_700i:
     status: verified
-    names: "official app labels, each confirmed with the 8A echo, unless open (2026-12-13 and 14)"
+    names: "official app labels, each confirmed with the 8A echo, unless open"
     info_reply: "8B <n> <values>, then 8A <n> <v>"
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High, "0A": Extreme}}
