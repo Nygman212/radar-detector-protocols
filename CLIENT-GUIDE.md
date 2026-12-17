@@ -73,7 +73,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Escort Redline 360c | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop and third-party client |
 | Escort MaxCam 360c | Verified | Echoed, effect open | echo in 0.26 to 0.7 s, then `99` muted |
 | Escort Redline Ci 360c, Max 360c Mk II, Max 4 | Not tested | Not tested | |
-| Escort Max 360 Mk II | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop, 2026-12-16 |
+| Escort Max 360 Mk II, Max 3 | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop, 2026-12-16 |
 | Cobra RAD 700i | Verified | Verified | official app snoop |
 | Cobra RAD 490i | Verified | Echoed, effect open | echo in 80 to 130 ms |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |
@@ -188,7 +188,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 - **The R4 and R8 laser records carry no direction.** The R4 gave the same fields whichever jammer head was hit. **Verified**: R4, 3 shots, and R8, 105 of 105 with direction `0`. The R9W does carry one. **Verified**.
 - **Escort short form `82` and Cobra laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
 - **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945, 2026-12-16. Take laser from display data.
-- **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. **Verified**.
+- **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. The Max 3 sends `00 00` for laser and no gun ID. **Verified** with an LTI 20/20 and a ProLaser 3. `7F 01` showed up once, in an alert that began during an app mute (**Inferred** link to the mute, one case). Show plain "Laser".
 - **The DS1 laser record has no gun number.** Field 5 is `00.0000`, where a Uniden puts a gun number. **Verified**: `1,00,LASER,5,0,00.0000,0,1&0&0&0`, 2026-12-16. Show plain "Laser". A client that read it as a Uniden gun ID showed "Laser ID 00".
 - **Take Valentine One radar band and arrows from the `43` row, not from display data.** The display's band bits are the union of every alert: with one K and two Ka rows it lit K and Ka together, and laser added front and rear to rear-only radar rows. **Verified**: Gen1 V3.8945, 2026-12-16.
 - **An empty Valentine One table is the all clear.** Count 0 came at idle, during mode changes, and during laser. **Verified**: Gen1. A client that counted it as an alert drew a bogey count of 0 over the mode letter.
@@ -210,7 +210,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 |---|---|---|
 | Uniden R4, R8 | `RDrespACK`, a full Settings 1, then `RDrptSETC:1` | Verified: 401 of 401 (R4), 329 of 329 (R8) |
 | Uniden R8W | `RDrespACK`, a full Settings 1, then `BTdnSDSTR:1` | Verified: 92 of 92, and 390 of 390 in an earlier sweep |
-| Escort and Cobra | `8A` with the new value, within about half a second | Verified: Max 4 109 of 109, Max 360c Mk II 141, RAD 700i 104 |
+| Escort and Cobra | `8A` with the new value, within about half a second | Verified: Max 4 109 of 109, Max 360c Mk II 141, Max 3 85 of 85, RAD 700i 104 |
 | Escort MaxCam 360c | `8A`, then a full settings dump, `8C`, and `97` | Verified |
 
 - **Accept both Uniden end replies on every model.** **Verified** that the same command gets a different reply per model.

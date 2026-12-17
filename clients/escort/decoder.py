@@ -1,4 +1,4 @@
-"""Decoder for Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, and Max 4 `F5` frames.
+"""Decoder for Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, and Max 3 `F5` frames.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 See escort/PROTOCOL.md for the layouts. Field meanings marked Inferred there are
@@ -27,8 +27,9 @@ CI_LASER_R1 = {
 
 
 def band_block_bits(block):
-    """Band block b0 to b5 as switches. Labels from the Max 4, Max 360c Mk II, and Max 360 Mk II maps.
+    """Band block b0 to b5 as switches. Labels from the Max 4, Max 360c Mk II, Max 360 Mk II, and Max 3 maps.
 
+    rdr is b1 bit 0, a switch only the Max 3 has. What it does is open.
     multaradar is the b4 mask (02 and 04). multaradar_cd is b4 02 and multaradar_ct is b4 04,
     Verified one at a time on the Max 360c Mk II. Which is which on the Ci is open.
     ka_narrow lists the Ka Narrow segments that are on: b2 bits 0 to 6 are 1 to 7, b3 bits 0 to 2 are 8 to 10.
@@ -36,7 +37,8 @@ def band_block_bits(block):
     """
     b = bytes(block)
     out = {"x": bool(b[0] & 0x01), "k": bool(b[0] & 0x02), "ka_superwide": bool(b[0] & 0x04),
-           "pop": bool(b[0] & 0x08), "laser": bool(b[0] & 0x20), "tsr": bool(b[1] & 0x02)}
+           "pop": bool(b[0] & 0x08), "laser": bool(b[0] & 0x20), "tsr": bool(b[1] & 0x02),
+           "rdr": bool(b[1] & 0x01)}  # rdr: b1 bit 0, Max 3 only, Verified there
     if len(b) >= 4:
         out["ka_narrow"] = [i + 1 for i in range(7) if b[2] & (1 << i)] + [i + 8 for i in range(3) if b[3] & (1 << i)]
         out["k_narrow"] = [i + 1 for i in range(4) if b[3] & (0x08 << i)]

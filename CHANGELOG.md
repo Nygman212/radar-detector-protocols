@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.4 (2026-12-16)
+
+The Escort Max 3 (no arrows, firmware `2.038V1.024`, shown as `V 2.038` in the official app) from our own unit and the official Android app, 2026-12-16. It was not listed before. It was swept at the owner's settings, not factory.
+
+- Fixed: the Escort model table's last three columns were under the wrong headers since 0.11.3. The Max 360 Mk II cells sat under Max 4, the Max 4 cells under MaxCam 360c, and the MaxCam 360c cells under Max 360 Mk II. Every cell was checked against the per-model captures and moved back. No byte values changed.
+- Corrected: the Max 360 Mk II's `1.0` is Software Revision (`0x2A28`), not Firmware Revision.
+- Identity and GATT: name `MAX 3`, Device Information `MAX3` and `ESCORT Inc.`, the same three characteristics and TI PnP ID as the Max 360 Mk II, so no pre-login step. LE Legacy pairing. One `A1` per session, no re-challenge. The part of `92` before the letter is the firmware the app shows. Verified.
+- Settings: 18 pairs in the dump. Max 4 numbers for the nine settings the app shows, all written and echoed. No Standard Plus in Audio Tones, no Interface Mode, no K Notch Filter, no K filter group, no arrow or speed limit settings. Verified.
+- Band block: full six-byte map. New RDR switch at b1 bit 0, Ka Narrow 1 to 9 only, and an `8F` mask that matches the app page on both points. Verified. What RDR does is open.
+- Alerts: short form `82`, Ka, K, and laser, with no direction at all. Strength 0 to 31, two Ka records in one frame once. Laser field is `00 00` for both an LTI 20/20 and a ProLaser 3, so no gun ID. `7F 01` showed up in one alert only, one that began during an app mute, so it is linked to the mute (Inferred from one case). An empty `99 03 82` frame came about every 25 s after a Ka alert, trigger Unknown. No combined `99` frame in the first 43 minutes. Verified.
+- Mute: `9E 01` mutes, `9E 00` is echoed and ignored, and the button sends `80 01`. A mute carried over to a lower band alert. Verified for these cases.
+- New questions 172 to 178, and leads on 5 and 35.
+- `README.md`, `COVERAGE.md` (new Escort column, test vector counts brought up to date), `CONCEPTS.md`, `CLIENT-GUIDE.md`, `escort/opcodes.yaml`, 24 new frames and 4 new client frames in `test-vectors/escort.yaml`, and an `rdr` flag in the Escort decoder's band block bits.
+
 ## 0.11.3 (2026-12-16)
 
 The Escort Max 360 Mk II (non-Wi-Fi, model `EM362`, firmware `2.066X4.1965`) from our own unit and the official Android app, 2026-12-16. It was listed as untested.
