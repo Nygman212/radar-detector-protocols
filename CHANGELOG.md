@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.6 (2026-12-16)
+
+The Escort Max 360c (the original Wi-Fi model, name `ESCORT MAX 360c`, model `MAX360C`, firmware `1.032K3.000N3.008`, shown as `V 3.008` in the official app) from our own unit and the official Android app, 2026-12-16. It was listed as untested. It is not the Max 360c Mk II and not the Max 360 Mk II. Swept at the owner's settings, not factory.
+
+- Identity and GATT: `95` reply `Max 360c`, `92` reply with no `00`, Device Information with no PnP ID. The nine detector characteristics have the same UUIDs as the Redline 360c and Max 360c Mk II, but from `...ded` on every handle is one lower. A client must find them by UUID. A read of `...dee` returns ATT error `0x80`, so don't read it. ATT MTU 517. Verified.
+- Pairing and login: pre-login step like the Redline 360c and Max 360c Mk II, bytes withheld. The first account write is refused with ATT error `05`. Pairing was LE Legacy Just Works because the phone didn't ask for Secure Connections, and the detector's own response had the SC bit. Whether it does SC when asked is question 180. Login order matches the Max 360c Mk II. Verified.
+- Settings: 22 pairs in the dump, the Redline 360c's 21 plus `2A` K Notch Filter (`00` Off, `01` On), no K filter group (`D1` gets `F0`), and Meter Mode `06` without `02`. Every setting written from the app and echoed, 171 of 171 counting band and marker writes. A one-pair `8A` can arrive with no phone write, so merge it. Verified.
+- Band block: six bytes, mask `27 02 7F 7F 02 00` (no POP, one MultaRadar bit, no Mesta Fusion), Ka Narrow 1 to 10 verified by label, b3 bits 3 to 6 have no row and are written back as read. Verified.
+- Alerts: `A9` long form. Ka and K came with arrow 2, the rear, in every K record and 53 of 55 Ka records, and every shot was fired from the rear. Front and side were not fired (question 182). The two K frequencies, 24114 and 24150 MHz, came from two different radar guns. Verified as bytes.
+- Laser: `00 00 38 5F 20` for an LTI 20/20 and a ProLaser 3, no gun ID. The record's arrow value is fixed at 2 while the unit lights all arrows, so show laser with no direction. Verified.
+- Mute: `9E 01` mutes, `9E 00` is echoed and ignored, and the button sends `80 01` and then `99 07`. Status returns to `03` about 9 s after the last record. An empty `99 03 A9` came about every 25 s after alerts. Verified.
+- New questions 180 to 182. Question 8 no longer lists the Max 360c.
+- `README.md`, `COVERAGE.md` (new Escort column, test vector counts brought up to date), `CONCEPTS.md`, `CLIENT-GUIDE.md`, `escort/opcodes.yaml`, 28 new frames and 4 new client frames in `test-vectors/escort.yaml`. The Escort client now also refuses `ESCORT MAX 360c`, which needs the withheld pre-login step.
+
 ## 0.11.5 (2026-12-16)
 
 Max 3 text rewritten for client builders. No byte values changed.

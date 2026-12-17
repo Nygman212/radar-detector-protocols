@@ -12,7 +12,7 @@ answers are computed. Pass a module that defines:
 Without it the client stops before connecting, because a session that skips the
 login can leave a detector refusing your client for minutes.
 
-The Redline 360c and Max 360c Mk II also need a pre-login step this repo withholds,
+The Redline 360c, Max 360c, and Max 360c Mk II also need a pre-login step this repo withholds,
 so the client skips them. The link must be bonded first: pair with your OS. On a
 MaxCam 360c, delete the bond and pair again before each connect.
 """
@@ -27,7 +27,7 @@ from bleak import BleakClient, BleakScanner
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decoder as dec  # noqa: E402
 
-NEEDS_PRE_LOGIN = ("REDLINE", "MAX 360c MKII")
+NEEDS_PRE_LOGIN = ("REDLINE", "MAX 360c MKII", "ESCORT MAX 360c")
 
 
 def load_auth(path):

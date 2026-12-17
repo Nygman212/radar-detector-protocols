@@ -1,4 +1,4 @@
-"""Decoder for Escort Redline 360c, Redline Ci 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, and Max 3 `F5` frames.
+"""Decoder for Escort Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, and Max 3 `F5` frames.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 See escort/PROTOCOL.md for the layouts. Field meanings marked Inferred there are
@@ -27,7 +27,7 @@ CI_LASER_R1 = {
 
 
 def band_block_bits(block):
-    """Band block b0 to b5 as switches. Labels from the Max 4, Max 360c Mk II, Max 360 Mk II, and Max 3 maps.
+    """Band block b0 to b5 as switches. Labels from the Max 4, Max 360c, Max 360c Mk II, Max 360 Mk II, and Max 3 maps.
 
     rdr is b1 bit 0, a switch only the Max 3 has. What it does is open.
     multaradar is the b4 mask (02 and 04). multaradar_cd is b4 02 and multaradar_ct is b4 04,
@@ -104,7 +104,7 @@ def decode_short(r):
 
 
 def decode_long(r):
-    """Long form, five bytes. Redline 360c, Max 360c Mk II, and Max 360 Mk II.
+    """Long form, five bytes. Redline 360c, Max 360c, Max 360c Mk II, and Max 360 Mk II.
 
     r3 bits 5 and 6 are the arrow, r3 bits 0 to 4 front strength, r4 rear strength.
     All three are Inferred. bit5 is band byte bit 5. On the Redline Ci 360c it was

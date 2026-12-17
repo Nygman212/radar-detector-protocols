@@ -39,6 +39,7 @@ Pairing makes the keys. Bonding stores them, so the next connect can encrypt wit
 |---|---|---|
 | Escort Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4 | yes | "Just Works" with Secure Connections. Max 360c Mk II uses numeric comparison |
 | Escort Max 360 Mk II, Max 3 | yes | "Just Works" with LE Legacy pairing, no Secure Connections |
+| Escort Max 360c | yes | "Just Works". LE Legacy when the phone didn't ask for Secure Connections, and the detector's own response had the SC bit. Whether it does SC when asked is open |
 | Cobra RAD 700i | yes | as Escort |
 | Cobra RAD 490i | open | the official app logged in with no pairing |
 | Uniden, Radenso DS1 | yes | "Just Works", only while the detector's pairing menu is on |
@@ -141,7 +142,7 @@ Some detectors want proof that the client is an approved app before they'll take
 | | Login | Notes |
 |---|---|---|
 | Escort, Cobra | two-way challenge and response | details below |
-| Escort Redline 360c, Max 360c Mk II | plus a pre-login step | details withheld for now |
+| Escort Redline 360c, Max 360c, Max 360c Mk II | plus a pre-login step | details withheld for now |
 | Uniden, Radenso DS1 | none | the bond is the only gate |
 | Valentine One | none | |
 | ALP laser jammer | a PIN | the ALP sends nothing until it gets one. PIN bytes withheld |
@@ -163,7 +164,7 @@ Both sides challenge each other. The order:
 Brand differences:
 
 - When `A1` arrives depends on the model. The RAD 490i and MaxCam 360c wait for your `A5`. The Max 4 and Redline 360c send it right after their first `A2`, or even before it. Accept `A1` at any point after your `A3`.
-- The Redline 360c and Max 360c Mk II answered `A5` with `F5 02 A3 01` and a new `A1`. Answer it, and `F5 02 A3 00` follows. Verified. That `01` means "not logged in yet" is Inferred.
+- The Redline 360c, Max 360c, and Max 360c Mk II answered `A5` with `F5 02 A3 01` and a new `A1`. Answer it, and `F5 02 A3 00` follows. Verified. That `01` means "not logged in yet" is Inferred.
 - The Max 4 sends a new `A1` about every 7.5 seconds for the whole session. Answer each one.
 - **Always finish the login.** A Redline 360c that saw a session with no login refused the same client for over ten minutes.
 
@@ -182,6 +183,7 @@ Don't trust a write until the detector answers.
 - **Frequencies** are in MHz. Escort and Cobra pack them into 2 + 7 + 7 bits. See the Escort page.
 - **Strength** scales differ by model: 0 to 31, or steps of 6 up to 30.
 - **Direction** is missing on some models. Treat a missing arrow as unknown, never as front.
+- **Laser has no direction on the Escort Max 360c and Max 360 Mk II.** Their laser records carry a fixed arrow value while the unit lights all arrows. Show laser with no arrow.
 
 ## Where to go next
 

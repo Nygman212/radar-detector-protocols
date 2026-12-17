@@ -29,6 +29,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 
 ### Connected isn't ready
 
+- **Find Escort characteristics by UUID, never by handle.** The Max 360c has `...ded` to `...df2` one handle lower than the Redline 360c and Max 360c Mk II. **Verified**: 2026-12-16.
 - **Call a detector connected only once alerts can flow.** An unbonded DS1 accepts the link, refuses the first notify write with ATT error 15 ("Encryption is insufficient"), and drops the link 4 ms later. A client that said "Connected" at link-up flashed Connected four times in 9 s while nothing worked. **Verified**: DS1, a third-party iPhone client, 2026-12-16. Show Connecting until the alert subscription succeeds or the first alert read returns, and show "put the detector in pairing mode" on that error. See [the DS1 page](radenso-ds1/PROTOCOL.md#pairing-and-connecting).
 - **Some detectors drop a request while busy.** The Valentine One Gen1 answered `reqStartAlertData` with `infV1Busy` and never started the alert rows until a later request. **Verified**: V3.8945, 2026-12-16. Resend a start or status request until its reply comes. See [Starting alert data](valentine-one/GEN1.md#starting-alert-data-verified).
 - **Don't hold start-up for a reply a model may never send.** Wait for the replies you need to show alerts, and fetch the rest in the background. **Inferred**: a display that waited for a volume reply risked never finishing on a Gen1, which may not answer it.
@@ -73,7 +74,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Escort Redline 360c | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop and third-party client |
 | Escort MaxCam 360c | Verified | Echoed, effect open | echo in 0.26 to 0.7 s, then `99` muted |
 | Escort Redline Ci 360c, Max 360c Mk II, Max 4 | Not tested | Not tested | |
-| Escort Max 360 Mk II, Max 3 | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop, 2026-12-16 |
+| Escort Max 360 Mk II, Max 3, Max 360c | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop, 2026-12-16 |
 | Cobra RAD 700i | Verified | Verified | official app snoop |
 | Cobra RAD 490i | Verified | Echoed, effect open | echo in 80 to 130 ms |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |
@@ -122,7 +123,7 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 - **`F5 01 80` locks out and `F5 01 81` unlocks.** No reply frame comes. The next alert record shows the result. **Verified**: Redline 360c, official app, 4 of 4. Cobra RAD 700i answers `84 6F` and `86 6F`, Verified.
 - **It acts on the first unlocked record.** With two K signals showing, a lockout changed only the first one. **Verified**: Redline 360c, 1 of 1. So send `80` only when your target is the first unlocked record in the latest frame. **Inferred**: the frame doesn't name a target.
 - **Wait several seconds for the result.** The Redline 360c flipped in the same second, but the Ci's own-button lock flipped 4.22 s after the second press. **Verified**: Ci, 2026-12-15. A 6 s watch window covers both. **Inferred**.
-- **Not tried yet** on the Max 360c Mk II, MaxCam 360c, or Max 4.
+- **Not tried yet** on the Max 360c, Max 360c Mk II, MaxCam 360c, or Max 4.
 
 ### Lockouts made on the detector
 
@@ -187,6 +188,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 - **Uniden laser strength is fixed.** `5` on the R4 (942 of 942) and `8` on the R8 (105 of 105). Don't draw a meter. **Verified**.
 - **The R4 and R8 laser records carry no direction.** The R4 gave the same fields whichever jammer head was hit. **Verified**: R4, 3 shots, and R8, 105 of 105 with direction `0`. The R9W does carry one. **Verified**.
 - **Escort short form `82` and Cobra laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
+- **The Max 360c and Max 360 Mk II laser records carry a fixed arrow value.** Every record said arrow 2 while the unit lit all arrows. Draw no laser direction on those models. **Verified**: Max 360c, LTI 20/20 and ProLaser 3, 2026-12-16.
 - **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945, 2026-12-16. Take laser from display data.
 - **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. The Max 3 sends `00 00` or `7F 01` for laser and never a gun ID. **Verified** with an LTI 20/20 and a ProLaser 3. Show plain "Laser" whatever r0 and r1 hold.
 - **The DS1 laser record has no gun number.** Field 5 is `00.0000`, where a Uniden puts a gun number. **Verified**: `1,00,LASER,5,0,00.0000,0,1&0&0&0`, 2026-12-16. Show plain "Laser". A client that read it as a Uniden gun ID showed "Laser ID 00".
@@ -210,7 +212,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 |---|---|---|
 | Uniden R4, R8 | `RDrespACK`, a full Settings 1, then `RDrptSETC:1` | Verified: 401 of 401 (R4), 329 of 329 (R8) |
 | Uniden R8W | `RDrespACK`, a full Settings 1, then `BTdnSDSTR:1` | Verified: 92 of 92, and 390 of 390 in an earlier sweep |
-| Escort and Cobra | `8A` with the new value, within about half a second | Verified: Max 4 109 of 109, Max 360c Mk II 141, Max 3 85 of 85, RAD 700i 104 |
+| Escort and Cobra | `8A` with the new value, within about half a second | Verified: Max 4 109 of 109, Max 360c Mk II 141, Max 3 85 of 85, Max 360c 171 of 171, RAD 700i 104 |
 | Escort MaxCam 360c | `8A`, then a full settings dump, `8C`, and `97` | Verified |
 
 - **Accept both Uniden end replies on every model.** **Verified** that the same command gets a different reply per model.
