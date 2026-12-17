@@ -1019,7 +1019,7 @@ Detector to phone, about once a second while alerting, and `F5 01 82` when clear
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | 0 | 1 | start | `F5` |
-| 1 | 1 | len | `01` all clear, `05` one record. Several per frame is Inferred |
+| 1 | 1 | len | `01` all clear, `05` one record, `09` two, `0D` three. Verified |
 | 2 | 1 | cmd | `82` |
 | 3 | 1 | r0 | frequency low 7 bits. Laser: `00` |
 | 4 | 1 | r1 | frequency middle 7 bits. Laser: `00` |
@@ -1032,6 +1032,23 @@ F5 05 82 74 0E 32 1E
                32       band: (0x32 & 0x1F) >> 2 = 4, Ka
                   1E    strength 30. Max 4, official app
 ```
+
+Several signals in one frame (Verified, Max 3 and Cobra Road Scout):
+
+```text
+F5 09 82 74 0E 32 1F 56 3C 29 1F
+         74 0E 32 1F             Ka 34676 MHz, strength 31
+                     56 3C 29 1F K 24150 MHz, strength 31. Road Scout, official app
+F5 0D 82 7D 00 38 1F 74 0E 32 1F 56 3C 29 1F
+         7D 00 38 1F                         laser
+                     74 0E 32 1F             Ka 34676 MHz
+                                 56 3C 29 1F K 24150 MHz. Road Scout, official app
+```
+
+- Every frame carries the full list of active signals, not only changes. Replace your list with each frame. Verified.
+- Records come in band order laser, Ka, K, not arrival order. Verified: Road Scout, and the long form on the DualPro 360 and Max 360 Mk II.
+- Two signals in the same band each get a record. Verified: the Max 3 sent two Ka records per frame (34698 and 34675 MHz).
+- A muted list keeps every record. Mute is in status `99`, not in the records. Verified: Road Scout.
 
 More detail and samples under Alert records.
 

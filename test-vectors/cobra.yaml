@@ -1,4 +1,4 @@
-# Cobra RAD 700i, RAD 490i, and RAD 480i test vectors. The DualPro 360 uses the Escort `A9` form and its vectors are in escort.yaml.
+# Cobra RAD 700i, RAD 490i, RAD 480i, and Road Scout test vectors. The DualPro 360 uses the Escort `A9` form and its vectors are in escort.yaml.
 # Every frame below was captured from a real detector. None are made up.
 # source: where the bytes came from. Times are UTC.
 #   snoop = Android HCI log of the official app talking to the detector
@@ -26,6 +26,16 @@ frames:
     source: snoop
     hex: "F5 05 82 59 3C 29 1E"
     expect: {type: alerts, alerts: [{band: K, mhz: 24153, strength: 30, suppressed: false}]}
+  - name: laser, Ka, and K in one frame, band order
+    model: Road Scout
+    source: snoop
+    hex: "F5 0D 82 7D 00 38 1F 74 0E 32 1F 56 3C 29 1F"
+    expect: {type: alerts, alerts: [{band: Laser}, {band: Ka, mhz: 34676, strength: 31}, {band: K, mhz: 24150, strength: 31}]}
+  - name: Ka and K in one frame
+    model: Road Scout
+    source: snoop
+    hex: "F5 09 82 74 0E 32 1F 56 3C 29 1F"
+    expect: {type: alerts, alerts: [{band: Ka, mhz: 34676, strength: 31}, {band: K, mhz: 24150, strength: 31}]}
   - name: laser alert, fixed rate field 128 (not a pulse rate)
     model: RAD 490i
     source: snoop

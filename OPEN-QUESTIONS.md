@@ -17,7 +17,7 @@ A **Lead** is a pointer from a public source (a manual, a support page, a publis
 3. **Status byte bit 3 (`0x08`).** Set in some sessions, clear in others. **How to answer:** log `99` at idle, during an alert, with and without GPS fix, and after a power cycle.
 4. **Why status bit 2 sometimes stays clear after a working mute.** **How to answer:** mute from a third-party client and from the official app on the same alert type, and log `99` and `9E` for both.
 5. **What `AE`, `AD`, `AF`, and `8F` mean.** The official app sends `AE` after alerts end and `AD` near the end of some alerts. **Lead (0.11.4):** on the Max 3, `8F` was `2F 03 7F 7B 06 02`, and its two differences from the Max 4 match the app's Band Settings page (an RDR switch, no Ka Narrow 10), which supports `8F` as the supported band mask. **How to answer:** a capture of the official app with every tap and alert timed, so each frame lines up with an action.
-6. **Several records in one `82` frame.** **How to answer:** two sources at once (for example K and Ka) on a MaxCam 360c, Max 4, or Cobra, logging the `82` frames.
+6. **Answered in 0.11.10.** An `82` frame carries every active signal, one 4-byte record each, in band order laser, Ka, K (`F5 09 82` two, `F5 0D 82` three). Verified on the Max 3 and the Cobra Road Scout. See the Escort page under `82`. Number kept so the others don't shift.
 7. **More than one bonded phone.** **How to answer:** bond two phones, then connect each in turn and note whether the first still works.
 8. **Untested Escort models.** Max 360. The Max 360 Mk II was tested in 0.11.3 and the Max 360c in 0.11.6. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. The Redline Ci 360c was tested in 0.10.0 through a third-party client. Its own questions are under Escort Redline Ci 360c.
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
@@ -145,7 +145,6 @@ The Cobra page gives a real hex example for every message except these. Login by
 
 - **An X record in `82`.** Question 55.
 - **A photo radar record in `82`** (band byte bit 6). Question 45 and shared question 2.
-- **An `82` frame with several records.** Shared question 6.
 - **`80` lockout on the RAD 490i**, and its reply. Question 51.
 
 ## Escort M2 dash cam (not a detector)

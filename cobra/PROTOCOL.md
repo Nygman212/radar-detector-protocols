@@ -773,7 +773,7 @@ Detector to phone, about once a second while alerting, and `F5 01 82` when clear
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | 0 | 1 | start | `F5` |
-| 1 | 1 | len | `01` all clear, `05` one record. Several per frame is Inferred |
+| 1 | 1 | len | `01` all clear, `05` one record, `09` two, `0D` three. Verified |
 | 2 | 1 | cmd | `82` |
 | 3 | 1 | r0 | frequency low 7 bits. Laser: pulse rate low 7 bits on the RAD 700i, fixed `00` on the RAD 490i and RAD 480i |
 | 4 | 1 | r1 | frequency middle 7 bits. Laser: pulse rate high 7 bits on the RAD 700i, fixed `01` on the RAD 490i and RAD 480i |
@@ -822,7 +822,8 @@ F5 01 82                     all clear
 - Strength in steps of 6 (`06` to `1E`) on radar records. On laser the RAD 490i and RAD 480i send a fixed `06`. It is a fixed value, not a reading. Show laser as present or absent on those models. Verified.
 - The frequency reading moves a few MHz between frames for the same source.
 - During a long laser alert the RAD 490i sent short runs of `F5 01 82` (all clear) of up to 4 seconds. Verified. Hold a laser alert for a few seconds before you clear it.
-- No captured example yet: an X record, a photo radar record, or a frame with several records. See `../OPEN-QUESTIONS.md`.
+- Several signals share one frame, in band order laser, Ka, K: `F5 0D 82 7D 00 38 1F 74 0E 32 1F 56 3C 29 1F` is laser, Ka 34676 MHz, and K 24150 MHz together. Verified: Road Scout. Frame layout and rules on the Escort page under `82`.
+- No captured example yet: an X record or a photo radar record. See `../OPEN-QUESTIONS.md`.
 
 ##### Band byte bit 5 (`0x20`)
 

@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.10 (2026-12-17)
+
+Several signals at once on the short `82` alert list.
+
+- `escort/PROTOCOL.md`: `82` frames with two and three records, Verified. Each frame is the full list of active signals in band order laser, Ka, K, and two signals in one band each get a record. Shared question 6 closed.
+- `cobra/PROTOCOL.md`: the same for the Cobra short form, with a laser, Ka, and K frame.
+
 ## 0.11.9 (2026-12-17)
 
 Laser gun tables for the ALP and the TMG.
