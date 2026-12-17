@@ -312,7 +312,7 @@ Fields in an active slot, separated by `,`:
 | field 2 | text | band | `K`, `KA`, `LASER`, and `MRCD` seen. Compare case-insensitively and accept unknown text |
 | field 3 | 1 | bars | strength, 1 to 8. Fixed on laser: always `5` on the R4, always `8` on the R8 (105 records) and the R8W (seen once). Don't draw a meter for laser |
 | field 4 | text | raw | finer signal, up to 202 seen on a strong K. Units open |
-| field 5 | text | frequency | GHz with four decimals. Laser: a gun number, not a name. `1` on every R4 laser record we have. `1` and `2` on the R8, see Laser on the R8 (question 70) |
+| field 5 | text | frequency | GHz with four decimals. Laser: a gun number from 0 to 19, not a name. See Laser gun numbers |
 | field 6 | 1 | direction | `F`, `S`, `R`, or `0` for none |
 | field 7 | 1 | mute | `1` not muted. See Mute state |
 | field 8 | text | jammer | laser slots with jammers only: `0` armed, `-1` receive only. Can be empty. On the R4, laser records with Laser TP On carry it, and its K and Ka records had eight fields |
@@ -350,7 +350,7 @@ More captured slots:
 1,02,LASER,5,0,1,0,1,0&0&0&0              R4, gun number 1, armed and jamming
 1,01,LASER,5,0,1,0,1,0&0&0&0              R4, armed but not jamming, Pulse mode's off phase
 1,01,LASER,5,0,1,0,1,-1&0&0&0             R4, jammers in receive only, not jamming
-1,01,LASER,8,0,2,0,1&0&0&0                R8, no jammers, gun number 2, a Stalker by my notes
+1,01,LASER,8,0,2,0,1&0&0&0                R8, no jammers, gun number 2, a Stalker
 0&0&0&0                                   all clear, four slots
 0&0&0&0&0&0&0&0                           all clear, eight slots (R9W)
 ```
@@ -359,6 +359,38 @@ More captured slots:
 - `X` is Verified on an R9W: `1,00,X,1,...,10.5230,F,1,` (Dukes DevTrace). `MRCD` is Verified on an R8W and an R9W. Likely other band strings: `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.
 - `S` (side) is Verified on an R9W during a passing Ka signal, between `F` and `R` (Dukes DevTrace).
 - All clear arrives about two seconds after the last alert frame. Inferred.
+
+#### Laser gun numbers (Verified)
+
+Field 5 of a LASER record is a whole number from 0 to 19. It indexes one fixed list of laser guns. The same list applies to every model, the R4, R4W, R8, R8W, and R9W. The detector sends the number, never a name. The names below are the ones the official Uniden app shows for each number. The names are Verified. The numbers `1` (LTI 20/20), `2` (Stalker), and `16` (DragonEye Full-Size) are also Verified from a detector.
+
+| Field 5 | Gun |
+|---|---|
+| `0` | Generic Laser |
+| `1` | LTI 20/20 |
+| `2` | Stalker |
+| `3` | RIEGL |
+| `4` | Laser Ally |
+| `5` | Kustom |
+| `6` | Atlanta |
+| `7` | Laveg |
+| `8` | SL700 |
+| `9` | SCS-102 |
+| `10` | TraffiPat |
+| `11` | Truspeed S |
+| `12` | Stealth |
+| `13` | TruCam |
+| `14` | XLR |
+| `15` | DragonEye Compact |
+| `16` | DragonEye Full-Size |
+| `17` | PoliScan |
+| `18` | Traffistar s350 |
+| `19` | Vitronic Poliscan |
+
+- The R4 sent `1` in every laser record. The R8 sent `1` and `2`. The R4W and R9W sent `16`.
+- The app shows nothing for any other value (20 and up, empty, or text). It matches the exact text, so `01` or ` 1` don't match.
+- The app only uses the table to label the alert. Any gun name the detector speaks aloud with Laser Gun ID Voice on comes from the detector, not the phone.
+- **Client guidance.** Match the number against this table and show the name. For anything not in the table, show the raw number. Don't treat an unknown number as an error.
 
 #### Laser on the R4 (Verified, R4)
 
@@ -380,7 +412,7 @@ Our R4 (UI firmware 143) with Uniden laser jammers, from the official Android ap
 - Jammers put back (`BTreqMUTE:3`) during a shot: field 8 went to `0` in the next record and field 1 went back to `02` 0.8 to 1.0 s after that. Seen twice.
 - With Laser TP Off, one shot came in as `1,02,LASER,5,0,1,0,1` for 3 s and the next, about 17 s after the first started, as `1,01,LASER,5,0,1,0,1`, with no field 8. That matches the Pulse timing above, but whether the jammers really jam with Laser TP Off I don't know yet (question 142). Seen once.
 - **Strength is fixed on laser.** Field 3 was `5` and field 4 was `0` in all 942 R4 laser records. The one R8W laser test we have sent `8` (`1,01,LASER,8,0,1,0,1&0&0&0`), seen once, and the R8 sent `8` in all 105 of its laser records (see Laser on the R8). A client shouldn't draw a strength meter for a Uniden laser alert. Show the band, the jammer state, and the mute state instead.
-- **Where the gun comes from.** Field 5 was `1` in all 942 records. No string the R4 sent over Bluetooth carried a gun name. If the R4 shows or speaks a name such as LTI 20/20 with Laser Gun ID On, it doesn't send that name to the phone in anything we've captured. Field 5 is the only gun information. The R8 sent `2` for a different gun, so it is a gun number (see Laser on the R8). Mapping its numbers to guns is question 70.
+- **Where the gun comes from.** Field 5 was `1` in all 942 records. No string the R4 sent over Bluetooth carried a gun name. If the R4 shows or speaks a name such as LTI 20/20 with Laser Gun ID On, it doesn't send that name to the phone in anything we've captured. Field 5 is the only gun information, and it is a gun number. See Laser gun numbers.
 
 ```text
 +0.000        alert  1,02,LASER,5,0,1,0,1,0&0&0&0      Pulse mode, armed (field 8 0), jamming (field 1 02)
@@ -420,7 +452,7 @@ Our R8 (UI firmware 145), Laser TP Off and the laser jammers unplugged, after a 
      LASER                     band
            8                   strength, 8 every time
              0                 raw, 0 every time
-               1               gun number. An LTI 20/20 by my notes
+               1               gun number 1, an LTI 20/20
                  0             no direction
                    1           not muted
                      0&0&0     slots 1 to 3 empty
@@ -431,14 +463,7 @@ Our R8 (UI firmware 145), Laser TP Off and the laser jammers unplugged, after a 
 - Field 6 was `0` in 105 of 105. The R8 sends `F`, `S`, and `R` for radar but no direction for laser. Verified.
 - Eight fields, no field 8, in 105 of 105, the same as the R4 with Laser TP Off. Verified.
 - Field 7 was `1` or `2`. It went to `2` on an app mute and on the R8's own mute button. See Mute on the R8.
-- **Field 5 is a gun number.** It was `1` in 85 records and `2` in 20. In the iPhone log, `1` came while an LTI 20/20 fired (21 records) and `2` while a Stalker fired (20 records), by my notes. The 64 snoop records were all `1`. So the R8 sends a different number for a different gun. Verified. Which gun each number means is Seen once:
-
-| Field 5 | Gun on the R8 | Tag |
-|---|---|---|
-| `1` | LTI 20/20 | Seen once, my notes |
-| `2` | Stalker | Seen once, my notes |
-
-The R4W and R9W sent `16` for a gun nobody noted. The full table is question 70.
+- **Field 5 is a gun number.** The R8 sends `1` for an LTI 20/20 and `2` for a Stalker. Verified. The full table is in Laser gun numbers.
 
 Mute state, field 7:
 

@@ -13,9 +13,9 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 181 frames, 7 streams, 51 client frames |
+| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 198 frames, 7 streams, 51 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
-| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i | 50 frames, 2 streams, 15 client frames |
+| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i, RAD 480i | 65 frames, 2 streams, 16 client frames |
 | Uniden | 19 | 16 | 2 | 1 | all five models | 88 values, 27 commands, 64 setting offsets |
 | Radenso DS1 | 7 | 6 | 1 | 0 | DS1 | 17 values, 7 commands |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
@@ -103,23 +103,24 @@ Not a detector. Clients that look for detectors must filter it out. Camera contr
 
 ## Cobra
 
-Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`.
+Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`. The DualPro 360 follows the Escort 360 models.
 
-| Feature | RAD 700i | RAD 490i |
-|---|---|---|
-| Connect and login | Verified | Verified, official app and third-party client |
-| Services and characteristics | Verified (same as the RAD 490i) | Verified |
-| Alerts | Verified (`82`) | Verified (`82`), Ka, K, laser. X open |
-| Direction | n/a (Inferred) | n/a (Inferred) |
-| Photo radar | Open | Open |
-| Mute | Verified | Verified (echo and status) |
-| Unmute | Verified (`9E 00`) | Echoed. Effect open (auto mute) |
-| Lockout | Verified (needs GPS fix, Inferred) | Open (no GPS, Inferred) |
-| Settings | Verified (all 17, writes) | Verified (all 13 named, writes. Cruise and over speed stepping open) |
-| Band block | Verified (X, K, Ka Super Wide, laser, MultaRadar) | Verified (X, K, Ka Super Wide, laser bits) |
-| Markers (`93`, `97`, `9B`) | Verified (red light camera, speed camera, speed trap) | Verified (red light camera, speed camera, speed trap) |
-| Laser pulse rate | Verified | Verified |
-| Dash cam | n/a | n/a |
+| Feature | RAD 700i | RAD 490i | RAD 480i | DualPro 360 |
+|---|---|---|---|---|
+| Connect and login | Verified | Verified, official app and third-party client | Verified with the official app. Pairing required | Verified with the official app. LE Legacy pairing, no account step |
+| Services and characteristics | Verified (same as the RAD 490i) | Verified | Verified, own handles | Verified, Escort UUIDs under the Cobra service |
+| Alerts | Verified (`82`) | Verified (`82`), Ka, K, laser. X open | Verified (`82`), Ka, K, laser. X open | Verified (`A9`), Ka, K, laser |
+| Direction | n/a (Inferred) | n/a (Inferred) | n/a (Inferred) | Verified for radar (r3). Laser has none |
+| Photo radar | Open | Open | Open | Open |
+| Mute | Verified | Verified (echo and status) | Open | Verified (app mute and button) |
+| Unmute | Verified (`9E 00`) | Echoed. Effect open (auto mute) | Open | Verified none (echoed, ignored) |
+| Lockout | Verified (needs GPS fix, Inferred) | Open (no GPS, Inferred) | Open (no GPS, Inferred) | Open (the app sent no `80` without GPS) |
+| Settings | Verified (all 17, writes) | Verified (all 13 named, writes. Cruise and over speed stepping open) | Verified (all 15, writes) | Verified (all 18, writes) |
+| Band block | Verified (X, K, Ka Super Wide, laser, MultaRadar) | Verified (X, K, Ka Super Wide, laser bits) | Verified (X, K, Ka Super Wide, laser bits) | Verified (5 bytes, Ka Narrow 1 to 10, TSR, MultaRadar CD) |
+| Markers (`93`, `97`, `9B`) | Verified (red light camera, speed camera, speed trap) | Verified (red light camera, speed camera, speed trap) | Verified (adds Other) | Verified (adds Other, red light and speed camera, air patrol) |
+| Laser pulse rate | Verified | Fixed `00 01`, not a pulse rate (Inferred) | Fixed `00 01`, not a pulse rate (Verified) | n/a (`00 00`) |
+| Laser strength | Seen `1E` | Fixed (Verified), show present or absent | Fixed (Verified), show present or absent | Fixed (Verified), show present or absent |
+| Dash cam | n/a | n/a | n/a | n/a |
 
 ## Radenso DS1
 

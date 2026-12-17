@@ -77,6 +77,8 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Escort Max 360 Mk II, Max 3, Max 360c | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop |
 | Cobra RAD 700i | Verified | Verified | official app snoop |
 | Cobra RAD 490i | Verified | Echoed, effect open | echo in 80 to 130 ms |
+| Cobra RAD 480i | Not tested | Not tested | |
+| Cobra DualPro 360 | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |
 | Uniden R4W, R8W, R9W | Verified | Inferred | `BTdnGDEND` |
 | Radenso DS1 | Verified | Verified | field 7. One client got `RDrespACK` and `RDrptMUTE`, another got no reply |
@@ -186,11 +188,13 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 ### Laser
 
 - **Uniden laser strength is fixed.** `5` on the R4 (942 of 942) and `8` on the R8 (105 of 105). Don't draw a meter. **Verified**.
+- **Escort-platform Cobra laser strength is fixed.** The RAD 490i and RAD 480i send `06` and the DualPro 360 sends a fixed strength and arrow in every laser record. Show laser as present or absent, with no meter. **Verified**.
+- **The RAD 490i and RAD 480i laser rate field is a constant.** It reads 128 (`00 01`) whatever the gun's rate, so never show it as a pulse rate. **Verified**: RAD 480i, guns at 125 and 200 pps. **Inferred**: RAD 490i, which has only shown `00 01`. The RAD 700i does send the gun's pulse rate.
 - **The R4 and R8 laser records carry no direction.** The R4 gave the same fields whichever jammer head was hit. **Verified**: R4, and R8, 105 of 105 with direction `0`. The R9W does carry one. **Verified**.
-- **Escort short form `82` and Cobra laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
-- **The Max 360c and Max 360 Mk II laser records carry a fixed arrow value.** Every record said arrow 2 while the unit lit all arrows. Draw no laser direction on those models. **Verified**: Max 360c, LTI 20/20 and ProLaser 3.
+- **Escort short form `82` and Cobra RAD laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
+- **The Max 360c, Max 360 Mk II, and Cobra DualPro 360 laser records carry a fixed arrow value.** Every record said arrow 2 while the unit lit all arrows. Draw no laser direction on those models. **Verified**: Max 360c, LTI 20/20 and ProLaser 3.
 - **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945. Take laser from display data.
-- **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra puts the pulse rate in r0. The Max 3 sends `00 00` or `7F 01` for laser and never a gun ID. **Verified** with an LTI 20/20 and a ProLaser 3. Show plain "Laser" whatever r0 and r1 hold.
+- **Escort laser r0 and r1 aren't a frequency.** The Ci puts a gun ID in r1, and the Cobra RAD 700i puts the pulse rate there. The Max 3 sends `00 00` or `7F 01` for laser and never a gun ID. **Verified** with an LTI 20/20 and a ProLaser 3. Show plain "Laser" whatever r0 and r1 hold.
 - **The DS1 laser record has no gun number.** Field 5 is `00.0000`, where a Uniden puts a gun number. **Verified**: `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Show plain "Laser". A client that read it as a Uniden gun ID showed "Laser ID 00".
 - **Take Valentine One radar band and arrows from the `43` row, not from display data.** The display's band bits are the union of every alert: with one K and two Ka rows it lit K and Ka together, and laser added front and rear to rear-only radar rows. **Verified**: Gen1 V3.8945.
 - **An empty Valentine One table is the all clear.** Count 0 came at idle, during mode changes, and during laser. **Verified**: Gen1. A client that counted it as an alert drew a bogey count of 0 over the mode letter.

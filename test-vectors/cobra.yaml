@@ -1,4 +1,4 @@
-# Cobra RAD 700i and RAD 490i test vectors.
+# Cobra RAD 700i, RAD 490i, and RAD 480i test vectors. The DualPro 360 uses the Escort `A9` form and its vectors are in escort.yaml.
 # Every frame below was captured from a real detector. None are made up.
 # source: where the bytes came from. Times are UTC.
 #   snoop = Android HCI log of the official app talking to the detector
@@ -26,7 +26,7 @@ frames:
     source: snoop
     hex: "F5 05 82 59 3C 29 1E"
     expect: {type: alerts, alerts: [{band: K, mhz: 24153, strength: 30, suppressed: false}]}
-  - name: laser alert, 128 pps gun
+  - name: laser alert, fixed rate field 128 (not a pulse rate)
     model: RAD 490i
     source: snoop
     hex: "F5 05 82 00 01 38 06"
@@ -217,6 +217,83 @@ frames:
     hex: "F5 03 9B 0B 00"
     expect: {type: marker_mask, m1: 11, m2: 0}
 
+  # ---- RAD 480i, official app
+  - name: laser alert, fixed record for any gun rate
+    model: RAD 480i
+    source: snoop
+    hex: "F5 05 82 00 01 38 06"
+    expect: {type: alerts, alerts: [{band: Laser, pps: 128, strength: 6, suppressed: false}]}
+  - name: all clear
+    model: RAD 480i
+    source: snoop
+    hex: "F5 01 82"
+    expect: {type: alerts, alerts: []}
+  - name: status, normal
+    model: RAD 480i
+    source: snoop
+    hex: "F5 02 99 03"
+    expect: {type: status, status: 3, muted: false}
+  - name: model reply
+    model: RAD 480i
+    source: snoop
+    hex: "F5 0B 95 00 52 41 44 20 34 38 30 69 00"
+    expect: {type: model, family: 0, name: RAD 480i}
+  - name: version reply
+    model: RAD 480i
+    source: snoop
+    hex: "F5 06 92 40 72 31 30 00"
+    expect: {type: version, version: r10}
+  - name: no GPS
+    model: RAD 480i
+    source: snoop
+    hex: "F5 02 81 00"
+    expect: {type: gps_fitted, gps: false}
+  - name: display capabilities
+    model: RAD 480i
+    source: snoop
+    hex: "F5 02 A8 05"
+    expect: {type: display_caps, value: 5}
+  - name: login accepted
+    model: RAD 480i
+    source: snoop
+    hex: "F5 02 A3 00"
+    expect: {type: login_state, accepted: true}
+  - name: band block, X off
+    model: RAD 480i
+    source: snoop
+    hex: "F5 06 8C 26 00 00 00 00"
+    expect: {type: band_block, block: "26 00 00 00 00", bits: {x: false, k: true, ka_superwide: true, laser: true}}
+  - name: supported band mask
+    model: RAD 480i
+    source: snoop
+    hex: "F5 06 8F 27 00 00 00 00"
+    expect: {type: band_mask, block: "27 00 00 00 00"}
+  - name: supported marker mask, adds Other
+    model: RAD 480i
+    source: snoop
+    hex: "F5 03 9B 1B 00"
+    expect: {type: marker_mask, m1: 27, m2: 0}
+  - name: marker bits
+    model: RAD 480i
+    source: snoop
+    hex: "F5 03 97 1B 00"
+    expect: {type: markers, m1: 27, m2: 0}
+  - name: marker bits after Other off
+    model: RAD 480i
+    source: snoop
+    hex: "F5 03 97 0B 00"
+    expect: {type: markers, m1: 11, m2: 0}
+  - name: A6 after the login
+    model: RAD 480i
+    source: snoop
+    hex: "F5 02 A6 03"
+    expect: {type: other, data: "03"}
+  - name: reply to the version request
+    model: RAD 480i
+    source: snoop
+    hex: "F5 02 85 08"
+    expect: {type: other, data: "08"}
+
   # ---- RAD 700i settings sweep in the official app
   - name: over speed alert 160 mph confirmed
     model: RAD 700i
@@ -309,6 +386,7 @@ client_frames:
   - {name: Quiet Drive on, source: snoop, hex: "F5 03 83 29 01", cmd: "83", data: ["29", "01"]}
   - {name: band block write, source: snoop, hex: "F5 06 85 27 00 00 00 00", cmd: "85", data: ["27", "00", "00", "00", "00"]}
   - {name: marker write, source: snoop, hex: "F5 03 93 1A 00", cmd: "93", data: ["1A", "00"]}
+  - {name: Other marker off, model: RAD 480i, source: snoop, hex: "F5 03 93 0B 00", cmd: "93", data: ["0B", "00"]}
   - {name: over speed alert 160 mph, model: RAD 700i, source: snoop, hex: "F5 03 83 14 A0", cmd: "83", data: ["14", "A0"]}
   - {name: over speed alert step down as the official app sends it (turns it off), model: RAD 700i, source: snoop, hex: "F5 03 83 14 00", cmd: "83", data: ["14", "00"]}
   - {name: Smart Power on, model: RAD 700i, source: snoop, hex: "F5 03 83 26 01", cmd: "83", data: ["26", "01"]}

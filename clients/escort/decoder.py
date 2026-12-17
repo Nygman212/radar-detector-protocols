@@ -1,4 +1,5 @@
 """Decoder for Escort Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, and Max 3 `F5` frames.
+The Cobra DualPro 360 uses the long `A9` form too.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 See escort/PROTOCOL.md for the layouts. Field meanings marked Inferred there are

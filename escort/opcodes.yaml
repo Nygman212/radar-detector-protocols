@@ -1,5 +1,5 @@
 # Escort (Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, Max 3), machine-readable. The M2 dash cam is at the end.
-# The Cobra RAD 700i and RAD 490i share the framing and login. Its entries are in cobra/opcodes.yaml.
+# The Cobra RAD 700i, RAD 490i, RAD 480i, and DualPro 360 share the framing and login. Their entries are in cobra/opcodes.yaml.
 # The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
@@ -179,7 +179,7 @@ replies:
   - {cmd: "8C", name: band block, status: verified}
   - {cmd: "8F", name: supported band mask, examples: ["2F 02 7F 7F 06 02 (Redline 360c, Max 4, Max 360c Mk II)", "2F 03 7F 7B 06 02 (Max 3, b1 bit 0 RDR added and b3 bit 2 Ka Narrow 10 missing, both match the app page)", "0F 02 7F 7F 06 02 (Redline Ci 360c, no b0 laser bit)", "27 02 7F 7F 06 (MaxCam 360c, five bytes, no b0 bit 3 and no b5)", "27 02 7F 7F 02 00 (Max 360c, no POP, one MultaRadar bit, no b5, all three match the app page)"], status: verified, meaning_status: "inferred, verified on the Max 3"}
   - {cmd: "92", name: version, format: "flag byte, ASCII string, usually 00", examples: ["40 ESCORT MAXcam 360cR23 00", "40 10.050\\3.006 (Max 4, no 00)", "40 1.066X4.1965 (Max 360c Mk II, no 00)", "40 2.038V1.024 (Max 3, no 00)", "40 1.032K3.000N3.008 (Max 360c, no 00)", "40 4.068W3.2139 (Redline 360c)"], status: verified, note: "which part of the Max 4 string is detector firmware is open. On the Max 3 the part before the letter, 2.038, is the firmware the app shows as V 2.038 (verified)"}
-  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "00 REDLINE 360c", "00 MAX 360c MKII", "00 MAX 4", "00 Max 360c"], status: verified, note: "the family byte doesn't tell Escort from Cobra. RAD 700i sends 03, RAD 490i sends 00. Identify by name or service"}
+  - {cmd: "95", name: model info, format: "family byte, ASCII name, 00", examples: ["00 ESCORT MAXcam 360c", "00 REDLINE 360c", "00 MAX 360c MKII", "00 MAX 4", "00 Max 360c"], status: verified, note: "the family byte doesn't tell Escort from Cobra. RAD 700i sends 03, RAD 490i and RAD 480i send 00, DualPro 360 sends 02. Identify by name or service"}
   - {cmd: "97", name: marker bits, format: "<m1> <m2>", status: verified, models: [Redline 360c, Max 4, Max 360c, Max 360c Mk II, MaxCam 360c], note: "Max 360c owner state 97 03 01. MaxCam 360c read only, 97 1B 01 with mask 9B 1B 21"}
   - cmd: "99"
     name: status

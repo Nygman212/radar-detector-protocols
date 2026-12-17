@@ -89,7 +89,7 @@ alert_record:
     - {index: 2, name: band, seen: [K, KA, LASER, MRCD], status: verified, note: "accept any text, compare case-insensitively", candidates: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], status: inferred, note: "from the DS1, same format"}}
     - {index: 3, name: strength, range: "1-8", status: verified, laser: {R4: "always 5 (942 records)", R8: "always 8 (105 records)", R8W: "8, seen once"}, note: "fixed on laser, so don't draw a laser meter"}
     - {index: 4, name: raw signal, range_seen: "0-159", status: verified, note: "units open"}
-    - {index: 5, name: frequency or laser gun number, format: "GHz with 4 decimals, or integer for laser", status: verified, note: "a number, never a gun name. 1 on every R4 laser record. 1 and 2 on the R8, 2 while a Stalker fired (seen once)"}
+    - {index: 5, name: frequency or laser gun number, format: "GHz with 4 decimals, or integer for laser", status: verified, laser_guns: {"0": Generic Laser, "1": LTI 20/20, "2": Stalker, "3": RIEGL, "4": Laser Ally, "5": Kustom, "6": Atlanta, "7": Laveg, "8": SL700, "9": SCS-102, "10": TraffiPat, "11": Truspeed S, "12": Stealth, "13": TruCam, "14": XLR, "15": DragonEye Compact, "16": DragonEye Full-Size, "17": PoliScan, "18": Traffistar s350, "19": Vitronic Poliscan}, note: "a number from 0 to 19, never a gun name. One table for all models. Show the raw number for anything else. 1, 2, and 16 are seen on detectors"}
     - {index: 6, name: direction, values: {F: front, S: side, R: rear, "0": none}, status: verified}
     - index: 7
       name: mute state

@@ -1,4 +1,4 @@
-# Cobra (RAD 700i, RAD 490i), machine-readable. Read escort/opcodes.yaml first. This file lists Cobra status and differences.
+# Cobra (RAD 700i, RAD 490i, RAD 480i, DualPro 360), machine-readable. Read escort/opcodes.yaml first. This file lists Cobra status and differences.
 # Framing, login, and alert record layout are shared with Escort and live in escort/opcodes.yaml.
 # Real captured frames with expected decodes: test-vectors/cobra.yaml.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
@@ -10,17 +10,23 @@ based_on: escort
 models:
   - {name: RAD 700i, brand: Cobra, family_byte: "03", firmware_string: "@M1.2.4.0", alert_form: "82", arrows: false, unmute: true, status: verified}
   - {name: RAD 490i, brand: Cobra, family_byte: "00", firmware_string: "M0.1.1.10", alert_form: "82", gps: false, gps_status: inferred, display_color_setting: false, arrows: false, unmute: open, status: verified, note: "lockout not tested. Third-party client login verified"}
-identify_by: "name or the Cobra service. Not the family byte: RAD 700i sends 03, RAD 490i sends 00 (verified)"
+  - {name: RAD 480i, brand: Cobra, family_byte: "00", firmware_string: "r10", alert_form: "82", gps: false, arrows: false, display_color_setting: false, status: verified, note: "same model string ESCD5 as the RAD 490i. Needs pairing. Sends its own A1"}
+  - {name: DualPro 360, brand: Cobra, family_byte: "02", firmware_string: "6.007K3.000N3.000", alert_form: "A9", gps: true, arrows: true, display_color_setting: true, unmute: false, status: verified, note: "Escort Max 360 Mk II class. Alerts, settings, band block, and login follow the Escort 360 models. See escort/opcodes.yaml"}
+identify_by: "name or the Cobra service. Not the family byte: RAD 700i sends 03, RAD 490i and RAD 480i send 00, DualPro 360 sends 02 (verified)"
 transport: ble
 encryption:
   RAD 700i: required (bonded)
   RAD 490i: {status: open, note: "the official app connected and logged in with no pairing"}
+  RAD 480i: {required: true, pairing: "LE Legacy, Just Works", error_before_pairing: "ATT 0x0F", status: verified}
+  DualPro 360: {required: true, pairing: "LE Legacy, Just Works", error_before_pairing: "ATT 0x05", status: verified}
 
 advertising:
   - {model: RAD 700i, name: "RAD 700i", status: verified}
   - {model: RAD 700i, services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, status: verified}
   - {model: RAD 700i, note: "stops advertising while a phone holds its connection", status: inferred}
   - {model: RAD 490i, name: "RAD 490i", services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, status: verified}
+  - {model: RAD 480i, name: "RAD 480i", where: scan response, services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, status: verified}
+  - {model: DualPro 360, name: "DualPro 360", services: [2a668fa4-2902-4468-8568-3ebe69a930a0], address_type: public, note: "not the Escort service b5e22de9", status: verified}
   - {not_a_detector: Escort M2 dash cam, name: "M2", note: "also advertises 2a668fa4. No F5 protocol. Filter it out, see escort/opcodes.yaml not_a_detector", status: verified}
 
 gatt:
@@ -39,12 +45,34 @@ gatt:
       - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified}
       - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify], use: "detector to client F5 frames", status: verified}
 
+  - service: cobra detector service
+    uuid: 2a668fa4-2902-4468-8568-3ebe69a930a0
+    models: [RAD 480i]
+    status: verified
+    note: "no 2901 descriptors. Find characteristics by UUID. ATT MTU 247"
+    characteristics:
+      - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames, needs encryption", status: verified}
+      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [read, notify], use: "detector to client F5 frames", status: verified}
+  - service: cobra detector service
+    uuid: 2a668fa4-2902-4468-8568-3ebe69a930a0
+    models: [DualPro 360]
+    status: verified
+    note: "same characteristic UUIDs as the Max 360 Mk II. No account or Wi-Fi characteristics. ATT MTU 23, so frames over 20 bytes arrive split"
+    characteristics:
+      - {name: tx, uuid: b5e22dea-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "client to detector F5 frames", status: verified}
+      - {name: rx, uuid: b5e22deb-31ee-42ab-be6a-9be0837aa344, properties: [notify], use: "detector to client F5 frames", status: verified}
+      - {name: spare, uuid: b5e22dec-31ee-42ab-be6a-9be0837aa344, properties: [write], use: "not used by the app", status: verified}
+
 device_information:
   RAD 490i: {manufacturer: "Cobra Electronics", model: ESCD5, software_revision: "M0.1.1.10", pnp: {vendor: "0x22E3", product: "0x800E", version: "0x0100"}, regulatory_certification: present, status: verified}
+  RAD 480i: {manufacturer: "Cobra", model: ESCD5, software_revision: "R01", pnp: {vendor: "0xDEAD", product: "0xDADE", version: "0x0001"}, pnp_note: "placeholder values (inferred). Don't identify by PnP", status: verified}
+  DualPro 360: {manufacturer: "Cobra Electronics", model: DP360, firmware_revision: "1.0", pnp: {vendor: "0x000D", product: "0x0000", version: "0x0110"}, pnp_note: "same as the Max 360 Mk II", status: verified}
 
 login_order:
   RAD 490i: {order: "A3, A2, A5, A1, A4, A3 00", note: "waits for A5 before sending A1, like the MaxCam 360c", status: verified}
   RAD 700i: {order: "A3, A2, A5, A1, A4, A3 00", note: "A1 came about 7 s after A5", status: verified}
+  RAD 480i: {order: "A1 from the detector at once, then every 1.3 to 2 s. A3, A2, A5, A4 answering the newest A1, A3 00", note: "answer only after encryption is up. A6 03 three times, no A7", status: verified}
+  DualPro 360: {order: "A3, A1 and A2, A3, A4, A3 00, A5 00", note: "Max 360 Mk II order. No pre-login step. A6 01 and A7 until the client polls A9", status: verified}
   a5_frame: {frame: "F5 02 A5 00", status: verified, note: "as sent by the official app to both models"}
 
 keepalive: {frame: "F5 01 94", interval: "about once a second", status: verified}
@@ -69,36 +97,46 @@ requests:
 
 replies:
   - {cmd: "80", name: front panel button pressed, example: "F5 02 80 01", status: verified, note: "every press. A button event, not a mute state: during K press 2 opens the lockout prompt. Read mute from 99 bit 2. Followed by 8A, 8C, 97"}
-  - {cmd: "81", name: gps fitted reply, example: "F5 02 81 00", models: [RAD 490i], status: verified, note: "no GPS (inferred)"}
+  - {cmd: "81", name: gps fitted reply, example: "F5 02 81 00", models: [RAD 490i, RAD 480i], status: verified, note: "no GPS (inferred)"}
+  - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", models: [DualPro 360], status: verified}
   - {cmd: "81", name: gps fitted reply, example: "F5 02 81 01", models: [RAD 700i], status: verified}
-  - {cmd: "82", name: alert list short, record_len: 4, status: verified}
+  - {cmd: "82", name: alert list short, record_len: 4, models: [RAD 700i, RAD 490i, RAD 480i], status: verified}
+  - {cmd: "A9", name: alert list long, record_len: 5, models: [DualPro 360], status: verified, note: "layout in escort/opcodes.yaml alert_record.long_form"}
   - {cmd: "84", name: lockout acknowledged, example: "F5 02 84 6F", status: verified, note: "after a client 80 or a button lockout. Not proof of a lockout. 6F open"}
   - {cmd: "86", name: unlock acknowledged, example: "F5 02 86 6F", status: verified}
-  - {cmd: "8B", name: setting info, models: [RAD 490i], status: verified, note: "the RAD 490i answers each 82 <n> with 8B and then 8A <n> <v> with the current value. Expect both"}
+  - {cmd: "8B", name: setting info, models: [RAD 490i, RAD 480i], status: verified, note: "these models answer each 82 <n> with 8B and then 8A <n> <v> with the current value. Expect both"}
   - {cmd: "8A", name: settings dump, format: "pairs of number, value", status: verified, note: "after 84 00 and after each button press. F5 03 8A F7 F4 after a press with no alert, F7 F4 open"}
   - {cmd: "8C", name: band block, status: verified, note: "after 86, after an 85 write, and after each button press"}
-  - {cmd: "92", name: version, examples: ["@M1.2.4.0 (RAD 700i)", "F5 0C 92 40 M0.1.1.10 00 (RAD 490i)"], status: verified}
-  - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00"], status: verified, note: "family byte doesn't mean Cobra"}
+  - {cmd: "92", name: version, examples: ["@M1.2.4.0 (RAD 700i)", "F5 0C 92 40 M0.1.1.10 00 (RAD 490i)", "F5 06 92 40 r10 00 (RAD 480i)", "F5 13 92 40 6.007K3.000N3.000 (DualPro 360)"], status: verified}
+  - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00", "F5 0B 95 00 RAD 480i 00", "F5 0E 95 02 DualPro 360 00"], status: verified, note: "family byte doesn't mean Cobra"}
   - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline 360c's 97 (inferred)"}
-  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 02 7F 7F 02", models: [DualPro 360], status: verified, note: "X, K, Ka Super Wide, laser, TSR, Ka Narrow 1 to 10, MultaRadar CD. No POP, CT, or Mesta Fusion"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i, RAD 480i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
   - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. X, K, Ka Super Wide, laser, and MultaRadar are the switches the app shows. That the mask means supported is inferred"}
   - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i, RAD 700i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 00", models: [RAD 480i], status: inferred, note: "adds bit 4, the Other switch. Use the mask to decide which switches to show"}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 21", models: [DualPro 360], status: verified, note: "same as the Escort 360 models"}
   - cmd: "99"
     name: status
     status: verified
     bit2: {meaning: muted, status: verified, note: "03 to 07 and back. Once stayed clear after a working mute, so also use the 9E echo"}
     rad_490i: {seen: "03 to 07 about 1 s into each Ka alert and back, with auto mute on and no client mute", meaning: "detector's own auto mute (inferred)", status: verified}
-  - {cmd: "A6", name: open, example: "F5 02 A6 03", models: [RAD 490i, RAD 700i], status: verified, note: "RAD 490i: three times after the login, no A7. RAD 700i: once, then A7. Escort models send A6 01. Meaning open"}
+  - {cmd: "A6", name: open, example: "F5 02 A6 03", models: [RAD 490i, RAD 480i, RAD 700i], status: verified, note: "RAD 490i and RAD 480i: three times after the login, no A7. DualPro 360 sends A6 01 and A7 like the Escort models. RAD 700i: once, then A7. Escort models send A6 01. Meaning open"}
   - {cmd: "A7", name: open, example: "F5 01 A7", models: [RAD 700i], status: verified, note: "about 1 s after A6 03"}
-  - {cmd: "85", name: open, examples: ["F5 02 85 08 (RAD 490i)", "F5 02 85 0A (RAD 700i)"], status: verified, note: "after the login. Which request it answers is open"}
+  - {cmd: "85", name: open, examples: ["F5 02 85 08 (RAD 490i, RAD 480i)", "F5 02 85 0A (RAD 700i, DualPro 360)"], status: verified, note: "after the login. Which request it answers is open"}
   - {cmd: "AB", name: open, example: "F5 02 AB 00", models: [RAD 490i, RAD 700i], status: verified, note: "after the login. Which request it answers is open"}
-  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 05", models: [RAD 490i], status: verified, note: "Escort models send 07"}
-  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", models: [RAD 700i], status: verified}
+  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 05", models: [RAD 490i, RAD 480i], status: verified, note: "Escort models send 07"}
+  - {cmd: "A8", name: display capabilities reply, example: "F5 02 A8 07", models: [RAD 700i, DualPro 360], status: verified}
 
 alert_record:
   form: short_form
   layout: "see escort/opcodes.yaml alert_record.short_form"
-  laser_frequency_field: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "00 01": 128, "39 01": 185}, models: [RAD 700i, RAD 490i], status: verified}
+  laser_frequency_field:
+    RAD 700i: {meaning: "gun pulse rate, pps", decode: "((r1 & 0x7F) << 7) | (r0 & 0x7F)", samples: {"7D 00": 125, "64 00": 100, "02 01": 130, "39 01": 185}, status: verified}
+    RAD 480i: {meaning: "fixed 00 01, reads 128 whatever the gun's rate. Not a pulse rate", status: verified, client_rule: "don't show a pulse rate or gun type"}
+    RAD 490i: {meaning: "fixed 00 01, reads 128. Not a pulse rate", status: inferred, client_rule: "don't show a pulse rate or gun type"}
+    DualPro 360: {meaning: "00 00, no gun ID. Uses the A9 long form", status: verified}
+  laser_strength: {models: [RAD 490i, RAD 480i, DualPro 360], meaning: "fixed value, not a reading", status: verified, client_rule: "show laser as present or absent, no strength meter"}
   laser_gaps: {models: [RAD 490i], seen: "short runs of F5 01 82 up to 4 s inside one laser alert", status: verified, client_rule: "hold a laser alert a few seconds before clearing"}
   samples:
     - {bytes: "73 0E 32 xx", band: Ka, model: RAD 700i}
@@ -108,10 +146,11 @@ alert_record:
     - {bytes: "70 0E 32 1E", band: Ka, mhz: 34672, model: RAD 490i}
     - {bytes: "79 0E 32 1E", band: Ka, mhz: 34681, model: RAD 490i}
     - {bytes: "59 3C 29 1E", band: K, mhz: 24153, model: RAD 490i}
-    - {bytes: "00 01 38 06", band: laser, pps: 128, model: RAD 490i}
-  strength: {seen: ["06", "0C", "12", "18", "1E"], note: "steps of 6 on both models"}
+    - {bytes: "00 01 38 06", band: laser, note: "fixed record, not a pulse rate", model: RAD 490i}
+    - {bytes: "00 01 38 06", band: laser, note: "fixed record for 125 and 200 pps guns alike", model: RAD 480i}
+  strength: {seen: ["06", "0C", "12", "18", "1E"], note: "steps of 6 on radar records on the RAD models. Laser strength is fixed"}
   band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
-  direction: {arrows: false, models: [RAD 700i, RAD 490i], status: inferred, rule: "treat direction as absent, not front"}
+  direction: {arrows: false, models: [RAD 700i, RAD 490i, RAD 480i], status: inferred, rule: "treat direction as absent, not front"}
 
 band_block:
   write: "F5 06 85 b0 b1 b2 b3 b4"
@@ -124,6 +163,8 @@ band_block:
     b4: {"06": MultaRadar on, "00": MultaRadar off, models: [RAD 700i], status: verified, note: "one MultaRadar setting in the detector's menu. The app sends 02 and 04 for separate MRCD and MRCT switches. The RAD 700i stores 02 as 06 and 04 as 00 (verified). Write 06 or 00"}
   rad_700i: {default: "26 00 00 00 06", status: verified}
   rad_490i: {default: "26 00 00 00 00", status: verified}
+  rad_480i: {default: "26 00 00 00 00", note: "same layout and mask as the RAD 490i. b1 to b4 stay 00", status: verified}
+  dualpro_360: {mask: "27 02 7F 7F 02", bytes: 5, layout: "Escort bit layout, see escort/opcodes.yaml band_block. No POP, MultaRadar CT, or Mesta Fusion", note: "b3 bits 3 to 6 (78) are set with no switch. Write back as read", status: verified}
 
 settings:
   read_all: "F5 02 84 00"
@@ -175,6 +216,56 @@ settings:
       - {n: "2B", name: k low band enable, allowed: ["00", "01"], values: {"00": Off, "01": On}}
       - {n: "2C", name: caution area, allowed: ["00", "01"], values: {"00": Off, "01": On}}
     app_behavior: {note: "the official app re-sends a value that is already selected, and does not skip no-op writes", status: verified}
+
+  rad_480i:
+    status: verified
+    info_reply: "8B <n> <values>, then 8A <n> <v>"
+    echo: "8A within 35 to 190 ms. A write can rarely get no echo. Read it back with 82 <n>"
+    not_present: ["10", "16", "2C"]
+    added: ["26", "27", "28"]
+    list:
+      - {n: "01", name: sensitivity, values: {"00": Auto, "07": Low, "08": Medium, "09": High}, note: "no Extreme"}
+      - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum}}
+      - {n: "07", name: auto mute, values: {"00": Off, "01": On}}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
+      - {n: "13", name: cruise alert, values: "mph 14 to A0 step 5, 00 off"}
+      - {n: "14", name: over speed alert, values: "mph, 00 off. On writes 14 (20 mph)", allowed: {min: "14", max: "A0", step: "05"}}
+      - {n: "15", name: language, values: {"00": English, "01": Spanish}}
+      - {n: "24", name: detail, values: {"00": Less, "01": More}}
+      - {n: "25", name: screen saver, values: {"00": Off, "01": 1 minute, "03": 3 minutes}}
+      - {n: "26", name: smart power, values: {"00": Off, "01": On}}
+      - {n: "27", name: vehicle voltage display, values: {"00": Off, "01": On}}
+      - {n: "28", name: low voltage alert, values: {"00": Off, "01": On}}
+      - {n: "29", name: quiet drive, values: {"00": Off, "01": On}}
+      - {n: "2B", name: k low band enable, values: {"00": Off, "01": On}}
+    marker_bits: {default: "1B 00", mask: "9B 1B 00", layout: "bit 0 red light camera, bit 1 speed camera, bit 3 speed trap, bit 4 other. m2 00", status: verified}
+  dualpro_360:
+    status: verified
+    note: "18 settings with Escort numbers. Build menus from the 8B lists. Sensitivity is echoed twice"
+    not_present: ["1B", "1C", "23", "2A", "D0 group"]
+    list:
+      - {n: "15", name: language, values: {"00": English, "01": Spanish}}
+      - {n: "1A", name: user mode, values: {"00": Novice, "01": Advanced}}
+      - {n: "0E", name: units, values: {"00": Imperial, "01": Metric}}
+      - {n: "0A", name: voice, values: {"00": Off, "01": On}}
+      - {n: "0D", name: auto power, values: {"00": Off, "02": 1 Hour, "03": 2 Hours, "04": 4 Hours, "05": 8 Hours}}
+      - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum, "04": Auto}}
+      - {n: "16", name: display color, values: {"01": Red, "02": Green, "03": Blue, "04": Copper}}
+      - {n: "06", name: meter mode, values: {"00": Standard Signal Meter, "02": SpecDisplay or Tech Display, "03": Simple}}
+      - {n: "04", name: pilot mode, values: {"00": Full Word, "0A": Full Word Scanning Bar}}
+      - {n: "17", name: display actual speed, values: {"00": Off, "01": On}}
+      - {n: "14", name: over speed alert, values: "mph 14 to A0 step 5, 00 off. The app's switch writes 14 for On"}
+      - {n: "13", name: cruise alert, values: "mph 14 to A0 step 5, 00 off. The app writes 00 for every step down"}
+      - {n: "0F", name: gps filter, values: {"00": Off, "01": On}}
+      - {n: "10", name: autolearn, values: {"00": Off, "01": On}}
+      - {n: "07", name: automute, values: {"00": Off, "02": Low, "03": Medium, "04": High}}
+      - {n: "08", name: audio tones, values: {"00": Standard, "02": Mild}}
+      - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
+      - {n: "09", name: shifts, values: {"00": Off, "01": Receive Only, "02": Shift}}
+    marker_bits: {mask: "9B 1B 21", layout: "m1 bit 0 red light camera, bit 1 speed camera, bit 3 speed trap, bit 4 other. m2 bit 0 red light and speed camera, bit 5 air patrol", status: verified}
+    mute: {mute: "9E 01 works, echo in 100 to 180 ms, 99 07 follows", unmute: "9E 00 echoed and ignored", button: "80 01 then 99 07", status_frame: "99 every 5 s, 03 normal, 07 muted", status: verified}
+    lockout: {note: "80 not sent by the official app without GPS. Expect 84 01 when refused (inferred)", status: inferred}
 
 quirks:
   - {models: [RAD 700i, RAD 490i], note: "can stop advertising after a client loses power mid-session", status: verified}

@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.8 (2026-12-17)
+
+Cobra RAD 480i and DualPro 360 added. Cobra laser text corrected. Uniden laser gun table added.
+
+- `cobra/`: the RAD 480i (`ESCD5`, pairing required, its own `A1`, 15 settings, four markers) and the DualPro 360 (Escort 360 class, `A9` alerts, Cobra service, family byte `02`, 18 settings). Model tables, `COVERAGE.md`, `README.md`, both `opcodes.yaml` files, `CLIENT-GUIDE.md`, `CONCEPTS.md`, and 33 new test vectors.
+- The RAD 490i and RAD 480i laser rate field is a fixed `00 01` (128), not the gun's pulse rate. The RAD 490i part is Inferred. Laser strength on the RAD 490i, RAD 480i, and DualPro 360 is a fixed value, so show laser as present or absent.
+- `uniden/PROTOCOL.md`: the laser gun table. Field 5 of a LASER record is a number from 0 to 19 and one table of names covers every model. Names Verified, and `1`, `2`, and `16` Verified from a detector. A client matches the number and shows the raw number for anything else. Question 70 closed.
+
 ## 0.11.7 (2026-12-16)
 
 Protocol pages describe behavior, not test procedure. No byte value or claim changed.

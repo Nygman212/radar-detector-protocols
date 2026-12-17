@@ -32,7 +32,9 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | Escort MaxCam 360c | [`escort/`](escort/PROTOCOL.md) | Works end to end from a third-party client: login, alerts, mute, settings. Unmute and direction are open. The dash cam service carries the M2's `AA 55` channel, setting names open. |
 | Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts, and the full settings, band, and marker maps with writes are confirmed. Mute and lockout are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, all 17 settings, markers, and the band block are confirmed. |
-| Cobra RAD 490i | [`cobra/`](cobra/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts with pulse rate, mute, the settings map with writes, and the band bits are confirmed. No GPS. Sends family byte `00`, so identify it by name or service. Unmute and lockout are open. |
+| Cobra RAD 490i | [`cobra/`](cobra/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts, mute, the settings map with writes, and the band bits are confirmed. No GPS. Sends family byte `00`, so identify it by name or service. Laser has a fixed rate field and strength, so show it as present or absent. Unmute and lockout are open. |
+| Cobra RAD 480i | [`cobra/`](cobra/PROTOCOL.md) | RAD series Cobra with the RAD 490i's `82` alerts and model string `ESCD5`, but it needs pairing and sends its own `A1`. Ka, K, and laser alerts, 15 settings with writes, four markers, and the band bits are confirmed with the official app. Laser is one fixed record with no pulse rate. No GPS. |
+| Cobra DualPro 360 | [`cobra/`](cobra/PROTOCOL.md) | An Escort Max 360 Mk II class detector under the Cobra name. It advertises the Cobra service, sends family byte `02`, and uses the long `A9` alerts with arrows, LE Legacy pairing, and Escort setting numbers. Ka, K, and laser alerts, mute, 18 settings, markers, and the five byte band block are confirmed with the official app. Unmute is ignored. Laser has no direction and a fixed strength. Lockout is open. |
 | Radenso DS1 | [`radenso-ds1/`](radenso-ds1/PROTOCOL.md) | Same GATT and text format as Uniden, with its own settings layout. K, Ka, and laser alerts, mute, unmute, lockout, and unlock confirmed. Lockout needs a GPS fix. Field 7 is the only lockout report. Poll alerts and telemetry. |
 | AntiLaser Priority (ALP) | [`alp/`](alp/PROTOCOL.md) | A laser jammer, not a detector. Short binary frames with a 7-bit checksum behind a PIN. Laser front and rear with a gun ID, and profile A, B, C confirmed. PIN bytes withheld. Disarm, jam states, park mode, and settings are open. |
 | TMG | [`tmg/`](tmg/PROTOCOL.md) | A laser jammer. Early and partial. Classic Bluetooth serial, not LE. Pairing, the firmware banner, the heartbeat, and the app's frames are confirmed. The unit ignored every command on our bench, so what the commands do is open. |
@@ -80,7 +82,7 @@ python clients/uniden/client.py             # R4, R4W, R8, R8W, R9W. Bond in BT 
 python clients/radenso-ds1/client.py        # DS1. Bond in pairing mode first. Polls, never writes settings
 python clients/valentine-one/client.py      # V1 Gen2. No pairing
 python clients/escort/client.py --auth my_auth.py   # MaxCam 360c, Max 4. Bond first
-python clients/cobra/client.py --auth my_auth.py    # RAD 700i, RAD 490i
+python clients/cobra/client.py --auth my_auth.py    # RAD 700i, RAD 490i, RAD 480i (bond first). Not the DualPro 360
 python clients/alp/client.py --pin my_pin.py        # ALP laser jammer. PIN module supplied by you
 ```
 

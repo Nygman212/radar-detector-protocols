@@ -156,7 +156,6 @@ frames:
     text: "1,02,LASER,5,0,1,0,1&0&0&0"
     expect: {type: alerts, slots: 4, alerts: [{id: "02", bars: 5, gun: "1", mute: 1}]}
   # R8, UI firmware 145, jammers unplugged. Field 3 is always 8 on R8 laser, field 6 always 0.
-  # Gun names are from the tester's notes, seen once. Times are Pacific.
   - name: R8 laser, gun number 1 (LTI 20/20), no jammers
     model: R8
     source: snoop-1215c btsnoop

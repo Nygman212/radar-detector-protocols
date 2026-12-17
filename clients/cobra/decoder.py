@@ -1,4 +1,7 @@
-"""Decoder for Cobra RAD 700i and RAD 490i `F5` frames.
+"""Decoder for Cobra RAD 700i, RAD 490i, and RAD 480i `F5` frames.
+
+The DualPro 360 sends the long `A9` form. Use clients/escort/decoder.py for it.
+On the RAD 490i and RAD 480i the laser `pps` field is a fixed 128, not a pulse rate.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 See cobra/PROTOCOL.md for the layouts. Field meanings marked Inferred there are
@@ -16,7 +19,7 @@ PHOTO = {0: "MultaRadar CD", 1: "MultaRadar CT", 2: "Gatso", 3: "VG-2", 4: "Robo
 
 
 def band_block_bits(block):
-    """Cobra band block b0 to b4 as switches. X, K, Ka Super Wide, and laser are Verified on the RAD 700i and RAD 490i.
+    """Cobra band block b0 to b4 as switches. X, K, Ka Super Wide, and laser are Verified on the RAD 700i, RAD 490i, and RAD 480i.
 
     b4 is one MultaRadar setting on the RAD 700i: 06 on, 00 off.
     """

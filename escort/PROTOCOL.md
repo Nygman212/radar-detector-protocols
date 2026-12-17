@@ -2,7 +2,7 @@
 
 Escort's Bluetooth detectors use short binary frames that start with `F5`.
 
-The Cobra RAD 700i and RAD 490i use the same framing and login. They have their own page: [`../cobra/PROTOCOL.md`](../cobra/PROTOCOL.md).
+The Cobra RAD 700i, RAD 490i, RAD 480i, and DualPro 360 use the same framing and login. They have their own page: [`../cobra/PROTOCOL.md`](../cobra/PROTOCOL.md).
 
 The Escort M2 dash cam is not a detector. It has its own page: [`M2.md`](M2.md).
 
@@ -18,23 +18,23 @@ Spelling: prose uses Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxC
 
 ## Model differences at a glance
 
-| | Redline 360c | Redline Ci 360c | Max 360c Mk II | Max 360 Mk II | MaxCam 360c | Max 4 | Max 3 | Max 360c |
-|---|---|---|---|---|---|---|---|---|
-| Alert frame | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records | `A9`, 5-byte records |
-| Direction in alerts | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | none in `82` | none in `82`, no arrows | none in `82`, no arrows | r3 bits 5 and 6, Inferred. Arrow 2 (rear) in every radar record, all shots were from the rear. Laser: fixed arrow value, treat as no direction |
-| Strength in alerts | 0 to 31 | 0 to 31 | see Long form | 0 to 31 per antenna, see Long form | steps of 6 | 0 to 31 | 0 to 31 | 0 to 31 |
-| Pre-login step | yes | open | yes | **no**. No account characteristics on this model | not needed by a third-party client. The official app does it | no | **no**. No account characteristics on this model | yes |
-| Mute `9E 01` | works | not tested | not tested | works | works | not tested | works | works |
-| Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | **no unmute** (echoed, ignored) | not confirmed | not tested | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) |
-| Lockout `80` / unlock `81` | **Verified** | Inferred | Inferred | `80` refused with `84 01` with no GPS fix. Successful lockout not seen | Inferred | Inferred | not tested | not tested |
-| Locked-out alerts | not seen | band byte bit 5 clear. Own-button unlock and its own lockouts seen | not seen | not seen | not seen | not seen | not seen | not seen |
-| Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | with its first `A2` | after `A5` | with its first `A2`, then again every 7.5 s | with its first `A2` | with its first `A2`, and again after `A5 00` |
-| Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | same numbers and allowed lists as the Max 360c Mk II, all written, factory defaults below | Redline 360c numbers and allowed lists read from the unit, not swept | full map below | full map below, Max 4 numbers, 18 settings | full map below, Redline 360c numbers and option bytes plus `2A`, no Meter Mode `02`, all written |
-| K filter group `D1` | yes | yes | yes | yes | yes, read only | no (`F0`). K Notch is setting `2A` | no (`F0`). No K Notch setting `2A` either | no (`F0`). K Notch Filter is setting `2A` |
-| Band block | 6 bytes, map below, labels from the official app | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 6 bytes, full map below, Ka Narrow 1 to 10 | 5 bytes. Mask has no POP bit and no b5 | 6 bytes, full map below | 6 bytes, full map below, adds RDR, Ka Narrow 1 to 9 | 6 bytes, full map below. Mask `27 02 7F 7F 02 00`: no POP, one MultaRadar bit, no Mesta Fusion. Ka Narrow 1 to 10 |
-| Laser frequency field | `00 00`. r0 not always `00`, see Laser | r0 `01`, r1 gun ID, see Laser | not captured | `00 00`, no gun ID | `00 00` | `00 00` | `00 00`, no gun ID. A `7F 01` record is also laser, see Laser | `00 00`, no gun ID |
-| Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | `99 03 A9` about every 60 s | not captured | `99 03 82` every 80 s | `99 03` alone every 5 s. An empty `99 03 82` also arrives, see Combined status | `99 03 A9` about every 25 s after alerts |
-| Family byte in `95` | `00` | `00` | `00` | `00` | `00` | `00` | `00` | `00` |
+| | Redline 360c | Redline Ci 360c | Max 360c Mk II | Max 360 Mk II | MaxCam 360c | Max 4 | Max 3 | Max 360c | Cobra DualPro 360 |
+|---|---|---|---|---|---|---|---|---|---|
+| Alert frame | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records | `A9`, 5-byte records | `A9`, 5-byte records |
+| Direction in alerts | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | none in `82` | none in `82`, no arrows | none in `82`, no arrows | r3 bits 5 and 6, Inferred. Arrow 2 (rear) in every radar record, all shots were from the rear. Laser: fixed arrow value, treat as no direction | r3 bits 5 and 6: 1 front, 2 rear, 3 side, and 0 with r4 bit 5 side. Laser: fixed value, no direction |
+| Strength in alerts | 0 to 31 | 0 to 31 | see Long form | 0 to 31 per antenna, see Long form | steps of 6 | 0 to 31 | 0 to 31 | 0 to 31 | 0 to 31 |
+| Pre-login step | yes | open | yes | **no**. No account characteristics on this model | not needed by a third-party client. The official app does it | no | **no**. No account characteristics on this model | yes | **no**. No account characteristics on this model |
+| Mute `9E 01` | works | not tested | not tested | works | works | not tested | works | works | works |
+| Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | **no unmute** (echoed, ignored) | not confirmed | not tested | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) |
+| Lockout `80` / unlock `81` | **Verified** | Inferred | Inferred | `80` refused with `84 01` with no GPS fix. Successful lockout not seen | Inferred | Inferred | not tested | not tested | not sent by the official app without GPS |
+| Locked-out alerts | not seen | band byte bit 5 clear. Own-button unlock and its own lockouts seen | not seen | not seen | not seen | not seen | not seen | not seen | not seen |
+| Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | with its first `A2` | after `A5` | with its first `A2`, then again every 7.5 s | with its first `A2` | with its first `A2`, and again after `A5 00` | with its first `A2`, login order on the Cobra page |
+| Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | same numbers and allowed lists as the Max 360c Mk II, all written, factory defaults below | Redline 360c numbers and allowed lists read from the unit, not swept | full map below | full map below, Max 4 numbers, 18 settings | full map below, Redline 360c numbers and option bytes plus `2A`, no Meter Mode `02`, all written | 18 settings, Escort numbers, see the Cobra page |
+| K filter group `D1` | yes | yes | yes | yes | yes, read only | no (`F0`). K Notch is setting `2A` | no (`F0`). No K Notch setting `2A` either | no (`F0`). K Notch Filter is setting `2A` | no (`F0`). Don't send `D0` |
+| Band block | 6 bytes, map below, labels from the official app | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 6 bytes, full map below, Ka Narrow 1 to 10 | 5 bytes. Mask has no POP bit and no b5 | 6 bytes, full map below | 6 bytes, full map below, adds RDR, Ka Narrow 1 to 9 | 6 bytes, full map below. Mask `27 02 7F 7F 02 00`: no POP, one MultaRadar bit, no Mesta Fusion. Ka Narrow 1 to 10 | 5 bytes, mask `27 02 7F 7F 02`, no POP, one MultaRadar bit, no Mesta Fusion |
+| Laser frequency field | `00 00`. r0 not always `00`, see Laser | r0 `01`, r1 gun ID, see Laser | not captured | `00 00`, no gun ID | `00 00` | `00 00` | `00 00`, no gun ID. A `7F 01` record is also laser, see Laser | `00 00`, no gun ID | `00 00`, no gun ID |
+| Idle combined status | `99 03 A9` | `99 0B A9` | `99 03 A9` every 55 s | `99 03 A9` about every 60 s | not captured | `99 03 82` every 80 s | `99 03` alone every 5 s. An empty `99 03 82` also arrives, see Combined status | `99 03 A9` about every 25 s after alerts | not captured |
+| Family byte in `95` | `00` | `00` | `00` | `00` | `00` | `00` | `00` | `00` | `02` |
 
 The other Escort model (Max 360) hasn't been tested. The Max 3 and the Max 360c were tested with the official app. The Redline Ci 360c has been tested only through a third-party client so far, and the Redline Ci 360c section below collects what is different about it. Whether they use this protocol is an open question.
 
@@ -99,6 +99,7 @@ F5  len  cmd  data...
 - **Max 3.** Name `MAX 3`. Advertises the detector service. No manufacturer data. Public address. Verified.
 - **Max 360c.** Name `ESCORT MAX 360c`. Advertises the detector service. No manufacturer data. Public address. Verified.
 - **Redline Ci 360c.** Name `REDLINE Ci 360c`. Verified. Its advertised services weren't logged.
+- **Cobra DualPro 360.** An Escort 360 class detector, but its name is `DualPro 360` and it advertises the Cobra service `2a668fa4`, not `b5e22de9`. Verified. A client that filters on `b5e22de9` will miss it. Its details are on the Cobra page.
 - For Escort, filter on the service UUID, not the name. Verified. If a saved device has no name, pick the session type from the services you discover, not from the name.
 - No pairing-mode marker seen in any advert.
 
@@ -1175,7 +1176,7 @@ Accept both forms. Which form a model uses is fixed per model.
 
 ### Short form `82`, four bytes per alert (MaxCam 360c, Max 4, Max 3) (Verified)
 
-The Cobra RAD 700i and RAD 490i use this form too. Their samples and laser pulse rate are on the Cobra page.
+The Cobra RAD 700i, RAD 490i, and RAD 480i use this form too. Their samples and laser fields are on the Cobra page.
 
 - r0, r1: frequency for radar. The MaxCam 360c and Max 4 send `00 00` for laser. The Max 3 sends `00 00` for laser, and sometimes `7F 01`, see Laser.
 - r2: band. See Band byte.
@@ -1199,6 +1200,8 @@ F5 01 82                     all clear
 ```
 
 ### Long form `A9`, five bytes per alert (Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II)
+
+The Cobra DualPro 360 uses this form too. Its samples are on the Cobra page.
 
 - Length gives the count: `F5 01 A9` none, `F5 06 A9` one, `F5 0B A9` two, `F5 10 A9` three. Sent about once a second while alerting. Verified.
 - r0, r1: frequency for radar. Verified. For laser see Laser below.
@@ -1293,7 +1296,7 @@ MHz = ((r2 & 0x03) << 14) | ((r1 & 0x7F) << 7) | (r0 & 0x7F)
 - The MaxCam 360c and Max 4 send `00 00` in the frequency field. Verified.
 - **Max 3 laser: treat the record as laser whatever r0 and r1 hold, and never read them as a gun ID or a frequency.** An LTI 20/20 and a ProLaser 3 both sent `00 00 38 xx` in every record, so the record can't tell guns apart. Some records carry `7F 01 38 xx` instead. Both forms are laser, so test the band bits in r2 (`38`) and ignore r0 and r1. Verified.
 - **Redline 360c laser r0 is a type field, not frequency.** r1 is always `00`. r0 has been `00`, `01`, `02`, `09`, and `0A`. Verified. Exactly one of bit 0 and bit 1 is set in the non-zero values, and bit 3 is sometimes set, so a bit field is Inferred. What it encodes (laser type, sensor, or a flag) is open. r0 changes within one alert while r3 and r4 stay the same. Verified. Show a laser alert whatever r0 is, and don't decode it as a frequency.
-- The Cobra sends the gun's pulse rate there instead. See the Cobra page.
+- The Cobra RAD 700i sends the gun's pulse rate there instead. The RAD 490i and RAD 480i send a fixed `00 01`, which is not a pulse rate. The Cobra DualPro 360 sends `00 00`. See the Cobra page.
 - **Max 360 Mk II: no gun ID and no laser direction.** Every laser record was `00 00 38 5F 20` (strength fading at the end) for both an LTI 20/20 and a ProLaser 3. r0 and r1 stay `00`, r3 holds arrow 2 with strength 31, r4 `20`. All arrows were lit on the detector for both guns, so the bytes don't follow the display. Verified. Don't draw a laser direction from these bytes on this model.
 - **Max 360c: no gun ID and no laser direction.** Every record for an LTI 20/20 and a ProLaser 3 was `00 00 38 5F 20`, and only the last records differ in strength (`56`, `4A` and `5B`, `4F`, `44`). The detector lit all arrows for the LTI while r3 held arrow 2 in every record. Treat laser as having no direction, and show plain "Laser". Verified.
 - **Redline Ci 360c: r1 is a gun ID.** r0 was `01` on all 76 laser records. r1 changed with each source and stayed the same for every frame of a shot, across repeats and across a reconnect. Verified. r2 `38`, r3 front arrow plus strength 0 to 31, r4 `00`. The same in Receive and Shift mode. Verified.

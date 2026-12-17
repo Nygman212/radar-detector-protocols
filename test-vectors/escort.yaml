@@ -1,4 +1,4 @@
-# Escort Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, Max 4, and Max 3 test vectors.
+# Escort Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, Max 4, and Max 3 test vectors, plus the Cobra DualPro 360, which uses the same long form.
 # Every frame below was captured from a real detector. None are made up.
 # source: where the bytes came from. Times are UTC unless marked.
 #   snoop = Android HCI log of the official app talking to the detector
@@ -11,6 +11,7 @@
 # Max 360 Mk II frames: the official app, firmware 2.066X4.1965.
 # Max 3 frames: the official app, firmware 2.038V1.024. Owner settings, not factory.
 # Max 360c frames: the official app, firmware 1.032K3.000N3.008. Owner settings, not factory.
+# DualPro 360 frames: the official app, firmware 6.007K3.000N3.000.
 # expect: fields the decoder in clients/escort/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
 brand: escort
@@ -927,6 +928,93 @@ frames:
     source: snoop
     hex: "F5 05 AE 06 00 00 01"
     expect: {type: k_filter_range, id: "06", range: [0, 0, 1]}
+
+  # ---- Cobra DualPro 360, official app, firmware 6.007K3.000N3.000
+  - name: K alert, rear arrow
+    model: DualPro 360
+    source: snoop
+    hex: "F5 06 A9 32 3C 29 5F 1F"
+    expect: {type: alerts, form: long, alerts: [{band: K, mhz: 24114, arrow: 2, front: 31, rear: 31, bit5: true}]}
+  - name: laser, Ka, and K in one frame, band order laser first
+    model: DualPro 360
+    source: snoop
+    hex: "F5 10 A9 00 00 38 5F 20 74 0E 32 5B 1F 57 3C 29 4B 0B"
+    expect: {type: alerts, form: long, alerts: [{band: Laser, arrow: 2, front: 31}, {band: Ka, mhz: 34676, arrow: 2, front: 27, rear: 31}, {band: K, mhz: 24151, arrow: 2, front: 11, rear: 11}]}
+  - name: all clear
+    model: DualPro 360
+    source: snoop
+    hex: "F5 01 A9"
+    expect: {type: alerts, form: long, alerts: []}
+  - name: status, normal
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 99 03"
+    expect: {type: status, status: 3, muted: false}
+  - name: status, muted
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 99 07"
+    expect: {type: status, status: 7, muted: true}
+  - name: mute echo
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 9E 01"
+    expect: {type: mute_echo, muted: true}
+  - name: unmute echo, ignored by the detector
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 9E 00"
+    expect: {type: mute_echo, muted: false}
+  - name: detector mute button
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 80 01"
+    expect: {type: button, value: 1}
+  - name: model string, family 02
+    model: DualPro 360
+    source: snoop
+    hex: "F5 0E 95 02 44 75 61 6C 50 72 6F 20 33 36 30 00"
+    expect: {type: model, family: 2, name: DualPro 360}
+  - name: version string, no 00
+    model: DualPro 360
+    source: snoop
+    hex: "F5 13 92 40 36 2E 30 30 37 4B 33 2E 30 30 30 4E 33 2E 30 30 30"
+    expect: {type: version, version: "6.007K3.000N3.000"}
+  - name: GPS fitted
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 81 01"
+    expect: {type: gps_fitted, gps: true}
+  - name: display capabilities
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 A8 07"
+    expect: {type: display_caps, value: 7}
+  - name: supported band mask, five bytes
+    model: DualPro 360
+    source: snoop
+    hex: "F5 06 8F 27 02 7F 7F 02"
+    expect: {type: band_mask, block: "27 02 7F 7F 02"}
+  - name: supported marker mask, adds Air Patrol bit
+    model: DualPro 360
+    source: snoop
+    hex: "F5 03 9B 1B 21"
+    expect: {type: marker_mask, m1: 27, m2: 33}
+  - name: no K filter group
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 F0 D1"
+    expect: {type: unsupported, request: D1}
+  - name: login accepted
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 A3 00"
+    expect: {type: login_state, accepted: true}
+  - name: A6 01 after the login
+    model: DualPro 360
+    source: snoop
+    hex: "F5 02 A6 01"
+    expect: {type: speed_request, data: "01"}
 
 streams:
   - name: login accepted and four more frames in one notification

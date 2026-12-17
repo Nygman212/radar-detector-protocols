@@ -19,8 +19,8 @@ Every detector on this site follows the same broad steps. What changes is how mu
 
 All of these detectors use Bluetooth LE and hold one phone or client at a time. A first-generation Valentine One needs a plug-in module for it. The TMG laser jammer is the exception: classic Bluetooth with the Serial Port Profile, see [its page](tmg/PROTOCOL.md).
 
-- **Advertising.** Some stop advertising while a client holds the link (Valentine One, Cobra RAD 700i Inferred). Close phone apps before you test a client.
-- **Filter on the service, not only the name.** Names are short and some are shared. The Escort M2 dash cam advertises the Cobra service id but isn't a detector, so a Cobra client also has to skip a device named `M2`.
+- **Advertising.** Some stop advertising while a client holds the link (Valentine One, Cobra RAD 700i and RAD 480i Inferred). Close phone apps before you test a client.
+- **Filter on the service, not only the name.** Names are short and some are shared. The Escort M2 dash cam advertises the Cobra service id but isn't a detector, so a Cobra client also has to skip a device named `M2`. The Cobra DualPro 360 is an Escort 360 class detector that advertises the Cobra service, not the Escort one, so an Escort client that filters on `b5e22de9` misses it.
 - **Write and notify.** The Escort, Cobra, Uniden, Radenso DS1, and Valentine One all use one characteristic for client to detector writes and another for detector to client notifications.
 - **Notifications don't line up with messages.** A notification can carry half a message, one message, or several. Keep a buffer per link and cut messages out of it by their length or end marker.
 
@@ -42,6 +42,8 @@ Pairing makes the keys. Bonding stores them, so the next connect can encrypt wit
 | Escort Max 360c | yes | "Just Works". LE Legacy when the phone didn't ask for Secure Connections, and the detector's own response had the SC bit. Whether it does SC when asked is open |
 | Cobra RAD 700i | yes | as Escort |
 | Cobra RAD 490i | open | the official app logged in with no pairing |
+| Cobra RAD 480i | yes | "Just Works" with LE Legacy pairing. Writes before pairing fail with ATT error `0F` |
+| Cobra DualPro 360 | yes | "Just Works" with LE Legacy pairing, no Secure Connections |
 | Uniden, Radenso DS1 | yes | "Just Works", only while the detector's pairing menu is on |
 | Valentine One Gen2 | no | |
 | Valentine One Gen1, V1connection LE | open | |
@@ -163,7 +165,7 @@ Both sides challenge each other. The order:
 
 Brand differences:
 
-- When `A1` arrives depends on the model. The RAD 490i and MaxCam 360c wait for your `A5`. The Max 4 and Redline 360c send it right after their first `A2`, or even before it. Accept `A1` at any point after your `A3`.
+- When `A1` arrives depends on the model. The RAD 490i and MaxCam 360c wait for your `A5`. The Max 4 and Redline 360c send it right after their first `A2`, or even before it. The RAD 480i sends it on its own before you send anything, and repeats it every 1.3 to 2 seconds until answered. Accept `A1` at any point after your `A3`.
 - The Redline 360c, Max 360c, and Max 360c Mk II answered `A5` with `F5 02 A3 01` and a new `A1`. Answer it, and `F5 02 A3 00` follows. Verified. That `01` means "not logged in yet" is Inferred.
 - The Max 4 sends a new `A1` about every 7.5 seconds for the whole session. Answer each one.
 - **Always finish the login.** A Redline 360c that saw a session with no login refused the same client for over ten minutes.

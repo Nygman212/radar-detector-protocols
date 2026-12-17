@@ -1,4 +1,4 @@
-"""Minimal Cobra RAD 700i and RAD 490i client: connect, log in, subscribe, print alerts.
+"""Minimal Cobra RAD 700i, RAD 490i, and RAD 480i client: connect, log in, subscribe, print alerts.
 
     pip install bleak
     python client.py --auth my_auth.py
@@ -8,6 +8,9 @@ answers are computed. Pass a module that defines:
 
     make_challenge() -> bytes   # 10 data bytes for your A3
     answer(challenge) -> bytes  # 10 data bytes for your A4, from the detector's A1
+
+The RAD 480i needs a bond first. The DualPro 360 is an Escort 360 class detector with a
+different login order and the long `A9` alerts, so this client skips it.
 
 Without it the client stops before connecting, because a session that skips the
 login can leave a detector refusing your client for minutes.
@@ -36,6 +39,8 @@ async def find():
         name = adv.local_name or d.name or ""
         if name == "M2":  # Escort M2 dash cam advertises the Cobra service. Not a detector.
             return False
+        if name.startswith("DualPro"):  # Escort 360 class, A9 alerts and its own login order. Not supported here.
+            return False
         return name.startswith("RAD ") or dec.SERVICE_UUID in adv.service_uuids
     return await BleakScanner.find_device_by_filter(is_cobra, timeout=15)
 
@@ -47,6 +52,8 @@ async def main(auth):
     print("connecting to", dev.name, dev.address)
     frames = asyncio.Queue()
     buf = dec.FrameBuffer()
+
+    fixed_laser = False  # RAD 490i and RAD 480i: laser rate and strength are fixed values, not readings
 
     async with BleakClient(dev) as client:
         if not client.services.get_characteristic(dec.RX_UUID):
@@ -85,12 +92,16 @@ async def main(auth):
                 msg = dec.decode(await frames.get())
                 if msg["type"] == "model":
                     print("model", msg["name"])
+                    fixed_laser = msg["name"] in ("RAD 490i", "RAD 480i")
                 elif msg["type"] == "alerts":
                     if not msg["alerts"]:
                         print("all clear")
                     for a in msg["alerts"]:
-                        value = "%d pps" % a["pps"] if "pps" in a else "%d MHz" % a["mhz"]
                         note = " (suppressed)" if a["suppressed"] else ""
+                        if a["band"] == "Laser" and fixed_laser:
+                            print("%-6s present%s" % (a["band"], note))
+                            continue
+                        value = "%d pps" % a["pps"] if "pps" in a else "%d MHz" % a["mhz"]
                         print("%-6s %-10s strength %2d%s" % (a["band"], value, a["strength"], note))
                 elif msg["type"] in ("mute_echo", "button"):
                     print(msg)
