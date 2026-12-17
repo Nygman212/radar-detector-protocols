@@ -137,6 +137,62 @@ AA A5 5A 0D 0A      tapped as VOL-
 
 The app's two update buttons (ALGO Update and CTRL Update) sent nothing over the serial link. The app only tried its download server, and both updates failed. Out of scope beyond that.
 
+## Laser alerts (Inferred)
+
+TMG to phone. Not captured yet: these are the frames and names TMG apps on Android expect. Treat them as Inferred until a capture with heads connected shows them.
+
+```text
+AA  gg  ~gg  0D 0A
+```
+
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 0 | 1 | hdr | `AA` |
+| 1 | 1 | gg | bit 7: `0` front, `1` rear. Bits 0 to 6: gun ID, `50` to `71` |
+| 2 | 1 | check | bitwise NOT of `gg` |
+
+- **Clear:** `AA 40 BF` (front) or `AA C0 3F` (rear). Either one ends the alert in both directions.
+- No head number, jam flag, or pulse rate in the frame.
+- Show the raw ID for any value not in the table.
+
+| Gun ID | Front | Rear | Gun |
+|---|---|---|---|
+| `50` | `AA 50 AF` | `AA D0 2F` | LTI UltraLyte 20/20 |
+| `51` | `AA 51 AE` | `AA D1 2E` | Laser Atlanta |
+| `52` | `AA 52 AD` | `AA D2 2D` | LTI Marksman or UltraLyte 20/20 |
+| `53` | `AA 53 AC` | `AA D3 2C` | Stalker LZ-1 |
+| `54` | `AA 54 AB` | `AA D4 2B` | Kustom PL3 or Pro-Lite |
+| `55` | `AA 55 AA` | `AA D5 2A` | Laser Atlanta or Kustom PL2 |
+| `56` | `AA 56 A9` | `AA D6 29` | LAVEG |
+| `57` | `AA 57 A8` | `AA D7 28` | Riegl LR90-235/P |
+| `58` | `AA 58 A7` | `AA D8 27` | TraffiPatrol XR |
+| `5A` | `AA 5A A5` | `AA DA 25` | LTI TruCAM |
+| `5B` | `AA 5B A4` | `AA DB 24` | Kustom PL1 |
+| `5C` | `AA 5C A3` | `AA DC 23` | Traffipax Traffisection |
+| `5D` | `AA 5D A2` | `AA DD 22` | Traffic Observer LMS291/221 |
+| `5E` | `AA 5E A1` | `AA DE 21` | LTI TruSpeed |
+| `5F` | `AA 5F A0` | `AA DF 20` | TSS Laser 500 |
+| `60` | `AA 60 9F` | `AA E0 1F` | Vitronic PoliScan Speed |
+| `61` | `AA 61 9E` | `AA E1 1E` | NJL SCS-102 |
+| `62` | `AA 62 9D` | `AA E2 1D` | TraffiPatrol XR |
+| `63` | `AA 63 9C` | `AA E3 1C` | Riegl FG21-P |
+| `64` | `AA 64 9B` | `AA E4 1B` | Unipar SL700 |
+| `65` | `AA 65 9A` | `AA E5 1A` | LTI TruSpeed S |
+| `66` | `AA 66 99` | `AA E6 19` | LTI TruSpeed S |
+| `67` | `AA 67 98` | `AA E7 18` | Laser Ally |
+| `68` | `AA 68 97` | `AA E8 17` | Elite 1500 |
+| `69` | `AA 69 96` | `AA E9 16` | Laser Ally |
+| `6A` | `AA 6A 95` | `AA EA 15` | Laser Ally |
+| `6B` | `AA 6B 94` | `AA EB 14` | DragonEye |
+| `6C` | `AA 6C 93` | `AA EC 13` | Kustom PL4 |
+| `6D` | `AA 6D 92` | `AA ED 12` | LaserCam 4 |
+| `6E` | `AA 6E 91` | `AA EE 11` | LaserCam 5 |
+| `6F` | `AA 6F 90` | `AA EF 10` | Photo Camera |
+| `70` | `AA 70 8F` | `AA F0 0F` | Stalker LR |
+| `71` | `AA 71 8E` | `AA F1 0E` | Stalker XLR or RLR |
+
+No captured example yet.
+
 ## Status (Verified)
 
 - **The CPU ignored every command.** Every button frame, both sliders, and `JMTR#` got no reply and changed nothing the tester could see on the CPU. Each button frame was sent once or twice, in two sessions and again after a power cycle.

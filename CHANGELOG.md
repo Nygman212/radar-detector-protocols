@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.9 (2026-12-17)
+
+Laser gun tables for the ALP and the TMG.
+
+- `alp/PROTOCOL.md`: the full gun ID table, names as the official ALP Connect app shows them. Names Verified. Six IDs also Verified from the ALP, all matching the app.
+- `tmg/PROTOCOL.md`: laser alert frames (`AA gg ~gg`, bit 7 rear, clear `AA 40 BF` or `AA C0 3F`) and the gun ID table `50` to `71`. Inferred, not captured yet. Question 160 reworded.
+
 ## 0.11.8 (2026-12-17)
 
 Cobra RAD 480i and DualPro 360 added. Cobra laser text corrected. Uniden laser gun table added.

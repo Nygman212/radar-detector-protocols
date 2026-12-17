@@ -83,6 +83,9 @@ laser:
   other_dir_values: open
   status: verified
   guns:
+    table:
+      note: "names as the official ALP Connect app shows them. Six IDs verified from the ALP, all matching. Show the raw ID for anything else"
+      ids: {"01": "Marksman Compact", "02": "Atlanta Stealth", "03": "ProLaser", "04": "ProLaser 3 or 4", "05": "Red Speed", "06": "FG21P", "07": "RI235B", "08": "RI235P", "09": "Stalker LZ1", "0A": "TruSpeed", "0B": "UltraLyte", "0C": "Unipar", "0D": "TruSpeed AJ", "0E": "TruSpeed S", "0F": "TraffiCapture TC-108", "10": "Laveg", "11": "Atlanta Stealth 2", "12": "Stalker LR", "13": "Leivtec XV2", "14": "Leivtec XV3", "15": "Cam S1", "16": "Velolaser", "1E": "Traffipatrol XR", "1F": "ProLaser 2", "20": "LaserPatrol", "21": "Laser Ally", "22": "Laser Ally", "23": "Laser Ally", "24": "DragonEye", "25": "Laser Ally", "26": "Laser Ally", "27": "Stalker XLR", "28": "DragonEye", "29": "DragonEye", "2A": "DragonEye", "32": "PoliScan", "33": "Traffic Observer", "34": "ARH TrafficSpot", "46": "Camea"}
     real:
       - {gun: "0E", source: LTI TruSpeed S, front: "90 06 0E 24", rear: "90 07 0E 25", status: verified}
     tester_buttons:

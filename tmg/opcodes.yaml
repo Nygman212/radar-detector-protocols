@@ -41,3 +41,11 @@ to_tmg:
 status:
   commands_acted_on: none
   note: "no heads connected and the update light blinking red. Question 159"
+
+laser:
+  layout: "AA <gg> <~gg> 0D 0A"
+  direction: "bit 7 of gg: 0 front, 1 rear"
+  clear: ["AA 40 BF", "AA C0 3F"]
+  status: inferred
+  note: "names as TMG apps on Android show them. Not captured yet. Show the raw ID for anything else"
+  guns: {"50": "LTI UltraLyte 20/20", "51": "Laser Atlanta", "52": "LTI Marksman or UltraLyte 20/20", "53": "Stalker LZ-1", "54": "Kustom PL3 or Pro-Lite", "55": "Laser Atlanta or Kustom PL2", "56": "LAVEG", "57": "Riegl LR90-235/P", "58": "TraffiPatrol XR", "5A": "LTI TruCAM", "5B": "Kustom PL1", "5C": "Traffipax Traffisection", "5D": "Traffic Observer LMS291/221", "5E": "LTI TruSpeed", "5F": "TSS Laser 500", "60": "Vitronic PoliScan Speed", "61": "NJL SCS-102", "62": "TraffiPatrol XR", "63": "Riegl FG21-P", "64": "Unipar SL700", "65": "LTI TruSpeed S", "66": "LTI TruSpeed S", "67": "Laser Ally", "68": "Elite 1500", "69": "Laser Ally", "6A": "Laser Ally", "6B": "DragonEye", "6C": "Kustom PL4", "6D": "LaserCam 4", "6E": "LaserCam 5", "6F": "Photo Camera", "70": "Stalker LR", "71": "Stalker XLR or RLR"}

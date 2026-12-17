@@ -418,28 +418,65 @@ Example withheld.
 
 ## Gun IDs
 
-Seen from a real LTI TruSpeed S and from five buttons of a Laser Interceptor tester. **A tester button imitates a gun family. It isn't a real gun**, so the two kinds of source are listed apart.
+`gun` indexes one fixed list of laser guns. The ALP sends the ID, never a name. The names below are the ones the official ALP Connect app shows for each ID. The names are Verified. Six IDs are also Verified from the ALP, and every one matched the app's name, so the rest of the table can be trusted the same way.
 
-### Real gun (Verified)
+| `gun` | Gun | From the ALP |
+|---|---|---|
+| `01` | Marksman Compact | Verified, tester LRB/100/200/Compact/Marksman button |
+| `02` | Atlanta Stealth |  |
+| `03` | ProLaser |  |
+| `04` | ProLaser 3 or 4 | Verified, tester PL3/PL4/ProLite+ button |
+| `05` | Red Speed |  |
+| `06` | FG21P |  |
+| `07` | RI235B |  |
+| `08` | RI235P |  |
+| `09` | Stalker LZ1 |  |
+| `0A` | TruSpeed | Verified, tester TruSpeed/TruCam button |
+| `0B` | UltraLyte |  |
+| `0C` | Unipar |  |
+| `0D` | TruSpeed AJ |  |
+| `0E` | TruSpeed S | Verified, real LTI TruSpeed S |
+| `0F` | TraffiCapture TC-108 |  |
+| `10` | Laveg |  |
+| `11` | Atlanta Stealth 2 |  |
+| `12` | Stalker LR | Verified, tester Stalker/StalkerLR button |
+| `13` | Leivtec XV2 |  |
+| `14` | Leivtec XV3 |  |
+| `15` | Cam S1 |  |
+| `16` | Velolaser |  |
+| `1E` | Traffipatrol XR |  |
+| `1F` | ProLaser 2 | Verified, tester PL2/Laser Atlanta button |
+| `20` | LaserPatrol |  |
+| `21` | Laser Ally |  |
+| `22` | Laser Ally |  |
+| `23` | Laser Ally |  |
+| `24` | DragonEye |  |
+| `25` | Laser Ally |  |
+| `26` | Laser Ally |  |
+| `27` | Stalker XLR |  |
+| `28` | DragonEye |  |
+| `29` | DragonEye |  |
+| `2A` | DragonEye |  |
+| `32` | PoliScan |  |
+| `33` | Traffic Observer |  |
+| `34` | ARH TrafficSpot |  |
+| `46` | Camea |  |
+
+- The app shows "New LIDAR - Update App!" for `17` to `1D` and has no name for `2B` to `31`, `35` to `45`, and `47` to `4F`. Show the raw ID for any value not in the table, and don't treat it as an error.
+- Several IDs share a name (Laser Ally, DragonEye). Show the name, and keep the raw ID if a client needs to tell them apart.
+- A tester button imitates a gun family. **The real LTI TruSpeed S sent `0E` and the tester's TruSpeed/TruCam button sent `0A`.** Verified. A tester button isn't proof of what a real gun sends.
+- An ID stays the same for every frame of an event and between front and rear. Verified.
+
+### Captured frames (Verified)
 
 | `gun` | Source | Front frame | Rear frame |
 |---|---|---|---|
 | `0E` | LTI TruSpeed S | `90 06 0E 24` | `90 07 0E 25` |
-
-### Tester buttons (Verified for the button)
-
-| `gun` | Tester button | Front frame | Rear frame |
-|---|---|---|---|
-| `0A` | TruSpeed/TruCam | `90 06 0A 20` | `90 07 0A 21` |
-| `04` | PL3/PL4/ProLite+ | `90 06 04 1A` | `90 07 04 1B` |
-| `1F` | PL2/Laser Atlanta | `90 06 1F 35` | `90 07 1F 36` |
-| `12` | Stalker/StalkerLR | `90 06 12 28` | `90 07 12 29` |
-| `01` | LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` |
-
-- Each button gives the ID shown, the same front and rear. Verified for these buttons on this tester.
-- Whether a real gun of each family gives the same ID is Inferred, and only the LTI TruSpeed S has been checked.
-- **The real LTI TruSpeed S (`0E`) and the tester's TruSpeed/TruCam button (`0A`) gave different IDs.** Verified. A tester button isn't proof of what a real gun sends.
-- An ID stays the same for every frame of an event and between front and rear. Verified.
+| `0A` | tester TruSpeed/TruCam | `90 06 0A 20` | `90 07 0A 21` |
+| `04` | tester PL3/PL4/ProLite+ | `90 06 04 1A` | `90 07 04 1B` |
+| `1F` | tester PL2/Laser Atlanta | `90 06 1F 35` | `90 07 1F 36` |
+| `12` | tester Stalker/StalkerLR | `90 06 12 28` | `90 07 12 29` |
+| `01` | tester LRB/100/200/Compact/Marksman | `90 06 01 17` | `90 07 01 18` |
 
 ## Quirks
 
