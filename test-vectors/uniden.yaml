@@ -55,6 +55,18 @@ frames:
     char: alerts
     text: "0&0&0&0&1,00,K,2,81,24.1240,R,1,&0&0&0"
     expect: {type: alerts, slots: 8, alerts: [{slot: 4, band: K, mhz: 24124, direction: rear, mute: 1}]}
+  - name: K in slots 0 and 1, Ka in slot 4 (slot order is not band priority)
+    model: R9W
+    source: drive-r9w/drive-log.txt:471
+    char: alerts
+    text: "1,00,K,2,65,24.1410,R,3,&1,00,K,2,65,24.1410,R,1&0&0&1,00,KA,2,57,34.6750,R,1,&0&0&0"
+    expect: {type: alerts, slots: 8, alerts: [{slot: 0, band: K, mhz: 24141, mute: 3}, {slot: 1, band: K, mhz: 24141, mute: 1}, {slot: 4, band: KA, mhz: 34675, mute: 1}]}
+  - name: Ka and K in different slots, each with its own band
+    model: R9W
+    source: drive-r9w/drive-log.txt:472
+    char: alerts
+    text: "1,00,KA,3,91,34.6750,F,3,&1,00,K,2,91,24.1410,F,1&0&0&1,00,KA,2,57,34.6750,F,1,&1,00,KA,2,57,34.6750,F,1&0&0"
+    expect: {type: alerts, slots: 8, alerts: [{slot: 0, band: KA, mhz: 34675}, {slot: 1, band: K, mhz: 24141}, {slot: 4, band: KA}, {slot: 5, band: KA}]}
   - name: returning lockout, 0.5 s later says 3 (mute memory)
     model: R9W
     source: drive-r9w/drive-log.txt:306

@@ -355,6 +355,21 @@ More captured slots:
 0&0&0&0&0&0&0&0                           all clear, eight slots (R9W)
 ```
 
+Several signals in different bands, R9W (drive log):
+
+```text
+1,00,KA,3,91,34.6750,F,3,&1,00,K,2,91,24.1410,F,1&0&0&1,00,KA,2,57,34.6750,F,1,&1,00,KA,2,57,34.6750,F,1&0&0
+slot 0 Ka 34.675 (3)      slot 1 K 24.141 (1)      2 3 slot 4 Ka 34.675           slot 5 Ka 34.675           6 7
+
+1,00,K,2,65,24.1410,R,3,&1,00,K,2,65,24.1410,R,1&0&0&1,00,KA,2,57,34.6750,R,1,&0&0&0
+slot 0 K 24.141 (3)       slot 1 K 24.141 (1)      2 3 slot 4 Ka 34.675           5 6 7
+```
+
+- **Every slot carries its own band in field 2.** Read the band, frequency, direction, strength, and mute from that slot only. Never copy them from slot 0 or from the strongest alert. Verified: R9W, the packets above.
+- **Slot order is not band priority.** In the second packet a K sits in slots 0 and 1 and the Ka in slot 4. Sort by band yourself if you want Ka or laser first. Verified: R9W.
+- **Each packet is the full list.** Replace your alert list with every packet. A signal missing from the next packet has ended. Verified.
+- The four-slot models (R4, R4W, R8, R8W) use the same slot format. A mixed K and Ka packet from an R8W hasn't been captured raw yet. Inferred.
+
 - The R4W sends direction `0` even for radar. R8W laser sends `0`. R9W laser carries a direction. Verified.
 - `X` is Verified on an R9W: `1,00,X,1,...,10.5230,F,1,` (Dukes DevTrace). `MRCD` is Verified on an R8W and an R9W. Likely other band strings: `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.
 - `S` (side) is Verified on an R9W during a passing Ka signal, between `F` and `R` (Dukes DevTrace).

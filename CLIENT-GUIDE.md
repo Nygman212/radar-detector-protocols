@@ -100,6 +100,13 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 - **Muting a Quiet Ride alert is refused** with `BTdnGDEND:1=0`, and muting an already muted alert gets `RDrespNAK`. **Verified**: R9W. Treat both as "already quiet", not as an error.
 - **Quiet Ride can unmute a hand-muted alert when speed rises.** **Verified**: R9W.
 
+### Several signals at once
+
+- **Treat each alert record on its own.** Band, frequency, direction, strength, and mute belong to that record. Never reuse the first or strongest record's band for the others. **Verified**: Uniden R9W slots and Escort and Cobra records each carry their own band.
+- **Each message is the full list of active signals.** Replace your list every time, and treat a signal that's missing as ended. **Verified**: Uniden, Escort, and Cobra.
+- **Order differs by brand.** Escort and Cobra send records in band order laser, Ka, K. Uniden slot order is not band priority (an R9W had K in slot 0 and Ka in slot 4). **Verified**. Sort yourself if your screen needs a fixed order.
+- **Count a signal once per alert, not once per packet or slot.** Packets repeat about every second, and the R9W repeats one signal in several slots (next section).
+
 ### R9W duplicate rows
 
 - **One signal can fill several slots, with different mute values at the same moment.** **Verified**: one Ka filled slots 0, 1, 4, and 5, and one K carried `5` in slot 0 and `1` in slots 1 and 4.

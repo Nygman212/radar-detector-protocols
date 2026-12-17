@@ -4,10 +4,12 @@ All notable changes to this repository. Dates are UTC.
 
 ## 0.11.10 (2026-12-17)
 
-Several signals at once on the short `82` alert list.
+Several signals at once: the short `82` alert list, Uniden mixed-band slots, and client rules.
 
 - `escort/PROTOCOL.md`: `82` frames with two and three records, Verified. Each frame is the full list of active signals in band order laser, Ka, K, and two signals in one band each get a record. Shared question 6 closed.
 - `cobra/PROTOCOL.md`: the same for the Cobra short form, with a laser, Ka, and K frame.
+- `uniden/PROTOCOL.md`: R9W packets with K and Ka in different slots. Every slot carries its own band, slot order is not band priority, and each packet is the full list. Verified.
+- `CLIENT-GUIDE.md`: a "Several signals at once" section for every brand.
 
 ## 0.11.9 (2026-12-17)
 
