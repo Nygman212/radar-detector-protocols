@@ -1,37 +1,46 @@
 {
   "manifest_defaults": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "device": {
       "vendor": "UNKNOWN",
       "model": "UNKNOWN",
       "firmware": "UNKNOWN",
-      "transport": "UNKNOWN"
+      "transport": "UNKNOWN",
+      "is_detector": true,
+      "service_uuid": null
     },
     "capabilities": {
       "supported_categories": ["RF_RADAR"],
       "supported_bands": [],
       "max_concurrent_alerts": 1,
+      "alert_frame_form": "UNKNOWN",
       "has_direction": false,
       "has_frequency_mhz": false,
       "has_raw_signal": false,
       "strength_scale_max": null,
       "supports_fractional_bars": false,
       "has_laser_gun_id": false,
+      "laser_in_alert_table": true,
       "has_active_laser_defense": false,
+      "can_unmute_radar": false,
       "can_unmute_laser": false,
       "has_onboard_gps": false,
+      "requires_response_notify": false,
       "commands": []
     }
   },
   "frame_defaults": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "seq": 0,
     "timestamp_ms": 0,
+    "is_snapshot": true,
     "device_state": {
       "sensitivity_mode": "UNKNOWN",
       "is_globally_muted": false,
       "vehicle_speed_kph": null,
-      "laser_defense_mode": "NONE"
+      "speed_limit_kph": null,
+      "laser_defense_mode": "NONE",
+      "gps_fix": "UNKNOWN"
     },
     "alerts": []
   },
@@ -41,19 +50,25 @@
     "subtype": "UNKNOWN",
     "priority_rank": 0,
     "direction": "UNKNOWN",
+    "slot_index": null,
+    "merge_group": null,
+    "is_duplicate_slot": false,
     "strength": {
       "normalized": null,
       "bars": null,
       "bars_max": null,
       "raw_front": null,
-      "raw_rear": null
+      "raw_rear": null,
+      "is_fixed_scale": false
     },
     "suppression": {
       "is_muted": false,
       "reason": "NONE",
+      "vendor_mute_code": null,
       "is_low_priority": false,
       "is_suspected_false": false,
-      "is_locked_out": false
+      "is_locked_out": false,
+      "is_auto_lockout": false
     },
     "rf": null,
     "laser": null,
@@ -70,6 +85,7 @@
     "laser": {
       "gun_id": "UNKNOWN",
       "pulse_rate_hz": null,
+      "is_fixed_rate": false,
       "sensor_zones": [],
       "defense_state": "RECEIVE_ONLY",
       "jam_remaining_ms": null
