@@ -1,0 +1,89 @@
+{
+  "manifest_defaults": {
+    "schema_version": "1.0.0",
+    "device": {
+      "vendor": "UNKNOWN",
+      "model": "UNKNOWN",
+      "firmware": "UNKNOWN",
+      "transport": "UNKNOWN"
+    },
+    "capabilities": {
+      "supported_categories": ["RF_RADAR"],
+      "supported_bands": [],
+      "max_concurrent_alerts": 1,
+      "has_direction": false,
+      "has_frequency_mhz": false,
+      "has_raw_signal": false,
+      "strength_scale_max": null,
+      "supports_fractional_bars": false,
+      "has_laser_gun_id": false,
+      "has_active_laser_defense": false,
+      "can_unmute_laser": false,
+      "has_onboard_gps": false,
+      "commands": []
+    }
+  },
+  "frame_defaults": {
+    "schema_version": "1.0.0",
+    "seq": 0,
+    "timestamp_ms": 0,
+    "device_state": {
+      "sensitivity_mode": "UNKNOWN",
+      "is_globally_muted": false,
+      "vehicle_speed_kph": null,
+      "laser_defense_mode": "NONE"
+    },
+    "alerts": []
+  },
+  "alert_defaults": {
+    "alert_id": "",
+    "category": "UNKNOWN",
+    "subtype": "UNKNOWN",
+    "priority_rank": 0,
+    "direction": "UNKNOWN",
+    "strength": {
+      "normalized": null,
+      "bars": null,
+      "bars_max": null,
+      "raw_front": null,
+      "raw_rear": null
+    },
+    "suppression": {
+      "is_muted": false,
+      "reason": "NONE",
+      "is_low_priority": false,
+      "is_suspected_false": false,
+      "is_locked_out": false
+    },
+    "rf": null,
+    "laser": null,
+    "gps_poi": null,
+    "system": null,
+    "vendor_ext": {}
+  },
+  "category_subobject_defaults": {
+    "rf": {
+      "frequency_mhz": null,
+      "modulation": "UNKNOWN",
+      "is_pop": false
+    },
+    "laser": {
+      "gun_id": "UNKNOWN",
+      "pulse_rate_hz": null,
+      "sensor_zones": [],
+      "defense_state": "RECEIVE_ONLY",
+      "jam_remaining_ms": null
+    },
+    "gps_poi": {
+      "distance_m": null,
+      "speed_limit_kph": null,
+      "lat": null,
+      "lon": null
+    },
+    "system": {
+      "code": "UNKNOWN",
+      "severity": "INFO",
+      "message": ""
+    }
+  }
+}
